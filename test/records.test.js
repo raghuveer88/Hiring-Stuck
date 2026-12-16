@@ -1,6 +1,6 @@
 'use strict';
 
-const stub = require('../fixtures/stubs/reading-stub.js'); // deleted at merge
+const columns = require('../src/columns.js');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
@@ -17,7 +17,7 @@ const HEADER = ['Candidate Name', 'Email', 'Job Title', 'Hiring Manager', 'Statu
 function sortOut(rows, settings) {
   const s = settings || defaults;
   const table = [HEADER].concat(rows);
-  const found = stub['columns.js'].mapColumns(HEADER, s).found;
+  const found = columns.mapColumns(HEADER, s).found;
   const read = readRows(table, found, s);
   const book = buildRulebook(s);
   read.entries.forEach(e => judgeStage(e, book));

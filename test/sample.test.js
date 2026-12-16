@@ -4,7 +4,6 @@
 // answer in test/expected/sample-2026-11-30.json, field by field.
 // That file is the independent check: never edit it or regenerate it from the code.
 
-require('../fixtures/stubs/reading-stub.js'); // deleted at merge
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');

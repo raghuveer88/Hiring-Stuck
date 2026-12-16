@@ -1,6 +1,5 @@
 'use strict';
 
-require('../fixtures/stubs/reading-stub.js'); // deleted at merge
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { run, checkTotals } = require('../src/engine.js');

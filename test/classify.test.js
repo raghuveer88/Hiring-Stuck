@@ -1,6 +1,6 @@
 'use strict';
 
-const stub = require('../fixtures/stubs/reading-stub.js'); // deleted at merge
+const dates = require('../src/dates.js');
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { buildRulebook, matchStatus, judgeStage, judgeGroup, markRowUnreadable } = require('../src/classify.js');
@@ -21,7 +21,7 @@ function judge(fields, options) {
   const opts = options || {};
   const settings = opts.settings || defaults;
   const dateText = fields.date === undefined ? '' : fields.date;
-  const parsed = stub['dates.js'].parseDate(dateText, settings.dateOrder);
+  const parsed = dates.parseDate(dateText, settings.dateOrder);
   const entry = {
     row: 2,
     dateProblem: parsed.problem || null,
@@ -58,8 +58,8 @@ STAGE_TABLE.forEach(function (row) {
   test('stage table: "' + row.status + '" is stuck after ' + row.limit + ' days, with its reason and action', () => {
     const settings = withOnHold(defaults);
     const status = settings.statuses.find(s => s.name === row.status);
-    const atLimit = judge({ status: row.status, date: stub['dates.js'].addDays(AS_OF, -row.limit) }, { settings });
-    const overLimit = judge({ status: row.status, date: stub['dates.js'].addDays(AS_OF, -row.limit - 1) }, { settings });
+    const atLimit = judge({ status: row.status, date: dates.addDays(AS_OF, -row.limit) }, { settings });
+    const overLimit = judge({ status: row.status, date: dates.addDays(AS_OF, -row.limit - 1) }, { settings });
     assert.equal(atLimit.stage, row.stage);
     assert.notEqual(atLimit.group, 'stuck');
     assert.equal(overLimit.group, 'stuck');
