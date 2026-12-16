@@ -157,7 +157,7 @@
       buildEmail: buildEmail,
       toEml: toEml,
       mailtoLink: mailtoLink,
-      buildSpreadsheet: function (result) { return buildSpreadsheet(result, ns.XLSX); },
+      buildSpreadsheet: function (result) { return buildSpreadsheet(result, ns.XLSX || (typeof XLSX !== 'undefined' ? XLSX : null)); },
       buildReport: buildReport
     };
   }

@@ -29,6 +29,9 @@
     storageProblem: saved.problem,
     fixView: {},
     openNotes: {},
+    showing: 0,
+    sent: {},
+    sendStatus: null,
     fileName: '',
     table: null,
     result: null,
@@ -53,7 +56,8 @@
   var SCREENS = {
     upload: { step: 1, draw: drawUpload },
     error: { step: 1, draw: drawError },
-    check: { step: 2, draw: drawCheck, needsResult: true }
+    check: { step: 2, draw: drawCheck, needsResult: true },
+    send: { step: 3, draw: function () { return send.draw(); }, needsResult: true }
   };
 
   function render(options) {
@@ -100,6 +104,7 @@
 
   function goTo(screen) {
     state.screen = screen;
+    state.sendStatus = null;
     render({ newScreen: true });
   }
 
@@ -126,6 +131,9 @@
     state.fileName = file.name;
     state.fixView = {};
     state.openNotes = {};
+    state.showing = 0;
+    state.sent = {};
+    state.sendStatus = null;
     state.busyText = 'Reading ' + file.name + '...';
     render();
     nextFrame()
@@ -254,15 +262,23 @@
     };
   }
 
+  // Actions can return a promise (copying); a failure there also gets the plain screen.
+  function runAction(action, el, event) {
+    var outcome = action(el, event);
+    if (outcome && typeof outcome.then === 'function') outcome.then(null, showUnexpected);
+  }
+
   app.addEventListener('click', guarded(function (event) {
+    if (event.target.closest('.sent-tick')) return;
     var el = event.target.closest('[data-action]');
     if (!el || !app.contains(el)) return;
     var action = actions[el.getAttribute('data-action')];
-    if (action) { event.preventDefault(); action(el, event); }
+    if (action) { event.preventDefault(); runAction(action, el, event); }
   }));
 
   app.addEventListener('change', guarded(function (event) {
     if (event.target.id === 'file-input' && event.target.files.length) handleFile(event.target.files[0]);
+    if (event.target.hasAttribute('data-sent')) send.onSentTick(event.target);
   }));
 
   // Remember which "Show rows" lists are open, so they stay open when the screen is redrawn.
@@ -294,6 +310,10 @@
     var files = event.dataTransfer && event.dataTransfer.files;
     if (state.screen === 'upload' && files && files.length) handleFile(files[0]);
   }));
+
+  var ctx = { ns: ns, state: state, engine: engine, render: render, goTo: goTo, app: app, root: root, showUnexpected: showUnexpected };
+  var send = ns.uiSendActions.install(ctx);
+  Object.keys(send.actions).forEach(function (name) { actions[name] = send.actions[name]; });
 
   render();
 })(this);

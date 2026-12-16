@@ -211,6 +211,46 @@ strong { font-weight: 600; }
 .t tbody tr:last-child td, .t tbody tr:last-child th { border-bottom: none; }
 .button-row-end { justify-content: flex-end; }
 
+/* Send */
+.h1-tight { margin-bottom: 6px; }
+.lead-24 { margin-bottom: 24px; font-size: 15px; }
+.ink { color: var(--ink); }
+.send-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.send-side { flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px; }
+.send-main { flex: 999 1 560px; min-width: 0; }
+.send-count { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--ink-2); }
+.list-card { padding: 16px; border-radius: var(--radius-box); background: var(--surface); border: 1px solid var(--line); cursor: pointer; }
+.list-card.is-showing { border: 2px solid var(--blue); padding: 15px; cursor: default; }
+.list-card-top { display: flex; justify-content: space-between; gap: 8px; }
+.list-card-name { font-weight: 600; font-size: 16px; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.list-card-name:focus-visible { outline: 3px solid var(--blue-line); outline-offset: 2px; border-radius: 4px; }
+.showing-tag { font-size: 13px; color: var(--blue-ink); font-weight: 600; }
+.list-card-address { font-size: 14px; color: var(--muted); }
+.is-missing { color: var(--stuck-label); font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+.chip { padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; }
+.chip-stuck { background: var(--stuck-bg); color: var(--stuck-ink); }
+.chip-coming { background: var(--blue-soft); color: var(--blue-deep); }
+.chip-check { background: var(--check-bg); color: var(--check-ink); }
+.sent-tick { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: default; }
+.sent-tick input { width: 20px; height: 20px; margin: 0; }
+.record-card { padding: 16px; border-radius: var(--radius-box); border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; gap: 10px; }
+.record-title { font-weight: 600; font-size: 14px; }
+.record-link {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; color: var(--blue);
+  background: none; border: 0; padding: 0; cursor: pointer; text-align: left;
+}
+.record-link:hover { text-decoration: underline; }
+.email-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
+.email-empty { padding: 28px; }
+.email-head { padding: 20px 24px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
+.email-meta { font-size: 14px; color: var(--ink-2); display: flex; flex-direction: column; gap: 2px; }
+.button-row-10 { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn-send { padding: 0 18px; border: 0; }
+.btn-send-quiet { padding: 0 16px; }
+.email-body { padding: 24px 28px 28px; }
+.locked .button-row { margin-top: 20px; }
+
 @media (max-width: 1000px) {
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
