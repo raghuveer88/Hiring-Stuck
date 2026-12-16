@@ -1,0 +1,104 @@
+# Definition of done: stuck candidates tool
+
+Written before any code. Every decision below has a reason, and the questions at the end are the ones I would have asked the customer.
+
+## The problem
+
+Every Monday the office manager exports applicants from Discovered and spends about two hours working out which candidates are stuck, then emails each hiring manager their list. The real cost is not her time: it is candidates going cold while nobody acts on them. The tool should take her routine from two hours to about ten minutes, and give each manager a short list they can act on straight away.
+
+## Done means
+
+The office manager opens the tool, drops in the export, checks a short summary, and sends each hiring manager a ready-made email listing their stuck candidates, why each is stuck, how many days they have waited, and what to do next. No row in the file is ever lost: every row ends up on a list, in a count, or in a problem report with its row number. Every messy case in the brief is handled without crashing and explained in plain words. A new person can set it up from the README in under ten minutes.
+
+Checklist:
+
+- [ ] The office manager needs no terminal: she opens a page, drops a file, checks, and sends.
+- [ ] Every row is accounted for, and sending is locked if the totals do not add up.
+- [ ] Every messy case has a test file, and none of them crashes the tool.
+- [ ] The sample file, counted up to Mon 30 Nov 2026, gives the hand-checked answer (see PLAN.md, Tests).
+- [ ] A 100,000-row file finishes in under 10 seconds.
+- [ ] A fresh copy runs from the README in under 10 minutes, timed.
+- [ ] The README makes sense to someone who is not technical.
+
+## What "stuck" means
+
+A candidate is stuck when all three of these are true:
+
+1. They are still in progress: not hired and not rejected.
+2. Their status is one the tool knows.
+3. The time since their status last changed is **more than** that status's limit, counting up to the chosen date.
+
+The export only shows each candidate's current status and the date it last changed. It records no calls or emails. So "nobody acted" means "the status has not changed", and the clock restarts at every status change.
+
+| Stage | Status in the sample | Whose turn | Stuck when over | Reason shown | Next action |
+| --- | --- | --- | --- | --- | --- |
+| New application | New candidate | Company | 7 days | Nobody has reviewed this application | Review: send the assessment or reject |
+| Assessment sent | Send Assessment | Candidate | 7 days | Assessment not done after a week | Check it was sent, then nudge the candidate |
+| Assessment done | Assessment Completed | Company | 2 days | Finished the assessment, nobody has followed up | Call to set up an interview |
+| Interview invited | Interview Requested | Candidate | 2 days | Invited to interview but has not booked | Call or text, and resend the booking link |
+| Interview booked | Interview Scheduled | Company, after the interview | 7 days | Interview has probably happened, but no result is recorded | Record the result: offer or reject |
+| Offer out | Offer Sent | Candidate | 7 days | No answer to the offer | Follow up on the offer |
+| On hold | None in the sample | Nobody, on purpose | 30 days | On hold for over a month | Check whether it is still on hold |
+| Hired | Hired | Closed | Never | | |
+| Rejected or withdrawn | Rejected | Closed | Never | | |
+
+Every candidate lands in exactly one group:
+
+| Group | Rule | Where it appears |
+| --- | --- | --- |
+| Stuck | Over the limit | Manager's email, "Act now" |
+| Coming up | Not stuck yet, but becomes stuck within the next 7 days | Manager's email, "Coming up this week" |
+| Fine for now | Becomes stuck later than 7 days from now | Counted on the Check screen |
+| Needs a check | The tool cannot judge it (see decision 8) | Manager's email, "Needs a check" |
+| Closed | Hired or rejected | Counted on the Check screen |
+
+Exact copies and the older side of conflicting records are set aside and reported. They are counted, never dropped.
+
+## Decisions
+
+1. **Two short limits, the rest a week.** The customer named "finished the assessment but nobody called" and "invited but never booked" separately from "more than a week", so those two are urgent sooner: more than 2 days. Every other open status is more than 7 days, the customer's own words. On hold gets 30 days so nobody can sit there forever unseen.
+2. **The clock is time since the last status change.** The export has no record of calls, so a status that has not moved is the only sign that nobody acted. A useful side effect: managers who called but did not update the status will see the candidate listed, which nudges them to keep Discovered up to date.
+3. **"Send Assessment" means the assessment has been sent and the company is waiting for the candidate.** In Discovered, entering a status can send an email automatically, so this status is most likely the step that sends it. Rows in this status that already have a score contradict this reading (5 of the 8 in the sample). They are treated as "Assessment done", flagged "status not updated", and counted from their status date.
+4. **The date counted up to is today by default.** In real use she exports and runs the tool on the same day. A "Change date" link lets her pick another date for an old file. If the newest date in the file is more than 3 days before the chosen date, a note says so. The date used is printed on every screen, email, report and spreadsheet. Tests always pass a fixed date, so their results never change.
+5. **Calendar days, weekends included.** It is simpler, and it matches "more than a week". Working days is a setting for customers who want it.
+6. **A "Coming up this week" section.** Candidates who will become stuck within the next 7 days appear in a lighter section of the email, with the date each becomes stuck. Managers can act before anyone gets stuck.
+7. **Very old applications get their own section.** Candidates stuck for more than 45 days go in "Waiting more than 45 days: consider closing these", at the end of the email, so they do not bury the urgent ones.
+8. **"Needs a check" when the tool cannot judge.** This covers a status the settings do not know, no status, a missing or unreadable date, a date after the chosen date, a date that only makes sense day-first, and a row with neither a name nor an email. An unknown status is also shown first on the Check screen, where she picks its stage once and it is remembered. These rows are never dropped.
+9. **No hiring manager goes to the office manager.** Those candidates go on a "No manager" list addressed to her, with a note naming the jobs that have no manager. In the sample that is the Electrician job.
+10. **A manager the settings do not know still gets a list.** It is flagged "no email address yet", and the Check screen asks for the address.
+11. **People are matched by email address.**
+    - With no email, the tool matches by name plus job, and flags the row.
+    - Exact copies of a row are merged and reported.
+    - Two records for the same person and job: the newer status date wins (if equal, the one further along). Both are shown so she can check them.
+    - The same person on different jobs: every application is kept, with "also applied for".
+    - The same email with different names: treated as one person, and flagged.
+12. **Dates are read month-first**, because this is a US company: 11/12/2026 is 12 November. Dates like 2026-11-12 and 12 Nov 2026 are always clear. A date that only makes sense day-first goes to "Needs a check" with a suggestion to change the setting.
+13. **Columns are found by name, not by position.** Each field accepts several column names from the settings, ignoring capitals, spaces and punctuation. Unknown columns are ignored and listed. The tool stops only when the file cannot answer the question at all: not a CSV or Excel file, empty, no candidates, no Status column, or neither a name nor an email column.
+14. **Every row is counted.** Rows read must equal the groups plus the set-aside rows plus skipped blank lines. If they do not, sending is locked. This should never happen; it is a safety net.
+15. **She sends the emails herself.** Each manager gets an email she can copy and open in her own email app, or download as a draft file. A spreadsheet of every row, with what happened to it, doubles as the record of the run. A printable report lists the totals and every problem found. Nothing is sent automatically, because the data can have problems a person should see first.
+16. **A browser page that opens from the computer.** Nothing to install, and the candidate data never leaves her computer. The same engine also runs from a command, for the tests, for reviewers, and for automatic runs later.
+17. **Settings, not code.** Status names, stages, limits, wording, column names and manager emails live in one settings file with documented defaults. The office manager changes the simple ones on a Settings screen; the setup person changes the rest under Advanced. No setting can make a candidate disappear.
+
+## Out of scope for version one
+
+- Sending emails automatically.
+- Reading straight from Discovered instead of an export.
+- Changing statuses in Discovered.
+- Any server, login or database.
+- AI inside the tool: the same file must always give the same answer.
+
+## Questions I would ask the customer
+
+The first three were asked early, during the exercise. The answer was that the customer's message does not decide them, so deciding is part of the work; each one went ahead with the stated assumption.
+
+| Question | Assumption used |
+| --- | --- |
+| What does "Send Assessment" mean in your setup? | Sent, waiting for the candidate (decision 3) |
+| What date should "days stuck" count up to? | Today, with a way to change it (decision 4) |
+| Who should handle candidates with no hiring manager? | The office manager (decision 9) |
+| Does the Monday export include everyone still in progress, or only people who applied last week? | Everyone still in progress; the sample covers three weeks |
+| Does "Status Date" mean the day they moved into their current status? | Yes |
+| How quickly should someone who finished the assessment get a call? | Within 2 days |
+| Are there statuses that mean "waiting on purpose", such as a background check or a start date? | None in the sample; an "On hold" stage exists for them |
+| What are the managers' email addresses, and do you want to review each email before it goes? | Entered once in Settings; she reviews every email |
+| Which email app do you use? | Unknown: "copy and open" works with any app, and the draft file suits desktop Outlook |
