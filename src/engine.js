@@ -271,9 +271,9 @@
       var pairRows = [].concat.apply([], ctx.pairs.map(function (p) {
         return p.rows.slice().sort(function (a, b) { return a - b; });
       }));
-      add('conflicts', pairRows, n.conflicts(ctx.pairs, settings.matching.conflictKeep));
+      add('conflicts', pairRows, n.conflicts(ctx.pairs));
     }
-    addCopyNotes(add, ctx.copies);
+    addCopyNotes(add, ctx.copies, kept);
     if (ctx.people) add('alsoApplied', rowsOf(kept.filter(function (r) { return r.alsoApplied.length; })), n.alsoApplied(ctx.people));
     ctx.shared.forEach(function (s) {
       add('sameEmailDifferentNames', s.rows.slice(), n.sameEmailDifferentNames(s.email, s.names, s.rows));
@@ -317,13 +317,15 @@
     });
   }
 
-  function addCopyNotes(add, copies) {
+  // The note names the kept row as she will see it on the list, not the copy's spelling.
+  function addCopyNotes(add, copies, kept) {
     if (copies.length > 3) {
       add('exactCopies', rowsOf(copies), messages.note.exactCopies(copies.length));
       return;
     }
     copies.forEach(function (c) {
-      add('exactCopy', [c.row, c.keptRow], messages.note.exactCopy(c.row, c.keptRow, c.name, c.job));
+      var original = kept.filter(function (r) { return r.row === c.keptRow; })[0] || c;
+      add('exactCopy', [c.row, c.keptRow], messages.note.exactCopy(c.row, c.keptRow, original.name, original.job));
     });
   }
 

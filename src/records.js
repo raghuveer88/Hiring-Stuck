@@ -182,6 +182,10 @@
     return { best: best, losers: losers };
   }
 
+  // The flag on a kept record says what decided it: the newer date, the stage
+  // further along, or (same date and stage) the later row.
+  var KEPT_FLAG = { newer: 'kept-newer-record', further: 'kept-further-record', row: 'kept-later-row' };
+
   // Two or more records for the same person and job. The dated ones are settled
   // by settings.matching.conflictKeep; records without a usable date are always kept.
   // options: { keep, stageRank, asOf }. Returns { kept, setAside, pairs } with kept in row order.
@@ -197,12 +201,13 @@
         var choice = pickKept(dated, options);
         if (!choice) return;
         choice.losers.forEach(function (loser) {
-          addFlag(choice.best.record, loser.by === 'further' ? 'kept-further-record' : 'kept-newer-record');
+          addFlag(choice.best.record, KEPT_FLAG[loser.by]);
           setAsideRows.add(loser.entry.row);
           setAside.push(setAsideItem(loser.entry, 'older-record', choice.best.row));
         });
         pairs.push({ name: choice.best.record.name, job: choice.best.record.job,
-          rows: [choice.best.row].concat(choice.losers.map(function (l) { return l.entry.row; })) });
+          rows: [choice.best.row].concat(choice.losers.map(function (l) { return l.entry.row; })),
+          keptBy: choice.losers[0].by });
       });
     pairs.sort(function (a, b) { return a.rows[0] - b.rows[0]; });
     return {

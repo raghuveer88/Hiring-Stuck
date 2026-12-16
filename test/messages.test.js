@@ -29,8 +29,8 @@ test('notes match the Check screen mockup for the sample', () => {
   assert.equal(score.headline, '5 of the 8 candidates in Send Assessment already have a score.');
 
   const conflicts = note.conflicts([
-    { name: 'Tara Reyes', job: 'HVAC Technician', rows: [24, 25] },
-    { name: 'Rosa Lopez', job: 'Plumber', rows: [48, 6] }], 'newer');
+    { name: 'Tara Reyes', job: 'HVAC Technician', rows: [24, 25], keptBy: 'newer' },
+    { name: 'Rosa Lopez', job: 'Plumber', rows: [48, 6], keptBy: 'newer' }]);
   assert.equal(conflicts.headline, 'Two candidates have two different records for the same job.');
   assert.equal(conflicts.text, 'The newer record was kept for each: Tara Reyes, HVAC Technician (rows 24 and 25) and Rosa Lopez, Plumber (rows 6 and 48). Please check them in Discovered.');
 
@@ -40,11 +40,24 @@ test('notes match the Check screen mockup for the sample', () => {
   assert.equal(note.alsoApplied(5).headline, '5 people applied for more than one job.');
 });
 
-test('the conflicts note names the rule that was used', () => {
-  const pair = [{ name: 'Tara Reyes', job: 'HVAC Technician', rows: [24, 25] }];
-  assert.match(note.conflicts(pair, 'newer').text, /^The newer record was kept for it/);
-  assert.match(note.conflicts(pair, 'furtherAlong').text, /^The record further along was kept for it/);
-  assert.equal(note.conflicts(pair, 'newer').headline, 'One candidate has two different records for the same job.');
+test('the conflicts note says what decided each pair, so it is always true', () => {
+  const pair = (keptBy) => [{ name: 'Tara Reyes', job: 'HVAC Technician', rows: [24, 25], keptBy }];
+  assert.match(note.conflicts(pair('newer')).text, /^The newer record was kept for it: /);
+  assert.match(note.conflicts(pair('further')).text, /^The record further along was kept for it: /);
+  assert.match(note.conflicts(pair('row')).text, /^The later row was kept for it, because the date and stage are the same: /);
+  assert.equal(note.conflicts(pair('newer')).headline, 'One candidate has two different records for the same job.');
+  const mixed = note.conflicts([
+    { name: 'Finn Gray', job: 'Plumber', rows: [3, 2], keptBy: 'newer' },
+    { name: 'Gwen Hale', job: 'Plumber', rows: [4, 5], keptBy: 'further' }]);
+  assert.equal(mixed.text, 'One record was kept for each: Finn Gray, Plumber (rows 2 and 3: the newer record) and ' +
+    'Gwen Hale, Plumber (rows 4 and 5: the record further along). Please check them in Discovered.');
+});
+
+test('the no-manager note still reads well when no job title is given', () => {
+  const n = note.noManager([], 2, { stuck: 1, comingUp: 0, needsCheck: 1 });
+  assert.equal(n.headline, '2 candidates have no hiring manager.');
+  assert.match(n.text, /Assign them a hiring manager in Discovered\.$/);
+  assert.doesNotMatch(n.headline + n.text, /  |the job/);
 });
 
 test('needs-check reasons are short and lowercase, ready to show mid-line', () => {
@@ -100,7 +113,7 @@ test('the No manager email names the jobs, A to Z, in plain words', () => {
 test('page problems are plain sentences that say what she can do', () => {
   const ui = messages.ui;
   const all = [ui.storageUnavailable(), ui.storageFailed(), ui.emailLooksWrong('dana@'), ui.backupUnreadable('notes.txt'),
-    ui.settingsProblems(), ui.copyBlocked(), ui.sendLocked(), ui.noEmailYet()];
+    ui.settingsProblems(), ui.copyBlocked(), ui.sendLocked(), ui.noEmailYet(), ui.spreadsheetMissing()];
   all.forEach(text => {
     assert.match(text, /^[A-Z"]/);
     assert.doesNotMatch(text, /undefined|null|localStorage|exception|error/i);

@@ -120,10 +120,13 @@
       if (onListCounts.comingUp) parts.push(onListCounts.comingUp + ' coming up');
       if (onListCounts.needsCheck) parts.push(onListCounts.needsCheck + ' needing a check');
       var jobText = joinAnd(jobs);
+      var assign = jobs.length
+        ? 'Assign a manager to the ' + jobText + ' job' + (jobs.length === 1 ? '' : 's') + ' in Discovered.'
+        : 'Assign them a hiring manager in Discovered.';
       return {
-        headline: count(totalRows, jobText + ' candidate') + (totalRows === 1 ? ' has' : ' have') + ' no hiring manager.',
+        headline: count(totalRows, (jobs.length ? jobText + ' ' : '') + 'candidate') + (totalRows === 1 ? ' has' : ' have') + ' no hiring manager.',
         text: (listed ? listed + ' of them ' + (listed === 1 ? 'is' : 'are') + ' on your own list: ' + parts.join(', ') + '. ' : '') +
-          'Assign a manager to the ' + jobText + ' job' + (jobs.length === 1 ? '' : 's') + ' in Discovered.'
+          assign
       };
     },
     missingDates: function (rows) {
@@ -157,15 +160,26 @@
         text: 'They were treated as finished assessments and marked "status not updated". ' + listRows(rows) + '.'
       };
     },
-    conflicts: function (pairs, keepRule) {
-      // pairs: [{ name, job, rows: [kept, other] }]
-      var described = pairs.map(function (p) {
-        return p.name + ', ' + p.job + ' (rows ' + joinAnd(p.rows.slice().sort(function (a, b) { return a - b; }).map(String)) + ')';
-      });
+    conflicts: function (pairs) {
+      // pairs: [{ name, job, rows: [kept, other...], keptBy: 'newer' | 'further' | 'row' }]
+      // keptBy says what decided it, so the sentence is true for every pair.
+      var KEPT = { newer: 'newer record', further: 'record further along', row: 'later row' };
+      var WHY = { newer: '', further: '', row: ', because the date and stage are the same' };
+      function keptBy(p) { return KEPT[p.keptBy] ? p.keptBy : 'newer'; }
+      function rowsText(p) { return 'rows ' + joinAnd(p.rows.slice().sort(function (a, b) { return a - b; }).map(String)); }
       var n = pairs.length;
+      var first = keptBy(pairs[0]);
+      var allSame = pairs.every(function (p) { return keptBy(p) === first; });
+      var described = pairs.map(function (p) {
+        var why = keptBy(p) === 'row' ? ', same date and stage' : '';
+        return p.name + ', ' + p.job + ' (' + rowsText(p) + (allSame ? '' : ': the ' + KEPT[keptBy(p)] + why) + ')';
+      });
+      var lead = allSame
+        ? 'The ' + KEPT[first] + ' was kept for ' + (n === 1 ? 'it' : 'each') + WHY[first] + ': '
+        : 'One record was kept for each: ';
       return {
         headline: (n === 1 ? 'One candidate has' : (n === 2 ? 'Two' : n) + ' candidates have') + ' two different records for the same job.',
-        text: 'The ' + (keepRule === 'furtherAlong' ? 'record further along' : 'newer record') + ' was kept for ' + (n === 1 ? 'it' : 'each') + ': ' + joinAnd(described) + '. Please check ' + (n === 1 ? 'it' : 'them') + ' in Discovered.'
+        text: lead + joinAnd(described) + '. Please check ' + (n === 1 ? 'it' : 'them') + ' in Discovered.'
       };
     },
     exactCopy: function (copyRow, originalRow, name, job) {
@@ -284,6 +298,9 @@
     },
     noEmailYet: function () {
       return 'No email address yet. Add it on the Check screen.';
+    },
+    spreadsheetMissing: function () {
+      return 'The spreadsheet couldn\'t be made, because part of the tool is missing (vendor/xlsx.full.min.js). The emails still work. Please tell whoever set up this tool.';
     }
   };
 

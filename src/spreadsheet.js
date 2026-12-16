@@ -4,13 +4,13 @@
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
     var xlsx = require('../vendor/xlsx.full.min.js');
-    module.exports = factory(require('./dates.js'), function () { return xlsx; });
+    module.exports = factory(require('./dates.js'), function () { return xlsx; }, require('./messages.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, function () { return root.XLSX; });
+    var api = factory(ns, function () { return root.XLSX; }, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (dates, getXlsx) {
+})(this, function (dates, getXlsx, words) {
   'use strict';
 
   var HEADER = [
@@ -135,7 +135,7 @@
 
   function buildXlsx(rows) {
     var XLSX = getXlsx();
-    if (!XLSX) throw new Error('The spreadsheet part of the tool is missing (vendor/xlsx.full.min.js), so the spreadsheet could not be made.');
+    if (!XLSX) throw new Error(words.messages.ui.spreadsheetMissing());
     var sheet = XLSX.utils.aoa_to_sheet(toSheetCells(rows));
     sheet['!cols'] = WIDTHS.map(function (w) { return { wch: w }; });
     var book = XLSX.utils.book_new();

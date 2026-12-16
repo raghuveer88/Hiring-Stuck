@@ -87,7 +87,7 @@ test('conflicts: the newer status date wins', () => {
   assert.deepEqual(r.kept.map(k => k.row), [2]);
   assert.deepEqual(r.setAside.map(s => [s.row, s.reason, s.keptRow]), [[3, 'older-record', 2]]);
   assert.deepEqual(r.byRow[2].flags, ['kept-newer-record']);
-  assert.deepEqual(r.pairs, [{ name: 'Tara Reyes', job: 'HVAC Technician', rows: [2, 3] }]);
+  assert.deepEqual(r.pairs, [{ name: 'Tara Reyes', job: 'HVAC Technician', rows: [2, 3], keptBy: 'newer' }]);
 });
 
 test('conflicts: on the same date, the record further along wins', () => {
@@ -103,6 +103,8 @@ test('conflicts: on the same date and stage, the later row wins', () => {
   const r = sortOut([ANA.slice(0, 6).concat(['70']), ANA.slice(0, 6).concat(['85'])]);
   assert.deepEqual(r.kept.map(k => k.row), [3]);
   assert.equal(r.setAside[0].keptRow, 3);
+  assert.deepEqual(r.byRow[3].flags, ['kept-later-row']);
+  assert.equal(r.pairs[0].keptBy, 'row');
 });
 
 test('conflicts: "further along" setting puts the stage before the date', () => {
@@ -145,7 +147,7 @@ test('conflicts: three records for one job keep only the newest', () => {
   ]);
   assert.deepEqual(r.kept.map(k => k.row), [3]);
   assert.deepEqual(r.setAside.map(s => [s.row, s.keptRow]), [[2, 3], [4, 3]]);
-  assert.deepEqual(r.pairs, [{ name: 'Ana Kim', job: 'Plumber', rows: [3, 2, 4] }]);
+  assert.deepEqual(r.pairs, [{ name: 'Ana Kim', job: 'Plumber', rows: [3, 2, 4], keptBy: 'newer' }]);
 });
 
 test('two jobs: both kept, each listing the other under "also applied for"', () => {

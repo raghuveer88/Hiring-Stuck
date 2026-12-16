@@ -173,7 +173,7 @@ ManagerList = {
 **Flags:**
 - `status-not-updated`, `date-missing`, `date-unreadable`, `date-day-first-only`, `date-in-future`
 - `status-missing`, `status-unknown`, `no-name-or-email`, `no-email`, `same-email-different-names`
-- `kept-newer-record`, `kept-further-record`, `has-exact-copy`
+- `kept-newer-record`, `kept-further-record`, `kept-later-row` (same date and stage: the later row won), `has-exact-copy`
 
 **Note kinds** (`headline` and `text` come from `messages.note.<kind>`):
 - `noManager`, `missingDates`, `unreadableDates`, `dayFirstDates`, `futureDates`
@@ -225,6 +225,18 @@ ManagerList = {
   - The closing keeps the `{office_manager_name}` template, so in real use it says her name. With the sample settings it reads "Reply to Office Manager.", a known difference from the mockup's "the office manager".
   - Action headings use the full action from settings in both the text and the HTML.
   - The No manager email opens "Hi Office Manager," (the full name), then `messages.noManagerEmailIntro(jobs)`, then the usual opening.
+- **Decided at the first merge (16 Dec), from the messy-and-cli and output reports:**
+  - The `conflicts` note says what decided each pair (`pairs[].keptBy`: `newer`, `further` or `row`). When every pair was decided the same way, it keeps the mockup sentence ("The newer record was kept for each: ..."). Otherwise it names the reason pair by pair. Before this it always said "newer", which was untrue for ties.
+  - The `exactCopy` note names the **kept** row as it is written ("Ben Cole, Plumber"), not the copy's spelling. The set-aside item keeps the copy's own text for the spreadsheet.
+  - The `noEmail` note lists kept rows only. A set-aside row with no email is already named in the `conflicts` or `exactCopy` note.
+  - A manager not in settings is shown with the spelling of their first row.
+  - The `noManager` count includes every kept row with no manager, closed ones too. Set-aside rows are not counted. With no job titles at all, the note reads "Assign them a hiring manager in Discovered."
+  - The date notes list every Needs-a-check row with that date problem, even if another problem put it there first.
+  - "Also applied" includes closed applications: they were real applications.
+  - `buildEmail` also returns `empty: true` when a list has nothing to send. The screens and the command line skip those emails when `email.skipEmpty` is on.
+  - `escapeHtml` is exported by `src/email.js`. No other file may export that name.
+  - Page-only and output problems use `messages.ui` (including `spreadsheetMissing`). No problem sentence is written anywhere else.
+  - The command line's own usage messages (bad options, `--help`) live in `bin/stuck.js`: they are for whoever types the command, not for the office manager. Problems with her file still come from `messages.js`.
 
 ### 4.3 Output (`output`)
 

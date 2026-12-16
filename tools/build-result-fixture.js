@@ -100,8 +100,8 @@ function main() {
     Object.assign({ kind: 'missingDates', rows: [3, 4, 20, 45, 46] }, n.missingDates([3, 4, 20, 45, 46])),
     Object.assign({ kind: 'scoreButNotDone', rows: [9, 16, 40, 44, 46] }, n.scoreButNotDone([9, 16, 40, 44, 46], 8, 'Send Assessment')),
     Object.assign({ kind: 'conflicts', rows: [24, 25, 6, 48] }, n.conflicts([
-      { name: 'Tara Reyes', job: 'HVAC Technician', rows: [24, 25] },
-      { name: 'Rosa Lopez', job: 'Plumber', rows: [6, 48] }], 'newer')),
+      { name: 'Tara Reyes', job: 'HVAC Technician', rows: [24, 25], keptBy: 'newer' },
+      { name: 'Rosa Lopez', job: 'Plumber', rows: [6, 48], keptBy: 'newer' }])),
     Object.assign({ kind: 'exactCopy', rows: [47, 5] }, n.exactCopy(47, 5, 'Hana Lee', 'HVAC Technician')),
     Object.assign({ kind: 'alsoApplied', rows: Object.keys(expected.alsoApplied).map(Number).sort((a, b) => a - b) }, n.alsoApplied(5)),
     Object.assign({ kind: 'unknownManager', rows: [] }, n.unknownManager(['Dana Wu', 'Mike Torres']))
