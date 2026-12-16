@@ -1,0 +1,228 @@
+// Every sentence the office manager sees about problems in a file lives here,
+// so the wording stays plain, consistent and easy to change.
+// Shared file: change it only in the main folder (see PLAN.md).
+(function (root, factory) {
+  var api = factory();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else { var ns = root.StuckTool = root.StuckTool || {}; for (var k in api) ns[k] = api[k]; }
+})(this, function () {
+  'use strict';
+
+  // "Rows 3, 4 and 20" / "Row 3"
+  function listRows(rows) {
+    var sorted = rows.slice().sort(function (a, b) { return a - b; });
+    return (sorted.length === 1 ? 'Row ' : 'Rows ') + joinAnd(sorted.map(String));
+  }
+
+  function joinAnd(items) {
+    if (items.length <= 1) return items.join('');
+    return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+  }
+
+  // count(1, 'candidate') -> "1 candidate"; count(2, 'candidate') -> "2 candidates"
+  function count(n, singular, plural) {
+    return n + ' ' + (n === 1 ? singular : (plural || singular + 's'));
+  }
+
+  var FATAL_INTRO = {
+    title: "This file can't be used yet",
+    subtitle: 'Nothing has been checked or sent. Fix the file and try again.'
+  };
+
+  // Each returns { problem, detail, whatToDo[] }. The screens add FATAL_INTRO above it.
+  var fatal = {
+    notSpreadsheet: function (fileName) {
+      return {
+        problem: "This isn't a CSV or Excel file",
+        detail: '"' + fileName + '" is not a file the tool can read. It reads .csv, .xlsx and .xls files.',
+        whatToDo: ['Export again from Discovered and choose CSV or Excel.', 'Drop the new file here.']
+      };
+    },
+    unreadable: function (fileName) {
+      return {
+        problem: "The file couldn't be opened",
+        detail: '"' + fileName + '" looks damaged or is protected with a password.',
+        whatToDo: ['Export again from Discovered.', 'If it opens in Excel, save it as CSV and drop that file here.']
+      };
+    },
+    empty: function (fileName) {
+      return {
+        problem: 'The file is empty',
+        detail: '"' + fileName + '" has nothing in it, not even column names.',
+        whatToDo: ['Export again from Discovered. Make sure the date range includes last week.']
+      };
+    },
+    headersOnly: function (fileName) {
+      return {
+        problem: 'The file has column names but no candidates',
+        detail: '"' + fileName + '" has a header row and nothing under it.',
+        whatToDo: ['Check the date range and filters in Discovered, then export again.']
+      };
+    },
+    noStatusColumn: function (columnsFound, namesLookedFor) {
+      return {
+        problem: 'The file has no Status column',
+        detail: "Without each candidate's status, the tool can't tell who is stuck.",
+        columnsFound: columnsFound,
+        namesLookedFor: namesLookedFor,
+        whatToDo: [
+          'Export again from Discovered, with the Status column included.',
+          'If your export names it differently, add that name under Settings, Advanced, Column names.'
+        ]
+      };
+    },
+    noNameOrEmail: function (columnsFound, namesLookedFor) {
+      return {
+        problem: 'The file has neither a name nor an email column',
+        detail: "Without a name or an email, the tool can't tell candidates apart.",
+        columnsFound: columnsFound,
+        namesLookedFor: namesLookedFor,
+        whatToDo: [
+          'Export again from Discovered, with the candidate name or email included.',
+          'If your export names them differently, add those names under Settings, Advanced, Column names.'
+        ]
+      };
+    }
+  };
+
+  // Notes for the "Things to know" list on the Check screen. Each returns { headline, text }.
+  var note = {
+    noManager: function (jobs, totalRows, onListCounts) {
+      var listed = onListCounts.stuck + onListCounts.comingUp + onListCounts.needsCheck;
+      var parts = [];
+      if (onListCounts.stuck) parts.push(onListCounts.stuck + ' stuck');
+      if (onListCounts.comingUp) parts.push(onListCounts.comingUp + ' coming up');
+      if (onListCounts.needsCheck) parts.push(onListCounts.needsCheck + ' needing a check');
+      var jobText = joinAnd(jobs);
+      return {
+        headline: count(totalRows, jobText + ' candidate') + (totalRows === 1 ? ' has' : ' have') + ' no hiring manager.',
+        text: (listed ? listed + ' of them ' + (listed === 1 ? 'is' : 'are') + ' on your own list: ' + parts.join(', ') + '. ' : '') +
+          'Assign a manager to the ' + jobText + ' job' + (jobs.length === 1 ? '' : 's') + ' in Discovered.'
+      };
+    },
+    missingDates: function (rows) {
+      return {
+        headline: count(rows.length, 'candidate') + (rows.length === 1 ? ' has' : ' have') + ' no status date.',
+        text: 'They\'re under "Needs a check" on their manager\'s list. ' + listRows(rows) + '.'
+      };
+    },
+    unreadableDates: function (rows) {
+      return {
+        headline: count(rows.length, 'status date') + " couldn't be read.",
+        text: 'Those candidates are under "Needs a check". ' + listRows(rows) + '.'
+      };
+    },
+    dayFirstDates: function (rows) {
+      return {
+        headline: count(rows.length, 'date') + ' only make' + (rows.length === 1 ? 's' : '') + ' sense day first.',
+        text: 'For example 25/11/2026. The tool reads dates month first, so these are under "Needs a check". ' +
+          'If your export writes dates day first, change Date order under Settings, Advanced. ' + listRows(rows) + '.'
+      };
+    },
+    futureDates: function (rows, asOfLabel) {
+      return {
+        headline: count(rows.length, 'status date') + ' ' + (rows.length === 1 ? 'is' : 'are') + ' after ' + asOfLabel + '.',
+        text: 'A status can\'t change in the future, so these are under "Needs a check". ' + listRows(rows) + '.'
+      };
+    },
+    scoreButNotDone: function (rows, totalInStatus, statusName) {
+      return {
+        headline: rows.length + ' of the ' + totalInStatus + ' candidates in ' + statusName + ' already have a score.',
+        text: 'They were treated as finished assessments and marked "status not updated". ' + listRows(rows) + '.'
+      };
+    },
+    conflicts: function (pairs, keepRule) {
+      // pairs: [{ name, job, rows: [kept, other] }]
+      var described = pairs.map(function (p) {
+        return p.name + ', ' + p.job + ' (rows ' + joinAnd(p.rows.slice().sort(function (a, b) { return a - b; }).map(String)) + ')';
+      });
+      var n = pairs.length;
+      return {
+        headline: (n === 1 ? 'One candidate has' : (n === 2 ? 'Two' : n) + ' candidates have') + ' two different records for the same job.',
+        text: 'The ' + (keepRule === 'furtherAlong' ? 'record further along' : 'newer record') + ' was kept for ' + (n === 1 ? 'it' : 'each') + ': ' + joinAnd(described) + '. Please check ' + (n === 1 ? 'it' : 'them') + ' in Discovered.'
+      };
+    },
+    exactCopy: function (copyRow, originalRow, name, job) {
+      return {
+        headline: 'Row ' + copyRow + ' is an exact copy of row ' + originalRow,
+        text: '(' + name + ', ' + job + '). It was counted once.'
+      };
+    },
+    exactCopies: function (n) {
+      return { headline: count(n, 'row') + ' ' + (n === 1 ? 'is an exact copy' : 'are exact copies') + ' of other rows.', text: 'Each was counted once.' };
+    },
+    alsoApplied: function (people) {
+      return {
+        headline: count(people, 'person', 'people') + ' applied for more than one job.',
+        text: 'Every application is kept, with "also applied for" on their lists.'
+      };
+    },
+    sameEmailDifferentNames: function (email, names, rows) {
+      return {
+        headline: 'One email address has different names: ' + joinAnd(names) + '.',
+        text: 'They were treated as one person (' + email + '). Please check them in Discovered. ' + listRows(rows) + '.'
+      };
+    },
+    noEmail: function (rows) {
+      return {
+        headline: count(rows.length, 'candidate') + (rows.length === 1 ? ' has' : ' have') + ' no email address.',
+        text: 'They were matched by name and job instead. ' + listRows(rows) + '.'
+      };
+    },
+    noNameOrEmailRow: function (rows) {
+      return {
+        headline: count(rows.length, 'row') + (rows.length === 1 ? ' has' : ' have') + ' neither a name nor an email.',
+        text: 'They are under "Needs a check" so nothing is lost. ' + listRows(rows) + '.'
+      };
+    },
+    unknownStatus: function (status, rows) {
+      return {
+        headline: 'The status "' + status + '" is new to the tool.',
+        text: 'Pick its stage under "Fix first" and it will be remembered. Until then these are under "Needs a check". ' + listRows(rows) + '.'
+      };
+    },
+    noStatus: function (rows) {
+      return {
+        headline: count(rows.length, 'candidate') + (rows.length === 1 ? ' has' : ' have') + ' no status.',
+        text: 'They are under "Needs a check". ' + listRows(rows) + '.'
+      };
+    },
+    unknownManager: function (names) {
+      return {
+        headline: count(names.length, 'manager') + ' in this file ' + (names.length === 1 ? 'has' : 'have') + ' no email address yet: ' + joinAnd(names) + '.',
+        text: 'Their lists are ready. Add the address under "Fix first" and it will be saved for next time.'
+      };
+    },
+    ignoredColumns: function (headers) {
+      return {
+        headline: 'The tool ignored ' + count(headers.length, 'column') + ' it doesn\'t use: ' + joinAnd(headers) + '.',
+        text: 'Nothing in them changes who is stuck.'
+      };
+    },
+    blankLines: function (n) {
+      return { headline: count(n, 'blank line') + ' ' + (n === 1 ? 'was' : 'were') + ' skipped.', text: 'They had nothing in them.' };
+    },
+    oldFile: function (newestLabel, asOfLabel, days) {
+      return {
+        headline: 'The newest date in this file is ' + newestLabel + ', ' + count(days, 'day') + ' before ' + asOfLabel + '.',
+        text: 'If this is an old export, use "Change date" to count up to the day it was made.'
+      };
+    },
+    veryOld: function (n, days) {
+      return {
+        headline: count(n, 'candidate') + (n === 1 ? ' has' : ' have') + ' been stuck for more than ' + days + ' days.',
+        text: 'They are at the end of each email, under "consider closing these".'
+      };
+    },
+    totalsDontAddUp: function (rowsRead, accounted) {
+      return {
+        headline: 'The totals don\'t add up: ' + rowsRead + ' rows were read but ' + accounted + ' are accounted for.',
+        text: 'Sending is locked so nothing goes out with a candidate missing. Please send the file to whoever set up this tool.'
+      };
+    }
+  };
+
+  return {
+    messages: { FATAL_INTRO: FATAL_INTRO, fatal: fatal, note: note, listRows: listRows, joinAnd: joinAnd, count: count }
+  };
+});

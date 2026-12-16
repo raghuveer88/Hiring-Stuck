@@ -1,0 +1,10 @@
+# Source and docs: LF in the repository and in every checkout.
+* text=auto eol=lf
+# Data files are kept byte for byte: some test files exist to test CRLF, BOM and encodings.
+samples/** -text
+fixtures/messy/** -text
+vendor/** -text
+*.png binary
+*.woff2 binary
+*.xlsx binary
+*.xls binary
