@@ -7,7 +7,7 @@ You are one of five Claude Code sessions building the stuck candidates tool in p
 ## Read first
 1. `CLAUDE.md`: above all rule 1, never drop a row.
 2. `DEFINITION.md`: all of it, especially "What stuck means", the groups table and decisions 1 to 14. Do not change this file. If a decision looks wrong or unclear, **stop and ask the user**.
-3. `PLAN.md`: section 2, and section 4.2 (your interface, the Result shape, and the rules DEFINITION leaves to the build).
+3. `PLAN.md`: section 2, including rule 9 (all text cleaning comes from `src/normalize.js`), and section 4.2 (your interface, the Result shape, and the rules DEFINITION leaves to the build).
 4. `test/expected/sample-2026-11-30.json`: the hand-checked answer. Your engine must reproduce it exactly. If you believe the answer is wrong, say which row and why, and ask. **Do not edit it, and never regenerate it from your code.**
 5. `docs/mockups/png/03-check.png` and `04-send.png`: what your Result feeds.
 
@@ -36,7 +36,7 @@ You are one of five Claude Code sessions building the stuck candidates tool in p
    - a date after `asOf`
    - working days mode
    - very old (more than 45 days)
-2. `records.js`: test each case in DEFINITION decision 11:
+2. `records.js`: compare people, jobs, statuses, managers and exact copies **only** with `normalizeKey`, `normalizeEmail` and `parseScore` from `src/normalize.js` (shared, already written and tested); store display values with `cleanDisplay`. Never write your own `trim().toLowerCase()`. Test each case in DEFINITION decision 11:
    - exact copies (including copies that differ only in spaces or email capitals)
    - conflicts: the newer date wins; on a tie the one further along; if still tied the later row; when one is undated, keep both
    - two jobs, with "also applied for" listing only kept applications

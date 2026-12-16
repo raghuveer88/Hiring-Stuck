@@ -7,7 +7,7 @@ You are one of five Claude Code sessions building the stuck candidates tool in p
 ## Read first
 1. `CLAUDE.md`: the rules that never bend.
 2. `DEFINITION.md`: decisions 4, 8, 12, 13 in particular. Do not change this file.
-3. `PLAN.md`: section 2 (rules every file follows) and section 4.1 (your interface, exactly).
+3. `PLAN.md`: section 2 (rules every file follows, including rule 9: all text cleaning comes from `src/normalize.js`) and section 4.1 (your interface, exactly).
 4. `samples/discovered-sample.csv`: has three date formats: `2026-11-10`, `12 Nov 2026`, `11/12/2026`.
 
 ## You own (and edit nothing else)
@@ -38,7 +38,7 @@ If you need a change in any other file (for example `src/messages.js` wording, o
 3. **`src/xlsx-reader.js`.** Use `XLSX` (`require('../vendor/xlsx.full.min.js')` in Node, `root.XLSX` in the browser). Read with `cellDates: false` and turn date-formatted numeric cells (check `XLSX.SSF.is_date(cell.z)`) into ISO text through `excelSerialToIso`.
    - **Trap, already found:** `XLSX.utils.aoa_to_sheet([[new Date(Date.UTC(2026,10,12))]])` stores serial 46337.75 in a UTC-6 zone, which reads as 11 Nov. Build your test workbooks with numbers plus a date format (`{t:'n', v:46338, z:'yyyy-mm-dd'}`), never JS Dates.
    - Test: a sample-like workbook, date cells, text dates, number cells (score 85 stays `"85"`), a password-protected or corrupt file (gives `unreadable`), an empty sheet, and an `.xls`.
-4. **`src/columns.js`.** Implement `mapColumns`. Test:
+4. **`src/columns.js`.** Implement `mapColumns`. Compare headers with `normalizeHeader` from `src/normalize.js` (shared, already written and tested). Do not write your own clean-up. Test:
    - The sample header.
    - Reordered columns.
    - An extra unknown column, which is listed in `ignored`.

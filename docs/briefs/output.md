@@ -5,7 +5,7 @@
 You are one of five Claude Code sessions building the stuck candidates tool in parallel. Your job is **what the hiring managers and the office manager actually receive**: each manager's email (as text, HTML and an Outlook draft), the spreadsheet of every row, and the printable report.
 
 ## Read first
-1. `CLAUDE.md`, `DEFINITION.md` (decisions 6, 7, 9, 10, 15), `PLAN.md` sections 2 and 4.3 (your interface).
+1. `CLAUDE.md`, `DEFINITION.md` (decisions 6, 7, 9, 10, 15), `PLAN.md` sections 2 and 4.3 (your interface). Record fields are already cleaned for display (`cleanDisplay`, PLAN rule 9): show them as they are, and only HTML-escape them.
 2. `docs/mockups/png/04-send.png` and `05-dana-s-email-on-a-phone.png`: the email, word for word. `docs/mockups/rendered/04-send.html` and `05-dana-s-email-on-a-phone.html` hold the exact inline styles (colors, sizes, spacing). Match them.
 3. `fixtures/result-sample.js`: a complete Result for the sample at Mon 30 Nov 2026. Build and test against this. You do **not** need the engine; it is being written in parallel.
 4. `settings.js`: `email` templates, `company`.

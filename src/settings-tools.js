@@ -2,10 +2,14 @@
 // computer), the command line (--settings file) and the tests.
 // Shared file: change it only in the main folder (see PLAN.md).
 (function (root, factory) {
-  var api = factory();
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else { var ns = root.StuckTool = root.StuckTool || {}; for (var k in api) ns[k] = api[k]; }
-})(this, function () {
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = factory(require('./normalize.js'));
+  } else {
+    var ns = root.StuckTool = root.StuckTool || {};
+    var api = factory(ns);
+    for (var k in api) ns[k] = api[k];
+  }
+})(this, function (normalize) {
   'use strict';
 
   function isPlainObject(value) {
@@ -29,10 +33,6 @@
     return result;
   }
 
-  function normalizeName(text) {
-    return String(text || '').trim().replace(/\s+/g, ' ').toLowerCase();
-  }
-
   // Checks run before settings are saved. Returns plain-English problems; empty means fine.
   function checkSettings(settings) {
     var problems = [];
@@ -48,7 +48,7 @@
     var seen = {};
     (settings.statuses || []).forEach(function (status) {
       [status.name].concat(status.aliases || []).forEach(function (spelling) {
-        var key = normalizeName(spelling);
+        var key = normalize.normalizeKey(spelling);
         if (!key) return;
         if (seen[key]) problems.push('"' + spelling + '" is used for both "' + seen[key] + '" and "' + status.name + '". Use each name once.');
         else seen[key] = status.name;
@@ -69,5 +69,5 @@
     return problems;
   }
 
-  return { mergeSettings: mergeSettings, checkSettings: checkSettings, normalizeName: normalizeName };
+  return { mergeSettings: mergeSettings, checkSettings: checkSettings };
 });

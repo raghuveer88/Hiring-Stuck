@@ -5,6 +5,7 @@
 
 const StuckTool = {};
 const MODULES = [
+  './normalize.js',
   './messages.js',
   './settings-tools.js',
   './dates.js',

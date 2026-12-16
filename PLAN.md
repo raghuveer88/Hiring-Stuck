@@ -41,6 +41,22 @@ Approved 16 Dec 2026. `DEFINITION.md` says **what** the tool does; this file say
 6. **Never drop a row** (CLAUDE.md rule 1). `totals.balanced` must be true, or Send is locked.
 7. **Tests:** `node --test`, Node 18+, no dependencies. Test files are `test/*.test.js`. Data files go in `fixtures/`, not `test/`, because Node 22 runs any `.js` file under `test/` as a test.
 8. Files stay under about 400 lines, with small functions named for what they do.
+9. **One way to clean text: `src/normalize.js`.** Every comparison goes through these functions, and no file writes its own `trim().toLowerCase()`:
+   - People, jobs, statuses, managers and exact copies.
+   - Column headers.
+   - Scores.
+
+   The original text is kept for display. Only the comparison uses the cleaned key.
+
+   | Function | Used for | What it does |
+   | --- | --- | --- |
+   | `cleanDisplay(text)` | Every value stored on a Record (name, email, job, manager, status) | Drops invisible characters, turns any kind of space into a plain space, squeezes repeats, trims. Keeps capitals and punctuation |
+   | `normalizeKey(text)` | Comparing names, jobs, statuses, managers, and the cells of exact copies | `cleanDisplay`, plus plain quotes and dashes (`O’Brien` = `O'Brien`), plus lowercase |
+   | `normalizeEmail(text)` | Comparing emails | `normalizeKey`, minus all spaces, `mailto:` and a `Name <…>` wrapper |
+   | `normalizeHeader(text)` | Matching column headers | `normalizeKey`, minus every space and punctuation mark (`candidate_name` = `Candidate Name`) |
+   | `parseScore(text)` | The assessment score | A number, or `null` when blank or not a number. `85`, `85.0` and `85%` give 85; `N/A` and `pending` give null |
+
+   - **No guessing.** "Jon" and "John", "Mary-Jane" and "Mary Jane", or Gmail addresses with and without dots, stay different. Merging two different people would hide a candidate, so look-alikes are flagged for her to check, never merged.
 
 ## 3. Files and owners
 
@@ -51,7 +67,8 @@ Approved 16 Dec 2026. `DEFINITION.md` says **what** the tool does; this file say
 | `PLAN.md`, `DEFINITION.md`, `CLAUDE.md`, `README.md` | Docs (DEFINITION.md never changes) |
 | `settings.js` | Default settings (`StuckTool.defaultSettings`) |
 | `src/messages.js` | Every problem sentence the user sees (`StuckTool.messages`) |
-| `src/settings-tools.js` | `mergeSettings(base, overrides)`, `checkSettings(settings)`, `normalizeName(text)` |
+| `src/normalize.js` | `cleanDisplay`, `normalizeKey`, `normalizeEmail`, `normalizeHeader`, `parseScore` (section 2, rule 9) |
+| `src/settings-tools.js` | `mergeSettings(base, overrides)`, `checkSettings(settings)` |
 | `src/index.js` | Node entry: merges every module into one object |
 | `index.html` | The head, the script order and the engine block. The screens worktree owns the `#app` body and the UI script block |
 | `package.json`, `.gitignore` | |
@@ -91,7 +108,7 @@ All of these are properties of `StuckTool`.
   - `fatal` is `null` or one of `messages.fatal.notSpreadsheet | unreadable | empty` (the file is 0 bytes or only whitespace).
 - `mapColumns(headerRow, settings)` → `{ found, headers, ignored, fatal }`
   - `found` is `{ status, name, email, statusDate, manager, job, score, phone }`, each mapping a field to its column index, present only if found.
-  - Headers are compared ignoring capitals, spaces and punctuation. If two columns match one field, the first wins and the other is listed in `ignored`.
+  - Headers are compared with `normalizeHeader`, which ignores capitals, spaces and punctuation. If two columns match one field, the first wins and the other is listed in `ignored`.
   - `fatal` is `messages.fatal.noStatusColumn(...)` or `noNameOrEmail(...)`.
 - Date functions (`src/dates.js`):
   - `parseDate(text, order)` → `{ date: 'YYYY-MM-DD' }` or `{ problem: 'missing' | 'unreadable' | 'day-first-only' }`.
@@ -118,7 +135,7 @@ All of these are properties of `StuckTool`.
 ```
 Result = {
   asOf, fileName, rowsRead,            // rowsRead = table.length - 1 (blank rows included)
-  blankLinesSkipped, newestDate,
+  blankLinesSkipped, newestDate,       // a blank row: every cell is empty after cleanDisplay
   columns: { found, headers, ignored },
   fatal: null | { problem, detail, whatToDo[], columnsFound?, namesLookedFor? },
   records: [Record],                   // one per kept row, in row order
@@ -131,9 +148,9 @@ Result = {
 }
 
 Record = {
-  row, name, email, job, manager, status, statusDateText, phone,
+  row, name, email, job, manager, status, statusDateText, phone,   // cleanDisplay of the cell, as she will see it
   statusDate,                          // 'YYYY-MM-DD' or null
-  score,                               // number, or null if blank
+  score,                               // parseScore of the cell: a number, or null
   stage,                               // a settings.stages key, or null if unknown
   group: 'stuck' | 'comingUp' | 'needsCheck' | 'fine' | 'closed',
   days,                                // counted days in status up to asOf, or null
@@ -177,14 +194,15 @@ ManagerList = {
   7. a date after `asOf`
 
   `checkReason` is the first one that applies. All that apply become flags.
-- **Exact copy:** every cell equal after trimming spaces, with emails compared ignoring capitals. The first row is kept.
-- **Same person:** same email, ignoring capitals and spaces. With no email, the same name and job, flagged `no-email`.
-- **Same job:** the job title compared ignoring capitals and spaces.
+- **Exact copy:** every cell equal after `normalizeKey`, with the email cell compared by `normalizeEmail`. The first row is kept.
+- **Same person:** the same `normalizeEmail`. With no email, the same `normalizeKey` of the name and of the job, flagged `no-email`.
+- **Same job:** the same `normalizeKey` of the job title.
 - **Conflict:** the same person with the same job.
   - Keep the newer status date. On a tie, keep the one further along, in the order of `settings.stages`. If still tied, keep the later row.
   - If either record has no readable date, keep both. They are not set aside, and the undated one goes to "Needs a check".
-- **Score rule:** a status whose stage is in `rules.scoreStatuses` and a non-blank score: treat it as `assessmentDone`, flag it `status-not-updated`, and use `rules.scoreReason` and `rules.scoreAction`.
-- **Manager:** matched to `settings.managers` by name or alias, ignoring capitals and spaces. A blank manager goes to the "No manager" list, addressed to `company.officeManagerEmail` (or to the per-job person when `noManager.sendTo` is `'perJob'`). A manager not in settings, or with no email, still gets a list, with `noEmailYet: true`.
+- **Score rule:** a status whose stage is in `rules.scoreStatuses` and a score (`parseScore` is not null; `N/A` or `pending` is not a score): treat it as `assessmentDone`, flag it `status-not-updated`, and use `rules.scoreReason` and `rules.scoreAction`.
+- **Status:** matched to `settings.statuses` by name or alias, with `normalizeKey`.
+- **Manager:** matched to `settings.managers` by name or alias, with `normalizeKey`. A blank manager goes to the "No manager" list, addressed to `company.officeManagerEmail` (or to the per-job person when `noManager.sendTo` is `'perJob'`). A manager not in settings, or with no email, still gets a list, with `noEmailYet: true`.
 - **Order in the email:**
   - Act now: records are grouped by action. Within a group, the longest wait comes first, and ties go to the earlier row. Groups are ordered by their longest wait, and ties go to that record's earlier row.
   - Coming up: by `stuckFrom`, then by row.
@@ -250,6 +268,7 @@ ManagerList = {
 - **Before saying done:**
   - `node --test` summary line.
   - Then search the code: `import `, `export `, `type="module"`, `http` in `src/` and `ui/`, `getDate(`, and empty `catch`. Each should return nothing.
+  - Also search for `toLowerCase(` in `src/` and `ui/`. Outside `src/normalize.js` it should return nothing: all text cleaning goes through that file (rule 9).
 
 ## 7. Choices made beyond DEFINITION.md
 

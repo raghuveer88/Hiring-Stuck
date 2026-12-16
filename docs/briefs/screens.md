@@ -7,7 +7,7 @@ You are one of five Claude Code sessions building the stuck candidates tool in p
 ## Read first
 1. `CLAUDE.md`: above all rules 3, 4, 8 and 9: file:// with no modules, no network, no silent failures, plain English.
 2. `DEFINITION.md`: the checklist, and decisions 4, 8, 9, 10, 14, 15, 17.
-3. `PLAN.md`: sections 2 and 4.4, plus the Result shape in 4.2.
+3. `PLAN.md`: sections 2 and 4.4, plus the Result shape in 4.2. When the screen compares text she types, for example a manager name or a status picked under "Fix first", use `normalizeKey` from `src/normalize.js` (PLAN rule 9).
 4. **The mockups are the spec:**
    - `docs/mockups/png/*.png` shows what each screen looks like.
    - `docs/mockups/rendered/*.html` is the same screens as static HTML with the exact inline styles (colors, sizes, radii, spacing). Copy the values into `ui/styles.css` as CSS variables and classes.
