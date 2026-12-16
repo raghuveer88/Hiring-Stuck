@@ -1,4 +1,6 @@
-# Brief: output (worktree `../hs-output`, branch `output`)
+# Brief: output (worktree `.worktrees/output`, branch `output`)
+
+> **Where you are:** your folder is `Hiring Stuck Project/.worktrees/output`, a git worktree on branch `output`. The folder two levels up is the **main** folder: never read code from it, edit it, or run git commands there. Work, test and commit only inside your own folder.
 
 You are one of five Claude Code sessions building the stuck candidates tool in parallel. Your job is **what the hiring managers and the office manager actually receive**: each manager's email (as text, HTML and an Outlook draft), the spreadsheet of every row, and the printable report.
 

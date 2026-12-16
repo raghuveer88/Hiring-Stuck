@@ -1,4 +1,6 @@
-# Brief: screens (worktree `../hs-screens`, branch `screens`)
+# Brief: screens (worktree `.worktrees/screens`, branch `screens`)
+
+> **Where you are:** your folder is `Hiring Stuck Project/.worktrees/screens`, a git worktree on branch `screens`. The folder two levels up is the **main** folder: never read code from it, edit it, or run git commands there. Work, test and commit only inside your own folder.
 
 You are one of five Claude Code sessions building the stuck candidates tool in parallel. Your job is **the page the office manager uses**: she opens `index.html` from her computer, drops the file, checks, and sends. She is not technical. Every word on screen must make sense to her.
 

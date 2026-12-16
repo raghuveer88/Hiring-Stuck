@@ -1,4 +1,6 @@
-# Brief: reading (worktree `../hs-reading`, branch `reading`)
+# Brief: reading (worktree `.worktrees/reading`, branch `reading`)
+
+> **Where you are:** your folder is `Hiring Stuck Project/.worktrees/reading`, a git worktree on branch `reading`. The folder two levels up is the **main** folder: never read code from it, edit it, or run git commands there. Work, test and commit only inside your own folder.
 
 You are one of five Claude Code sessions building the stuck candidates tool in parallel. Your job is to **turn whatever file she drops into a clean table, and read every date correctly.** Everything else depends on this being right.
 

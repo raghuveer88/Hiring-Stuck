@@ -1,4 +1,6 @@
-# Brief: messy-and-cli (worktree `../hs-messy-and-cli`, branch `messy-and-cli`)
+# Brief: messy-and-cli (worktree `.worktrees/messy-and-cli`, branch `messy-and-cli`)
+
+> **Where you are:** your folder is `Hiring Stuck Project/.worktrees/messy-and-cli`, a git worktree on branch `messy-and-cli`. The folder two levels up is the **main** folder: never read code from it, edit it, or run git commands there. Work, test and commit only inside your own folder.
 
 You are one of five Claude Code sessions building the stuck candidates tool in parallel. You have two jobs:
 1. **Be the independent checker.** Write the messy test files and the end-to-end tests from `DEFINITION.md` and the brief alone, without reading anyone else's code. The other sessions write the engine. You write what it must survive.

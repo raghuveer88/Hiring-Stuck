@@ -1,4 +1,6 @@
-# Brief: rules (worktree `../hs-rules`, branch `rules`)
+# Brief: rules (worktree `.worktrees/rules`, branch `rules`)
+
+> **Where you are:** your folder is `Hiring Stuck Project/.worktrees/rules`, a git worktree on branch `rules`. The folder two levels up is the **main** folder: never read code from it, edit it, or run git commands there. Work, test and commit only inside your own folder.
 
 You are one of five Claude Code sessions building the stuck candidates tool in parallel. Your job is the **engine: decide, for every row, which group it lands in and why, and build each manager's list.** This is the heart of DEFINITION.md.
 

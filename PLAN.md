@@ -223,7 +223,7 @@ ManagerList = {
 ## 5. Order of work
 
 0. **Main:** shared files, briefs, golden answer and fixture. Commit, push, create the worktrees. *(Done in the setup commit.)*
-1. **Parallel:** `reading`, `rules`, `output`, `screens` and `messy-and-cli`, each in `git worktree add ../hs-<name> -b <name>`. Each one runs `node --test` and reports back with the CLAUDE.md "done" list. `messy-and-cli` writes its end-to-end tests from DEFINITION.md alone. They fail until the merge, by design.
+1. **Parallel:** `reading`, `rules`, `output`, `screens` and `messy-and-cli`, each in its own worktree at `.worktrees/<name>` inside the project folder (`git worktree add .worktrees/<name> -b <name>`; `.worktrees/` is ignored by git and skipped by `node --test`). A session works only inside its own worktree folder. Each one runs `node --test` and reports back with the CLAUDE.md "done" list. `messy-and-cli` writes its end-to-end tests from DEFINITION.md alone. They fail until the merge, by design.
 2. **Main:** review each branch, then merge in this order: reading, rules, output, messy-and-cli, screens. Run `node --test` after each merge. Fix the joins in main.
 3. **Main:** verify and collect evidence in `docs/evidence/`.
 4. **Main:** README, the half-page note, logs, and the video talking points.
