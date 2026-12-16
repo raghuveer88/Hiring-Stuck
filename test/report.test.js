@@ -1,0 +1,103 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('fs');
+const path = require('path');
+
+const DATES_STUB = path.join(__dirname, '..', 'fixtures', 'stubs', 'dates-stub.js');
+if (fs.existsSync(DATES_STUB)) require(DATES_STUB);
+
+const { buildReport } = require('../src/report.js');
+const { resultSample, fatalSample } = require('../fixtures/result-sample.js');
+const defaultSettings = require('../settings.js');
+
+function fresh() { return JSON.parse(JSON.stringify(resultSample)); }
+function escapeForCheck(text) { return text.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;'); }
+// Text of a table row, with the tags removed: "<td>22</td><td>x</td>" -> "22|x"
+function rowTexts(html) {
+  return (html.match(/<tr[^>]*>.*?<\/tr>/g) || []).map((tr) => tr.replace(/<\/t[dh]><t[dh][^>]*>/g, '|').replace(/<[^>]+>/g, ''));
+}
+
+test('the report is a whole page with print styles and no outside links', () => {
+  const html = buildReport(fresh(), defaultSettings);
+  assert.match(html, /^<!DOCTYPE html>/);
+  assert.match(html, /<meta charset="utf-8">/);
+  assert.match(html, /@media print\{/);
+  assert.doesNotMatch(html, /https?:|<link|<script src|@import|url\(/);
+});
+
+test('it shows the date used, the file and the rows read', () => {
+  const html = buildReport(fresh(), defaultSettings);
+  assert.ok(html.includes('<title>Stuck candidates report, Mon 30 Nov 2026</title>'));
+  assert.ok(html.includes('Sample Home Services · Counted up to Mon 30 Nov 2026'));
+  assert.ok(html.includes('File: export-30-nov.csv · 47 rows read'));
+});
+
+test('it shows the totals and that every row is accounted for', () => {
+  const html = buildReport(fresh(), defaultSettings);
+  assert.ok(html.includes('All 47 rows are accounted for.'));
+  const rows = rowTexts(html);
+  ['Stuck|22', 'Coming up this week|11', 'Needs a check|5', 'Fine for now|2', 'Closed (hired or rejected)|4',
+    'Set aside (copies and older records)|3', 'Blank lines skipped|0', 'Rows read|47'].forEach((r) => {
+    assert.ok(rows.includes(r), 'missing totals row ' + r);
+  });
+});
+
+test('it shows each list with its counts', () => {
+  const rows = rowTexts(buildReport(fresh(), defaultSettings));
+  assert.ok(rows.includes('Dana Wu|No email address yet|12|5|2'));
+  assert.ok(rows.includes('Mike Torres|No email address yet|4|4|2'));
+  assert.ok(rows.includes('No manager (your own list)|office@example.com|6|2|1'));
+});
+
+test('every note is there, with its rows', () => {
+  const result = fresh();
+  const html = buildReport(result, defaultSettings);
+  result.notes.forEach((n) => {
+    assert.ok(html.includes(escapeForCheck(n.headline)), 'missing note: ' + n.headline);
+    assert.ok(html.includes(escapeForCheck(n.text)), 'missing note text: ' + n.text);
+  });
+  // The no-manager note's text does not list its rows, so the report adds them.
+  assert.ok(html.includes('Rows 8, 10, 18, 21, 22, 28, 32, 35, 40 and 45.'));
+  // A note whose text already lists its rows does not list them twice.
+  assert.equal(html.split('Rows 3, 4, 20, 45 and 46.').length - 1, 1);
+});
+
+test('every needs-check row and every set-aside row is listed', () => {
+  const result = fresh();
+  const rows = rowTexts(buildReport(result, defaultSettings));
+  assert.ok(rows.includes('3|Lena Lee|HVAC Technician|Mike Torres|Interview Requested||status date missing'));
+  assert.ok(rows.includes('45|Eli Kim|Electrician|No manager|Offer Sent||status date missing'));
+  const checkRows = rows.filter((r) => /\|status date missing$/.test(r)).map((r) => Number(r.split('|')[0]));
+  assert.deepEqual(checkRows, result.records.filter((r) => r.group === 'needsCheck').map((r) => r.row));
+  assert.ok(rows.includes('6|Rosa Lopez|Plumber|' + result.setAside.find((s) => s.row === 6).status + '|' +
+    result.setAside.find((s) => s.row === 6).statusDateText + '|Older record; row 48 was kept'));
+  assert.ok(rows.some((r) => r.startsWith('25|Tara Reyes|') && r.endsWith('|Older record; row 24 was kept')));
+  assert.ok(rows.some((r) => r.startsWith('47|Hana Lee|HVAC Technician|') && r.endsWith('|Exact copy of row 5')));
+});
+
+test('totals that do not add up are shown as a warning', () => {
+  const result = fresh();
+  result.totals.balanced = false;
+  result.totals.stuck = 21;
+  const html = buildReport(result, defaultSettings);
+  assert.ok(html.includes("The totals don&#39;t add up: 47 rows were read but 46 are accounted for."));
+  assert.ok(html.includes('class="box bad"'));
+  assert.doesNotMatch(html, /are accounted for\.<\/p>/);
+});
+
+test('names are escaped', () => {
+  const result = fresh();
+  result.records.find((r) => r.row === 3).name = '<script>alert(1)</script> & "Lee"';
+  const html = buildReport(result, defaultSettings);
+  assert.doesNotMatch(html, /<script>alert/);
+  assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;Lee&quot;'));
+});
+
+test('a file that could not be used shows the problem and what to do', () => {
+  const html = buildReport(fatalSample, defaultSettings);
+  assert.ok(html.includes("This file can&#39;t be used yet: The file has no Status column"));
+  assert.ok(html.includes('Export again from Discovered, with the Status column included.'));
+  assert.ok(html.includes('Columns in the file: Candidate Name, Email, Job Title, Hiring Manager, Status Date, Assessment Score'));
+  assert.ok(html.includes('File: export-14-dec.csv · 0 rows read'));
+});
