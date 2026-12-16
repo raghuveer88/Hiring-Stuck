@@ -1,0 +1,482 @@
+{
+  "about": [
+    "What each messy file must give, worked out by hand from DEFINITION.md and the decisions in PLAN.md 4.2 (16 Dec 2026), never from the engine.",
+    "Rows are spreadsheet rows: the header is row 1. Counted up to Mon 30 Nov 2026 with settings.js defaults unless a case says otherwise.",
+    "Limits: New, Send Assessment, Interview Scheduled, Offer Sent 7 days; Assessment Completed, Interview Requested 2 days; On hold 30. Stuck when days > limit. stuckFrom = status date + limit + 1. Coming up when stuckFrom is at most 7 days after the as-of date.",
+    "notes: each is built from src/messages.js as messages.note[kind](...args). 'compare' is 'headline' or 'both' (headline and text). Kinds in 'absent' must not appear.",
+    "checkReason: messages.checkReason[fn](...args). flags: these must be among the record's flags.",
+    "Every data row appears exactly once in records, setAside or blankRows; the self-check in test/e2e.test.js enforces it."
+  ],
+  "asOf": "2026-11-30",
+  "cases": [
+    {
+      "name": "the sample, read by the real CSV reader", "path": "samples/discovered-sample.csv",
+      "golden": "test/expected/sample-2026-11-30.json"
+    },
+    {
+      "name": "an Excel copy of the sample", "file": "sample-copy.xlsx",
+      "golden": "test/expected/sample-2026-11-30.json",
+      "why": "Made by tools/make-big-file.js --from samples/discovered-sample.csv --xlsx: dates are date-formatted serial numbers, scores are numbers. It must give exactly the sample's answer."
+    },
+    {
+      "name": "no hiring manager", "file": "no-hiring-manager.csv", "rowsRead": 6,
+      "totals": { "stuck": 3, "comingUp": 3, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Ava Cruz",   "manager": "", "group": "comingUp", "stage": "offerOut",        "statusDate": "2026-11-29", "days": 1,  "stuckFrom": "2026-12-07" },
+        { "row": 3, "name": "Owen Price", "manager": "", "group": "stuck",    "stage": "new",             "statusDate": "2026-11-20", "days": 10 },
+        { "row": 4, "name": "Lily Chen",  "manager": "", "group": "comingUp", "stage": "interviewAsked",  "statusDate": "2026-11-29", "days": 1,  "stuckFrom": "2026-12-02", "why": "a manager cell of only spaces is no manager" },
+        { "row": 5, "name": "Max Ford",   "manager": "Dana Wu", "group": "stuck", "stage": "offerOut",    "statusDate": "2026-11-18", "days": 12 },
+        { "row": 6, "name": "Zoe Hart",   "manager": "", "group": "stuck",    "stage": "assessmentDone",  "statusDate": "2026-11-24", "days": 6 },
+        { "row": 7, "name": "Ian Moss",   "manager": "Mike Torres", "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05" }
+      ],
+      "lists": [
+        { "manager": "Dana Wu", "counts": { "stuck": 1, "comingUp": 0, "needsCheck": 0 } },
+        { "manager": "Mike Torres", "counts": { "stuck": 0, "comingUp": 1, "needsCheck": 0 } },
+        { "isNoManager": true, "to": "office@example.com", "jobsWithoutManager": ["Electrician", "Plumber"], "counts": { "stuck": 2, "comingUp": 2, "needsCheck": 0 },
+          "emailIncludes": [{ "fn": "noManagerEmailIntro", "args": [["Electrician", "Plumber"]] }] }
+      ],
+      "notes": [
+        { "kind": "noManager", "args": [["Electrician", "Plumber"], 4, { "stuck": 2, "comingUp": 2, "needsCheck": 0 }], "compare": "both", "why": "jobs A to Z, though Plumber comes first in the file" },
+        { "kind": "unknownManager", "args": [["Dana Wu", "Mike Torres"]], "compare": "headline" }
+      ]
+    },
+    {
+      "name": "blank status date", "file": "no-status-date.csv", "rowsRead": 5,
+      "totals": { "stuck": 1, "comingUp": 1, "needsCheck": 2, "fine": 0, "closed": 1, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Ruth Bell",  "group": "needsCheck", "flags": ["date-missing"], "checkReason": { "fn": "dateMissing", "args": [] } },
+        { "row": 3, "name": "Leo Grant",  "group": "comingUp", "stage": "new", "statusDate": "2026-11-25", "days": 5, "stuckFrom": "2026-12-03" },
+        { "row": 4, "name": "Amy Stone",  "group": "needsCheck", "flags": ["date-missing"], "checkReason": { "fn": "dateMissing", "args": [] }, "why": "a date cell of only spaces is a missing date" },
+        { "row": 5, "name": "Noah Wells", "group": "stuck", "stage": "assessmentDone", "statusDate": "2026-11-20", "days": 10 },
+        { "row": 6, "name": "Ella Ward",  "group": "closed", "flags": ["date-missing"], "why": "Hired with no date is still Closed (decided 16 Dec)" }
+      ],
+      "lists": [
+        { "manager": "Dana Wu", "counts": { "stuck": 1, "comingUp": 0, "needsCheck": 1 } },
+        { "manager": "Mike Torres", "counts": { "stuck": 0, "comingUp": 1, "needsCheck": 1 } }
+      ],
+      "notes": [ { "kind": "missingDates", "args": [[2, 4]], "compare": "both", "why": "row 6 is Closed, so the note leaves it out" } ]
+    },
+    {
+      "name": "closed rows with a bad date", "file": "closed-bad-dates.csv", "rowsRead": 7,
+      "totals": { "stuck": 1, "comingUp": 0, "needsCheck": 2, "fine": 0, "closed": 4, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Paul Hess",  "group": "closed", "flags": ["date-missing"] },
+        { "row": 3, "name": "Rita Iles",  "group": "closed", "flags": ["date-unreadable"] },
+        { "row": 4, "name": "Seth Joyce", "group": "closed", "flags": ["date-day-first-only"] },
+        { "row": 5, "name": "Tess Kahn",  "group": "closed", "flags": ["date-in-future"] },
+        { "row": 6, "name": "Uri Lund",   "group": "needsCheck", "flags": ["status-unknown"], "checkReason": { "fn": "unknownStatus", "args": ["Background Check"] } },
+        { "row": 7, "name": "",           "group": "needsCheck", "flags": ["no-name-or-email"], "checkReason": { "fn": "noNameOrEmail", "args": [] }, "why": "Hired, but check 1 (no name or email) comes before Closed" },
+        { "row": 8, "name": "Vera Mintz", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-26", "days": 4 }
+      ],
+      "lists": [ { "manager": "Dana Wu", "counts": { "stuck": 1, "comingUp": 0, "needsCheck": 2 } } ],
+      "notes": [
+        { "kind": "unknownStatus", "args": ["Background Check", [6]], "compare": "both" },
+        { "kind": "noNameOrEmailRow", "args": [[7]], "compare": "both" },
+        { "kind": "oldFile", "args": ["Thu 26 Nov", "Mon 30 Nov", 4], "compare": "both", "why": "newestDate leaves out row 5's 4 Dec (after the as-of date), so it is 26 Nov" }
+      ],
+      "absent": ["missingDates", "unreadableDates", "dayFirstDates", "futureDates"]
+    },
+    {
+      "name": "blank status", "file": "no-status.csv", "rowsRead": 4,
+      "totals": { "stuck": 1, "comingUp": 0, "needsCheck": 2, "fine": 0, "closed": 1, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Kim Ross", "group": "needsCheck", "flags": ["status-missing"], "checkReason": { "fn": "noStatus", "args": [] } },
+        { "row": 3, "name": "Jay Park", "group": "needsCheck", "flags": ["status-missing"], "checkReason": { "fn": "noStatus", "args": [] }, "why": "a status of only spaces is no status" },
+        { "row": 4, "name": "Sue Lane", "group": "stuck", "stage": "interviewBooked", "statusDate": "2026-11-15", "days": 15 },
+        { "row": 5, "name": "Tom Vale", "group": "closed", "stage": "rejected" }
+      ],
+      "notes": [ { "kind": "noStatus", "args": [[2, 3]], "compare": "both" } ]
+    },
+    {
+      "name": "dates in many formats", "file": "mixed-date-formats.csv", "rowsRead": 14,
+      "totals": { "stuck": 12, "comingUp": 2, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2,  "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-12", "days": 18, "why": "Nov 12, 2026" },
+        { "row": 3,  "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-12", "days": 18, "why": "12-Nov-2026" },
+        { "row": 4,  "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-12", "days": 18, "why": "2026/11/12" },
+        { "row": 5,  "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-12", "days": 18, "why": "11/12/26: two-digit year is 2026, month first" },
+        { "row": 6,  "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-12", "days": 18, "why": "2026-11-12T22:00:00Z: the written date, no time zone change" },
+        { "row": 7,  "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-17", "days": 13, "why": "11/17/2026 9:30 AM: the time is ignored" },
+        { "row": 8,  "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-18", "days": 12, "why": "November 18, 2026" },
+        { "row": 9,  "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-19", "days": 11, "why": "11-19-2026" },
+        { "row": 10, "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-20", "days": 10, "why": "20 Nov 2026" },
+        { "row": 11, "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-02", "days": 28, "why": "11/2/2026 is 2 Nov, month first (day first it would be 11 Feb)" },
+        { "row": 12, "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-04", "days": 26, "why": "11.04.2026" },
+        { "row": 13, "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-21", "days": 9,  "why": "Nov 21 2026" },
+        { "row": 14, "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-28", "days": 2, "stuckFrom": "2026-12-06", "why": "2026-11-28T23:30:00-08:00 is 29 Nov in UTC, but the written date is 28 Nov" },
+        { "row": 15, "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-25", "days": 5, "stuckFrom": "2026-12-03" }
+      ],
+      "lists": [ { "manager": "Dana Wu", "counts": { "stuck": 12, "comingUp": 2, "needsCheck": 0 } } ],
+      "notes": [],
+      "absent": ["missingDates", "unreadableDates", "dayFirstDates", "futureDates", "oldFile", "veryOld"]
+    },
+    {
+      "name": "day-first-only, future and unreadable dates", "file": "bad-dates.csv", "rowsRead": 7,
+      "totals": { "stuck": 1, "comingUp": 1, "needsCheck": 5, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Gail Ortiz", "group": "needsCheck", "flags": ["date-day-first-only"], "checkReason": { "fn": "dateDayFirst", "args": ["25/11/2026"] } },
+        { "row": 3, "name": "Hugo Diaz",  "group": "needsCheck", "flags": ["date-in-future"], "checkReason": { "fn": "dateInFuture", "args": ["Mon 30 Nov"] } },
+        { "row": 4, "name": "Iris Nash",  "group": "needsCheck", "flags": ["date-unreadable"], "checkReason": { "fn": "dateUnreadable", "args": ["N/A"] }, "why": "N/A as a date is unreadable, not missing (decided 16 Dec)" },
+        { "row": 5, "name": "Jack Lowe",  "group": "needsCheck", "flags": ["date-unreadable"], "checkReason": { "fn": "dateUnreadable", "args": ["02/30/2026"] } },
+        { "row": 6, "name": "Kara Webb",  "group": "comingUp", "stage": "new", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05" },
+        { "row": 7, "name": "Liam Cole",  "group": "stuck", "stage": "assessmentSent", "statusDate": "2026-11-16", "days": 14 },
+        { "row": 8, "name": "Mona Fox",   "group": "needsCheck", "flags": ["date-day-first-only"], "checkReason": { "fn": "dateDayFirst", "args": ["13/11/2026"] } }
+      ],
+      "notes": [
+        { "kind": "dayFirstDates", "args": [[2, 8]], "compare": "both" },
+        { "kind": "futureDates", "args": [[3], "Mon 30 Nov"], "compare": "both" },
+        { "kind": "unreadableDates", "args": [[4, 5]], "compare": "both" }
+      ]
+    },
+    {
+      "name": "dates read day first", "file": "day-first-order.csv", "rowsRead": 5,
+      "settings": { "dateOrder": "dayFirst" },
+      "totals": { "stuck": 3, "comingUp": 1, "needsCheck": 1, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-25", "days": 5 },
+        { "row": 3, "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-03", "days": 27, "why": "03/11/2026 day first is 3 Nov" },
+        { "row": 4, "group": "needsCheck", "flags": ["date-unreadable"], "checkReason": { "fn": "dateUnreadable", "args": ["11/25/2026"] }, "why": "only makes sense month first, read day first: unreadable (PLAN 4.1)" },
+        { "row": 5, "group": "comingUp", "stage": "assessmentDone", "statusDate": "2026-11-28", "days": 2, "stuckFrom": "2026-12-01" },
+        { "row": 6, "group": "stuck", "stage": "interviewBooked", "statusDate": "2026-11-20", "days": 10 }
+      ],
+      "notes": [ { "kind": "unreadableDates", "args": [[4]], "compare": "both" } ],
+      "absent": ["dayFirstDates"]
+    },
+    {
+      "name": "exact copies, including copies that differ only in spaces and capitals", "file": "exact-copies.csv", "rowsRead": 5,
+      "totals": { "stuck": 2, "comingUp": 1, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 2, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Ana Ruiz", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-20", "days": 10, "flags": ["has-exact-copy"] },
+        { "row": 4, "name": "Ben Cole", "group": "stuck", "stage": "assessmentDone", "statusDate": "2026-11-25", "days": 5, "flags": ["has-exact-copy"] },
+        { "row": 6, "name": "Cara Diaz", "group": "comingUp", "stage": "new", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04" }
+      ],
+      "setAside": [
+        { "row": 3, "reason": "exact-copy", "keptRow": 2 },
+        { "row": 5, "reason": "exact-copy", "keptRow": 4, "why": "every cell is the same after normalizeKey (email by normalizeEmail)" }
+      ],
+      "notes": [
+        { "kind": "exactCopy", "args": [3, 2, "Ana Ruiz", "Office Assistant"], "compare": "both" },
+        { "kind": "exactCopy", "args": [5, 4, "Ben Cole", "Plumber"], "compare": "headline" }
+      ],
+      "absent": ["exactCopies", "conflicts"]
+    },
+    {
+      "name": "more than 3 exact copies", "file": "many-exact-copies.csv", "rowsRead": 6,
+      "totals": { "stuck": 1, "comingUp": 1, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 4, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Dan Hill", "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-19", "days": 11 },
+        { "row": 5, "name": "Eva Lund", "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-24", "days": 6, "stuckFrom": "2026-12-02" }
+      ],
+      "setAside": [
+        { "row": 3, "reason": "exact-copy", "keptRow": 2 }, { "row": 4, "reason": "exact-copy", "keptRow": 2 },
+        { "row": 6, "reason": "exact-copy", "keptRow": 5 }, { "row": 7, "reason": "exact-copy", "keptRow": 5 }
+      ],
+      "notes": [ { "kind": "exactCopies", "args": [4], "compare": "both" } ],
+      "absent": ["exactCopy"]
+    },
+    {
+      "name": "same person and job twice: newer wins, both shown", "file": "conflicts.csv", "rowsRead": 9,
+      "totals": { "stuck": 2, "comingUp": 3, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 4, "blank": 0 },
+      "records": [
+        { "row": 3,  "name": "Finn Gray", "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "flags": ["kept-newer-record"] },
+        { "row": 4,  "name": "Gwen Hale", "group": "stuck", "stage": "assessmentDone", "statusDate": "2026-11-25", "days": 5, "flags": ["kept-further-record"], "why": "same date as row 5: Assessment Completed is further along than Send Assessment" },
+        { "row": 6,  "name": "Hal Ives",  "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05", "flags": ["kept-newer-record"], "why": "the newer record comes first in the file" },
+        { "row": 8,  "name": "Ida Jung",  "group": "stuck", "stage": "new", "statusDate": "2026-11-21", "days": 9 },
+        { "row": 10, "name": "Jo King",   "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-23", "days": 7, "stuckFrom": "2026-12-01", "why": "same date and status as row 9 (only the score differs): the later row is kept. Exactly 7 days is not over the limit" }
+      ],
+      "setAside": [
+        { "row": 2, "reason": "older-record", "keptRow": 3 },
+        { "row": 5, "reason": "older-record", "keptRow": 4 },
+        { "row": 7, "reason": "older-record", "keptRow": 6 },
+        { "row": 9, "reason": "older-record", "keptRow": 10 }
+      ],
+      "notes": [
+        { "kind": "conflicts", "args": [[
+          { "name": "Finn Gray", "job": "Plumber", "rows": [3, 2] },
+          { "name": "Gwen Hale", "job": "Plumber", "rows": [4, 5] },
+          { "name": "Hal Ives", "job": "HVAC Technician", "rows": [6, 7] },
+          { "name": "Jo King", "job": "HVAC Technician", "rows": [10, 9] }], "newer"], "compare": "both" }
+      ],
+      "absent": ["exactCopy", "exactCopies"]
+    },
+    {
+      "name": "conflict where one record has no usable date: both kept", "file": "conflict-one-undated.csv", "rowsRead": 4,
+      "totals": { "stuck": 1, "comingUp": 1, "needsCheck": 2, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Kurt Lamb", "group": "stuck", "stage": "new", "statusDate": "2026-11-20", "days": 10 },
+        { "row": 3, "name": "Kurt Lamb", "group": "needsCheck", "flags": ["date-missing"], "checkReason": { "fn": "dateMissing", "args": [] } },
+        { "row": 4, "name": "Lara Moon", "group": "comingUp", "stage": "interviewAsked", "statusDate": "2026-11-28", "days": 2, "stuckFrom": "2026-12-01" },
+        { "row": 5, "name": "Lara Moon", "group": "needsCheck", "flags": ["date-in-future"], "checkReason": { "fn": "dateInFuture", "args": ["Mon 30 Nov"] }, "why": "a future date is unusable too, so both are kept" }
+      ],
+      "notes": [
+        { "kind": "missingDates", "args": [[3]], "compare": "both" },
+        { "kind": "futureDates", "args": [[5], "Mon 30 Nov"], "compare": "both" }
+      ],
+      "absent": ["conflicts"]
+    },
+    {
+      "name": "the same person on two and three jobs", "file": "two-jobs.csv", "rowsRead": 6,
+      "totals": { "stuck": 3, "comingUp": 2, "needsCheck": 0, "fine": 0, "closed": 1, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Mia Nolan", "group": "stuck", "stage": "assessmentDone", "statusDate": "2026-11-26", "days": 4, "alsoApplied": ["HVAC Technician"] },
+        { "row": 3, "name": "Mia Nolan", "group": "comingUp", "stage": "new", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "alsoApplied": ["Plumber"] },
+        { "row": 4, "name": "Ned Oakes", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-23", "days": 7, "alsoApplied": ["Customer Service Rep", "Electrician"], "why": "a Rejected application is still a kept application" },
+        { "row": 5, "name": "Ned Oakes", "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-20", "days": 10, "alsoApplied": ["Office Assistant", "Electrician"] },
+        { "row": 6, "name": "Ned Oakes", "group": "closed", "stage": "rejected" },
+        { "row": 7, "name": "Pam Quill", "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-29", "days": 1, "stuckFrom": "2026-12-07", "alsoApplied": [] }
+      ],
+      "notes": [ { "kind": "alsoApplied", "args": [2], "compare": "both" } ],
+      "absent": ["conflicts", "exactCopy"]
+    },
+    {
+      "name": "the same email with different names", "file": "same-email-different-names.csv", "rowsRead": 3,
+      "totals": { "stuck": 1, "comingUp": 2, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Maria Gomez", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-25", "days": 5, "flags": ["same-email-different-names"], "alsoApplied": ["Customer Service Rep"] },
+        { "row": 3, "name": "Rob Hunt", "group": "comingUp", "stage": "new", "statusDate": "2026-11-24", "days": 6, "stuckFrom": "2026-12-02" },
+        { "row": 4, "name": "Maria Gomes", "group": "comingUp", "stage": "assessmentDone", "statusDate": "2026-11-29", "days": 1, "stuckFrom": "2026-12-02", "flags": ["same-email-different-names"], "alsoApplied": ["Office Assistant"] }
+      ],
+      "notes": [
+        { "kind": "sameEmailDifferentNames", "args": ["maria.g@example.com", ["Maria Gomez", "Maria Gomes"], [2, 4]], "compare": "both", "why": "names in row order" },
+        { "kind": "alsoApplied", "args": [1], "compare": "both", "why": "treated as one person, so it is one person on two jobs" }
+      ]
+    },
+    {
+      "name": "no email: matched by name and job, never merged with a row that has an email", "file": "no-email.csv", "rowsRead": 5,
+      "totals": { "stuck": 3, "comingUp": 2, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Quin Reed", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-26", "days": 4, "flags": ["no-email"], "alsoApplied": [] },
+        { "row": 3, "name": "Sara Tate", "group": "comingUp", "stage": "new", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05", "flags": ["no-email"], "why": "an email of only spaces is no email" },
+        { "row": 4, "name": "Uma Vance", "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-15", "days": 15, "alsoApplied": [] },
+        { "row": 5, "name": "Uma Vance", "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-15", "days": 15, "flags": ["no-email"], "alsoApplied": [], "why": "same name and job as row 4, but row 4 has an email: two people (decided 16 Dec)" },
+        { "row": 6, "name": "Quin Reed", "group": "comingUp", "stage": "assessmentDone", "statusDate": "2026-11-29", "days": 1, "stuckFrom": "2026-12-02", "flags": ["no-email"], "alsoApplied": [], "why": "no email and a different job from row 2: not matched (no-email rows match only on name and job)" }
+      ],
+      "notes": [ { "kind": "noEmail", "args": [[2, 3, 5, 6]], "compare": "both" } ],
+      "absent": ["conflicts", "exactCopy", "alsoApplied"]
+    },
+    {
+      "name": "a row with neither name nor email", "file": "no-name-or-email-row.csv", "rowsRead": 4,
+      "totals": { "stuck": 1, "comingUp": 1, "needsCheck": 2, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Vic Wade", "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-21", "days": 9 },
+        { "row": 3, "group": "needsCheck", "flags": ["no-name-or-email"], "checkReason": { "fn": "noNameOrEmail", "args": [] } },
+        { "row": 4, "group": "needsCheck", "flags": ["no-name-or-email"], "checkReason": { "fn": "noNameOrEmail", "args": [] }, "why": "Rejected, but check 1 comes before Closed; a name of only spaces is no name" },
+        { "row": 5, "name": "", "group": "comingUp", "stage": "new", "statusDate": "2026-11-29", "days": 1, "stuckFrom": "2026-12-07", "why": "an email and no name is fine" }
+      ],
+      "notes": [ { "kind": "noNameOrEmailRow", "args": [[3, 4]], "compare": "both" } ]
+    },
+    {
+      "name": "columns in a different order, plus an unknown column", "file": "columns-reordered-extra.csv", "rowsRead": 4,
+      "totals": { "stuck": 2, "comingUp": 1, "needsCheck": 0, "fine": 0, "closed": 1, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Xena Zane", "job": "Office Assistant", "manager": "Dana Wu", "group": "stuck", "stage": "interviewBooked", "statusDate": "2026-11-19", "days": 11 },
+        { "row": 3, "name": "Yuri Ames", "job": "Plumber", "manager": "Mike Torres", "group": "comingUp", "stage": "new", "statusDate": "2026-11-28", "days": 2, "stuckFrom": "2026-12-06" },
+        { "row": 4, "name": "Zack Bloom", "job": "Plumber", "group": "stuck", "stage": "assessmentDone", "statusDate": "2026-11-27", "days": 3, "score": 88, "flags": ["status-not-updated"], "why": "Send Assessment with a score: treated as done" },
+        { "row": 5, "name": "Abe Cain", "group": "closed", "stage": "rejected" }
+      ],
+      "notes": [ { "kind": "ignoredColumns", "args": [["Recruiter Notes"]], "compare": "both" } ]
+    },
+    {
+      "name": "column names in other spellings", "file": "column-spellings.csv", "rowsRead": 3,
+      "totals": { "stuck": 1, "comingUp": 1, "needsCheck": 0, "fine": 0, "closed": 1, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Bea Dunn", "job": "Plumber", "manager": "Mike Torres", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-24", "days": 6 },
+        { "row": 3, "name": "Cal Eddy", "job": "Office Assistant", "manager": "Dana Wu", "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04" },
+        { "row": 4, "name": "Dee Frost", "group": "closed", "stage": "hired", "score": 95 }
+      ],
+      "notes": [],
+      "absent": ["ignoredColumns"]
+    },
+    {
+      "name": "an unknown status", "file": "unknown-status.csv", "rowsRead": 4,
+      "totals": { "stuck": 1, "comingUp": 1, "needsCheck": 2, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Gus Hale",   "group": "needsCheck", "flags": ["status-unknown"], "checkReason": { "fn": "unknownStatus", "args": ["Background Check"] } },
+        { "row": 3, "name": "Hope Irwin", "group": "needsCheck", "flags": ["status-unknown"], "checkReason": { "fn": "unknownStatus", "args": ["Background Check"] } },
+        { "row": 4, "name": "Ike Jones",  "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-27", "days": 3 },
+        { "row": 5, "name": "Jen Kerr",   "group": "comingUp", "stage": "interviewAsked", "statusDate": "2026-11-29", "days": 1, "stuckFrom": "2026-12-02", "why": "'  INTERVIEW   requested ' is a known status: capitals and spaces are ignored" }
+      ],
+      "unknownStatuses": [ { "status": "Background Check", "rows": [2, 3] } ],
+      "notes": [ { "kind": "unknownStatus", "args": ["Background Check", [2, 3]], "compare": "both" } ]
+    },
+    {
+      "name": "an unknown status after she picks its stage (On hold)", "file": "unknown-status.csv", "rowsRead": 4,
+      "addStatuses": [ { "name": "Background Check", "aliases": [], "stage": "onHold", "reason": "On hold for over a month", "action": "Check whether it is still on hold" } ],
+      "totals": { "stuck": 1, "comingUp": 1, "needsCheck": 0, "fine": 2, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "group": "fine", "stage": "onHold", "statusDate": "2026-11-20", "days": 10, "stuckFrom": "2026-12-21" },
+        { "row": 3, "group": "fine", "stage": "onHold", "statusDate": "2026-11-25", "days": 5, "stuckFrom": "2026-12-26" },
+        { "row": 4, "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-27", "days": 3 },
+        { "row": 5, "group": "comingUp", "stage": "interviewAsked", "statusDate": "2026-11-29", "days": 1, "stuckFrom": "2026-12-02" }
+      ],
+      "unknownStatuses": [],
+      "notes": [],
+      "absent": ["unknownStatus"]
+    },
+    {
+      "name": "a manager name with extra spaces and capitals, no emails in settings", "file": "manager-spelling.csv", "rowsRead": 4,
+      "totals": { "stuck": 3, "comingUp": 1, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-20", "days": 10 },
+        { "row": 3, "group": "comingUp", "stage": "interviewAsked", "statusDate": "2026-11-28", "days": 2, "stuckFrom": "2026-12-01" },
+        { "row": 4, "group": "stuck", "stage": "assessmentDone", "statusDate": "2026-11-25", "days": 5 },
+        { "row": 5, "group": "stuck", "stage": "new", "statusDate": "2026-11-21", "days": 9 }
+      ],
+      "listCount": 2,
+      "lists": [
+        { "managerKey": "dana wu", "noEmailYet": true, "counts": { "stuck": 2, "comingUp": 1, "needsCheck": 0 }, "why": "which spelling is shown is not fixed, so only the cleaned name is compared" },
+        { "manager": "Mike Torres", "noEmailYet": true, "counts": { "stuck": 1, "comingUp": 0, "needsCheck": 0 } }
+      ],
+      "notes": [ { "kind": "unknownManager", "startsWith": "2 managers in this file have no email address yet: ", "why": "2, not 4: the three spellings of Dana Wu are one manager" } ]
+    },
+    {
+      "name": "a manager name with extra spaces and capitals, emails in settings", "file": "manager-spelling.csv", "rowsRead": 4,
+      "settings": { "managers": [
+        { "name": "Dana Wu", "email": "dana.wu@example.com", "aliases": [] },
+        { "name": "Mike Torres", "email": "mike.torres@example.com", "aliases": [] } ] },
+      "totals": { "stuck": 3, "comingUp": 1, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "group": "stuck" }, { "row": 3, "group": "comingUp" }, { "row": 4, "group": "stuck" }, { "row": 5, "group": "stuck" }
+      ],
+      "listCount": 2,
+      "lists": [
+        { "manager": "Dana Wu", "to": "dana.wu@example.com", "noEmailYet": false, "counts": { "stuck": 2, "comingUp": 1, "needsCheck": 0 } },
+        { "manager": "Mike Torres", "to": "mike.torres@example.com", "noEmailYet": false, "counts": { "stuck": 1, "comingUp": 0, "needsCheck": 0 } }
+      ],
+      "notes": [],
+      "absent": ["unknownManager"]
+    },
+    {
+      "name": "look-alike text that must match", "file": "lookalikes-match.csv", "rowsRead": 8,
+      "totals": { "stuck": 2, "comingUp": 3, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 3, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Rhea Stone", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-24", "days": 6, "flags": ["has-exact-copy"] },
+        { "row": 4, "name": "Theo Ulm", "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "flags": ["has-exact-copy"] },
+        { "row": 7, "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05", "flags": ["no-email", "kept-newer-record"] },
+        { "row": 8, "name": "Kai Lopez", "group": "stuck", "stage": "assessmentDone", "statusDate": "2026-11-20", "days": 10, "alsoApplied": ["Plumber"] },
+        { "row": 9, "name": "Kai Lopez", "group": "comingUp", "stage": "new", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "alsoApplied": ["Office Assistant"], "why": "' Kai.Lopez@Example.COM ' is the same email as row 8" }
+      ],
+      "setAside": [
+        { "row": 3, "reason": "exact-copy", "keptRow": 2, "why": "a non-breaking space inside the name" },
+        { "row": 5, "reason": "exact-copy", "keptRow": 4, "why": "a zero-width space inside the name" },
+        { "row": 6, "reason": "older-record", "keptRow": 7, "why": "O’Brien and O'Brien, no email: same name and job, row 7 is newer" }
+      ],
+      "notes": [
+        { "kind": "exactCopy", "args": [3, 2, "Rhea Stone", "Office Assistant"], "compare": "both" },
+        { "kind": "exactCopy", "args": [5, 4, "Theo Ulm", "Plumber"], "compare": "both" },
+        { "kind": "conflicts", "args": [[{ "name": "Sean O'Brien", "job": "Plumber", "rows": [7, 6] }], "newer"], "compare": "headline" },
+        { "kind": "alsoApplied", "args": [1], "compare": "both" },
+        { "kind": "noEmail", "kindOnly": true, "why": "whether the set-aside row 6 is listed is not fixed" }
+      ]
+    },
+    {
+      "name": "look-alikes that must not merge", "file": "lookalikes-dont-merge.csv", "rowsRead": 6,
+      "totals": { "stuck": 3, "comingUp": 3, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Jon Smith",  "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-25", "days": 5, "flags": ["no-email"] },
+        { "row": 3, "name": "John Smith", "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05", "flags": ["no-email"] },
+        { "row": 4, "name": "Kai Lopez",  "group": "stuck", "stage": "new", "statusDate": "2026-11-18", "days": 12, "why": "kailopez@gmail.com" },
+        { "row": 5, "name": "Kai Lopez",  "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-28", "days": 2, "stuckFrom": "2026-12-06", "why": "kai.lopez@gmail.com: a different email, so a different person" },
+        { "row": 6, "name": "Mary-Jane Fox", "group": "comingUp", "stage": "assessmentDone", "statusDate": "2026-11-29", "days": 1, "stuckFrom": "2026-12-02", "flags": ["no-email"] },
+        { "row": 7, "name": "Mary Jane Fox", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-24", "days": 6, "flags": ["no-email"] }
+      ],
+      "notes": [ { "kind": "noEmail", "args": [[2, 3, 6, 7]], "compare": "both" } ],
+      "absent": ["conflicts", "exactCopy", "exactCopies", "sameEmailDifferentNames", "alsoApplied"]
+    },
+    {
+      "name": "scores written in different ways", "file": "scores.csv", "rowsRead": 5,
+      "totals": { "stuck": 2, "comingUp": 3, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "group": "stuck", "stage": "assessmentDone", "statusDate": "2026-11-26", "days": 4, "score": 85, "flags": ["status-not-updated"], "action": "Update the status and call: score is in, status says Send Assessment", "why": "85%" },
+        { "row": 3, "group": "stuck", "stage": "assessmentDone", "statusDate": "2026-11-26", "days": 4, "score": 85, "flags": ["status-not-updated"], "why": "85.0" },
+        { "row": 4, "group": "comingUp", "stage": "assessmentSent", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "score": null, "action": "Check the assessment was sent, then nudge the candidate", "why": "N/A is not a score" },
+        { "row": 5, "group": "comingUp", "stage": "assessmentSent", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "score": null, "why": "pending is not a score" },
+        { "row": 6, "group": "comingUp", "stage": "assessmentSent", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "score": null }
+      ],
+      "notes": [ { "kind": "scoreButNotDone", "args": [[2, 3], 5, "Send Assessment"], "compare": "both" } ]
+    },
+    {
+      "name": "a BOM before the first header", "file": "bom.csv", "rowsRead": 6,
+      "totals": { "stuck": 2, "comingUp": 2, "needsCheck": 0, "fine": 1, "closed": 1, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Fred Gill", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-23", "days": 7 },
+        { "row": 3, "name": "Gina Hart", "group": "comingUp", "stage": "assessmentDone", "statusDate": "2026-11-28", "days": 2, "stuckFrom": "2026-12-01", "score": 77 },
+        { "row": 4, "name": "Hank Imes", "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-24", "days": 6, "stuckFrom": "2026-12-02" },
+        { "row": 5, "name": "Ivy Jett",  "group": "closed", "stage": "hired" },
+        { "row": 6, "name": "Joel Kent", "group": "fine", "stage": "new", "statusDate": "2026-11-30", "days": 0, "stuckFrom": "2026-12-08" },
+        { "row": 7, "name": "Kate Lyle", "group": "stuck", "stage": "assessmentSent", "statusDate": "2026-11-10", "days": 20 }
+      ],
+      "notes": [],
+      "absent": ["ignoredColumns"]
+    },
+    {
+      "name": "CRLF line endings", "file": "crlf.csv", "rowsRead": 6,
+      "totals": { "stuck": 2, "comingUp": 2, "needsCheck": 0, "fine": 1, "closed": 1, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Fred Gill", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-23", "days": 7 },
+        { "row": 3, "name": "Gina Hart", "group": "comingUp", "stage": "assessmentDone", "statusDate": "2026-11-28", "days": 2, "stuckFrom": "2026-12-01", "score": 77 },
+        { "row": 4, "name": "Hank Imes", "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-24", "days": 6, "stuckFrom": "2026-12-02" },
+        { "row": 5, "name": "Ivy Jett",  "group": "closed", "stage": "hired" },
+        { "row": 6, "name": "Joel Kent", "group": "fine", "stage": "new", "statusDate": "2026-11-30", "days": 0, "stuckFrom": "2026-12-08" },
+        { "row": 7, "name": "Kate Lyle", "group": "stuck", "stage": "assessmentSent", "statusDate": "2026-11-10", "days": 20 }
+      ],
+      "notes": [],
+      "absent": ["blankLines"]
+    },
+    {
+      "name": "semicolon-delimited", "file": "semicolon.csv", "rowsRead": 6,
+      "totals": { "stuck": 2, "comingUp": 2, "needsCheck": 0, "fine": 1, "closed": 1, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Fred Gill", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-23", "days": 7 },
+        { "row": 3, "name": "Gina Hart", "group": "comingUp", "stage": "assessmentDone", "statusDate": "2026-11-28", "days": 2, "stuckFrom": "2026-12-01", "score": 77 },
+        { "row": 4, "name": "Hank Imes", "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-24", "days": 6, "stuckFrom": "2026-12-02", "why": "'Nov 24, 2026': the comma is plain text in a semicolon file" },
+        { "row": 5, "name": "Ivy Jett",  "group": "closed", "stage": "hired" },
+        { "row": 6, "name": "Joel Kent", "group": "fine", "stage": "new", "statusDate": "2026-11-30", "days": 0, "stuckFrom": "2026-12-08" },
+        { "row": 7, "name": "Kate Lyle", "group": "stuck", "stage": "assessmentSent", "statusDate": "2026-11-10", "days": 20 }
+      ],
+      "notes": [],
+      "absent": ["ignoredColumns"]
+    },
+    {
+      "name": "quoted fields with commas, quotes and line breaks", "file": "quoted-fields.csv", "rowsRead": 3,
+      "totals": { "stuck": 1, "comingUp": 2, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "Lopez, Kai", "job": "Technician, HVAC", "manager": "Mike Torres", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-20", "days": 10 },
+        { "row": 3, "name": "Rae \"Sunny\" Moss", "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-25", "days": 5, "stuckFrom": "2026-12-03", "why": "row 3 starts on line 4: a row number counts rows, not lines" },
+        { "row": 4, "name": "Sid Nye", "group": "comingUp", "stage": "new", "statusDate": "2026-11-29", "days": 1, "stuckFrom": "2026-12-07", "why": "on line 7 of the file" }
+      ],
+      "notes": [ { "kind": "ignoredColumns", "args": [["Notes"]], "compare": "both" } ]
+    },
+    {
+      "name": "blank lines in the middle and at the end", "file": "blank-lines.csv", "rowsRead": 7,
+      "totals": { "stuck": 1, "comingUp": 1, "needsCheck": 0, "fine": 0, "closed": 1, "setAside": 0, "blank": 4 },
+      "records": [
+        { "row": 2, "name": "Liz Marsh", "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-19", "days": 11 },
+        { "row": 4, "name": "Ned Nash", "group": "comingUp", "stage": "interviewAsked", "statusDate": "2026-11-29", "days": 1, "stuckFrom": "2026-12-02" },
+        { "row": 7, "name": "Ola Pratt", "group": "closed", "stage": "rejected" }
+      ],
+      "blankRows": [3, 5, 6, 8],
+      "notes": [ { "kind": "blankLines", "args": [4], "compare": "both", "why": "an empty line, a line of commas, a line of spaces, and the trailing blank line (the final newline makes no row)" } ]
+    },
+    {
+      "name": "text saved as Windows-1252 (ANSI)", "file": "windows-1252.csv", "rowsRead": 2,
+      "totals": { "stuck": 1, "comingUp": 1, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
+      "records": [
+        { "row": 2, "name": "José Núñez", "group": "stuck", "stage": "interviewBooked", "statusDate": "2026-11-18", "days": 12 },
+        { "row": 3, "name": "Renée Côté", "group": "comingUp", "stage": "new", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05" }
+      ],
+      "notes": []
+    },
+    { "name": "an empty file (0 bytes)", "file": "empty.csv", "fatal": { "from": "readFile", "kind": "empty" } },
+    { "name": "a file of only spaces and line breaks", "file": "whitespace-only.csv", "fatal": { "from": "readFile", "kind": "empty" } },
+    { "name": "a PDF renamed to .csv", "file": "pdf-renamed.csv", "fatal": { "from": "readFile", "kind": "notSpreadsheet" } },
+    { "name": "column names only", "file": "headers-only.csv", "fatal": { "from": "run", "kind": "headersOnly", "rowsRead": 0 } },
+    { "name": "column names, then only blank lines", "file": "header-and-blank-lines.csv",
+      "fatal": { "from": "run", "kind": "headersOnly", "rowsRead": 3 }, "why": "no candidates, so it stops (decided 16 Dec)" },
+    { "name": "no Status column", "file": "no-status-column.csv",
+      "fatal": { "from": "run", "kind": "noStatusColumn",
+        "columnsFound": ["Candidate Name", "Email", "Job Title", "Hiring Manager", "Status Date"],
+        "namesLookedFor": ["Status", "Stage", "Current Status"] } },
+    { "name": "neither a name nor an email column", "file": "no-name-or-email-column.csv", "fatal": { "from": "run", "kind": "noNameOrEmail" } }
+  ]
+}
