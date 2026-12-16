@@ -39,7 +39,7 @@ Approved 16 Dec 2026. `DEFINITION.md` says **what** the tool does; this file say
 4. **No silent failures.** Every `catch` turns the error into a plain-English problem the user sees. No empty `catch`, no `console.log` as the only report.
 5. **Plain English on screen.** All problem wording comes from `src/messages.js`. Internal codes (flags, kinds) never appear on screen.
 6. **Never drop a row** (CLAUDE.md rule 1). `totals.balanced` must be true, or Send is locked.
-7. **Tests:** `node --test`, Node 18+, no dependencies. Test files are `test/*.test.js`. Data files go in `fixtures/`, not `test/`, because Node 22 runs any `.js` file under `test/` as a test.
+7. **Tests:** `node --test`, Node 18+, no dependencies. Test files are `test/*.test.js`. Data files go in `fixtures/`, and temporary stand-ins for another session's code go in `fixtures/stubs/` (deleted at merge), never in `test/`: Node 22 runs any `.js` file under `test/` as a test.
 8. Files stay under about 400 lines, with small functions named for what they do.
 9. **One way to clean text: `src/normalize.js`.** Every comparison goes through these functions, and no file writes its own `trim().toLowerCase()`:
    - People, jobs, statuses, managers and exact copies.
@@ -94,7 +94,7 @@ All of these are properties of `StuckTool`.
 
 ### 4.1 Reading (`reading`)
 
-- `readFile(fileName, data, settings)` → `{ table, fatal }`
+- `readFile(fileName, data, settings)` → `{ table, fatal }`. It lives in `src/xlsx-reader.js`, because it calls both readers and a file may only use files above it; `src/csv.js` provides the CSV parser, text decoding and format sniffing (decided 16 Dec).
   - `data` is a string (CSV text) or bytes (`Uint8Array`, `ArrayBuffer` or Node `Buffer`).
   - The format is chosen from the content first, then the extension:
     - `PK\x03\x04` is .xlsx.
@@ -119,7 +119,7 @@ All of these are properties of `StuckTool`.
       - `12 Nov 2026`, `12-Nov-2026`, `Nov 12 2026`, `Nov 12, 2026`, `November 12, 2026`
       - ISO with a time (`2026-11-12T22:00:00Z`): take the written date and **never convert time zones**
       - a date followed by a time (`11/12/2026 9:30 AM`): ignore the time
-    - With `monthFirst`, `25/11/2026` gives `day-first-only`. Impossible dates (`02/30/2026`) are `unreadable`.
+    - With `monthFirst`, `25/11/2026` gives `day-first-only`. With `dayFirst`, a date that only makes sense month first (`11/25/2026`) gives `unreadable` (decided 16 Dec: there is no "month-first-only" problem, and the day-first note would give the wrong advice). Impossible dates (`02/30/2026`) are `unreadable`.
   - `daysBetween(fromIso, toIso)`: whole calendar days, `to - from`.
   - `countDays(fromIso, toIso, mode)`: `mode` is `'calendar'` or `'working'` (Mon to Fri).
   - `addDays(iso, n)`.
@@ -219,6 +219,12 @@ ManagerList = {
 - **Lists:** every manager with at least one kept record gets a list, even one with nothing to act on. Leaving empty ones out is the email's job (`email.skipEmpty`).
 - **A run that stops with a fatal problem** returns `rowsRead` and `fatal`. It has no records, lists or notes, the totals are all zero, and `balanced` is false, so Send stays locked.
 - **Known risk, kept as DEFINITION decision 11 says:** the same email with different names is one person. Two people sharing a family email and applying for the same job would lead to one being set aside. It is reported (the `sameEmailDifferentNames` and `conflicts` notes) and never dropped. This is a question for the customer, listed for the write-up.
+- **Closed rows with a bad date** (decided 16 Dec, from the messy-and-cli session): a Hired or Rejected row is **Closed** even when its date is missing, unreadable, day-first only or in the future. The date can't change a closed result, so the tool can still judge it. Its date flags are still set, but the date notes (`missingDates` and the others) list only rows that went to "Needs a check". Checks 1 to 3 (no name or email, no status, unknown status) still come first.
+- **Wording that DEFINITION leaves open** (decided 16 Dec): dates inside notes use `formatShort` ("Mon 30 Nov"). Jobs in the `noManager` note and the No manager email are listed A to Z. Names in the `sameEmailDifferentNames` note are in row order.
+- **Email wording** (decided 16 Dec, from the output session):
+  - The closing keeps the `{office_manager_name}` template, so in real use it says her name. With the sample settings it reads "Reply to Office Manager.", a known difference from the mockup's "the office manager".
+  - Action headings use the full action from settings in both the text and the HTML.
+  - The No manager email opens "Hi Office Manager," (the full name), then `messages.noManagerEmailIntro(jobs)`, then the usual opening.
 
 ### 4.3 Output (`output`)
 
@@ -241,6 +247,8 @@ ManagerList = {
 - Settings changes are saved in `localStorage` as overrides and combined with `mergeSettings`. There is a backup download and a load from a file.
 - Send is locked unless `totals.balanced`.
 - Design changes from the mockup need the user's approval first.
+- Problems only the page has (saving settings, backups, a bad email address, copying, Send locked) use `messages.ui`. Only the preview-mode notice may live in `ui/preview.js`, because it is deleted at merge.
+- Until the merge, the UI script block may load `fixtures/result-sample.js` for preview mode. That line and `ui/preview.js` are removed at merge.
 
 ### 4.5 Command line (`messy-and-cli`)
 

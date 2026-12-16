@@ -21,7 +21,7 @@ You are one of five Claude Code sessions building the stuck candidates tool in p
 `src/dates.js` and `src/columns.js` are being written at the same time, in another worktree.
 - Do **not** write your own versions in their files.
 - Code against the interface in PLAN 4.1 exactly: `parseDate`, `daysBetween`, `countDays`, `addCountedDays` and `mapColumns`.
-- For your tests until the merge, put a minimal stand-in in `test/helpers/reading-stub.js`. It should cover only the three sample formats, plus header mapping by exact name.
+- For your tests until the merge, put a minimal stand-in in `fixtures/stubs/reading-stub.js` (not under `test/`: Node runs every `.js` file there as a test). It should cover only the three sample formats, plus header mapping by exact name.
 - Have your modules take these functions through the wrapper's dependencies, so the real files drop in at merge time. Mark the stub clearly; it is deleted at merge.
 - `test/sample.test.js` feeds `run()` the sample. Split it with a simple `split(',')` (the sample has no quotes) until the real CSV reader arrives.
 

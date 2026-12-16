@@ -14,7 +14,7 @@ You are one of five Claude Code sessions building the stuck candidates tool in p
 - `src/email.js`, `src/eml.js`, `src/spreadsheet.js`, `src/report.js`
 - `test/email.test.js`, `test/eml.test.js`, `test/spreadsheet.test.js`, `test/report.test.js`
 
-For date formatting, use `formatShort`, `formatLong` and `formatDayMonth` from `src/dates.js` (PLAN 4.1). That file is being written in parallel, in the `reading` worktree. Until the merge, put a stand-in in `test/helpers/dates-stub.js`, doing UTC maths only and clearly marked to be deleted at merge. Your modules take `dates` through the wrapper's dependencies.
+For date formatting, use `formatShort`, `formatLong` and `formatDayMonth` from `src/dates.js` (PLAN 4.1). That file is being written in parallel, in the `reading` worktree. Until the merge, put a stand-in in `fixtures/stubs/dates-stub.js` (not under `test/`: Node runs every `.js` file there as a test), doing UTC maths only and clearly marked to be deleted at merge. Your modules take `dates` through the wrapper's dependencies.
 
 If you need a change in a shared file, **stop and ask the user**.
 

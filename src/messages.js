@@ -248,9 +248,49 @@
     }
   };
 
+  // The first line of the "No manager" email, before the usual opening.
+  // jobs are listed A to Z.
+  function noManagerEmailIntro(jobs) {
+    var sorted = jobs.slice().sort();
+    var one = sorted.length === 1;
+    return 'The ' + joinAnd(sorted) + ' job' + (one ? ' has' : 's have') +
+      ' no hiring manager in Discovered, so these candidates come to you. Please assign ' + (one ? 'one.' : 'them one.');
+  }
+
+  // Problems only the page itself can have (saving settings, backups, copying).
+  var ui = {
+    storageUnavailable: function () {
+      return 'Settings can\'t be saved on this computer, because the browser is blocking it. ' +
+        'Your changes work for now, but will be gone when you close the page. Use "Download a backup" to keep them.';
+    },
+    storageFailed: function () {
+      return 'Your settings couldn\'t be saved just now. Please try again, or use "Download a backup" to keep them.';
+    },
+    emailLooksWrong: function (text) {
+      return '"' + text + '" doesn\'t look like an email address. Check it and try again.';
+    },
+    backupUnreadable: function (fileName) {
+      return '"' + fileName + '" isn\'t a settings backup from this tool, so nothing was changed. ' +
+        'Choose the file you saved with "Download a backup".';
+    },
+    settingsProblems: function () {
+      return 'These settings weren\'t saved yet. Please fix:';
+    },
+    copyBlocked: function () {
+      return 'The browser didn\'t let the tool copy the email. It is selected for you: press Ctrl+C to copy it, then paste it into your email.';
+    },
+    sendLocked: function () {
+      return 'Sending is locked because the totals don\'t add up. Nothing goes out while a candidate might be missing.';
+    },
+    noEmailYet: function () {
+      return 'No email address yet. Add it on the Check screen.';
+    }
+  };
+
   return {
     messages: {
       FATAL_INTRO: FATAL_INTRO, fatal: fatal, checkReason: checkReason, note: note,
+      noManagerEmailIntro: noManagerEmailIntro, ui: ui,
       listRows: listRows, joinAnd: joinAnd, count: count
     }
   };

@@ -89,3 +89,21 @@ test('notes never show internal words or empty values', () => {
     assert.doesNotMatch(n.headline + ' ' + n.text, /undefined|null|NaN|\bflag\b|status-|date-/);
   });
 });
+
+test('the No manager email names the jobs, A to Z, in plain words', () => {
+  assert.equal(messages.noManagerEmailIntro(['Electrician']),
+    'The Electrician job has no hiring manager in Discovered, so these candidates come to you. Please assign one.');
+  assert.equal(messages.noManagerEmailIntro(['Plumber', 'Electrician']),
+    'The Electrician and Plumber jobs have no hiring manager in Discovered, so these candidates come to you. Please assign them one.');
+});
+
+test('page problems are plain sentences that say what she can do', () => {
+  const ui = messages.ui;
+  const all = [ui.storageUnavailable(), ui.storageFailed(), ui.emailLooksWrong('dana@'), ui.backupUnreadable('notes.txt'),
+    ui.settingsProblems(), ui.copyBlocked(), ui.sendLocked(), ui.noEmailYet()];
+  all.forEach(text => {
+    assert.match(text, /^[A-Z"]/);
+    assert.doesNotMatch(text, /undefined|null|localStorage|exception|error/i);
+  });
+  assert.match(ui.emailLooksWrong('dana@'), /"dana@"/);
+});
