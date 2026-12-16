@@ -1,12 +1,6 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('fs');
-const path = require('path');
-
-// Until src/dates.js is merged, the stand-in redirects ./dates.js (it does nothing afterwards).
-const DATES_STUB = path.join(__dirname, '..', 'fixtures', 'stubs', 'dates-stub.js');
-if (fs.existsSync(DATES_STUB)) require(DATES_STUB);
 
 const { buildEmail } = require('../src/email.js');
 const { resultSample } = require('../fixtures/result-sample.js');

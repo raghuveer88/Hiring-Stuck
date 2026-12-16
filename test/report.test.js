@@ -1,11 +1,6 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const fs = require('fs');
-const path = require('path');
-
-const DATES_STUB = path.join(__dirname, '..', 'fixtures', 'stubs', 'dates-stub.js');
-if (fs.existsSync(DATES_STUB)) require(DATES_STUB);
 
 const { buildReport } = require('../src/report.js');
 const { resultSample, fatalSample } = require('../fixtures/result-sample.js');
