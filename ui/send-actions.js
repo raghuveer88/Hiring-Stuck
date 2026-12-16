@@ -41,16 +41,7 @@
       ctx.render();
     }
 
-    function download(data, fileName, type) {
-      var url = URL.createObjectURL(new Blob([data], { type: type }));
-      var link = document.createElement('a');
-      link.href = url;
-      link.download = fileName;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
-    }
+    var download = ctx.download;
 
     function openMail(href) {
       var link = document.createElement('a');

@@ -32,6 +32,10 @@
     showing: 0,
     sent: {},
     sendStatus: null,
+    draft: null,
+    jobRows: [],
+    settingsView: {},
+    returnTo: 'upload',
     fileName: '',
     table: null,
     result: null,
@@ -57,7 +61,9 @@
     upload: { step: 1, draw: drawUpload },
     error: { step: 1, draw: drawError },
     check: { step: 2, draw: drawCheck, needsResult: true },
-    send: { step: 3, draw: function () { return send.draw(); }, needsResult: true }
+    send: { step: 3, draw: function () { return send.draw(); }, needsResult: true },
+    settings: { back: 'steps', draw: function () { return settings.draws.settings(); } },
+    advanced: { back: 'settings', draw: function () { return settings.draws.advanced(); } }
   };
 
   function render(options) {
@@ -103,6 +109,8 @@
   }
 
   function goTo(screen) {
+    if (!SCREENS[screen]) throw new Error('there is no screen called ' + screen);
+    settings.beforeGoTo(screen, state.screen);
     state.screen = screen;
     state.sendStatus = null;
     render({ newScreen: true });
@@ -251,6 +259,17 @@
     render();
   }
 
+  function download(data, fileName, type) {
+    var url = URL.createObjectURL(new Blob([data], { type: type }));
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+  }
+
   function focusById(id) {
     var el = document.getElementById(id);
     if (el) el.focus();
@@ -279,6 +298,12 @@
   app.addEventListener('change', guarded(function (event) {
     if (event.target.id === 'file-input' && event.target.files.length) handleFile(event.target.files[0]);
     if (event.target.hasAttribute('data-sent')) send.onSentTick(event.target);
+    if (event.target.id === 'backup-input' && event.target.files.length) settings.onBackupFile(event.target.files[0]);
+    if (inSettings()) settings.onField(event.target, 'change');
+  }));
+
+  app.addEventListener('input', guarded(function (event) {
+    if (inSettings()) settings.onField(event.target, 'input');
   }));
 
   // Remember which "Show rows" lists are open, so they stay open when the screen is redrawn.
@@ -311,9 +336,20 @@
     if (state.screen === 'upload' && files && files.length) handleFile(files[0]);
   }));
 
-  var ctx = { ns: ns, state: state, engine: engine, render: render, goTo: goTo, app: app, root: root, showUnexpected: showUnexpected };
+  function inSettings() {
+    return state.screen === 'settings' || state.screen === 'advanced';
+  }
+
+  var ctx = {
+    ns: ns, state: state, engine: engine, render: render, goTo: goTo, app: app, root: root,
+    showUnexpected: showUnexpected, applySettings: applySettings, download: download,
+    rerun: function () { runLoadedFile(); }
+  };
   var send = ns.uiSendActions.install(ctx);
-  Object.keys(send.actions).forEach(function (name) { actions[name] = send.actions[name]; });
+  var settings = ns.uiSettingsActions.install(ctx);
+  [send.actions, settings.actions].forEach(function (more) {
+    Object.keys(more).forEach(function (name) { actions[name] = more[name]; });
+  });
 
   render();
 })(this);
