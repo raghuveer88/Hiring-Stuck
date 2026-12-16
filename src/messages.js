@@ -82,7 +82,33 @@
           'If your export names them differently, add those names under Settings, Advanced, Column names.'
         ]
       };
+    },
+    // For an error the tool did not expect (CLAUDE.md rule 8). The technical
+    // details go to the console for whoever set the tool up, never on screen.
+    unexpected: function (fileName) {
+      return {
+        problem: 'Something went wrong while checking the file',
+        detail: 'The tool hit a problem it didn\'t expect with "' + fileName + '" and stopped, so nothing is half done.',
+        whatToDo: [
+          'Try the file again.',
+          'If it happens again, send the file to whoever set up this tool.'
+        ]
+      };
     }
+  };
+
+  // Short reasons for "Needs a check", shown mid-line after the status,
+  // e.g. "Interview Requested · status date missing". Written in lowercase on
+  // purpose, so no code has to change their capitals.
+  var checkReason = {
+    noNameOrEmail: function () { return 'no name or email'; },
+    noStatus: function () { return 'no status'; },
+    unknownStatus: function (status) { return 'new status "' + status + '"'; },
+    dateMissing: function () { return 'status date missing'; },
+    dateUnreadable: function (text) { return 'status date "' + text + '" can\'t be read'; },
+    dateDayFirst: function (text) { return 'date "' + text + '" only makes sense day first'; },
+    dateInFuture: function (asOfLabel) { return 'status date is after ' + asOfLabel; },
+    rowUnreadable: function () { return 'the tool couldn\'t read this row'; }
   };
 
   // Notes for the "Things to know" list on the Check screen. Each returns { headline, text }.
@@ -223,6 +249,9 @@
   };
 
   return {
-    messages: { FATAL_INTRO: FATAL_INTRO, fatal: fatal, note: note, listRows: listRows, joinAnd: joinAnd, count: count }
+    messages: {
+      FATAL_INTRO: FATAL_INTRO, fatal: fatal, checkReason: checkReason, note: note,
+      listRows: listRows, joinAnd: joinAnd, count: count
+    }
   };
 });

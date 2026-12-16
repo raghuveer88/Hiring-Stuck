@@ -130,7 +130,7 @@ All of these are properties of `StuckTool`.
 
 ### 4.2 Rules (`rules`)
 
-- `run({ fileName, table, asOf, settings })` → **Result**. It never throws for bad data: anything unexpected becomes `fatal` or a note.
+- `run({ fileName, table, asOf, settings })` → **Result**. It never throws for bad data: anything unexpected becomes `fatal` (`messages.fatal.unexpected` for an error it did not expect) or a note.
 
 ```
 Result = {
@@ -156,7 +156,7 @@ Record = {
   days,                                // counted days in status up to asOf, or null
   stuckFrom,                           // statusDate + limit + 1 counted days, or null
   reason, action,                      // from settings (score rule wording if flagged)
-  checkReason,                         // short plain text when group is needsCheck
+  checkReason,                         // messages.checkReason.<name>(...) when group is needsCheck, e.g. "status date missing"
   flags: [],                           // see below
   alsoApplied: [job],                  // the person's other kept applications
   veryOld                              // stuck and days > considerClosingAfterDays
@@ -208,6 +208,17 @@ ManagerList = {
   - Coming up: by `stuckFrom`, then by row.
   - Needs a check and Very old: by row, and by longest wait, respectively.
 - **Old file note:** shown when `daysBetween(newestDate, asOf) > rules.oldFileNoteDays`.
+
+**Decided on 16 Dec 2026, from the rules session's questions** (every session follows these, including the hand-worked answers in `fixtures/messy/expected.json`):
+- **No email next to an email:** a row with no email is **not** merged with a row that has an email, even with the same name and job. Merging the wrong two would hide a candidate. A no-email row only matches other no-email rows (same name and job), and is flagged `no-email`.
+- **Header plus only blank rows:** column problems are checked first (no Status column, no name or email). After that, a file with no non-blank rows gives `messages.fatal.headersOnly`.
+- **Conflicts that can't be judged:** both records are kept when either has an unusable date (missing, unreadable, day-first only or in the future), or when the dates are equal and either status is unknown. Nothing is set aside, so they are not in the conflicts note. The problem record shows under "Needs a check".
+- **Exact copies** compare every cell of the row, including columns the tool ignores. A short row counts its missing cells as empty.
+- **newestDate** leaves out dates after `asOf`. The old-file note uses `formatShort` dates ("Thu 26 Nov").
+- **Per-job mode:** rows with no manager go on the chosen person's list, and those jobs are listed in that list's `jobsWithoutManager`.
+- **Lists:** every manager with at least one kept record gets a list, even one with nothing to act on. Leaving empty ones out is the email's job (`email.skipEmpty`).
+- **A run that stops with a fatal problem** returns `rowsRead` and `fatal`. It has no records, lists or notes, the totals are all zero, and `balanced` is false, so Send stays locked.
+- **Known risk, kept as DEFINITION decision 11 says:** the same email with different names is one person. Two people sharing a family email and applying for the same job would lead to one being set aside. It is reported (the `sameEmailDifferentNames` and `conflicts` notes) and never dropped. This is a question for the customer, listed for the write-up.
 
 ### 4.3 Output (`output`)
 

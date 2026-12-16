@@ -81,7 +81,7 @@
         "Plumber"
       ],
       "veryOld": false,
-      "checkReason": "Status date missing"
+      "checkReason": "status date missing"
     },
     {
       "row": 4,
@@ -104,7 +104,7 @@
       ],
       "alsoApplied": [],
       "veryOld": false,
-      "checkReason": "Status date missing"
+      "checkReason": "status date missing"
     },
     {
       "row": 5,
@@ -419,7 +419,7 @@
         "Electrician"
       ],
       "veryOld": false,
-      "checkReason": "Status date missing"
+      "checkReason": "status date missing"
     },
     {
       "row": 21,
@@ -922,7 +922,7 @@
         "Office Assistant"
       ],
       "veryOld": false,
-      "checkReason": "Status date missing"
+      "checkReason": "status date missing"
     },
     {
       "row": 46,
@@ -946,7 +946,7 @@
       ],
       "alsoApplied": [],
       "veryOld": false,
-      "checkReason": "Status date missing"
+      "checkReason": "status date missing"
     },
     {
       "row": 48,

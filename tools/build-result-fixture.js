@@ -67,7 +67,7 @@ function buildRecord(exp, fields) {
   record.stuckFrom = stuckFromFor(record.stage, record.statusDate);
   if (exp.stuckFrom && exp.stuckFrom !== record.stuckFrom) throw new Error('stuckFrom disagrees on row ' + exp.row);
   if (record.group === 'closed') { record.reason = ''; record.action = ''; }
-  if (record.group === 'needsCheck') record.checkReason = 'Status date missing';
+  if (record.group === 'needsCheck') record.checkReason = messages.checkReason.dateMissing();
   if (exp.row === 24 || exp.row === 48) record.flags.push('kept-newer-record');
   if (exp.row === 5) record.flags.push('has-exact-copy');
   return record;

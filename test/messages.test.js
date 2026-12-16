@@ -1,0 +1,91 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { messages } = require('../src/messages.js');
+
+const { note, fatal, checkReason, listRows, joinAnd, count } = messages;
+
+test('helpers: rows, lists and counts read naturally', () => {
+  assert.equal(listRows([46, 3, 20]), 'Rows 3, 20 and 46');
+  assert.equal(listRows([7]), 'Row 7');
+  assert.equal(joinAnd(['a', 'b', 'c']), 'a, b and c');
+  assert.equal(joinAnd(['a']), 'a');
+  assert.equal(count(1, 'candidate'), '1 candidate');
+  assert.equal(count(2, 'person', 'people'), '2 people');
+});
+
+// The sample's "Things to know", word for word from docs/mockups/png/03-check.png.
+test('notes match the Check screen mockup for the sample', () => {
+  const noManager = note.noManager(['Electrician'], 10, { stuck: 6, comingUp: 2, needsCheck: 1 });
+  assert.equal(noManager.headline, '10 Electrician candidates have no hiring manager.');
+  assert.equal(noManager.text, '9 of them are on your own list: 6 stuck, 2 coming up, 1 needing a check. Assign a manager to the Electrician job in Discovered.');
+
+  const missing = note.missingDates([46, 3, 4, 20, 45]);
+  assert.equal(missing.headline, '5 candidates have no status date.');
+  assert.equal(missing.text, 'They\'re under "Needs a check" on their manager\'s list. Rows 3, 4, 20, 45 and 46.');
+
+  const score = note.scoreButNotDone([9, 16, 40, 44, 46], 8, 'Send Assessment');
+  assert.equal(score.headline, '5 of the 8 candidates in Send Assessment already have a score.');
+
+  const conflicts = note.conflicts([
+    { name: 'Tara Reyes', job: 'HVAC Technician', rows: [24, 25] },
+    { name: 'Rosa Lopez', job: 'Plumber', rows: [48, 6] }], 'newer');
+  assert.equal(conflicts.headline, 'Two candidates have two different records for the same job.');
+  assert.equal(conflicts.text, 'The newer record was kept for each: Tara Reyes, HVAC Technician (rows 24 and 25) and Rosa Lopez, Plumber (rows 6 and 48). Please check them in Discovered.');
+
+  const copy = note.exactCopy(47, 5, 'Hana Lee', 'HVAC Technician');
+  assert.equal(copy.headline + ' ' + copy.text, 'Row 47 is an exact copy of row 5 (Hana Lee, HVAC Technician). It was counted once.');
+
+  assert.equal(note.alsoApplied(5).headline, '5 people applied for more than one job.');
+});
+
+test('the conflicts note names the rule that was used', () => {
+  const pair = [{ name: 'Tara Reyes', job: 'HVAC Technician', rows: [24, 25] }];
+  assert.match(note.conflicts(pair, 'newer').text, /^The newer record was kept for it/);
+  assert.match(note.conflicts(pair, 'furtherAlong').text, /^The record further along was kept for it/);
+  assert.equal(note.conflicts(pair, 'newer').headline, 'One candidate has two different records for the same job.');
+});
+
+test('needs-check reasons are short and lowercase, ready to show mid-line', () => {
+  const reasons = [
+    checkReason.noNameOrEmail(), checkReason.noStatus(), checkReason.unknownStatus('Background Check'),
+    checkReason.dateMissing(), checkReason.dateUnreadable('N/A'), checkReason.dateDayFirst('25/11/2026'),
+    checkReason.dateInFuture('Mon 30 Nov'), checkReason.rowUnreadable()
+  ];
+  reasons.forEach(reason => {
+    assert.equal(typeof reason, 'string');
+    assert.match(reason, /^[a-z]/, 'starts in lowercase: ' + reason);
+    assert.ok(reason.length < 60, 'short enough for one line: ' + reason);
+  });
+  assert.equal(checkReason.dateMissing(), 'status date missing');   // the mockup's wording
+  assert.equal(checkReason.unknownStatus('Background Check'), 'new status "Background Check"');
+});
+
+test('every fatal problem says what happened and what to do, in plain words', () => {
+  const problems = [
+    fatal.notSpreadsheet('a.pdf'), fatal.unreadable('a.xlsx'), fatal.empty('a.csv'),
+    fatal.headersOnly('a.csv'), fatal.noStatusColumn(['Name'], ['Status']),
+    fatal.noNameOrEmail(['Status'], ['Name', 'Email']), fatal.unexpected('a.csv')
+  ];
+  problems.forEach(p => {
+    assert.ok(p.problem && p.detail, 'has a problem and a detail');
+    assert.ok(Array.isArray(p.whatToDo) && p.whatToDo.length > 0, 'says what to do');
+    assert.doesNotMatch(JSON.stringify(p), /undefined|null|Error|stack|exception/i);
+  });
+  assert.match(fatal.unexpected('export.csv').detail, /"export\.csv"/);
+});
+
+test('notes never show internal words or empty values', () => {
+  const samples = [
+    note.unknownStatus('Background Check', [12]), note.noStatus([4]), note.unknownManager(['Dana Wu']),
+    note.ignoredColumns(['Recruiter Notes']), note.blankLines(2), note.oldFile('Thu 26 Nov', 'Mon 30 Nov', 4),
+    note.veryOld(1, 45), note.totalsDontAddUp(47, 46), note.dayFirstDates([5]), note.futureDates([5], 'Mon 30 Nov'),
+    note.unreadableDates([5]), note.noEmail([5]), note.noNameOrEmailRow([5]),
+    note.sameEmailDifferentNames('kai@example.com', ['Kai Lopez', 'Kay Lopez'], [2, 9]), note.exactCopies(4)
+  ];
+  samples.forEach(n => {
+    assert.ok(n.headline && n.text);
+    assert.doesNotMatch(n.headline + ' ' + n.text, /undefined|null|NaN|\bflag\b|status-|date-/);
+  });
+});
