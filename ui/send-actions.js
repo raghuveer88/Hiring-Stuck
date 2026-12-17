@@ -1,5 +1,7 @@
-// What the Send screen's buttons do: show a list, copy and open the email,
-// download the draft, the spreadsheet and the report. Browser only; installed by ui/app.js.
+// What the Send screen does: show a list, save an address typed in the "To" box,
+// copy and open the email, download the draft, the spreadsheet and the report,
+// and the Sent ticks. Browser only; installed by ui/app.js.
+// Owned by the send-upload-v2 worktree (see PLAN.md, Revision round 1).
 (function (root, factory) {
   var api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -7,12 +9,21 @@
 })(this, function () {
   'use strict';
 
-  // ctx: { ns, state, engine, render, goTo, app, root }
+  // The width at which the cards sit above the email (ui/css/send.css).
+  var STACKED = '(max-width: 960px)';
+
+  // ctx: see ui/app.js (ns, state, engine, render, rerun, saveFixes, download, focusById, app, root, ...)
   function install(ctx) {
     var ns = ctx.ns;
     var state = ctx.state;
     var engine = ctx.engine;
     var messages = ns.messages;
+    var view = ns.sendView;
+
+    // The To box of the showing list: { manager, editing, typed, problem, saved, saveProblem }.
+    var toView = {};
+    // After a save re-runs the file, this manager's list stays showing.
+    var keepShowing = null;
 
     function showingList() {
       return state.result.lists[state.showing];
@@ -24,15 +35,23 @@
 
     function draw() {
       var r = state.result;
-      state.showing = ns.sendView.firstShowing(r, state.settings, state.showing);
-      return ns.sendView.sendScreen({
+      if (keepShowing !== null) {
+        var found = view.findList(r, keepShowing);
+        if (found >= 0) state.showing = found;
+        keepShowing = null;
+      }
+      state.showing = view.firstShowing(r, state.settings, state.showing);
+      var list = state.showing >= 0 ? r.lists[state.showing] : null;
+      return view.sendScreen({
         result: r,
         settings: state.settings,
         dates: engine,
         sent: state.sent,
         showing: state.showing,
-        email: state.showing >= 0 && r.totals.balanced ? buildShowingEmail() : null,
-        status: state.sendStatus
+        email: list && r.totals.balanced ? buildShowingEmail() : null,
+        status: state.sendStatus,
+        toView: list && !list.isNoManager && toView.manager === list.manager ? toView : {},
+        backupTip: state.backupTip
       });
     }
 
@@ -41,7 +60,75 @@
       ctx.render();
     }
 
-    var download = ctx.download;
+    // ---------- the To box ----------
+
+    function typedAddress() {
+      var input = document.getElementById('to-email');
+      return input ? input.value : '';
+    }
+
+    function focusToBox() {
+      var input = document.getElementById('to-email');
+      if (input) { input.focus(); input.select(); }
+    }
+
+    // Saved the same way as on Check, so the address is there next time too.
+    function saveAddress() {
+      var list = showingList();
+      var typed = typedAddress();
+      if (!ns.cleanDisplay(typed)) { focusToBox(); return; }
+      var emails = {};
+      emails[list.manager] = typed;
+      var outcome = ctx.saveFixes({ emails: emails });
+      if (outcome.emailProblems) {
+        toView = { manager: list.manager, editing: toView.editing, typed: typed, problem: outcome.emailProblems[list.manager] };
+        ctx.render();
+        focusToBox();
+        return;
+      }
+      toView = { manager: list.manager, saved: outcome.ok, saveProblem: outcome.ok ? '' : outcome.problem };
+      keepShowing = list.manager;
+      state.sendStatus = null;
+      ctx.rerun();
+    }
+
+    function changeAddress() {
+      toView = { manager: showingList().manager, editing: true };
+      ctx.render();
+      focusToBox();
+    }
+
+    function cancelChange() {
+      toView = {};
+      ctx.render();
+    }
+
+    function onKeydown(event) {
+      if (event.target.id !== 'to-email') return;
+      if (event.key === 'Enter') { event.preventDefault(); saveAddress(); }
+      else if (event.key === 'Escape' && toView.editing) { event.preventDefault(); cancelChange(); }
+    }
+
+    // ---------- showing a list ----------
+
+    // On a phone the email is under the cards, so go to it; on a wide screen keep her place.
+    function showList(el) {
+      state.showing = Number(el.getAttribute('data-index'));
+      state.sendStatus = null;
+      toView = {};
+      ctx.render();
+      var stacked = ctx.root.matchMedia && ctx.root.matchMedia(STACKED).matches;
+      var panel = document.getElementById('email-panel');
+      if (stacked && panel) {
+        panel.scrollIntoView({ block: 'start' });
+        panel.focus({ preventScroll: true });
+      } else {
+        var name = ctx.app.querySelector('.list-card-name[data-index="' + state.showing + '"]');
+        if (name) name.focus();
+      }
+    }
+
+    // ---------- copying and downloads ----------
 
     function openMail(href) {
       var link = document.createElement('a');
@@ -60,50 +147,46 @@
       selection.addRange(range);
     }
 
+    // Selecting is lost if the page redraws, so this message goes in without a redraw.
+    function showStatusInPlace() {
+      var box = document.getElementById('send-status');
+      if (box) box.innerHTML = view.statusHtml(state.sendStatus);
+    }
+
     function copy(andOpen) {
+      var list = showingList();
       var email = buildShowingEmail();
       var mailto = engine.mailtoLink(email);
       var env = { clipboard: navigator.clipboard, ClipboardItem: ctx.root.ClipboardItem, Blob: Blob, selectText: selectEmailText };
       return ns.uiClipboard.copyEmail(email, env).then(function (how) {
         if (how === 'selected') {
-          // Selecting is lost if the page redraws, so the message goes in without a redraw.
           state.sendStatus = { kind: 'problem', text: messages.ui.copyBlocked(), mailto: andOpen ? mailto : '' };
           showStatusInPlace();
           return;
         }
-        setStatus({ kind: 'good', text: andOpen ? 'Copied. Paste it into the email that just opened.' : 'Copied. Paste it into a new email.' });
+        setStatus({ kind: 'good', text: view.doneText(andOpen ? 'copied-open' : 'copied', list) });
         if (andOpen) openMail(mailto);
-      }).catch(ctx.showUnexpected);
-    }
-
-    function showStatusInPlace() {
-      var head = ctx.app.querySelector('.email-head');
-      var old = head && head.querySelector('[role="status"], [role="alert"]');
-      if (old) old.remove();
-      if (!head) return;
-      var box = document.createElement('div');
-      box.className = 'field-problem';
-      box.setAttribute('role', 'alert');
-      box.textContent = state.sendStatus.text + ' ';
-      if (state.sendStatus.mailto) {
-        var link = document.createElement('a');
-        link.href = state.sendStatus.mailto;
-        link.textContent = 'Open the email';
-        box.appendChild(link);
-      }
-      head.appendChild(box);
+      });
     }
 
     function downloadDraft() {
       var list = showingList();
-      download(engine.toEml(buildShowingEmail(), state.settings), ns.sendView.draftFileName(list, state.result.asOf), 'message/rfc822');
-      setStatus({ kind: 'good', text: 'The draft was saved to your downloads. Open it to send it from your email app.' });
+      ctx.download(engine.toEml(buildShowingEmail(), state.settings), view.draftFileName(list, state.result.asOf), 'message/rfc822');
+      setStatus({ kind: 'good', text: view.doneText('draft', list) });
     }
 
+    // Without the spreadsheet library (vendor/xlsx.full.min.js) the emails still work, so
+    // she is told in Keep a record, not sent to the "Something went wrong" screen.
     function downloadSpreadsheet() {
+      if (!ctx.root.XLSX) {
+        if (ctx.root.console) ctx.root.console.error('Stuck candidates: vendor/xlsx.full.min.js did not load, so the spreadsheet cannot be made');
+        setStatus({ kind: 'problem', where: 'record', text: messages.ui.spreadsheetMissing() });
+        return;
+      }
       var sheet = engine.buildSpreadsheet(state.result);
       if (!sheet || !sheet.xlsx) throw new Error('the spreadsheet builder returned no file');
-      download(sheet.xlsx, ns.sendView.spreadsheetFileName(state.result.asOf), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      ctx.download(sheet.xlsx, view.spreadsheetFileName(state.result.asOf), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+      setStatus({ kind: 'good', where: 'record', text: view.doneText('spreadsheet') });
     }
 
     // A new window to print from; if the browser blocks it, the report is saved as a file instead.
@@ -111,8 +194,8 @@
       var html = engine.buildReport(state.result, state.settings);
       var win = ctx.root.open('', '_blank');
       if (!win) {
-        download(html, 'Stuck candidates report ' + state.result.asOf + '.html', 'text/html');
-        setStatus({ kind: 'good', text: 'The report was saved to your downloads. Open it and print it from there.' });
+        ctx.download(html, 'Stuck candidates report ' + state.result.asOf + '.html', 'text/html');
+        setStatus({ kind: 'good', where: 'record', text: view.doneText('report') });
         return;
       }
       win.document.open();
@@ -125,17 +208,21 @@
     function onSentTick(el) {
       state.sent[el.getAttribute('data-sent')] = el.checked;
       ctx.render();
+      var tick = document.getElementById(el.id);
+      if (tick) tick.focus();
     }
 
     return {
       draw: draw,
       onSentTick: onSentTick,
+      onChange: function (target) { if (target.hasAttribute('data-sent')) onSentTick(target); },
+      onKeydown: onKeydown,
+      onNewFile: function () { toView = {}; keepShowing = null; },
       actions: {
-        'show-list': function (el) {
-          state.showing = Number(el.getAttribute('data-index'));
-          state.sendStatus = null;
-          ctx.render();
-        },
+        'show-list': showList,
+        'to-save': saveAddress,
+        'to-change': changeAddress,
+        'to-cancel': cancelChange,
         'copy-open': function () { return copy(true); },
         'copy-only': function () { return copy(false); },
         'download-draft': downloadDraft,
