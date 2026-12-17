@@ -144,14 +144,15 @@
         headline: 'This file seems to write dates ' + way + '.',
         text: 'For example "' + hint.example + '" can only be ' + way + ', and no date in it can only be ' + read + '. ' +
           'The dates were read ' + read + ', so ' + count(hint.count, 'date is', 'dates are') + ' under "Needs a check" and other days may be counted wrong. ' +
-          'Change the date order to ' + upperFirst(way) + ' and check the file again.'
+          'Choose ' + upperFirst(way) + ' where the Upload screen asks how dates are written, and check the file again.'
       };
     },
-    monthFirstDates: function (rows) {
+    // example: the first such date as written in the file, such as "11/25/2026".
+    monthFirstDates: function (rows, example) {
       return {
         headline: count(rows.length, 'date') + ' only ' + pick(rows.length, 'makes', 'make') + ' sense month first.',
-        text: 'The tool reads dates day first, as chosen, so ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' +
-          'If the file writes dates month first, change the date order to Month first. ' + listRows(rows) + '.'
+        text: (example ? 'For example ' + example + '. ' : '') + 'The tool reads dates day first, as chosen, so ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' +
+          'If the file writes dates month first, choose Month first where the Upload screen asks how dates are written. ' + listRows(rows) + '.'
       };
     },
     // bothKept: [{ name, job, rows, why: 'noEmail' | 'noDate' | 'unknownStatus' }]
@@ -182,11 +183,11 @@
         text: 'The tool used the first one and ignored the second.'
       };
     },
-    dayFirstDates: function (rows) {
+    dayFirstDates: function (rows, example) {
       return {
         headline: count(rows.length, 'date') + ' only make' + (rows.length === 1 ? 's' : '') + ' sense day first.',
-        text: 'For example 25/11/2026. The tool reads dates month first, so ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' +
-          'If the file writes dates day first, change the date order to Day first. ' + listRows(rows) + '.'
+        text: 'For example ' + (example || '25/11/2026') + '. The tool reads dates month first, so ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' +
+          'If the file writes dates day first, choose Day first where the Upload screen asks how dates are written. ' + listRows(rows) + '.'
       };
     },
     futureDates: function (rows, asOfLabel) {

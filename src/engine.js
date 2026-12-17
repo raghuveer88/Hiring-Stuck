@@ -298,9 +298,9 @@
     function add(kind, rows, worded) {
       notes.push({ kind: kind, headline: worded.headline, text: worded.text, rows: rows });
     }
-    function addForFlag(kind, flag, group, word) {
-      var rows = rowsOf(withFlag(kept, flag, group));
-      if (rows.length) add(kind, rows, word(rows));
+    function addForFlag(kind, flag, group, word) { // word(rows, the first row's date as written)
+      var flagged = withFlag(kept, flag, group).sort(function (a, b) { return a.row - b.row; });
+      if (flagged.length) add(kind, rowsOf(flagged), word(rowsOf(flagged), flagged[0].statusDateText));
     }
 
     if (result.dateOrderHint) add('dateOrder', [], n.dateOrder(result.dateOrderHint));

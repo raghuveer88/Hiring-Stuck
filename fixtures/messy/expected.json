@@ -123,7 +123,7 @@
         { "row": 8, "name": "Mona Fox",   "group": "needsCheck", "flags": ["date-day-first-only"], "checkReason": { "fn": "dateDayFirst", "args": ["13/11/2026"] } }
       ],
       "notes": [
-        { "kind": "dayFirstDates", "args": [[2, 8]], "compare": "both" },
+        { "kind": "dayFirstDates", "args": [[2, 8], "25/11/2026"], "compare": "both" },
         { "kind": "futureDates", "args": [[3], "Mon 30 Nov"], "compare": "both" },
         { "kind": "unreadableDates", "args": [[4, 5]], "compare": "both" }
       ]
@@ -139,7 +139,7 @@
         { "row": 5, "group": "comingUp", "stage": "assessmentDone", "statusDate": "2026-11-28", "days": 2, "stuckFrom": "2026-12-01" },
         { "row": 6, "group": "stuck", "stage": "interviewBooked", "statusDate": "2026-11-20", "days": 10 }
       ],
-      "notes": [ { "kind": "monthFirstDates", "args": [[4]], "compare": "both" } ],
+      "notes": [ { "kind": "monthFirstDates", "args": [[4], "11/25/2026"], "compare": "both" } ],
       "absent": ["dayFirstDates", "unreadableDates", "dateOrder"]
     },
     {
