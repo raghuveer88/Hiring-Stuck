@@ -1,37 +1,120 @@
 /* Send screen styles. Owned by the send-upload-v2 worktree (see PLAN.md, Revision round 1).
    Shared pieces (buttons, cards, badges, tables, notices, forms) are in ui/styles.css. */
 
-/* Send */
-.h1-tight { margin-bottom: 6px; }
-.lead-24 { margin-bottom: 24px; font-size: 15px; }
-.send-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
-.send-side { flex: 1 1 340px; display: flex; flex-direction: column; gap: 12px; }
-.send-main { flex: 999 1 560px; min-width: 0; }
-.send-count { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--ink-2); }
-.list-card { padding: 16px; border-radius: var(--radius-box); background: var(--surface); border: 1px solid var(--line); cursor: pointer; }
-.list-card.is-showing { border: 2px solid var(--blue); padding: 15px; cursor: default; }
-.list-card-top { display: flex; justify-content: space-between; gap: 8px; }
-.list-card-name { font-weight: 600; font-size: 16px; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
-.list-card-name:focus-visible { outline: 3px solid var(--blue-line); outline-offset: 2px; border-radius: 4px; }
-.showing-tag { font-size: 13px; color: var(--blue-ink); font-weight: 600; }
-.list-card-address { font-size: 14px; color: var(--muted); }
-.is-missing { color: var(--stuck-label); font-weight: 500; }
-.sent-tick { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: default; }
-.sent-tick input { width: 20px; height: 20px; margin: 0; }
-.record-card { padding: 16px; border-radius: var(--radius-box); border: 1px solid var(--line); background: var(--surface); display: flex; flex-direction: column; gap: 10px; }
-.record-title { font-weight: 600; font-size: 14px; }
+/* Heading */
+.send-intro { margin-bottom: 24px; }
+.send-intro .lead { margin-bottom: 10px; }
+.send-date { margin: 0; display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 14px; }
+.send-date svg { flex: none; }
+
+/* Two columns: the lists, then the email. One column when narrow (send-actions.js uses the same width). */
+.send-layout { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.send-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.send-main { min-width: 0; }
+
+/* Progress */
+.send-progress {
+  padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-box); background: var(--surface);
+  box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px;
+}
+.send-progress-text { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink-2); }
+.send-progress.is-done .send-progress-text { color: var(--good); }
+.progress { height: 8px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+.progress-fill { display: block; height: 100%; border-radius: inherit; background: var(--blue); transition: width 0.25s; }
+.send-progress.is-done .progress-fill { background: var(--good); }
+
+/* List cards */
+.list-card {
+  padding: 16px; border-radius: var(--radius-box); background: var(--surface); border: 1px solid var(--line);
+  box-shadow: var(--shadow-sm); cursor: pointer; display: flex; flex-direction: column; gap: 8px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.list-card:hover { border-color: var(--input-line); }
+.list-card.is-showing { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue), var(--shadow-md); cursor: default; }
+.list-card.is-sent:not(.is-showing) { border-color: var(--fine-line); }
+.list-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.list-card-name { font-weight: 600; font-size: 16px; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.showing-tag { flex: none; font-size: 12.5px; font-weight: 600; color: var(--blue-ink); background: var(--blue-soft); padding: 1px 9px; border-radius: 999px; }
+.list-card-address { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; min-width: 0; }
+.list-card-address svg { flex: none; }
+.list-card-address.is-missing { color: var(--stuck-label); font-weight: 500; }
+.sent-tick {
+  display: flex; align-items: center; gap: 10px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line-soft);
+  font-size: 14px; font-weight: 500; color: var(--ink-2); cursor: default;
+}
+.sent-tick input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--good); cursor: pointer; }
+.sent-tick label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-height: 28px; }
+.sent-tick.is-sent label { color: var(--good); font-weight: 600; }
+.send-skipped { color: var(--muted); font-size: 14px; padding: 0 4px; }
+
+/* Keep a record */
+.record-card {
+  padding: 16px; border-radius: var(--radius-box); border: 1px solid var(--line); background: var(--surface);
+  box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 10px;
+}
+.record-title { font-size: 15px; }
+.record-item { display: flex; flex-direction: column; }
 .record-link {
-  display: flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 500; color: var(--blue);
+  display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 500; color: var(--blue);
   background: none; border: 0; padding: 0; cursor: pointer; text-align: left;
 }
-.record-link:hover { text-decoration: underline; }
-.email-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
-.email-empty { padding: 28px; }
+.record-link svg { flex: none; }
+.record-link:hover { text-decoration: underline; text-underline-offset: 2px; }
+.record-help { font-size: 13px; color: var(--muted); padding-left: 26px; margin-top: -4px; }
+#record-status .saved-note { align-items: flex-start; font-weight: 500; }
+#record-status .saved-note svg { align-self: flex-start; margin-top: 2px; }
+
+/* The email panel */
+.email-panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-card); box-shadow: var(--shadow-md); overflow: hidden; }
+.email-panel:focus { outline: none; }
 .email-head { padding: 20px 24px; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 14px; }
-.email-meta { font-size: 14px; color: var(--ink-2); display: flex; flex-direction: column; gap: 2px; }
-.button-row-10 { display: flex; flex-wrap: wrap; gap: 10px; }
-.btn-send { padding: 0 18px; border: 0; }
-.btn-send-quiet { padding: 0 16px; }
-.email-body { padding: 24px 28px 28px; }
+.meta-row { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; align-items: baseline; font-size: 15px; }
+.meta-row-edit { align-items: start; }
+.meta-row-edit .meta-label { padding-top: 10px; }
+.meta-label { color: var(--muted); font-size: 14px; font-weight: 500; }
+.meta-value { overflow-wrap: anywhere; min-width: 0; }
+.meta-link { margin-left: 12px; font-size: 14px; }
+.to-edit { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.to-box { display: flex; flex-wrap: wrap; gap: 8px; }
+.to-box .input { flex: 1 1 160px; min-width: 0; min-height: 40px; }
+.is-missing { color: var(--stuck-label); font-weight: 500; }
+.after-save { display: flex; flex-direction: column; gap: 10px; padding-left: 76px; }
+.tip-buttons { margin-top: 10px; gap: 8px; }
+
+/* The three buttons, each with a line of help */
+.send-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.send-option { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.send-option .btn { width: 100%; padding: 0 12px; }
+.send-option .btn svg { flex: none; }
+.send-help { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+#send-status:empty, #record-status:empty { display: none; }
+
+/* The preview: the email itself is unchanged, on a sheet inside a light frame. */
+.email-frame { background: var(--surface-2); padding: 14px 20px 24px; }
+.email-frame-label { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+.email-body { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-box); padding: 8px; overflow-x: auto; }
+
+/* Locked */
+.locked-head { display: flex; gap: 16px; align-items: flex-start; }
+.locked-icon {
+  flex: none; width: 48px; height: 48px; border-radius: var(--radius-box); background: var(--stuck-bg);
+  display: flex; align-items: center; justify-content: center;
+}
+.locked-title { font-size: 19px; }
+.locked p { margin: 6px 0 0; color: var(--ink-2); }
 .locked .button-row { margin-top: 20px; }
-.list-card .chips { margin: 10px 0 12px; }
+
+@media (max-width: 960px) {
+  .send-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 720px) {
+  .send-options { grid-template-columns: minmax(0, 1fr); }
+  .email-head { padding: 16px; }
+  .meta-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .meta-row-edit .meta-label { padding-top: 0; }
+  .meta-link { display: inline-block; margin-left: 0; margin-top: 2px; }
+  .meta-value .meta-link { margin-left: 10px; }
+  .after-save { padding-left: 0; }
+  .email-frame { padding: 12px 10px 16px; }
+  .email-body { padding: 0; }
+}

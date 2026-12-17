@@ -8,13 +8,18 @@
 })(this, function () {
   'use strict';
 
+  var SETUP_BOXES = ['setup-name', 'setup-email', 'setup-company'];
+
   // ctx: see ui/app.js (state, engine, render, rerun, focusById, needsSetup, saveYourDetails, skipSetup, ...)
   function install(ctx) {
     var ns = ctx.ns;
     var state = ctx.state;
     var engine = ctx.engine;
 
+    // state.setupView: {} at first; { typed, problems, problem } after a bad email;
+    // { done: true, ok, problem } once saved, which shows the "Saved" line in the card's place.
     function drawUpload() {
+      var setupView = state.setupView || {};
       return ns.uploadView.uploadScreen({
         asOf: state.asOf,
         asOfLabel: engine.formatLong(state.asOf),
@@ -22,8 +27,8 @@
         editing: state.editingDate,
         busyText: state.busyText,
         settingsProblem: state.storageProblem,
-        setup: ctx.needsSetup() ? (state.setupView || {}) : null,
-        company: state.settings.company
+        setup: ctx.needsSetup() ? setupView : null,
+        setupSaved: setupView.done ? setupView : null
       });
     }
 
@@ -49,23 +54,35 @@
     function saveSetup() {
       var typed = readSetup();
       var outcome = ctx.saveYourDetails(typed);
-      state.setupView = outcome.ok ? {} : { typed: typed, problems: outcome.problems || {}, problem: outcome.problem };
+      if (outcome.problems) {
+        state.setupView = { typed: typed, problems: outcome.problems };
+        ctx.render();
+        ctx.focusById('setup-email');
+        return;
+      }
+      state.setupView = { done: true, ok: outcome.ok, problem: outcome.problem };
       ctx.render();
-      if (!outcome.ok) ctx.focusById('setup-email');
+    }
+
+    function onKeydown(event) {
+      var id = event.target.id;
+      if (event.key !== 'Enter') return;
+      if (id === 'as-of-input') { event.preventDefault(); useChosenDate(); }
+      else if (SETUP_BOXES.indexOf(id) >= 0) { event.preventDefault(); saveSetup(); }
     }
 
     return {
       draws: { upload: drawUpload, error: drawError },
-      onKeydown: function (event) {
-        if (event.key === 'Enter' && event.target.id === 'as-of-input') { event.preventDefault(); useChosenDate(); }
-      },
+      onKeydown: onKeydown,
+      // The "Saved" line belongs to the visit when she saved; a new file clears it.
+      onNewFile: function () { state.setupView = {}; },
       actions: {
         'choose-file': function () { var input = document.getElementById('file-input'); if (input) input.click(); },
         'date-edit': function () { state.editingDate = true; ctx.render(); ctx.focusById('as-of-input'); },
         'date-cancel': function () { state.editingDate = false; ctx.render(); },
         'date-use': useChosenDate,
         'setup-save': saveSetup,
-        'setup-skip': function () { ctx.skipSetup(); ctx.render(); }
+        'setup-skip': function () { state.setupView = {}; ctx.skipSetup(); ctx.render(); }
       }
     };
   }

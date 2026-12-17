@@ -3,7 +3,9 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { sendView } = require('../ui/send.js');
-const { uiClipboard } = require('../ui/clipboard.js');
+const { uiLayout } = require('../ui/layout.js');
+const { uiHtml } = require('../ui/html.js');
+const { uiStore } = require('../ui/store.js');
 const { engine, runSample } = require('../fixtures/run-sample.js');
 const { messages } = require('../src/messages.js');
 const { mergeSettings } = require('../src/settings-tools.js');
@@ -18,13 +20,22 @@ function sample(settings) {
   return runSample(settings || withEmails);
 }
 
-function quietly(fn) {
-  const original = console.error;
-  console.error = () => {};
-  return Promise.resolve().then(fn).finally(() => { console.error = original; });
+// The Send screen for the sample, showing list `showing`, with anything else in `extra`.
+function screen(settings, showing, extra) {
+  const r = (extra && extra.result) || sample(settings);
+  const s = Object.assign({ result: r, settings: settings, dates: engine, sent: {}, showing: showing, status: null, toView: {}, backupTip: false }, extra || {});
+  if (!('email' in (extra || {}))) s.email = engine.buildEmail(r.lists[showing], r, settings);
+  return sendView.sendScreen(s);
 }
 
-test('one card per manager with the mockup counts and addresses', () => {
+// Fixed screen wording keeps its apostrophes; text through esc() gets &#39;.
+function has(html, text) {
+  return html.includes(text) || html.includes(uiHtml.esc(text));
+}
+
+// ---------- the cards ----------
+
+test('one card per manager with the counts and addresses', () => {
   const cards = sendView.cards(sample(), withEmails, {}, 0);
   assert.deepEqual(cards.map((c) => [c.title, c.address, c.chips.map((x) => x.text), c.showing]), [
     ['Dana Wu', 'dana.wu@example.com', ['12 stuck', '5 coming up', '2 need a check'], true],
@@ -33,19 +44,55 @@ test('one card per manager with the mockup counts and addresses', () => {
   ]);
 });
 
-test('a manager with no email yet says so on the card', () => {
+test('a manager with no email yet says so on the card, highlighted', () => {
   const cards = sendView.cards(sample(defaults), defaults, {}, 0);
-  assert.equal(cards[0].address, messages.ui.noEmailYet());
+  assert.equal(cards[0].address, 'No email yet');
   assert.equal(cards[0].noEmail, true);
   assert.equal(cards[2].noEmail, false);
+  const html = screen(defaults, 0);
+  assert.match(html, /<div class="list-card-address is-missing"><svg[^>]*>[\s\S]*?<\/svg>No email yet<\/div>/);
 });
 
-test('the Sent ticks are counted: "0 of 3 sent", then "1 of 3"', () => {
+test('the No manager card goes to her own address, or says her email is not set', () => {
+  const noOffice = mergeSettings(withEmails, { company: { officeManagerEmail: '' } });
+  const cards = sendView.cards(sample(noOffice), noOffice, {}, 0);
+  assert.equal(cards[2].address, "Your email isn't set yet");
+  assert.equal(cards[2].noEmail, true);
+});
+
+test('the Sent tick reads "Mark as sent", then a clear "Sent" once ticked', () => {
+  const html = screen(withEmails, 0, { sent: { 1: true } });
+  assert.match(html, /<div class="sent-tick"><input id="sent-0" type="checkbox" data-sent="0"><label for="sent-0">Mark as sent<\/label><\/div>/);
+  assert.match(html, /<div class="sent-tick is-sent"><input id="sent-1" type="checkbox" data-sent="1" checked><label for="sent-1">Sent<\/label><\/div>/);
+  assert.match(html, /<div class="list-card is-sent" data-action="show-list" data-index="1">/);
+  assert.match(html, /<div class="list-card is-showing" data-action="show-list" data-index="0">[\s\S]*?<span class="showing-tag">Showing<\/span>/);
+});
+
+// ---------- the progress line ----------
+
+test('the progress line: "0 of 3 lists sent", then "1 of 3", then "All 3 lists sent"', () => {
   const r = sample();
-  assert.deepEqual(sendView.sentText(sendView.cards(r, withEmails, {}, 0)), { done: 0, total: 3 });
-  assert.deepEqual(sendView.sentText(sendView.cards(r, withEmails, { 1: true }, 0)), { done: 1, total: 3 });
-  assert.match(sendView.sendScreen({ result: r, settings: withEmails, dates: engine, sent: {}, showing: 0, email: engine.buildEmail(r.lists[0], r, withEmails) }),
-    /<strong>0 of 3<\/strong> sent<\/span><span>Mon 30 Nov 2026<\/span>/);
+  const at = (sent) => sendView.progress(sendView.cards(r, withEmails, sent, 0));
+  assert.deepEqual(at({}), { done: 0, total: 3, allDone: false, percent: 0, text: '0 of 3 lists sent' });
+  assert.deepEqual(at({ 1: true }), { done: 1, total: 3, allDone: false, percent: 33, text: '1 of 3 lists sent' });
+  assert.equal(at({ 0: true, 2: true }).text, '2 of 3 lists sent');
+  assert.equal(at({ 0: true, 2: true }).percent, 67);
+  assert.deepEqual(at({ 0: true, 1: true, 2: true }), { done: 3, total: 3, allDone: true, percent: 100, text: 'All 3 lists sent' });
+});
+
+test('the progress line with one list says "list", not "lists"', () => {
+  assert.equal(sendView.progress([{ sent: false }]).text, '0 of 1 list sent');
+  assert.equal(sendView.progress([{ sent: true }]).text, '1 of 1 list sent');
+  assert.equal(sendView.progress([{ sent: true }]).allDone, true);
+});
+
+test('the progress bar shows the share sent and tells screen readers the numbers', () => {
+  const html = screen(withEmails, 0, { sent: { 0: true, 2: true } });
+  assert.match(html, /<div class="send-progress-text">2 of 3 lists sent<\/div>/);
+  assert.match(html, /role="progressbar" aria-label="Lists sent" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2"><span class="progress-fill" style="width: 67%"><\/span>/);
+  const done = screen(withEmails, 0, { sent: { 0: true, 1: true, 2: true } });
+  assert.match(done, /<div class="send-progress is-done">/);
+  assert.match(done, /All 3 lists sent/);
 });
 
 test('zero counts get no chip, and managers with nothing to report are left out when skipEmpty is on', () => {
@@ -61,43 +108,181 @@ test('zero counts get no chip, and managers with nothing to report are left out 
   assert.equal(sendView.firstShowing(r, withEmails, 2), 2);
 });
 
-test('the email panel has To, Subject and the three buttons', () => {
+// ---------- the To line ----------
+
+test('To line, address missing: an email box "Type Dana\'s email" with Save', () => {
+  const r = sample(defaults);
+  assert.deepEqual(sendView.toLine(r.lists[0], {}), { kind: 'missing', address: '', first: 'Dana', typed: '', problem: '' });
+  const html = screen(defaults, 0);
+  assert.match(html, /<label class="meta-label" for="to-email">To<\/label>/);
+  assert.match(html, /<input id="to-email" type="email" class="input" autocomplete="off" placeholder="Type Dana&#39;s email" value="" aria-describedby="to-hint">/);
+  assert.match(html, /data-action="to-save">Save<\/button>/);
+  assert.doesNotMatch(html, /to-cancel/, 'nothing to cancel back to');
+  assert.match(html, /id="to-hint">No address for Dana yet\. Type it here and it is saved for next time\.</);
+});
+
+test('To line, address known: the address with a small Change link', () => {
+  const r = sample();
+  assert.deepEqual(sendView.toLine(r.lists[0], {}), { kind: 'known', address: 'dana.wu@example.com', first: 'Dana' });
+  const html = screen(withEmails, 0);
+  assert.match(html, /<span class="meta-label">To<\/span><span class="meta-value">dana\.wu@example\.com<button type="button" class="link meta-link" data-action="to-change">Change<span class="visually-hidden"> Dana's email<\/span><\/button>/);
+  assert.doesNotMatch(html, /id="to-email"/);
+});
+
+test('To line, Change: the same box, filled in, with Save and Cancel', () => {
+  const r = sample();
+  assert.equal(sendView.toLine(r.lists[0], { editing: true }).typed, 'dana.wu@example.com');
+  const html = screen(withEmails, 0, { toView: { editing: true } });
+  assert.match(html, /<input id="to-email"[^>]*value="dana\.wu@example\.com"/);
+  assert.match(html, /data-action="to-save">Save</);
+  assert.match(html, /data-action="to-cancel">Cancel</);
+  assert.match(html, /The new address is saved for next time\./);
+});
+
+test('To line, a bad address: its sentence under the box, and what she typed is kept', () => {
+  const problem = uiStore.checkEmail('dana at work').problem;
+  assert.equal(problem, messages.ui.emailLooksWrong('dana at work'));
+  const html = screen(defaults, 0, { toView: { typed: 'dana at work', problem: problem } });
+  assert.match(html, /value="dana at work" aria-describedby="to-problem" aria-invalid="true">/);
+  assert.ok(html.includes('<div class="field-problem" id="to-problem" role="alert">' + uiHtml.esc(problem) + '</div>'));
+  assert.doesNotMatch(html, /id="to-hint"/);
+  assert.doesNotMatch(html, /Saved in this browser/, 'nothing was saved');
+});
+
+test('after saving, the saved line shows; a saving problem shows instead', () => {
+  const saved = screen(withEmails, 0, { toView: { saved: true } });
+  assert.ok(saved.includes(uiLayout.savedLine()));
+  const failed = screen(withEmails, 0, { toView: { saved: false, saveProblem: messages.ui.storageFailed() } });
+  assert.ok(failed.includes('<div class="field-problem" role="alert">' + uiHtml.esc(messages.ui.storageFailed()) + '</div>'));
+  assert.doesNotMatch(failed, /Saved in this browser/);
+  assert.doesNotMatch(screen(withEmails, 0), /Saved in this browser/);
+});
+
+test('after the first saved email, the backup tip with its two buttons', () => {
+  const html = screen(withEmails, 0, { toView: { saved: true }, backupTip: true });
+  assert.ok(has(html, messages.ui.backupSuggested()));
+  assert.match(html, /data-action="backup-download">[\s\S]*?Download a backup<\/button>/);
+  assert.match(html, /data-action="backup-tip-close">Not now<\/button>/);
+  assert.doesNotMatch(screen(withEmails, 0, { toView: { saved: true } }), /backup-download/);
+});
+
+test('saving an address keeps the same list showing after the re-run', () => {
+  const before = sample(defaults);
+  const saved = uiStore.applyFixFirst(defaults, { emails: { 'Dana Wu': 'dana.wu@example.com' } });
+  const after = sample(saved);
+  const index = sendView.findList(after, 'Dana Wu');
+  assert.equal(index, sendView.findList(before, 'Dana Wu'));
+  assert.equal(sendView.toLine(after.lists[index], {}).kind, 'known');
+  assert.equal(sendView.findList(after, 'Nobody'), -1);
+});
+
+test('the No manager list goes to her own address, with a link to change it in Settings', () => {
+  const r = sample();
+  assert.deepEqual(sendView.toLine(r.lists[2], {}), { kind: 'you', address: 'office@example.com' });
+  const html = screen(withEmails, 2);
+  assert.match(html, /<span class="meta-value">office@example\.com <span class="muted">\(you\)<\/span><button type="button" class="link meta-link" data-action="go" data-screen="settings">Change in Settings<\/button>/);
+  assert.doesNotMatch(html, /id="to-email"/, 'her own address is changed in Settings');
+});
+
+test('the No manager list with her email blank points to Settings', () => {
+  const noOffice = mergeSettings(withEmails, { company: { officeManagerEmail: '' } });
+  const html = screen(noOffice, 2);
+  assert.ok(has(html, "Your email isn't set yet."));
+  assert.match(html, /data-screen="settings">Add it in Settings<\/button>/);
+  assert.ok(has(html, "There's no address yet, so the email will open without one. Add your email in Settings, or type it in your email app."));
+});
+
+// ---------- the buttons and their help ----------
+
+test('the three buttons, each with one line of help', () => {
+  assert.deepEqual(sendView.buttons().map((b) => [b.label, b.help]), [
+    ['Copy and open email', 'Copies the list and opens a new email in your email app. Paste it with Ctrl+V.'],
+    ['Copy email', 'Copies the list, to paste into any email.'],
+    ['Download draft', 'A file Outlook opens as a draft, ready to send.']
+  ]);
+  const html = screen(withEmails, 0);
+  for (const b of sendView.buttons()) {
+    assert.match(html, new RegExp('data-action="' + b.action + '" aria-describedby="help-' + b.action + '">'));
+    assert.ok(html.includes('<p class="send-help" id="help-' + b.action + '">' + b.help + '</p>'));
+  }
+  assert.match(html, /class="btn btn-primary" data-action="copy-open"/);
+});
+
+test('with no address, the screen says the email will open without one', () => {
+  const r = sample(defaults);
+  assert.equal(sendView.noAddressText(r.lists[0]), "There's no address yet, so the email will open without one. Type Dana's email above, or add it in your email app.");
+  assert.equal(sendView.noAddressText(sample().lists[0]), '');
+  assert.match(screen(defaults, 0), /class="notice notice-warn"/);
+  assert.doesNotMatch(screen(withEmails, 0), /notice-warn/);
+});
+
+test('what each button says when it is done', () => {
+  const dana = sample().lists[0];
+  const noAddress = sample(defaults).lists[0];
+  assert.equal(sendView.doneText('copied-open', dana), 'Copied. Paste it into the email that just opened with Ctrl+V.');
+  assert.equal(sendView.doneText('copied-open', noAddress), 'Copied. Paste it into the email that just opened with Ctrl+V, and add the address.');
+  assert.equal(sendView.doneText('copied', dana), 'Copied. Paste it into a new email with Ctrl+V.');
+  assert.equal(sendView.doneText('draft', dana), 'The draft was saved to your downloads. Open it in Outlook, look it over, and press Send.');
+  assert.equal(sendView.doneText('spreadsheet'), 'The spreadsheet was saved to your downloads. Open it in Excel to see every row.');
+  assert.equal(sendView.doneText('report'), 'The report was saved to your downloads. Open it and print it from there.');
+});
+
+test('a message shows where it belongs: under the email buttons, or in Keep a record', () => {
+  const email = screen(withEmails, 0, { status: { kind: 'good', text: 'Copied.' } });
+  assert.match(email, /<div id="send-status"><div class="saved-note" role="status">.*Copied\.<\/div><\/div>/);
+  assert.match(email, /<div id="record-status"><\/div>/);
+  const record = screen(withEmails, 0, { status: { kind: 'problem', where: 'record', text: messages.ui.spreadsheetMissing() } });
+  assert.ok(record.includes('<div id="record-status"><div class="field-problem" role="alert">' + uiHtml.esc(messages.ui.spreadsheetMissing()) + '</div></div>'));
+  assert.match(record, /<div id="send-status"><\/div>/);
+});
+
+test('when copying is blocked, the message offers to open the email anyway', () => {
+  const html = sendView.statusHtml({ kind: 'problem', text: messages.ui.copyBlocked(), mailto: 'mailto:dana.wu@example.com?subject=Hi' });
+  assert.match(html, /role="alert">.*<a href="mailto:dana\.wu@example\.com\?subject=Hi">Open the email<\/a><\/div>/);
+  assert.equal(sendView.statusHtml(null), '');
+});
+
+// ---------- the rest of the screen ----------
+
+test('the email panel: heading, date, Subject and the unchanged email under Preview', () => {
   const r = sample();
   const email = engine.buildEmail(r.lists[0], r, withEmails);
-  const html = sendView.sendScreen({ result: r, settings: withEmails, dates: engine, sent: {}, showing: 0, email: email });
-  assert.match(html, /Send each manager their list/);
+  const html = screen(withEmails, 0, { result: r, email: email });
+  assert.match(html, /<h1>Send each manager their list<\/h1>/);
   assert.match(html, /Nothing is sent for you\. Open each email, look it over, and press send in your own email app\./);
-  assert.match(html, /<span class="muted">To<\/span> dana.wu@example.com/);
-  assert.match(html, /<strong class="ink">Candidates waiting on a next step \(as of Mon 30 Nov\)<\/strong>/);
-  for (const label of ['Copy and open email', 'Copy email', 'Download draft', 'Download spreadsheet (all 47 rows)', 'Print report', 'Keep a record']) {
-    assert.ok(html.includes(label), 'missing ' + label);
-  }
-  assert.match(html, /<span class="showing-tag">Showing<\/span>/);
+  assert.match(html, /Days counted up to <strong>Mon 30 Nov 2026<\/strong>/);
+  assert.match(html, /<span class="meta-label">Subject<\/span><strong class="meta-value ink">Candidates waiting on a next step \(as of Mon 30 Nov\)<\/strong>/);
+  assert.ok(html.includes('<div class="email-frame-label">Preview</div><div class="email-body" id="email-body">' + email.html + '</div>'), 'the email itself is unchanged');
   assert.match(html, /aria-label="Email to Dana Wu"/);
 });
 
-test('with no email yet, the To line says so', () => {
-  const r = sample(defaults);
-  const email = engine.buildEmail(r.lists[0], r, defaults);
-  const html = sendView.sendScreen({ result: r, settings: defaults, dates: engine, sent: {}, showing: 0, email: email });
-  assert.match(html, /<span class="muted">To<\/span> <span class="is-missing">No email address yet\. Add it on the Check screen\.<\/span>/);
+test('Keep a record: the two links, each explained in a few words', () => {
+  const html = screen(withEmails, 0);
+  assert.match(html, /<h2 id="record-title" class="record-title">Keep a record<\/h2>/);
+  assert.match(html, /data-action="download-spreadsheet">[\s\S]*?Download spreadsheet \(all 47 rows\)<\/button><div class="record-help">Every row and what happened to it\.<\/div>/);
+  assert.match(html, /data-action="print-report">[\s\S]*?Print report<\/button><div class="record-help">The totals and every problem found\.<\/div>/);
 });
 
 test('Send is locked with a plain message when the totals do not add up', () => {
   const r = sample();
   r.totals.balanced = false;
-  const html = sendView.sendScreen({ result: r, settings: withEmails, dates: engine, sent: {}, showing: 0, email: null });
-  assert.ok(html.includes(messages.ui.sendLocked().replace(/'/g, '&#39;')));
+  const html = screen(withEmails, 0, { result: r, email: null });
+  assert.match(html, /<h2 class="locked-title">Sending is locked<\/h2>/);
+  assert.ok(has(html, messages.ui.sendLocked()));
+  assert.match(html, /You can still download the spreadsheet under Keep a record to see every row\./);
+  assert.match(html, /data-action="go" data-screen="check">[\s\S]*?Back to the check<\/button>/);
   assert.doesNotMatch(html, /Copy and open email/);
   assert.doesNotMatch(html, /list-card/);
   assert.match(html, /Download spreadsheet/, 'the record can still be kept, to find the missing row');
 });
 
-test('the copy result message shows under the buttons', () => {
+test('with nobody to email, an empty state says so', () => {
   const r = sample();
-  const email = engine.buildEmail(r.lists[0], r, withEmails);
-  const html = sendView.sendScreen({ result: r, settings: withEmails, dates: engine, sent: {}, showing: 0, email: email, status: { kind: 'good', text: 'Copied.' } });
-  assert.match(html, /role="status">.*Copied\.<\/div>/);
+  r.lists.forEach((l) => { l.counts = { stuck: 0, comingUp: 0, needsCheck: 0 }; });
+  const html = screen(withEmails, -1, { result: r, email: null });
+  assert.match(html, /No emails this week/);
+  assert.match(html, /Nobody has anything to report, so there are no emails to send\./);
+  assert.doesNotMatch(html, /progressbar/);
 });
 
 test('file names are safe and say what they are', () => {
@@ -107,58 +292,19 @@ test('file names are safe and say what they are', () => {
   assert.equal(sendView.spreadsheetFileName('2026-11-30'), 'Stuck candidates 2026-11-30 (all rows).xlsx');
 });
 
-test('names on the cards are escaped', () => {
-  const r = sample();
-  r.lists[0].manager = '<b>Dana</b>';
-  const html = sendView.sendScreen({ result: r, settings: withEmails, dates: engine, sent: {}, showing: 1, email: engine.buildEmail(r.lists[1], r, withEmails) });
-  assert.match(html, /&lt;b&gt;Dana&lt;\/b&gt;/);
-});
-
-// ---------- clipboard ----------
-
-const EMAIL = { html: '<p>Hi</p>', text: 'Hi' };
-
-function FakeItem(parts) { this.parts = parts; }
-function FakeBlob(parts, opts) { this.parts = parts; this.type = opts.type; }
-
-test('copy puts HTML and text on the clipboard when the browser allows it', async () => {
-  const written = [];
-  const env = { clipboard: { write: async (items) => written.push(items) }, ClipboardItem: FakeItem, Blob: FakeBlob, selectText: () => assert.fail('no select') };
-  assert.equal(await uiClipboard.copyEmail(EMAIL, env), 'rich');
-  assert.deepEqual(Object.keys(written[0][0].parts), ['text/html', 'text/plain']);
-  assert.equal(written[0][0].parts['text/html'].parts[0], '<p>Hi</p>');
-});
-
-test('copy falls back to text only', () => quietly(async () => {
-  let text = '';
-  const env = {
-    clipboard: { write: async () => { throw new Error('NotAllowedError'); }, writeText: async (t) => { text = t; } },
-    ClipboardItem: FakeItem, Blob: FakeBlob, selectText: () => assert.fail('no select')
-  };
-  assert.equal(await uiClipboard.copyEmail(EMAIL, env), 'text');
-  assert.equal(text, 'Hi');
-}));
-
-test('copy falls back to selecting the email when there is no clipboard at all', () => quietly(async () => {
-  let selected = false;
-  assert.equal(await uiClipboard.copyEmail(EMAIL, { selectText: () => { selected = true; } }), 'selected');
-  assert.ok(selected);
-}));
-
-test('copy selects the email when both clipboard ways are refused', () => quietly(async () => {
-  let selected = false;
-  const refuse = async () => { throw new Error('NotAllowedError'); };
-  const env = { clipboard: { write: refuse, writeText: refuse }, ClipboardItem: FakeItem, Blob: FakeBlob, selectText: () => { selected = true; } };
-  assert.equal(await uiClipboard.copyEmail(EMAIL, env), 'selected');
-  assert.ok(selected);
-}));
-
-test('each clipboard step that fails is logged for whoever sets the tool up', async () => {
-  const logged = [];
-  const original = console.error;
-  console.error = (...args) => logged.push(args[0]);
-  try {
-    await uiClipboard.copyEmail(EMAIL, { selectText: () => {} });
-  } finally { console.error = original; }
-  assert.equal(logged.length, 2);
+test('names, typed text and messages are escaped everywhere', () => {
+  const r = sample(defaults);
+  r.lists[0].manager = '<b>Dana</b> "D"';
+  const html = screen(defaults, 0, {
+    result: r,
+    toView: { typed: '"><script>x</script>', problem: 'Bad <i>one</i>' },
+    status: { kind: 'good', text: '<img src=x>' }
+  });
+  assert.match(html, /&lt;b&gt;Dana&lt;\/b&gt; &quot;D&quot;<\/button>/, 'the card name');
+  assert.match(html, /aria-label="Email to &lt;b&gt;Dana&lt;\/b&gt; &quot;D&quot;"/);
+  assert.match(html, /placeholder="Type &lt;b&gt;Dana&lt;\/b&gt;&#39;s email"/);
+  assert.match(html, /value="&quot;&gt;&lt;script&gt;x&lt;\/script&gt;"/);
+  assert.match(html, /Bad &lt;i&gt;one&lt;\/i&gt;/);
+  assert.match(html, /&lt;img src=x&gt;/);
+  assert.doesNotMatch(html, /<b>Dana|<script>|<i>one|<img src=x>/);
 });
