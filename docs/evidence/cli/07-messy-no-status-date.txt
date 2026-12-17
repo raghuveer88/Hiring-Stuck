@@ -1,0 +1,41 @@
+$ node bin/stuck.js fixtures/messy/no-status-date.csv --as-of 2026-11-30 --out out/evidence-cli
+
+Stuck candidates
+
+Read 5 rows from no-status-date.csv.
+Days counted up to Mon 30 Nov 2026.
+All 5 rows accounted for.
+
+  Stuck                1   on this week's lists
+  Coming up            1   stuck in the next 7 days
+  Needs a check        2   on this week's lists
+  Fine for now         0
+  Closed               1   hired or rejected
+  Duplicate            0
+
+Lists
+  Dana Wu (no email address yet): 1 stuck, 0 coming up, 1 needs a check
+  Mike Torres (no email address yet): 0 stuck, 1 coming up, 1 needs a check
+
+Things to know
+  - 2 candidates have no status date.
+    They're under "Needs a check" on their manager's list. Rows 2 and 4.
+  - 2 managers in this file have no email address yet: Dana Wu and Mike Torres.
+    Their lists are ready. Add the address under "Who gets which list" on the Check screen, and it will be saved for next time.
+  - This file may be an old export.
+    Its latest status change is Wed 25 Nov, 5 days before Mon 30 Nov. If you exported it on an earlier day, change the date to that day, so the days are counted right.
+
+Saved in out\evidence-cli\2026-11-30:
+  dana-wu.eml
+  dana-wu.txt
+  mike-torres.eml
+  mike-torres.txt
+  all-rows.xlsx
+  report.html
+
+This folder also has drafts from an earlier run: no-manager.eml and no-manager.txt.
+They are not this run's lists. Delete them or move them before you send anything.
+
+Open each .eml file to get a draft in your email app. Check it, then send it.
+
+(finished with exit code 0)

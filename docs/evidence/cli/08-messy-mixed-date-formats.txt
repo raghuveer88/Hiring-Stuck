@@ -1,0 +1,34 @@
+$ node bin/stuck.js fixtures/messy/mixed-date-formats.csv --as-of 2026-11-30 --out out/evidence-cli
+
+Stuck candidates
+
+Read 14 rows from mixed-date-formats.csv.
+Days counted up to Mon 30 Nov 2026.
+All 14 rows accounted for.
+
+  Stuck               12   on this week's lists
+  Coming up            2   stuck in the next 7 days
+  Needs a check        0
+  Fine for now         0
+  Closed               0
+  Duplicate            0
+
+Lists
+  Dana Wu (no email address yet): 12 stuck, 2 coming up, 0 need a check
+
+Things to know
+  - 1 manager in this file has no email address yet: Dana Wu.
+    Their lists are ready. Add the address under "Who gets which list" on the Check screen, and it will be saved for next time.
+
+Saved in out\evidence-cli\2026-11-30:
+  dana-wu.eml
+  dana-wu.txt
+  all-rows.xlsx
+  report.html
+
+This folder also has drafts from an earlier run: mike-torres.eml, mike-torres.txt, no-manager.eml and no-manager.txt.
+They are not this run's lists. Delete them or move them before you send anything.
+
+Open each .eml file to get a draft in your email app. Check it, then send it.
+
+(finished with exit code 0)

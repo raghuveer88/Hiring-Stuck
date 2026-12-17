@@ -1,6 +1,66 @@
 # Evidence: how the work was checked
 
-Everything here was produced by running the tool, not written from memory. Start with the first two rows for a quick look.
+Everything here was produced by running the tool, not written from memory. The quick look below covers what the brief asks for: test output, and the tool running on normal and messy input. The rest of the page lists the deeper checks.
+
+## Quick look
+
+### Test output
+
+`node --test` at the final commit: **653 tests, 653 pass, 0 fail**, in about 7 seconds. The full run, every test by name, is in [`test-output.txt`](test-output.txt). The last lines:
+
+```
+# tests 653
+# pass 653
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+```
+
+### Normal input: the sample export, in the browser
+
+All screenshots were taken in Chrome with `index.html` opened straight from disk, counted up to 30 Nov 2026, the day the sample was exported. More are in [`browser/final/`](browser/final/), described in [`browser/README.md`](browser/README.md).
+
+| Check: all 47 rows accounted for | Send: Dana's email, with a "Why:" under each action |
+| --- | --- |
+| <img src="browser/final/03-check-sample.png" width="420" alt="Check screen for the sample: 23 stuck, 11 coming up, 5 need a check, 1 fine for now, 4 closed, 3 duplicates"> | <img src="browser/final/04-send-dana.png" width="420" alt="Send screen with Dana Wu's email"> |
+
+### Messy input, in the browser
+
+| Tricky duplicates: what was kept and why | Dates written both ways: the tool doesn't guess |
+| --- | --- |
+| <img src="browser/final/06-messy-duplicates.png" width="420" alt="Check screen for a file of duplicates, with a card for each"> | <img src="browser/final/07a-messy-mixed-date-orders.png" width="420" alt="Check screen for a file with mixed date orders"> |
+| **A day-first file: Check asks first** | **After "Read the dates day first": the sample's answer** |
+| <img src="browser/final/07b-messy-day-first-question.png" width="420" alt="Check asks: Read the dates day first?"> | <img src="browser/final/07c-messy-day-first-switched.png" width="420" alt="Check after switching to day first: 23, 11, 5, 1, 4, 3"> |
+| **No Status column: stops, says what to do** | **An empty file: nothing checked or sent** |
+| <img src="browser/final/08-messy-no-status-column.png" width="420" alt="Message: the file has no Status column"> | <img src="browser/final/09-messy-empty-file.png" width="420" alt="Message: the file is empty"> |
+| **100,000 rows: all accounted for** | **Phone-sized window** |
+| <img src="browser/final/10-big-100000-rows.png" width="420" alt="Check screen for 100,000 rows"> | <img src="browser/final/11-phone-check.png" width="200" alt="Check screen on a phone-sized window"> |
+
+### Normal and messy input, on the command line
+
+The same engine, run with `node bin/stuck.js <file> --as-of 2026-11-30`. Each file in [`cli/`](cli/) holds the command, everything it printed, and its exit code.
+
+| Input | What it shows | Output |
+| --- | --- | --- |
+| The sample (CSV) | 23 / 11 / 5 / 1 / 4 / 3, all 47 rows accounted for, one list per manager | [01](cli/01-normal-sample.txt) |
+| The sample saved as Excel | The same answer from an .xlsx | [02](cli/02-normal-sample-excel.txt) |
+| Two records for one job | One kept for each candidate, with why ("the record further along") | [03](cli/03-messy-duplicates-and-conflicts.txt) |
+| Exact copies | Each counted once, named by row | [04](cli/04-messy-exact-copies.txt) |
+| One person on two jobs | Every application kept, marked "also applied" | [05](cli/05-messy-two-jobs.txt) |
+| No hiring manager | Those candidates go on her own list | [06](cli/06-messy-no-hiring-manager.txt) |
+| No status date | Under "Needs a check", with the rows named | [07](cli/07-messy-no-status-date.txt) |
+| Dates in many formats | All read, nothing flagged | [08](cli/08-messy-mixed-date-formats.txt) |
+| A day-first file, read month first | It says the file seems to be day first, and how to switch | [09](cli/09-messy-day-first-file.txt) |
+| The same file with `--date-order day-first` | The sample's answer again | [10](cli/10-messy-day-first-file-switched.txt) |
+| Columns in another order, plus an extra one | Found by name; the extra column is named and ignored | [11](cli/11-messy-columns-reordered-extra.txt) |
+| A status the tool doesn't know | Under "Needs a check" until she picks its stage | [12](cli/12-messy-unknown-status.txt) |
+| No Status column | Stops with a plain message, exit code 1 | [13](cli/13-messy-no-status-column.txt) |
+| An empty file | "The file is empty", exit code 1 | [14](cli/14-messy-empty-file.txt) |
+| Column names only | "The file has column names but no candidates", exit code 1 | [15](cli/15-messy-columns-only.txt) |
+| 10,000 rows (`node tools/make-big-file.js --rows 10000 --out out/big-10000.csv`) | All rows accounted for, long row lists cut short | [16](cli/16-big-10000-rows.txt) |
+
+## Everything that was checked
 
 | What | Where | What it shows |
 | --- | --- | --- |

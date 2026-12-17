@@ -1,0 +1,52 @@
+$ node bin/stuck.js out/big-10000.csv --as-of 2026-11-30 --out out/evidence-cli
+
+Stuck candidates
+
+Read 10,000 rows from big-10000.csv.
+Days counted up to Mon 30 Nov 2026.
+All 10,000 rows accounted for.
+
+  Stuck            7,121   on this week's lists
+  Coming up          700   stuck in the next 7 days
+  Needs a check       76   on this week's lists
+  Fine for now        74   not stuck yet, not emailed
+  Closed           1,914   hired or rejected
+  Duplicate          115   115 exact copies
+
+Lists
+  Dana Wu (no email address yet): 2,854 stuck, 310 coming up, 35 need a check
+  Mike Torres (no email address yet): 2,861 stuck, 257 coming up, 30 need a check
+  Sam Ortiz (no email address yet): 1,327 stuck, 126 coming up, 11 need a check
+  No manager (your own list, no email address yet): 79 stuck, 7 coming up, 0 need a check
+
+Things to know
+  - 112 Customer Service Rep, Electrician, HVAC Technician, Office Assistant and Plumber candidates have no hiring manager.
+    86 of them are on your own list: 79 stuck, 7 coming up; the other 26 are closed or not stuck yet. Assign a manager to the Customer Service Rep, Electrician, HVAC Technician, Office Assistant and Plumber jobs in Discovered.
+  - 76 candidates have no status date.
+    They're under "Needs a check" on their manager's list. Rows 298, 742, 868, 1119, 1135, 1297, 1415, 1424, 1436, 1689, 1700, 1751, 1785, 2324, 2423, 2589, 2739, 3250, 3483, 3588, 3769, 4270, 4422, 4685, 4884 and 51 more.
+  - 757 of the 1,517 candidates in Send Assessment already have a score.
+    They were treated as finished assessments, and the manager is asked to update the status in Discovered. Rows 2, 20, 29, 37, 61, 68, 99, 106, 120, 129, 135, 140, 145, 148, 164, 173, 201, 203, 210, 215, 226, 228, 240, 247, 248 and 732 more.
+  - 115 rows are exact copies of other rows.
+    Each was counted once.
+  - 191 people applied for more than one job.
+    Every application is kept, and each line on their lists says "also applied" with the other jobs.
+  - 3 managers in this file have no email address yet: Dana Wu, Mike Torres and Sam Ortiz.
+    Their lists are ready. Add the address under "Who gets which list" on the Check screen, and it will be saved for next time.
+  - 1,816 candidates have waited more than 45 days since the status last changed.
+    They are at the end of each email, under "consider closing these".
+
+Saved in out\evidence-cli\2026-11-30:
+  dana-wu.eml
+  dana-wu.txt
+  mike-torres.eml
+  mike-torres.txt
+  sam-ortiz.eml
+  sam-ortiz.txt
+  no-manager.eml
+  no-manager.txt
+  all-rows.xlsx
+  report.html
+
+Open each .eml file to get a draft in your email app. Check it, then send it.
+
+(finished with exit code 0)

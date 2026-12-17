@@ -1,0 +1,41 @@
+$ node bin/stuck.js fixtures/messy/columns-reordered-extra.csv --as-of 2026-11-30 --out out/evidence-cli
+
+Stuck candidates
+
+Read 4 rows from columns-reordered-extra.csv.
+Days counted up to Mon 30 Nov 2026.
+All 4 rows accounted for.
+
+  Stuck                2   on this week's lists
+  Coming up            1   stuck in the next 7 days
+  Needs a check        0
+  Fine for now         0
+  Closed               1   hired or rejected
+  Duplicate            0
+
+Lists
+  Dana Wu (no email address yet): 1 stuck, 0 coming up, 0 need a check
+  Mike Torres (no email address yet): 1 stuck, 1 coming up, 0 need a check
+
+Things to know
+  - The 1 candidate in Send Assessment already has a score.
+    It was treated as a finished assessment, and the manager is asked to update the status in Discovered. Row 4.
+  - 2 managers in this file have no email address yet: Dana Wu and Mike Torres.
+    Their lists are ready. Add the address under "Who gets which list" on the Check screen, and it will be saved for next time.
+  - The tool ignored 1 column it doesn't use: Recruiter Notes.
+    Nothing in it changes who is stuck.
+
+Saved in out\evidence-cli\2026-11-30:
+  dana-wu.eml
+  dana-wu.txt
+  mike-torres.eml
+  mike-torres.txt
+  all-rows.xlsx
+  report.html
+
+This folder also has drafts from an earlier run: no-manager.eml and no-manager.txt.
+They are not this run's lists. Delete them or move them before you send anything.
+
+Open each .eml file to get a draft in your email app. Check it, then send it.
+
+(finished with exit code 0)

@@ -1,0 +1,39 @@
+$ node bin/stuck.js fixtures/messy/no-hiring-manager.csv --as-of 2026-11-30 --out out/evidence-cli
+
+Stuck candidates
+
+Read 6 rows from no-hiring-manager.csv.
+Days counted up to Mon 30 Nov 2026.
+All 6 rows accounted for.
+
+  Stuck                3   on this week's lists
+  Coming up            3   stuck in the next 7 days
+  Needs a check        0
+  Fine for now         0
+  Closed               0
+  Duplicate            0
+
+Lists
+  Dana Wu (no email address yet): 1 stuck, 0 coming up, 0 need a check
+  Mike Torres (no email address yet): 0 stuck, 1 coming up, 0 need a check
+  No manager (your own list, no email address yet): 2 stuck, 2 coming up, 0 need a check
+
+Things to know
+  - 4 Electrician and Plumber candidates have no hiring manager.
+    All 4 are on your own list: 2 stuck, 2 coming up. Assign a manager to the Electrician and Plumber jobs in Discovered.
+  - 2 managers in this file have no email address yet: Dana Wu and Mike Torres.
+    Their lists are ready. Add the address under "Who gets which list" on the Check screen, and it will be saved for next time.
+
+Saved in out\evidence-cli\2026-11-30:
+  dana-wu.eml
+  dana-wu.txt
+  mike-torres.eml
+  mike-torres.txt
+  no-manager.eml
+  no-manager.txt
+  all-rows.xlsx
+  report.html
+
+Open each .eml file to get a draft in your email app. Check it, then send it.
+
+(finished with exit code 0)

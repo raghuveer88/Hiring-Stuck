@@ -68,7 +68,7 @@ cd Hiring-Stuck
 | --- | --- |
 | The result | This repository: `index.html`, `src/` (the engine), `ui/` (the screens), `bin/stuck.js` (command line) |
 | The definition of "done" | [`DEFINITION.md`](DEFINITION.md), written before any code, with the questions I would ask the customer. [`docs/definition-of-done.md`](docs/definition-of-done.md) checks each point. |
-| Evidence I checked my work | [`docs/evidence/README.md`](docs/evidence/README.md): test output, screenshots, first-time-user tests, the QA report and what was done about each issue |
+| Evidence I checked my work | [`docs/evidence/README.md`](docs/evidence/README.md): its Quick look has the test output (653 pass, 0 fail) and screenshots and command-line output of the tool on normal and messy input. Below that: first-time-user tests, the QA report and what was done about each issue |
 | Raw agent session logs | Shared separately with the submission. They include personal details, so they are not in this public repository. |
 | The short write-up and note | [`WRITEUP.md`](WRITEUP.md): what I built, how I worked with the agents, what I'd build next and what can be reused |
 | How it was planned and split | [`PLAN.md`](PLAN.md), the session briefs in [`docs/briefs/`](docs/briefs/), the working rules in [`CLAUDE.md`](CLAUDE.md) |
