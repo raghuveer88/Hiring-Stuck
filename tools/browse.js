@@ -26,7 +26,7 @@
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
-const { spawn } = require('child_process');
+const { spawn, spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const BROWSERS = {
@@ -54,6 +54,37 @@ function findBrowser(name) {
 }
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+// A browser left running on this port would answer instead of the new one, with its own
+// saved data, so a run there would test the wrong thing.
+async function portInUse(port) {
+  try {
+    await fetch('http://127.0.0.1:' + port + '/json/version', { signal: AbortSignal.timeout(500) });
+    return true;
+  } catch (free) {
+    return false;
+  }
+}
+
+// Killing the process is not enough on Windows: Edge and Chrome keep helper processes
+// running, still listening on the port. So the browser is asked to close itself, then
+// the process tree is stopped, then the port is watched until it is free.
+async function stopBrowser(browser, port) {
+  try {
+    const info = await (await fetch('http://127.0.0.1:' + port + '/json/version', { signal: AbortSignal.timeout(1000) })).json();
+    const root = connect(info.webSocketDebuggerUrl, () => {});
+    await root.ready;
+    root.send('Browser.close').catch(() => 'the browser closed before it answered, as expected');
+    await sleep(300);
+    root.close();
+  } catch (alreadyGone) {
+    console.log('(The browser could not be asked to close: ' + alreadyGone.message + '. Stopping it instead.)');
+  }
+  if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(browser.pid), '/T', '/F'], { stdio: 'ignore' });
+  else browser.kill();
+  for (let i = 0; i < 30 && await portInUse(port); i++) await sleep(100);
+  if (await portInUse(port)) console.log('(A browser is still running on port ' + port + '. Close it before the next run.)');
+}
 
 async function waitForBrowser(port) {
   for (let i = 0; i < 100; i++) {
@@ -181,6 +212,7 @@ async function runStep(cdp, step, args, log) {
 async function main() {
   const args = readArgs(process.argv.slice(2));
   const steps = JSON.parse(fs.readFileSync(args.steps, 'utf8'));
+  if (await portInUse(args.port)) throw new Error('Another browser is still running on port ' + args.port + '. Close it, or use another --port.');
   const profile = args.profile ? path.resolve(args.profile) : fs.mkdtempSync(path.join(os.tmpdir(), 'stuck-browse-'));
   const browser = spawn(findBrowser(args.browser), ['--headless=new', '--remote-debugging-port=' + args.port, '--user-data-dir=' + profile,
     '--no-first-run', '--no-default-browser-check', '--window-size=' + args.width + ',' + args.height, 'about:blank'], { stdio: 'ignore' });
@@ -202,12 +234,21 @@ async function main() {
     }
   } finally {
     if (cdp) cdp.close();
-    browser.kill();
-    await sleep(300);
-    if (!args.profile) fs.rmSync(profile, { recursive: true, force: true, maxRetries: 5 });
+    await stopBrowser(browser, args.port);
+    if (!args.profile) removeProfile(profile);
   }
   if (problems.length) { console.log('\nThe page reported problems:\n' + problems.join('\n')); process.exitCode = 1; }
   else console.log('\nNo errors from the page.');
+}
+
+// Edge can hold a file in its profile for a moment after it closes. A folder left in the
+// temp folder is harmless, so that is said, and the page's own result is still printed.
+function removeProfile(folder) {
+  try {
+    fs.rmSync(folder, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  } catch (error) {
+    console.log('(The browser\'s temporary folder could not be removed yet: ' + folder + '. ' + error.code + ')');
+  }
 }
 
 main().catch((error) => { console.error('browse.js stopped: ' + error.message); process.exitCode = 2; });
