@@ -36,7 +36,8 @@
   };
 
   // Steps before the current one are finished: a tick, and a click goes back.
-  function stepItem(step, current) {
+  // Steps after it up to `reachable` (a file was read) can be opened again.
+  function stepItem(step, current, reachable) {
     var dot, cls;
     if (step.number < current) { dot = icon('tick', 13, '#FFFFFF', 3); cls = 'is-done'; }
     else { dot = String(step.number); cls = step.number === current ? 'is-current' : 'is-next'; }
@@ -46,10 +47,14 @@
       return '<li class="stepper-item ' + cls + '"><button type="button" class="stepper-step" data-action="go" data-screen="' + step.screen + '">' + inner +
         '<span class="visually-hidden"> (done, go back)</span></button></li>';
     }
+    if (step.number <= (reachable || 0)) {
+      return '<li class="stepper-item ' + cls + '"><button type="button" class="stepper-step" data-action="go" data-screen="' + step.screen + '">' + inner +
+        '<span class="visually-hidden"> (open again)</span></button></li>';
+    }
     return '<li class="stepper-item ' + cls + '"><span class="stepper-step">' + inner + '</span></li>';
   }
 
-  // opts: { companyName, current: 1..3 } for the steps, or { companyName, back: 'steps' | 'settings' }.
+  // opts: { companyName, current: 1..3, reachable: 0..3 } for the steps, or { companyName, back: 'steps' | 'settings' }.
   function header(opts) {
     var brand = '<div class="brand"><div class="brand-mark">' + icon('logo', 20, '#FFFFFF', 2) + '</div>' +
       '<div><div class="brand-name">Stuck candidates</div>' + (opts.companyName ? '<div class="brand-company">' + esc(opts.companyName) + '</div>' : '') + '</div></div>';
@@ -59,7 +64,7 @@
     } else if (opts.back === 'settings') {
       right = '<button type="button" class="btn btn-quiet btn-small" data-action="go" data-screen="settings">' + icon('back', 18, '#3D4350') + 'Back to Settings</button>';
     } else {
-      right = '<nav aria-label="Steps" class="stepper"><ol>' + STEPS.map(function (s) { return stepItem(s, opts.current); }).join('') + '</ol></nav>' +
+      right = '<nav aria-label="Steps" class="stepper"><ol>' + STEPS.map(function (s) { return stepItem(s, opts.current, opts.reachable); }).join('') + '</ol></nav>' +
         '<button type="button" class="btn btn-quiet btn-small" data-action="go" data-screen="settings">' + icon('gear', 18, '#3D4350') + 'Settings</button>';
     }
     return '<header class="topbar"><div class="topbar-inner">' + brand + right + '</div></header>';

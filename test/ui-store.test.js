@@ -182,3 +182,37 @@ test('settings saved by the first version load and upgrade', () => {
   assert.equal(combined.stages.find(s => s.key === 'hired').closed, true);
   assert.deepEqual(checkSettings(combined), []);
 });
+
+// ---------- two tabs (QA-5) ----------
+
+const DANA = { name: 'Dana Wu', aliases: [], email: 'dana@acme.test' };
+const MIKE = { name: 'Mike Torres', aliases: [], email: 'mike@acme.test' };
+function withChange(patch) { return mergeSettings(defaults, patch); }
+
+test('rebase: tab A changes the company name while tab B saved two emails; both are kept', () => {
+  const base = withChange({});
+  const fresh = withChange({ managers: [DANA, MIKE] });
+  const next = withChange({ company: { name: 'Acme Home Services' } });
+  const merged = uiStore.rebase(base, next, fresh);
+  assert.equal(merged.company.name, 'Acme Home Services');
+  assert.deepEqual(merged.managers, [DANA, MIKE]);
+  assert.deepEqual(checkSettings(merged), []);
+});
+
+test('rebase: managers go one by one: this tab\'s change, addition and removal land on the saved list', () => {
+  const base = withChange({ managers: [DANA, MIKE] });
+  const pat = { name: 'Pat Doe', aliases: [], email: 'pat@acme.test' };
+  const fresh = withChange({ managers: [DANA, MIKE, pat] });                     // another tab added Pat
+  const next = withChange({ managers: [Object.assign({}, DANA, { email: 'dana.wu@acme.test' })] }); // this tab changed Dana, removed Mike
+  assert.deepEqual(uiStore.rebase(base, next, fresh).managers, [Object.assign({}, DANA, { email: 'dana.wu@acme.test' }), pat]);
+});
+
+test('rebase: nothing saved elsewhere means this tab\'s settings, unchanged; a value changed in both, this tab wins', () => {
+  const base = withChange({});
+  const next = withChange({ rules: { lookAheadDays: 5 } });
+  assert.deepEqual(uiStore.rebase(base, next, base), next);
+  const fresh = withChange({ rules: { lookAheadDays: 9, oldFileNoteDays: 6 } });
+  const merged = uiStore.rebase(base, next, fresh);
+  assert.equal(merged.rules.lookAheadDays, 5);
+  assert.equal(merged.rules.oldFileNoteDays, 6);
+});

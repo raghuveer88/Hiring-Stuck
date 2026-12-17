@@ -82,15 +82,23 @@
   function drawHeader(screen) {
     var name = state.settings.company.name;
     if (screen.back) return ns.uiLayout.header({ companyName: name, back: screen.back });
-    return ns.uiLayout.header({ companyName: name, current: screen.step });
+    return ns.uiLayout.header({ companyName: name, current: screen.step, reachable: reachableStep() });
   }
 
-  function goTo(screen) {
+  // With a file read, Check (and Send, if the totals add up) can be opened again from Upload.
+  function reachableStep() {
+    if (!state.result) return 0;
+    return state.result.totals.balanced ? 3 : 2;
+  }
+
+  // fromHistory: the browser's Back or Forward button, which already moved its history.
+  function goTo(screen, fromHistory) {
     if (!SCREENS[screen]) throw new Error('there is no screen called ' + screen);
     settings.beforeGoTo(screen, state.screen);
     state.screen = screen;
     state.sendStatus = null;
     render({ newScreen: true });
+    if (!fromHistory) pageHistory.remember(state.screen);
   }
 
   // ---------- reading a file ----------
@@ -175,69 +183,11 @@
     goTo('upload');
   }
 
-  // ---------- saving settings (shared by every screen) ----------
+  // ---------- saving settings (shared by every screen): ui/app-saving.js ----------
 
-  // Checks, saves the overrides and uses the new settings. Even when saving fails,
-  // the new settings work until the page is closed (the message says so).
-  function applySettings(next) {
-    var problems = ns.checkSettings(next);
-    if (problems.length) return { ok: false, problems: problems, problem: messages.ui.settingsProblems() };
-    var overrides = ns.uiStore.diffSettings(ns.defaultSettings, next);
-    var saving = ns.uiStore.save(storage, overrides);
-    state.overrides = overrides;
-    state.settings = ns.uiStore.combine(ns.defaultSettings, overrides);
-    state.storageProblem = saving.problem;
-    return saving;
-  }
-
-  // The Upload choice and the Check card's button (DEFINITION decision 12). Only she changes it.
-  function setDateOrder(order) {
-    var next = Object.assign({}, state.settings, { dateOrder: order === 'dayFirst' ? 'dayFirst' : 'monthFirst' });
-    var outcome = applySettings(next);
-    return { ok: outcome.ok, problem: problemText(outcome) };
-  }
-
-  function problemText(outcome) {
-    return outcome.problems ? outcome.problem + ' ' + outcome.problems.join(' ') : outcome.problem;
-  }
-
-  function setPrefs(patch) {
-    state.prefs = Object.assign({}, state.prefs, patch);
-    var saving = ns.uiStore.savePrefs(storage, state.prefs);
-    if (!saving.ok) state.storageProblem = saving.problem;
-  }
-
-  // Manager emails and the stages picked for new statuses, from Check or Send.
-  // typed: { emails: { 'Dana Wu': 'text' }, stages: { 'Phone Screen': 'new' } }
-  // -> { ok, problem } or { ok: false, emailProblems: { name: sentence } }, saving nothing.
-  // The caller runs the file again (ctx.rerun) so the lists pick up the change.
-  function saveFixes(typed) {
-    var fixes = { emails: {}, stages: typed.stages || {} };
-    var emailProblems = {};
-    var bad = false;
-    Object.keys(typed.emails || {}).forEach(function (name) {
-      var checked = ns.uiStore.checkEmail(typed.emails[name]);
-      if (checked.problem) { emailProblems[name] = checked.problem; bad = true; } else fixes.emails[name] = checked.email;
-    });
-    if (bad) return { ok: false, emailProblems: emailProblems };
-    var outcome = applySettings(ns.uiStore.applyFixFirst(state.settings, fixes));
-    var addedEmail = Object.keys(fixes.emails).some(function (name) { return !!fixes.emails[name]; });
-    if (outcome.ok && addedEmail && !state.prefs.backupSuggested) {
-      state.backupTip = true;
-      setPrefs({ backupSuggested: true });
-    }
-    return { ok: outcome.ok, problem: problemText(outcome) };
-  }
-
-  // Her name, email and company, from the first-visit card.
-  // -> { ok, problem } or { ok: false, problems: { email: sentence } }.
-  function saveYourDetails(details) {
-    var applied = ns.uiStore.applyYourDetails(state.settings, details);
-    if (applied.problems) return { ok: false, problems: applied.problems };
-    var outcome = applySettings(applied.settings);
-    setPrefs({ setupDone: true });
-    return { ok: outcome.ok, problem: problemText(outcome) };
-  }
+  var saving = ns.uiSaving.install({
+    ns: ns, state: state, storage: storage, root: root, render: render, rerun: function () { runLoadedFile(); }
+  });
 
   function download(data, fileName, type) {
     var url = URL.createObjectURL(new Blob([data], { type: type }));
@@ -303,6 +253,7 @@
     if (handler) handler(event.target, event);
   }));
   app.addEventListener('input', pass('onInput'));
+  root.addEventListener('storage', guarded(saving.onOtherTabSaved));
   app.addEventListener('keydown', guarded(function (event) {
     var handler = forScreen('onKeydown');
     if (handler) handler(event);
@@ -357,15 +308,20 @@
   //   onDragStart, onDragOver, onDrop, onDragEnd, and onNewFile (a new file is being read) }.
   var ctx = {
     ns: ns, state: state, engine: engine, render: render, goTo: goTo, app: app, root: root,
-    showUnexpected: showUnexpected, applySettings: applySettings, download: download, focusById: focusById,
+    showUnexpected: showUnexpected, applySettings: saving.applySettings, download: download, focusById: focusById,
     rerun: function () { runLoadedFile(); },
-    saveFixes: saveFixes,
-    saveYourDetails: saveYourDetails,
-    setDateOrder: setDateOrder,
+    saveFixes: saving.saveFixes,
+    saveYourDetails: saving.saveYourDetails,
+    setDateOrder: saving.setDateOrder,
     skipSetup: function () { state.setupSkipped = true; },
     needsSetup: function () { return !state.setupSkipped && ns.uiStore.needsSetup(state.settings, state.prefs); },
-    setPrefs: setPrefs
+    setPrefs: saving.setPrefs
   };
+  var pageHistory = ns.uiHistory.install({
+    ns: ns, root: root, state: state, guarded: guarded,
+    show: function (screen) { goTo(screen, true); },
+    canLeave: function () { return !owners[state.screen] || !owners[state.screen].canLeave || owners[state.screen].canLeave(); }
+  });
   var upload = ns.uiUploadActions.install(ctx);
   var check = ns.uiCheckActions.install(ctx);
   var send = ns.uiSendActions.install(ctx);

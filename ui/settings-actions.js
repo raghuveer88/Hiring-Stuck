@@ -1,5 +1,6 @@
 // What the Settings and Advanced screens do: keep a draft while she types, change
-// the stage tiles (add, move, drag, delete, status names, Undo), save the draft
+// the stage tiles (add, move, delete, status names, Undo; dragging is in
+// ui/stages-drag.js), save the draft
 // after checkSettings, back up, load and reset. Browser only; installed by ui/app.js.
 (function (root, factory) {
   var api = factory();
@@ -17,7 +18,6 @@
     var sv = ns.settingsView;
     var tiles = ns.uiStages;
     var messages = ns.messages;
-    var dragKey = null;
 
     function startDraft() {
       state.draft = copy(state.settings);
@@ -247,60 +247,9 @@
       apply({ draft: tiles.clearStatusWording(state.draft, index), focus: function () { focus(chipBox(key)); } });
     }
 
-    // ---------- dragging a tile ----------
+    // ---------- dragging a tile: ui/stages-drag.js ----------
 
-    // The tile a drop lands on, and whether it goes below it (after), or null.
-    function dropSpot(target, event) {
-      var flow = target && target.closest ? target.closest('.stage-flow') : null;
-      if (!flow) return null;
-      var over = target.closest('.stage-tile');
-      var boxes = Array.prototype.map.call(flow.querySelectorAll('.stage-tile'), function (tile) {
-        var r = tile.getBoundingClientRect();
-        return { key: tile.getAttribute('data-stage'), top: r.top, height: r.height };
-      });
-      var at = tiles.dropAt(boxes, event.clientY, over ? over.getAttribute('data-stage') : null);
-      return at && { tile: findBy('data-stage', at.key, '.stage-tile'), key: at.key, after: at.after };
-    }
-
-    function clearDropMarks(alsoDragging) {
-      ctx.app.querySelectorAll('.drop-before, .drop-after' + (alsoDragging ? ', .is-dragging' : '')).forEach(function (el) {
-        el.classList.remove('drop-before', 'drop-after', 'is-dragging');
-      });
-    }
-
-    function onDragStart(target, event) {
-      var tile = target && target.closest ? target.closest('.stage-tile') : null;
-      if (!tile || target.closest('input, select, textarea, button')) return;
-      dragKey = tile.getAttribute('data-stage');
-      tile.classList.add('is-dragging');
-      var data = event && event.dataTransfer;
-      if (!data) return;
-      data.effectAllowed = 'move';
-      data.setData('text/plain', tiles.stageName(state.draft, dragKey)); // Firefox starts a drag only with data set
-      if (data.setDragImage) data.setDragImage(tile, 24, 24);
-    }
-
-    function onDragOver(target, event) {
-      if (!dragKey) return;
-      clearDropMarks(false);
-      var spot = dropSpot(target, event);
-      if (!spot || spot.key === dragKey) return;
-      spot.tile.classList.add(spot.after ? 'drop-after' : 'drop-before');
-      if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
-    }
-
-    function onDrop(target, event) {
-      if (!dragKey) return;
-      var key = dragKey;
-      var spot = dropSpot(target, event);
-      dragKey = null;
-      clearDropMarks(true);
-      if (!spot || spot.key === key) return;
-      var draft = tiles.moveStageTo(state.draft, key, tiles.dropPosition(state.draft, key, spot.key, spot.after));
-      apply({ draft: draft, say: placeText(draft, key) });
-    }
-
-    function onDragEnd() { dragKey = null; clearDropMarks(true); }
+    var drag = ns.uiStagesDrag.install({ app: ctx.app, state: state, tiles: tiles, findBy: findBy, apply: apply, placeText: placeText });
 
     // ---------- saving ----------
 
@@ -384,10 +333,10 @@
         settings: drawSettings,
         advanced: function () { return ns.advancedView.advancedScreen(viewModel()); }
       },
-      beforeGoTo: beforeGoTo, onBackupFile: loadBackup, onKeydown: onKeydown,
+      beforeGoTo: beforeGoTo, onBackupFile: loadBackup, onKeydown: onKeydown, canLeave: confirmLeave,
       onInput: function (el) { onEdit(el, 'input'); },
       onChange: function (el) { onEdit(el, 'change'); },
-      onDragStart: onDragStart, onDragOver: onDragOver, onDrop: onDrop, onDragEnd: onDragEnd,
+      onDragStart: drag.onDragStart, onDragOver: drag.onDragOver, onDrop: drag.onDrop, onDragEnd: drag.onDragEnd,
       actions: {
         'leave-settings': function () { if (confirmLeave()) ctx.goTo(placeToReturnTo()); },
         'advanced-cancel': function () { if (confirmLeave()) { startDraft(); ctx.goTo('settings'); } },

@@ -69,3 +69,12 @@ test('notice and empty state', () => {
   assert.match(uiHtml.notice('warn', 'Careful', 'alert'), /^<div class="notice notice-warn" role="alert">.*<div class="notice-body">Careful<\/div><\/div>$/);
   assert.equal(uiHtml.emptyState('Nobody here', 'Try All.'), '<div class="empty"><div class="empty-title">Nobody here</div><div class="empty-text">Try All.</div></div>');
 });
+
+test('with a file read, later steps can be opened again from Upload (QA-10)', () => {
+  const none = uiLayout.header({ companyName: '', current: 1 });
+  assert.doesNotMatch(none, /data-screen="check"/);
+  const two = uiLayout.header({ companyName: '', current: 1, reachable: 2 });
+  assert.match(two, /<button type="button" class="stepper-step" data-action="go" data-screen="check">[^]*\(open again\)<\/span><\/button>/);
+  assert.doesNotMatch(two, /data-screen="send"/);
+  assert.match(uiLayout.header({ companyName: '', current: 2, reachable: 3 }), /data-screen="send">[^]*\(open again\)/);
+});

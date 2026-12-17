@@ -158,9 +158,19 @@
     var company = settings.company || {};
     var mine = normalize.cleanDisplay(company.officeManagerEmail || '');
     if (mine && !isEmailAddress(mine)) problems.push('Your email, "' + mine + '", doesn\'t look like an email address.');
+    var owners = {};
     (settings.managers || []).forEach(function (m) {
       var email = normalize.cleanDisplay(m.email || '');
       if (email && !isEmailAddress(email)) problems.push('The email for ' + (m.name || 'a manager') + ', "' + email + '", doesn\'t look like an email address.');
+      var key = normalize.normalizeEmail(email);
+      if (key) (owners[key] = owners[key] || { email: email, names: [] }).names.push(m.name || 'a manager');
+    });
+    // One slip of copy and paste would send one manager's list to another (QA-9).
+    Object.keys(owners).forEach(function (key) {
+      var o = owners[key];
+      if (o.names.length < 2) return;
+      problems.push(o.names.slice(0, -1).join(', ') + ' and ' + o.names[o.names.length - 1] + ' have the same email, ' + o.email +
+        '. Each manager needs their own, so nobody gets another manager\'s list.');
     });
   }
 

@@ -63,6 +63,47 @@
     }
   }
 
+  // ---------- two tabs (QA-5) ----------
+
+  // What this tab changed (base -> next), put on top of what is saved now (fresh),
+  // so saving in one tab never wipes what another tab saved meanwhile. Objects go
+  // key by key and arrays whole, except the managers, which go one by one by name.
+  function rebase(base, next, fresh) {
+    if (same(base, fresh)) return copy(next);
+    return rebaseValue(base, next, fresh, '');
+  }
+
+  function rebaseValue(base, next, fresh, path) {
+    if (path === 'managers' && Array.isArray(next) && Array.isArray(fresh)) return rebaseManagers(base || [], next, fresh);
+    if (isPlainObject(base) && isPlainObject(next) && isPlainObject(fresh)) {
+      var out = {};
+      Object.keys(fresh).concat(Object.keys(next)).forEach(function (key) {
+        if (key in out) return;
+        if (!(key in next)) { if (!(key in base)) out[key] = copy(fresh[key]); return; }
+        out[key] = key in fresh ? rebaseValue(base[key], next[key], fresh[key], path ? path + '.' + key : key) : copy(next[key]);
+      });
+      return out;
+    }
+    return same(base, next) ? copy(fresh) : copy(next);
+  }
+
+  // The saved list, with this tab's own additions, changes and removals made to it.
+  function rebaseManagers(base, next, fresh) {
+    function keyOf(m) { return normalize.normalizeKey(m && m.name); }
+    function byKey(list) { var map = {}; list.forEach(function (m) { map[keyOf(m)] = m; }); return map; }
+    var before = byKey(base);
+    var after = byKey(next);
+    var out = fresh.map(copy);
+    Object.keys(before).concat(Object.keys(after)).forEach(function (key) {
+      if (same(before[key], after[key])) return;
+      var at = -1;
+      out.forEach(function (m, i) { if (keyOf(m) === key) at = i; });
+      if (!after[key]) { if (at >= 0) out.splice(at, 1); return; }
+      if (at >= 0) out[at] = copy(after[key]); else out.push(copy(after[key]));
+    });
+    return out;
+  }
+
   // -> { ok, problem }
   function save(storage, overrides) {
     if (!storage) return { ok: false, problem: messages.ui.storageUnavailable() };
@@ -202,7 +243,7 @@
 
   return {
     uiStore: {
-      KEY: KEY, PREFS_KEY: PREFS_KEY, diffSettings: diffSettings, combine: combine, load: load, save: save,
+      KEY: KEY, PREFS_KEY: PREFS_KEY, diffSettings: diffSettings, combine: combine, load: load, save: save, rebase: rebase,
       loadPrefs: loadPrefs, savePrefs: savePrefs, needsSetup: needsSetup, isExampleAddress: isExampleAddress, forRun: forRun, applyYourDetails: applyYourDetails,
       checkEmail: checkEmail, applyFixFirst: applyFixFirst, backupText: backupText, readBackup: readBackup
     }

@@ -317,3 +317,22 @@ test('an old file is said again on Send, with a way back to change the date; a r
   assert.doesNotMatch(screen(withEmails, 0, { asOfIsToday: true }), /old export/);
   assert.doesNotMatch(screen(withEmails, 0, { result: runSample(withEmails, '2026-12-16'), asOfIsToday: false }), /old export/, 'a date she picked is not questioned again');
 });
+
+test('unsentCount: the lists in an email that aren\'t ticked "Mark as sent" yet (QA-10)', () => {
+  const result = sample(withEmails);
+  const total = result.lists.length;
+  assert.equal(sendView.unsentCount(result, withEmails, {}), total);
+  assert.equal(sendView.unsentCount(result, withEmails, { 0: true }), total - 1);
+  const all = {};
+  result.lists.forEach((l, i) => { all[i] = true; });
+  assert.equal(sendView.unsentCount(result, withEmails, all), 0);
+});
+
+test('with "Coming up" left out of the emails, the cards count only what is in them (QA-6)', () => {
+  const noComing = mergeSettings(withEmails, { email: { includeComingUp: false } });
+  const result = sample(noComing);
+  const dana = sendView.cards(result, noComing, {}, 0).find((c) => c.title === 'Dana Wu');
+  assert.deepEqual(dana.chips.map((c) => c.text), ['12 stuck', '2 need a check']);
+  assert.deepEqual(sendView.inEmail({ stuck: 1, comingUp: 4, needsCheck: 0 }, noComing), { stuck: 1, comingUp: 0, needsCheck: 0 });
+  assert.deepEqual(sendView.inEmail({ stuck: 1, comingUp: 4, needsCheck: 0 }, withEmails), { stuck: 1, comingUp: 4, needsCheck: 0 });
+});

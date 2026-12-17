@@ -160,12 +160,14 @@
   }
 
   // One line per email: who it goes to, what is on it, and the address.
-  function whoGetsWhat(result) {
+  // "Coming up" counts only when the emails include it (QA-6).
+  function whoGetsWhat(result, settings) {
+    var withComing = !(settings && settings.email && settings.email.includeComingUp === false);
     return result.lists.map(function (list, i) {
       var c = list.counts || { stuck: 0, comingUp: 0, needsCheck: 0 };
       var chips = [];
       if (c.stuck) chips.push({ kind: 'stuck', text: c.stuck + ' stuck' });
-      if (c.comingUp) chips.push({ kind: 'coming', text: c.comingUp + ' coming up' });
+      if (c.comingUp && withComing) chips.push({ kind: 'coming', text: c.comingUp + ' coming up' });
       if (c.needsCheck) chips.push({ kind: 'check', text: c.needsCheck + (c.needsCheck === 1 ? ' needs a check' : ' need a check') });
       return { manager: list.manager, isYou: list.isNoManager, email: list.email || '', chips: chips, jobs: sortedJobs(list.jobsWithoutManager), id: 'list-email-' + i };
     });
@@ -238,8 +240,8 @@
   }
 
   // view: { typed: { emails }, problems: { emails }, emailsSaved, emailsProblem }
-  function whoHtml(result, view, backupTip) {
-    var people = whoGetsWhat(result);
+  function whoHtml(result, settings, view, backupTip) {
+    var people = whoGetsWhat(result, settings);
     var askable = people.some(function (p) { return !p.isYou; });
     return '<section aria-labelledby="who-title" class="card stack-16 who-card"><div class="card-head"><div><h2 id="who-title">' +
       icon('users', 20, 'currentColor', 2) + 'Who gets which list</h2><p class="card-sub">' + esc(whoSub(people)) + '</p></div></div>' +
@@ -374,7 +376,7 @@
     var filter = tables.FILTERS.indexOf(view.filter) >= 0 ? view.filter : 'all';
     return '<main class="page check-page stack-24">' + headHtml(c) +
       totalsHtml(totals(c.result, c.settings), filter) +
-      whoHtml(c.result, view, c.backupTip) +
+      whoHtml(c.result, c.settings, view, c.backupTip) +
       newStatusesHtml(newStatuses(c.result, c.settings), view) +
       tables.knowHtml(ctx, view) +
       candidatesHtml(ctx, view) +

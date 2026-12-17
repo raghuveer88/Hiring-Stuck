@@ -23,15 +23,28 @@
 
   // ---------- which lists get an email ----------
 
-  function hasSomething(list) {
-    return list.counts.stuck + list.counts.comingUp + list.counts.needsCheck > 0;
+  // What the email holds: "Coming up" only when the emails include it (QA-6).
+  function inEmail(counts, settings) {
+    var c = counts || { stuck: 0, comingUp: 0, needsCheck: 0 };
+    var coming = settings && settings.email && settings.email.includeComingUp === false ? 0 : c.comingUp;
+    return { stuck: c.stuck, comingUp: coming, needsCheck: c.needsCheck };
+  }
+
+  function hasSomething(list, settings) {
+    var c = inEmail(list.counts, settings);
+    return c.stuck + c.comingUp + c.needsCheck > 0;
   }
 
   // The lists that get an email: all of them, or only those with something in them (email.skipEmpty).
   function sendable(result, settings) {
     return result.lists
       .map(function (list, index) { return { list: list, index: index }; })
-      .filter(function (x) { return !settings.email.skipEmpty || hasSomething(x.list); });
+      .filter(function (x) { return !settings.email.skipEmpty || hasSomething(x.list, settings); });
+  }
+
+  // How many of those lists aren't ticked "Mark as sent" yet. sent: { index: true }
+  function unsentCount(result, settings, sent) {
+    return sendable(result, settings).filter(function (x) { return !(sent || {})[x.index]; }).length;
   }
 
   function firstShowing(result, settings, wanted) {
@@ -85,7 +98,7 @@
         title: l.isNoManager ? 'No manager' : l.manager,
         address: cardAddress(l),
         noEmail: !l.email,
-        chips: chips(l.counts),
+        chips: chips(inEmail(l.counts, settings)),
         sent: !!(sent && sent[x.index]),
         showing: x.index === showing
       };
@@ -309,7 +322,7 @@
 
   return {
     sendView: {
-      cards: cards, chips: chips, progress: progress, skippedText: skippedText, firstShowing: firstShowing, findList: findList,
+      cards: cards, chips: chips, inEmail: inEmail, progress: progress, skippedText: skippedText, firstShowing: firstShowing, findList: findList, unsentCount: unsentCount,
       toLine: toLine, buttons: buttons, noAddressText: noAddressText, doneText: doneText, statusHtml: statusHtml,
       draftFileName: draftFileName, spreadsheetFileName: spreadsheetFileName, sendScreen: sendScreen
     }

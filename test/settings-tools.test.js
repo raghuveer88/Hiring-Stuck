@@ -203,3 +203,15 @@ test('looksLikeSettings: a backup has at least one known part; a list or other J
   assert.equal(looksLikeSettings({ company: {} }), true);
   for (const other of [[1, 2, 3], {}, { hello: 1 }, null, 'text', 42]) assert.equal(looksLikeSettings(other), false, JSON.stringify(other));
 });
+
+test('two managers with one email address are refused, so nobody gets another manager\'s list (QA-9)', () => {
+  const two = mergeSettings(defaults, { managers: [
+    { name: 'Dana Wu', aliases: [], email: 'mike.torres@acmehome.test' },
+    { name: 'Mike Torres', aliases: [], email: ' Mike.Torres@AcmeHome.test' }
+  ] });
+  assert.deepEqual(checkSettings(two), [
+    'Dana Wu and Mike Torres have the same email, mike.torres@acmehome.test. Each manager needs their own, so nobody gets another manager\'s list.'
+  ]);
+  const own = mergeSettings(defaults, { company: { officeManagerEmail: 'dana@acme.test' }, managers: [{ name: 'Dana Wu', aliases: [], email: 'dana@acme.test' }] });
+  assert.deepEqual(checkSettings(own), []);
+});

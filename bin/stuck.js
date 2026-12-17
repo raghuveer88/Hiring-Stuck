@@ -224,8 +224,10 @@ function fileNameFor(engine, list, used) {
   return name;
 }
 
-function isEmptyList(list) {
-  return !(list.counts.stuck || list.counts.comingUp || list.counts.needsCheck);
+// Nothing to email: "Coming up" counts only when the emails include it (QA-6).
+function isEmptyList(list, settings) {
+  const coming = settings.email.includeComingUp === false ? 0 : list.counts.comingUp;
+  return !(list.counts.stuck || coming || list.counts.needsCheck);
 }
 
 function plainTextEmail(email) {
@@ -251,7 +253,7 @@ function saveOutputs(engine, result, settings, folder, withEmails) {
   if (withEmails) {
     const used = {};
     result.lists.forEach(list => {
-      if (settings.email.skipEmpty && isEmptyList(list)) return;
+      if (settings.email.skipEmpty && isEmptyList(list, settings)) return;
       const email = engine.buildEmail(list, result, settings);
       const name = fileNameFor(engine, list, used);
       save(name + '.eml', engine.toEml(email, settings));

@@ -338,3 +338,10 @@ test('the date order card comes before the old-file warning, which is wrong unti
   const html = screen({ result: runRowsWith(DAY_FIRST_ROWS, settings, '2026-12-17'), table: null, view: freshView() });
   assert.ok(html.indexOf('seems to write dates') > 0 && html.indexOf('old export') > html.indexOf('seems to write dates'));
 });
+
+test('"Who gets which list" leaves out Coming up when the emails do (QA-6)', () => {
+  const noComing = withSettings({ email: Object.assign({}, settings.email, { includeComingUp: false }) });
+  const dana = checkView.whoGetsWhat(runSample(noComing), noComing).find((p) => p.manager === 'Dana Wu');
+  assert.deepEqual(dana.chips.map((c) => c.text), ['12 stuck', '2 need a check']);
+  assert.ok(checkView.whoGetsWhat(runSample(settings), settings).find((p) => p.manager === 'Dana Wu').chips.some((c) => /coming up/.test(c.text)));
+});
