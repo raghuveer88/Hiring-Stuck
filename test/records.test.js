@@ -57,7 +57,7 @@ test('exact copies: the first row is kept, the copy is set aside and reported', 
   const r = sortOut([ANA, ANA.slice()]);
   assert.deepEqual(r.kept.map(k => k.row), [2]);
   assert.deepEqual(r.setAside, [{ row: 3, reason: 'exact-copy', keptRow: 2, name: 'Ana Kim', job: 'Plumber',
-    status: 'Offer Sent', statusDateText: '2026-11-20' }]);
+    status: 'Offer Sent', statusDateText: '2026-11-20', email: 'ana@example.com', phone: '', manager: 'Dana Wu', score: null }]);
   assert.ok(r.byRow[2].flags.includes('has-exact-copy'));
 });
 

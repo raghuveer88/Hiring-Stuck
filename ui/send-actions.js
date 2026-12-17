@@ -46,6 +46,7 @@
         result: r,
         settings: state.settings,
         dates: engine,
+        asOfIsToday: r.asOf === engine.todayIso(),
         sent: state.sent,
         showing: state.showing,
         email: list && r.totals.balanced ? buildShowingEmail() : null,

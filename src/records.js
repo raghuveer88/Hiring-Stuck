@@ -89,7 +89,8 @@
   function setAsideItem(entry, reason, keptRow) {
     var r = entry.record;
     return { row: entry.row, reason: reason, keptRow: keptRow,
-      name: r.name, job: r.job, status: r.status, statusDateText: r.statusDateText };
+      name: r.name, job: r.job, status: r.status, statusDateText: r.statusDateText,
+      email: r.email, phone: r.phone, manager: r.manager, score: r.score };
   }
 
   // The first of each set of exact copies is kept; the others are set aside.

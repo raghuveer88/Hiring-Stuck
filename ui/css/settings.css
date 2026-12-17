@@ -9,6 +9,8 @@
   border-radius: var(--radius-box); box-shadow: var(--shadow-sm); font-size: 14px;
 }
 .saved-bar-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.saved-bar-help, .backup-done { flex-basis: 100%; }
+.backup-done { color: var(--ink-2); }
 .settings-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
 .side-nav { flex: 1 1 190px; max-width: 230px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 16px; }
 .side-link {

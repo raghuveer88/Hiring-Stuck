@@ -186,6 +186,13 @@ test('Settings tells her when settings cannot be saved on this computer', () => 
   assert.match(html, /role="alert">.*Settings can&#39;t be saved on this computer\./s);
 });
 
+test('the top bar always explains saving, and says when a backup is downloading', () => {
+  const plain = screen(defaults, {});
+  assert.match(plain, /class="saved-bar"[\s\S]*<summary>How saving works<\/summary>/);
+  assert.doesNotMatch(plain, /backup-done/);
+  assert.match(screen(defaults, { backupDone: true }), /class="backup-done" role="status">The backup is downloading\./);
+});
+
 test('a backup that could not be read is shown beside the backup links', () => {
   assert.match(screen(defaults, { backupProblem: '"x.json" isn\'t a settings backup' }), /class="field-problem" role="alert">&quot;x\.json&quot; isn&#39;t a settings backup/);
 });

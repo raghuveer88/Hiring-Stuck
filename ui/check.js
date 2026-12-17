@@ -58,9 +58,14 @@
   // It sits at the top because an old file makes nearly every candidate look stuck.
   function dateHtml(c) {
     var old = c.result.notes.filter(function (n) { return n.kind === 'oldFile'; })[0];
-    // For an old file the box starts at its latest change, the most likely day it was exported.
-    if (c.editingDate) return '<div class="check-date">' + uploadView.dateLine({ editing: true, asOf: old ? c.result.newestDate : c.result.asOf }) + '</div>';
-    if (!old) return '';
+    // For an old file the box starts at its latest change, which may not be the day it was exported.
+    if (c.editingDate) {
+      return '<div class="check-date">' + uploadView.dateLine({ editing: true, asOf: old ? c.result.newestDate : c.result.asOf }) +
+        (old ? '<p class="date-hint">The box starts at the latest status change in the file, ' + esc(c.dates.formatLong(c.result.newestDate)) +
+          '. If you exported it on another day, pick that day.</p>' : '') + '</div>';
+    }
+    // Once she has picked a date herself, the warning has done its job.
+    if (!old || !c.asOfIsToday) return '';
     return notice('warn', '<strong>' + esc(old.headline) + '</strong> ' + esc(old.text) +
       '<div class="notice-actions"><button type="button" class="btn btn-small" data-action="date-edit">' + icon('calendar', 16, 'currentColor', 2) + 'Change date</button></div>', 'status');
   }
@@ -90,8 +95,8 @@
   function totals(result, settings) {
     var t = result.totals;
     return [
-      { filter: 'stuck', icon: 'clock', count: t.stuck, sub: 'on managers\' lists' },
-      { filter: 'comingUp', icon: 'calendar', count: t.comingUp, sub: 'stuck within ' + count(settings.rules.lookAheadDays, 'day') },
+      { filter: 'stuck', icon: 'clock', count: t.stuck, sub: 'on this week\'s lists' },
+      { filter: 'comingUp', icon: 'calendar', count: t.comingUp, sub: settings.rules.lookAheadDays === 1 ? 'stuck by tomorrow' : 'stuck in the next ' + count(settings.rules.lookAheadDays, 'day') },
       { filter: 'needsCheck', icon: 'flag', count: t.needsCheck, sub: needsCheckText(result) },
       { filter: 'fine', icon: 'tickCircle', count: t.fine, sub: 'not stuck yet, not emailed' },
       { filter: 'closed', icon: 'check', count: t.closed, sub: 'hired or rejected' },
@@ -216,14 +221,25 @@
   function newStatuses(result, settings) {
     return {
       statuses: (result.unknownStatuses || []).map(function (s) { return { status: s.status, rows: s.rows, rowsText: messages.listRows(s.rows) }; }),
-      stages: settings.stages.map(function (s) { return { key: s.key, label: s.label }; })
+      stages: settings.stages.map(function (st) {
+        var names = [];
+        settings.statuses.forEach(function (s) { if (s.stage === st.key) names.push.apply(names, [s.name].concat(s.aliases || [])); });
+        return { key: st.key, label: st.label, statusNames: names, limitDays: st.limitDays, closed: st.closed === true };
+      })
     };
+  }
+
+  // "Offer out (Offer Sent, Offer Made) · 7 days": the stage, with the names her file uses for it.
+  function stageOption(st) {
+    var names = st.statusNames || [];
+    var shown = names.slice(0, 3).join(', ') + (names.length > 3 ? ', …' : '');
+    return st.label + (shown ? ' (' + shown + ')' : '') + (st.closed ? ' · closed' : typeof st.limitDays === 'number' ? ' · ' + count(st.limitDays, 'day') : '');
   }
 
   function statusPicker(s, i, stages, chosen) {
     var id = 'new-status-' + i;
     var options = '<option value="">Pick a stage</option>' + stages.map(function (st) {
-      return '<option value="' + esc(st.key) + '"' + (chosen === st.key ? ' selected' : '') + '>' + esc(st.label) + '</option>';
+      return '<option value="' + esc(st.key) + '"' + (chosen === st.key ? ' selected' : '') + '>' + esc(stageOption(st)) + '</option>';
     }).join('');
     return '<div class="field"><label for="' + id + '" class="field-label">' + esc(s.status) + ' <span class="muted medium">(' + esc(s.rowsText) + ')</span></label>' +
       '<select id="' + id + '" class="input" data-new-status="' + esc(s.status) + '">' + options + '</select></div>';
@@ -241,7 +257,7 @@
     var chosen = (view.typed && view.typed.stages) || {};
     var pickers = data.statuses.length ? '<div class="status-grid">' + data.statuses.map(function (s, i) { return statusPicker(s, i, data.stages, chosen[s.status]); }).join('') + '</div>' +
       '<p class="card-sub">If no stage fits, add a new one in Settings, under Hiring stages, and put this status name on it. ' +
-      '<button type="button" class="link" data-action="go" data-screen="settings">Open Settings</button></p>' : '';
+      '<button type="button" class="link" data-action="check-open-stages">Open Hiring stages in Settings</button></p>' : '';
     var foot = '<div class="card-foot"><div class="card-foot-note">' + savedOrProblem(view.stagesSaved, view.stagesProblem) + '</div>' +
       (data.statuses.length ? '<button type="button" class="btn btn-strong" data-action="check-save-stages">Save stages</button>' : '') + '</div>';
     return '<section aria-labelledby="new-status-title" class="card card-warn stack-16 status-card">' + head + pickers + foot + '</section>';
@@ -334,7 +350,7 @@
 
   return {
     checkView: {
-      accountedFor: accountedFor, balance: balance, totals: totals, whoGetsWhat: whoGetsWhat, whyLine: whyLine, whoSub: whoSub, missingHint: missingHint,
+      accountedFor: accountedFor, balance: balance, totals: totals, whoGetsWhat: whoGetsWhat, whyLine: whyLine, whoSub: whoSub, missingHint: missingHint, stageOption: stageOption,
       newStatuses: newStatuses, candidatesHtml: candidatesHtml, checkScreen: checkScreen
     }
   };

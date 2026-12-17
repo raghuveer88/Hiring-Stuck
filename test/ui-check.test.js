@@ -40,12 +40,14 @@ test('the head has a Change date link; an old file gets a warning at the top wit
   const head = old.slice(0, old.indexOf('totals-wrap'));
   assert.match(head, /<div class="notice notice-warn" role="status">[^]*<strong>This file may be an old export\.<\/strong> Its latest status change is Mon 30 Nov, 16 days before Wed 16 Dec\.[^]*data-action="date-edit">[^]*Change date<\/button>/);
   assert.equal(old.split('old export').length - 1, 1, 'the warning is shown once, not again under Things to know');
+  assert.doesNotMatch(screen({ result: runSample(settings, '2026-12-16'), asOfIsToday: false }), /old export/, 'a date she picked is not questioned again');
 });
 
 test('while she changes the date, the box starts at the file\'s latest change if the file looks old, else at the date counted to', () => {
   const html = screen({ result: runSample(settings, '2026-12-16'), editingDate: true });
   const head = html.slice(0, html.indexOf('totals-wrap'));
   assert.match(head, /<div class="check-date"><div class="date-line">[^]*<input type="date" id="as-of-input" class="input date-input" value="2026-11-30" required>/);
+  assert.match(head, /<p class="date-hint">The box starts at the latest status change in the file, Mon 30 Nov 2026\. If you exported it on another day, pick that day\.<\/p>/);
   assert.match(screen({ result: runSample(settings, '2026-12-02'), editingDate: true }), /id="as-of-input" class="input date-input" value="2026-12-02"/);
   assert.match(head, /data-action="date-cancel">Cancel<\/button>[^]*data-action="date-use">Use this date<\/button>/);
   assert.doesNotMatch(head, /data-action="date-edit"/);
@@ -72,8 +74,8 @@ test('when the totals do not add up, a problem box says so and the bar says send
 test('the six totals and their sub-lines', () => {
   const list = checkView.totals(runSample(settings), settings).map((t) => [t.label, t.count, t.sub, t.filter]);
   assert.deepEqual(list, [
-    ['Stuck', 22, "on managers' lists", 'stuck'],
-    ['Coming up', 11, 'stuck within 7 days', 'comingUp'],
+    ['Stuck', 22, "on this week's lists", 'stuck'],
+    ['Coming up', 11, 'stuck in the next 7 days', 'comingUp'],
     ['Needs a check', 5, 'status date missing', 'needsCheck'],
     ['Fine for now', 2, 'not stuck yet, not emailed', 'fine'],
     ['Closed', 4, 'hired or rejected', 'closed'],
@@ -89,7 +91,7 @@ test('the sub-lines change with the file', () => {
   assert.equal(subs(runMessy('conflicts.csv', settings))[5], '4 older records');
   assert.deepEqual(subs(runMessy('two-jobs.csv', settings)).filter((s, i) => i === 2 || i === 5), ['none', 'none']);
   const oneDay = withSettings({ rules: Object.assign({}, settings.rules, { lookAheadDays: 1 }) });
-  assert.equal(checkView.totals(runSample(oneDay), oneDay)[1].sub, 'stuck within 1 day');
+  assert.equal(checkView.totals(runSample(oneDay), oneDay)[1].sub, 'stuck by tomorrow');
 });
 
 test('the totals are buttons that filter the table, in step with its chips', () => {
@@ -186,7 +188,7 @@ test('new statuses get a stage picker each, and the card is hidden when there ar
   const html = checkView.checkScreen({ result: r, settings: settings, dates: engine, view: { typed: { stages: { 'Background Check': 'onHold' } } } });
   assert.match(html, /New statuses in this file<\/h2><p class="card-sub">The tool doesn&#39;t know this status yet, so its candidates are under &quot;Needs a check&quot;\. Pick the stage it belongs to, then save\. It is remembered next time\.<\/p>/);
   assert.match(html, /<label for="new-status-0" class="field-label">Background Check <span class="muted medium">\(Rows 2 and 3\)<\/span><\/label>/);
-  assert.match(html, /<select id="new-status-0" class="input" data-new-status="Background Check"><option value="">Pick a stage<\/option><option value="new">New application<\/option>/);
+  assert.match(html, /<select id="new-status-0" class="input" data-new-status="Background Check"><option value="">Pick a stage<\/option><option value="new">New application \(New candidate, New, Applied\) · 7 days<\/option>/);
   assert.match(html, /<option value="onHold" selected>/);
   assert.match(html, /data-action="check-save-stages">Save stages<\/button>/);
   assert.match(html, /The status &quot;Background Check&quot; is new to the tool\./, 'its note stays under Things to know, with its rows');
@@ -250,7 +252,12 @@ test('text from the file is escaped on the whole screen', () => {
 
 test('a new status card says what to do when no stage fits, and links to Settings', () => {
   const html = screen({ result: runMessy('unknown-status.csv', settings), table: null });
-  assert.match(html, /If no stage fits, add a new one in Settings, under Hiring stages, and put this status name on it\. <button type="button" class="link" data-action="go" data-screen="settings">Open Settings<\/button>/);
+  assert.match(html, /If no stage fits, add a new one in Settings, under Hiring stages, and put this status name on it\. <button type="button" class="link" data-action="check-open-stages">Open Hiring stages in Settings<\/button>/);
+  assert.match(html, /<option value="offerOut">Offer out \(Offer Sent, Offer Made\) · 7 days<\/option>/);
+  assert.match(html, /<option value="hired">Hired \(Hired\) · closed<\/option>/);
+  assert.equal(checkView.stageOption({ label: 'Phone screen', statusNames: [], limitDays: 3 }), 'Phone screen · 3 days');
+  assert.equal(checkView.stageOption({ label: 'New', statusNames: ['A', 'B', 'C', 'D'], limitDays: 1 }), 'New (A, B, C, …) · 1 day');
+  assert.equal(checkView.stageOption({ label: 'Same day', statusNames: [], limitDays: 0 }), 'Same day · 0 days');
   assert.doesNotMatch(screen(), /If no stage fits/);
 });
 

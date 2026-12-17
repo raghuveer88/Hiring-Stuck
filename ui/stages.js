@@ -52,14 +52,16 @@
     return settings.stages.length;
   }
 
-  // fields: { label, limitDays } -> { settings, key }, or { settings (unchanged), refused: 'noName' | 'noLimit' }.
+  // fields: { label, limitDays, after } -> { settings, key }, or { settings (unchanged), refused: 'noName' | 'noLimit' }.
+  // `after` is the key of the stage it goes below; without it, it goes above the first closed stage.
   function addStage(settings, fields) {
     var label = normalize.cleanDisplay(fields.label);
     if (!label) return { settings: settings, refused: 'noName' };
     if (!(typeof fields.limitDays === 'number' && fields.limitDays >= 0)) return { settings: settings, refused: 'noLimit' };
     var next = copy(settings);
     var key = tools.newStageKey(next);
-    next.stages.splice(insertIndex(next), 0, { key: key, label: label, limitDays: fields.limitDays, closed: false, reason: '', action: '' });
+    var after = fields.after ? indexOfStage(next, fields.after) : -1;
+    next.stages.splice(after >= 0 ? after + 1 : insertIndex(next), 0, { key: key, label: label, limitDays: fields.limitDays, closed: false, reason: '', action: '' });
     return { settings: next, key: key };
   }
 
@@ -347,13 +349,13 @@
     var tiles = settings.stages.map(function (stage, i) { return stageTile(settings, stage, i, count, v); }).join('');
     return '<section id="stages" aria-labelledby="st-title" class="card stack-16">' +
       '<div><h2 id="st-title">Hiring stages</h2>' +
-      '<p class="sub sub-tight">The steps a candidate goes through, top to bottom. Each stage says when a candidate is stuck and what to do next. The next action heads the list in the manager\'s email; the reason is in the spreadsheet.</p></div>' +
+      '<p class="sub sub-tight">The steps a candidate goes through, top to bottom. Each stage says when a candidate is stuck and what to do next. "Stuck after 5 days" means stuck from day 6 with no change. The next action heads the list in the manager\'s email; the reason is in the spreadsheet.</p></div>' +
       '<p class="stage-why">' + icon('info', 18, '#1F47B0', 2) + '<span>Keep them in the order candidates move through. If one person has two records for the same job, the tool can keep the one further along. ' +
       'Drag a stage by its handle, or use the arrows.</span></p>' +
       orphanNotice(settings) + (v.sectionNote ? actionNote(v.sectionNote) : '') +
       '<ol class="stage-flow" aria-label="Hiring stages, in order">' + tiles + '</ol>' +
       '<p class="field-hint stage-safe">Removing a status name loses no one: rows with that status go to "Needs a check".</p>' +
-      sv.addStageForm(v.add) + sv.countingRules(settings) +
+      sv.addStageForm(v.add, settings.stages) + sv.countingRules(settings) +
       '<div id="stage-announce" class="visually-hidden" role="status" aria-live="polite"></div></section>';
   }
 

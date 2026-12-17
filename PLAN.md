@@ -139,7 +139,8 @@ Result = {
   columns: { found, headers, ignored },
   fatal: null | { problem, detail, whatToDo[], columnsFound?, namesLookedFor? },
   records: [Record],                   // one per kept row, in row order
-  setAside: [{ row, reason: 'exact-copy' | 'older-record', keptRow, name, job, status, statusDateText }],
+  setAside: [{ row, reason: 'exact-copy' | 'older-record', keptRow, name, job, status, statusDateText,
+              email, phone, manager, score }],   // the last four added after the round-2 user test (8.5)
   totals: { stuck, comingUp, needsCheck, fine, closed, setAside, blank, balanced },
   lists: [ManagerList],                // named managers A to Z, then "No manager" last
   notes: [{ kind, headline, text, rows: [] }],
@@ -354,16 +355,17 @@ The engine's answers do not change. The sample still gives 22 / 11 / 5 / 2 / 4 /
 - `ui/styles.css`: the design tokens and the shared components (header, buttons, forms, cards, `.action-bar`, notices, badges, chips, tables, empty states). Each screen's own styles are in `ui/css/<screen>.css`, owned by its worktree.
 - `ui/store.js`:
   - `loadPrefs` and `savePrefs`: page preferences in `stuckTool.prefs.v1`, recording `setupDone` and `backupSuggested`
-  - `needsSetup(settings, defaults, prefs)`
+  - `needsSetup(settings, prefs)`: true while her email is missing or an example address and she hasn't saved her details. *(Changed at the merge: it compared the company details with settings.js, which showed the card even when settings.js held real details.)*
+  - `isExampleAddress(email)` and `forRun(settings)`: an address at example.com, .org or .net can never receive mail, so the settings a run and its emails use treat hers as not set yet. *(Added at the merge.)*
   - `applyYourDetails(settings, { name, email, company })`
 - `ui/app.js` gives each screen module a `ctx`:
   - `state`, `engine`, `render`, `goTo`, `rerun`, `download`, `focusById`, `applySettings`
   - `saveFixes({ emails, stages })`, which returns `{ ok, problem }` or `{ ok: false, emailProblems }`. It is shared by Check and Send, so an email typed on either screen is saved the same way.
-  - `saveYourDetails(details)`, `skipSetup()`, `needsSetup()`, `setPrefs(patch)`
+  - `saveYourDetails(details)`, `skipSetup()` (hides the card for this visit only), `needsSetup()`, `setPrefs(patch)`
   - `state.backupTip` is true once, after the first manager email is saved. The action `backup-download` works from any screen, and `backup-tip-close` hides the tip.
 - **Screen modules.** Each `ui/*-actions.js` `install(ctx)` returns `{ draw | draws, actions }`, and may add the hooks `onChange`, `onInput`, `onKeydown`, `onToggle`, `onDragStart`, `onDragOver`, `onDrop` and `onDragEnd`. Hooks are called only while that module's screen is showing. `onNewFile()` is called on every module when a new file is read, to reset its view. A dropped file is handled by app.js; other drags go to the screen.
 
-- `tools/browse.js`: drives a real headless Chrome or Edge with `index.html` opened from disk (steps in a JSON file: open, file, click, type, drag, waitFor, shot, text, eval). Each session uses its own `--port`, so several can run at once. `--profile` keeps saved data between runs, to test a real restart. Screenshots go in `shots/`, which git ignores.
+- `tools/browse.js`: drives a real headless Chrome or Edge with `index.html` opened from disk (steps in a JSON file: open, file, click, type, drag, waitFor, shot, text, eval). Each session uses its own `--port`, so several can run at once. `--profile` keeps saved data between runs, to test a real restart. Screenshots go in `shots/`, which git ignores, and downloads in `<out>/downloads`. It closes the browser through the debugging connection and refuses to start while its port is busy, so a run never reuses a browser left running.
 
 ### 8.3 Owners for this round
 
@@ -384,3 +386,19 @@ Main keeps everything else, including all of `src/`, `settings.js`, `index.html`
    - wording pass across all screens, the report and the spreadsheet ("Duplicate"), recorded in `docs/evidence/wording-review.md`
    - first-time-user test: once by main, and once by a fresh agent with no context, in `docs/evidence/first-time-user-test.md`. Fix what it finds and run it again.
    - real Chrome and Edge from disk; commit and push
+
+### 8.5 Decisions made at the merge
+
+- **The Check screen can change the date.** An old file's warning sits at the top of Check, with Change date (it reuses `uploadView.dateLine`), and Send repeats it. For an old file the date box starts at the file's latest change.
+- **Next on Check saves typed emails** (action `check-next`), so an address typed but not saved is never lost.
+- **Her own list has no closing line**, since it would ask her to reply to herself.
+- **The managers' email still has no reason line.** The user chose the approved mockup over DEFINITION's "why each is stuck", so this is a known gap.
+- **"Set aside" is "Duplicate"** in the report, the spreadsheet and the command line as well as on screen.
+
+After the second first-time-user test:
+
+- **The old-file warning hides once she picks a date.** It shows only while the days are counted up to today. Send gets `asOfIsToday` to decide the same way.
+- **An open stage needs a next action** to be saved (`checkStages`), because it heads its group in the managers' emails. A stage may still have no status names.
+- **`addStage(settings, { label, limitDays, after })`** puts the new stage after the stage chosen in "Put it after", or above the first closed stage when none is given.
+- **Each `setAside` entry also carries `email`, `phone`, `manager` and `score`**, so the spreadsheet's duplicate lines keep every value from the file. Only new fields were added; nothing that used the old ones changes.
+- **A needs-a-check line in the spreadsheet** says "Check this row in Discovered", or "Pick a stage for this status on the Check screen" for a new status, the same as the Check screen.

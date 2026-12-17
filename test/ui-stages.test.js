@@ -27,7 +27,8 @@ test('add a stage: a new key, the name typed, a day limit, empty wording, just a
   const added = out.settings.stages[st.indexOfStage(out.settings, 'stage1')];
   assert.deepEqual(added, { key: 'stage1', label: 'Phone screen', limitDays: 3, closed: false, reason: '', action: '' });
   assert.deepEqual(keys(out.settings), DEFAULT_ORDER.slice(0, 7).concat(['stage1', 'hired', 'rejected']));
-  assert.deepEqual(checkSettings(out.settings), []);
+  assert.deepEqual(checkSettings(out.settings), ['The stage "Phone screen" needs a next action: it heads the list in each manager\'s email.'], 'saving waits for its next action');
+  assert.deepEqual(checkSettings(st.setStageField(out.settings, 'stage1', 'action', 'Call to book the phone screen')), []);
   assert.equal(defaults.stages.length, 9, 'the settings passed in are not changed');
   assert.equal(st.addStage(out.settings, { label: 'Reference check', limitDays: 5 }).key, 'stage2');
 });
@@ -40,7 +41,14 @@ test('add a stage is refused without a name or a day limit', () => {
 
 test('two stages with the same name are caught by the check', () => {
   const out = st.addStage(defaults, { label: 'offer OUT', limitDays: 3 });
-  assert.deepEqual(checkSettings(out.settings), ['Two stages are called "offer OUT". Give each stage its own name.']);
+  assert.ok(checkSettings(out.settings).includes('Two stages are called "offer OUT". Give each stage its own name.'));
+});
+
+test('add a stage after a chosen stage', () => {
+  const out = st.addStage(defaults, { label: 'Phone screen', limitDays: 3, after: 'new' });
+  assert.deepEqual(keys(out.settings).slice(0, 3), ['new', 'stage1', 'assessmentSent']);
+  const unknown = st.addStage(defaults, { label: 'Phone screen', limitDays: 3, after: 'nope' });
+  assert.deepEqual(keys(unknown.settings).slice(-3), ['stage1', 'hired', 'rejected'], 'an unknown stage puts it above Hired');
 });
 
 test('rename a stage, including Hired and Rejected', () => {
@@ -377,7 +385,9 @@ test('the "Add a stage" form, and what it says when something is missing', () =>
   assert.match(html, /<h3 class="stage-add-title">Add a stage<\/h3>/);
   assert.match(html, /id="new-stage-name" class="f" type="text" data-new-stage="label" placeholder="For example: Phone screen" value=""/);
   assert.match(html, /id="new-stage-days" class="f f-days" type="number" min="0" data-new-stage="limitDays" value="7"/);
-  assert.match(html, /It goes above Hired\./);
+  assert.match(html, /<label for="new-stage-after" class="field-label">Put it after<\/label><select id="new-stage-after" class="f" data-new-stage="after">[^]*<option value="onHold" selected>On hold<\/option>/);
+  assert.match(html, /Check that the stage before it still has the right next action\./);
+  assert.match(st.stagesSection(defaults, { add: { after: 'new' } }), /<option value="new" selected>New application<\/option>/);
   const noName = st.stagesSection(defaults, { add: { label: '', limitDays: '3', problem: 'noName' } });
   assert.match(noName, /data-new-stage="label" placeholder="For example: Phone screen" value="" aria-invalid="true"/);
   assert.match(noName, /role="alert">Type the stage&#39;s name first\./);

@@ -273,25 +273,26 @@
       '<div class="button-row"><button type="button" class="btn" data-action="go" data-screen="check">' + icon('back', 18, '#3D4350') + 'Back to the check</button></div></section>';
   }
 
-  function headHtml(r, dates) {
+  function headHtml(r, dates, asOfIsToday) {
     return '<div class="send-intro"><h1>Send each manager their list</h1>' +
       '<p class="lead">Nothing is sent for you. Open each email, look it over, and press send in your own email app.</p>' +
-      '<p class="send-date">' + icon('calendar', 18, '#3D4350') + 'Days counted up to <strong>' + esc(dates.formatLong(r.asOf)) + '</strong></p>' + oldFileHtml(r) + '</div>';
+      '<p class="send-date">' + icon('calendar', 18, '#3D4350') + 'Days counted up to <strong>' + esc(dates.formatLong(r.asOf)) + '</strong></p>' + oldFileHtml(r, asOfIsToday) + '</div>';
   }
 
-  // A file that looks old is said again here, because the day counts go out in every email.
-  function oldFileHtml(r) {
+  // A file that looks old is said again here, because the day counts go out in every email,
+  // unless she has already picked the date herself.
+  function oldFileHtml(r, asOfIsToday) {
     var old = (r.notes || []).filter(function (n) { return n.kind === 'oldFile'; })[0];
-    if (!old) return '';
+    if (!old || !asOfIsToday) return '';
     return htmlLib.uiHtml.notice('warn', '<strong>' + esc(old.headline) + '</strong> ' + esc(old.text) +
       ' <button type="button" class="link" data-action="go" data-screen="check">Change the date on the Check screen</button>', 'status');
   }
 
-  // s: { result, settings, dates, sent, showing, email (built for the showing list), status, toView, backupTip }
+  // s: { result, settings, dates, asOfIsToday, sent, showing, email (built for the showing list), status, toView, backupTip }
   function sendScreen(s) {
     var r = s.result;
     if (!r.totals.balanced) {
-      return '<main class="page">' + headHtml(r, s.dates) + '<div class="send-layout"><aside class="send-side">' + recordHtml(r.rowsRead, s.status) + '</aside>' +
+      return '<main class="page">' + headHtml(r, s.dates, s.asOfIsToday) + '<div class="send-layout"><aside class="send-side">' + recordHtml(r.rowsRead, s.status) + '</aside>' +
         '<div class="send-main">' + lockedHtml() + '</div></div></main>';
     }
     var list = cards(r, s.settings, s.sent, s.showing);
@@ -299,7 +300,7 @@
     var main = s.email
       ? emailHtml(r.lists[s.showing], s.email, s)
       : htmlLib.uiHtml.emptyState('No emails this week', 'Nobody has anything to report, so there are no emails to send.');
-    return '<main class="page">' + headHtml(r, s.dates) + '<div class="send-layout"><aside class="send-side" aria-label="Lists to send">' +
+    return '<main class="page">' + headHtml(r, s.dates, s.asOfIsToday) + '<div class="send-layout"><aside class="send-side" aria-label="Lists to send">' +
       (list.length ? progressHtml(progress(list)) : '') +
       list.map(cardHtml).join('') + (skipped ? '<div class="send-skipped">' + esc(skipped) + '</div>' : '') +
       recordHtml(r.rowsRead, s.status) + '</aside><div class="send-main">' + main + '</div></div></main>';

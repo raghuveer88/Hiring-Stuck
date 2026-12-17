@@ -117,6 +117,10 @@
       if (!stage.closed && !(typeof stage.limitDays === 'number' && stage.limitDays >= 0)) {
         problems.push('The stage "' + (name || 'with no name') + '" needs a day limit.');
       }
+      // An open stage's next action heads its group in each manager's email.
+      if (!stage.closed && !normalize.cleanDisplay(stage.action || '')) {
+        problems.push('The stage "' + (name || 'with no name') + '" needs a next action: it heads the list in each manager\'s email.');
+      }
     });
     if (unnamed) problems.push('Every stage needs a name.');
     Object.keys(NEEDED_CLOSED).forEach(function (key) {

@@ -59,7 +59,7 @@
       return {
         draft: state.draft, jobRows: state.jobRows, hasOverrides: Object.keys(state.overrides).length > 0,
         storageProblem: v.storageProblem || state.storageProblem, problems: v.problems, problemIntro: v.problemIntro,
-        saved: v.saved, dirty: isDirty(), backupProblem: v.backupProblem, active: v.active
+        saved: v.saved, dirty: isDirty(), backupProblem: v.backupProblem, backupDone: v.backupDone, active: v.active
       };
     }
 
@@ -221,8 +221,10 @@
       var daysBox = document.getElementById('new-stage-days');
       var label = nameBox ? nameBox.value : view.add.label || '';
       var daysText = String(daysBox ? daysBox.value : '7').trim();
-      var out = tiles.addStage(state.draft, { label: label, limitDays: /^\d+$/.test(daysText) ? Number(daysText) : null });
-      view.add = out.refused ? { label: label, limitDays: daysText, problem: out.refused } : {};
+      var afterBox = document.getElementById('new-stage-after');
+      var after = afterBox ? afterBox.value : '';
+      var out = tiles.addStage(state.draft, { label: label, limitDays: /^\d+$/.test(daysText) ? Number(daysText) : null, after: after });
+      view.add = out.refused ? { label: label, limitDays: daysText, after: after, problem: out.refused } : {};
       if (out.refused) return apply({ focus: function () { focus(document.getElementById(out.refused === 'noName' ? 'new-stage-name' : 'new-stage-days')); } });
       var d = out.settings;
       apply({ draft: d, say: tiles.TEXT.stageAdded(tiles.stageName(d, out.key), tiles.indexOfStage(d, out.key) + 1, d.stages.length), focus: function () {
@@ -333,6 +335,13 @@
       }).catch(ctx.showUnexpected);
     }
 
+    // The download is silent in some browsers, so the page says it happened.
+    function downloadBackup() {
+      ctx.download(ns.uiStore.backupText(state.settings), 'stuck-candidates-settings-' + ctx.engine.todayIso() + '.json', 'application/json');
+      state.settingsView = Object.assign({}, state.settingsView, { backupDone: true, backupProblem: null });
+      ctx.render();
+    }
+
     function reset() {
       var sure = ctx.root.confirm('Go back to the standard settings? The changes saved in this browser will be removed. ' +
         'Download a backup first if you might want them again.');
@@ -385,7 +394,7 @@
         'settings-save': save,
         'settings-reset': reset,
         'settings-jump': jump,
-        'backup-download': function () { ctx.download(ns.uiStore.backupText(state.settings), 'stuck-candidates-settings-' + ctx.engine.todayIso() + '.json', 'application/json'); },
+        'backup-download': downloadBackup,
         'backup-load': function () { var input = document.getElementById('backup-input'); if (input) input.click(); },
         'add-manager': function () { addRow(state.draft.managers, { name: '', aliases: [], email: '', isNew: true }, '[data-bind^="managers."][data-bind$=".name"]'); },
         'add-job': function () { addRow(state.jobRows, { job: '', sendTo: '', isNew: true }, '[data-job-name]'); },

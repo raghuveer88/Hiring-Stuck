@@ -64,6 +64,12 @@
     return WHAT_HAPPENED[record.group] || WHAT_HAPPENED.needsCheck;
   }
 
+  // The same words as the Check screen: a row the tool couldn't judge is checked in Discovered.
+  function needsCheckAction(record) {
+    if (record.group !== 'needsCheck') return '';
+    return (record.flags || []).indexOf('status-unknown') >= 0 ? 'Pick a stage for this status on the Check screen' : 'Check this row in Discovered';
+  }
+
   function keptNotes(record, setAsideFor) {
     return (setAsideFor[record.row] || []).map(function (s) {
       return s.reason === 'exact-copy'
@@ -79,7 +85,7 @@
       text(record.manager), text(record.status), text(record.statusDateText), text(record.score),
       whatHappened(record), owners[record.row] || 'Not on a list',
       text(record.days), record.stuckFrom ? dates.formatLong(record.stuckFrom) : '',
-      open ? text(record.reason) : '', open || record.group === 'needsCheck' ? text(record.action) : '',
+      open ? text(record.reason) : '', open ? text(record.action) : needsCheckAction(record),
       (record.alsoApplied || []).join(', '), keptNotes(record, setAsideFor)
     ];
   }
@@ -89,7 +95,8 @@
       ? 'Duplicate: exact copy of row ' + entry.keptRow
       : 'Duplicate: older record, row ' + entry.keptRow + ' kept';
     return [
-      text(entry.row), text(entry.name), '', '', text(entry.job), '', text(entry.status), text(entry.statusDateText), '',
+      text(entry.row), text(entry.name), text(entry.email), text(entry.phone), text(entry.job), text(entry.manager),
+      text(entry.status), text(entry.statusDateText), text(entry.score),
       what, 'Not on a list', '', '', '', '', '', ''
     ];
   }

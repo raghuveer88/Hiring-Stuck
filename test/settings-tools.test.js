@@ -114,9 +114,11 @@ test('a new stage gets a key nobody uses', () => {
   assert.equal(newStageKey(more), 'stage2');
 });
 
-test('a stage she adds is checked: it needs a name used once and a day limit', () => {
-  const extra = (fields) => mergeSettings(defaults, { stages: defaults.stages.concat([Object.assign({ key: 'stage1', label: 'Phone screen', limitDays: 3, closed: false, reason: '', action: '' }, fields)]) });
+test('a stage she adds is checked: it needs a name used once, a day limit and a next action', () => {
+  const extra = (fields) => mergeSettings(defaults, { stages: defaults.stages.concat([Object.assign({ key: 'stage1', label: 'Phone screen', limitDays: 3, closed: false, reason: '', action: 'Call to book the phone screen' }, fields)]) });
   assert.deepEqual(checkSettings(extra({})), []);
+  assert.deepEqual(checkSettings(extra({ action: '  ' })), ['The stage "Phone screen" needs a next action: it heads the list in each manager\'s email.']);
+  assert.deepEqual(checkSettings(extra({ action: '', closed: true, limitDays: null })), [], 'a closed stage needs no next action');
   assert.ok(checkSettings(extra({ label: '  ' })).includes('Every stage needs a name.'));
   assert.ok(checkSettings(extra({ label: 'offer OUT' })).includes('Two stages are called "offer OUT". Give each stage its own name.'));
   assert.ok(checkSettings(extra({ limitDays: null })).includes('The stage "Phone screen" needs a day limit.'));

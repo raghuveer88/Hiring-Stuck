@@ -45,6 +45,23 @@ test('set-aside rows are listed, and the kept row points back to them', () => {
   assert.equal(lineFor(rows, 48)[COL.notes], 'Row 6 is an older record of this one, not counted');
 });
 
+test('a duplicate line keeps the email, manager and score from the file', () => {
+  const { rows } = buildSpreadsheet(fresh());
+  assert.deepEqual(lineFor(rows, 47).slice(1, 9), ['Hana Lee', 'hana.lee@example.com', '', 'HVAC Technician', 'Mike Torres',
+    'Send Assessment', '12 Nov 2026', '']);
+  assert.equal(lineFor(rows, 47)[COL.list], 'Not on a list');
+  assert.equal(lineFor(rows, 25)[8], '85', 'the score of an older record stays');
+});
+
+test('a needs-a-check line says what the Check screen says', () => {
+  const { rows } = buildSpreadsheet(fresh());
+  assert.equal(lineFor(rows, 3)[COL.action], 'Check this row in Discovered');
+  const result = fresh();
+  const row3 = result.records.find((r) => r.row === 3);
+  row3.flags = row3.flags.concat('status-unknown');
+  assert.equal(lineFor(buildSpreadsheet(result).rows, 3)[COL.action], 'Pick a stage for this status on the Check screen');
+});
+
 test('every group adds up to the totals', () => {
   const result = fresh();
   const { rows } = buildSpreadsheet(result);

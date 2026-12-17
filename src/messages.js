@@ -236,7 +236,7 @@
     unknownStatus: function (status, rows) {
       return {
         headline: 'The status "' + status + '" is new to the tool.',
-        text: 'Pick its stage under "New statuses in this file" on the Check screen, and it will be remembered. Until then ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' + listRows(rows) + '.'
+        text: 'Pick its stage under "New statuses in this file", and it will be remembered. Until then ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' + listRows(rows) + '.'
       };
     },
     noStatus: function (rows) {
@@ -325,6 +325,9 @@
     // Shown beside every save, and behind the "How saving works" link.
     savedHere: function () {
       return 'Saved in this browser on this computer.';
+    },
+    backupDownloading: function () {
+      return 'The backup is downloading. Keep it somewhere safe, such as your Documents folder. To use it later, choose "Load from a file".';
     },
     savingExplained: function () {
       return [

@@ -310,8 +310,9 @@ test('names, typed text and messages are escaped everywhere', () => {
 });
 
 test('an old file is said again on Send, with a way back to change the date; a recent one is not', () => {
-  const old = screen(withEmails, 0, { result: runSample(withEmails, '2026-12-16') });
+  const old = screen(withEmails, 0, { result: runSample(withEmails, '2026-12-16'), asOfIsToday: true });
   const head = old.slice(0, old.indexOf('send-layout'));
   assert.match(head, /<div class="notice notice-warn" role="status">[^]*This file may be an old export\.[^]*data-action="go" data-screen="check">Change the date on the Check screen<\/button>/);
-  assert.doesNotMatch(screen(withEmails, 0), /old export/);
+  assert.doesNotMatch(screen(withEmails, 0, { asOfIsToday: true }), /old export/);
+  assert.doesNotMatch(screen(withEmails, 0, { result: runSample(withEmails, '2026-12-16'), asOfIsToday: false }), /old export/, 'a date she picked is not questioned again');
 });

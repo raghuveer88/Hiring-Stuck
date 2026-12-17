@@ -139,9 +139,9 @@ function setAsideDetail(engine, result) {
 function printTotals(engine, result, settings) {
   const t = result.totals;
   const rows = [
-    ['Stuck', t.stuck, 'on managers\' lists'],
-    ['Coming up', t.comingUp, 'stuck within ' + settings.rules.lookAheadDays + ' days'],
-    ['Needs a check', t.needsCheck, 'on managers\' lists'],
+    ['Stuck', t.stuck, 'on this week\'s lists'],
+    ['Coming up', t.comingUp, 'stuck in the next ' + settings.rules.lookAheadDays + ' days'],
+    ['Needs a check', t.needsCheck, 'on this week\'s lists'],
     ['Fine for now', t.fine, 'not stuck yet, not emailed'],
     ['Closed', t.closed, 'hired or rejected'],
     ['Duplicate', t.setAside, setAsideDetail(engine, result)]

@@ -4,13 +4,13 @@
 // this file, so the screen takes them ready-made as v.stagesHtml.
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = factory(require('./html.js'), require('./layout.js'), require('../src/normalize.js'), require('./store.js'));
+    module.exports = factory(require('./html.js'), require('./layout.js'), require('../src/normalize.js'), require('./store.js'), require('../src/messages.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, ns, ns, ns);
+    var api = factory(ns, ns, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (htmlLib, layoutLib, normalize, storeLib) {
+})(this, function (htmlLib, layoutLib, normalize, storeLib, messagesLib) {
   'use strict';
 
   var esc = htmlLib.uiHtml.esc;
@@ -19,6 +19,7 @@
   var emptyState = htmlLib.uiHtml.emptyState;
   var layout = layoutLib.uiLayout;
   var store = storeLib.uiStore;
+  var messages = messagesLib.messages;
 
   // ---------- form helpers ----------
 
@@ -164,8 +165,18 @@
     noLimit: 'Type how many days a candidate can wait in this stage before they are stuck.'
   };
 
-  // The "Add a stage" form under the tiles. add: { label, limitDays, problem } as typed.
-  function addStageForm(add) {
+  // Where a new stage goes: below any stage, starting below the last open one (above Hired).
+  function afterPicker(stages, chosen) {
+    var open = stages.filter(function (st) { return !st.closed; });
+    var start = chosen || (open.length ? open[open.length - 1].key : '');
+    return '<div class="field"><label for="new-stage-after" class="field-label">Put it after</label>' +
+      '<select id="new-stage-after" class="f" data-new-stage="after">' + stages.map(function (st) {
+        return '<option value="' + esc(st.key) + '"' + (st.key === start ? ' selected' : '') + '>' + esc(st.label) + '</option>';
+      }).join('') + '</select></div>';
+  }
+
+  // The "Add a stage" form under the tiles. add: { label, limitDays, after, problem } as typed.
+  function addStageForm(add, stages) {
     add = add || {};
     var problem = add.problem ? '<div class="field-problem" role="alert">' + esc(ADD_PROBLEM[add.problem]) + '</div>' : '';
     return '<div class="stage-add"><h3 class="stage-add-title">Add a stage</h3><div class="stage-add-row">' +
@@ -175,8 +186,10 @@
       '<div class="field"><label for="new-stage-days" class="field-label">Stuck after</label><div class="days">' +
       '<input id="new-stage-days" class="f f-days" type="number" min="0" data-new-stage="limitDays" value="' + esc(add.limitDays === undefined ? '7' : add.limitDays) + '"' +
       (add.problem === 'noLimit' ? ' aria-invalid="true"' : '') + '><span>days</span></div></div>' +
+      (stages && stages.length ? afterPicker(stages, add.after) : '') +
       '<button type="button" class="btn" data-action="stage-add">' + icon('plus', 18, '#3D4350', 2) + 'Add a stage</button></div>' + problem +
-      '<p class="field-hint">It goes above Hired. Then add the status names from your file that belong to it.</p></div>';
+      '<p class="field-hint">Then add the status names from your file that belong to it, and its next action. ' +
+      'Check that the stage before it still has the right next action.</p></div>';
   }
 
   // Under the tiles: how days are counted, and when to suggest closing.
@@ -274,7 +287,7 @@
     }).join('') + '<button type="button" class="side-link" data-action="go" data-screen="advanced">Advanced (for setup)</button></nav>';
   }
 
-  // v: { draft, stagesHtml, hasOverrides, storageProblem, problems, problemIntro, saved, dirty, backupProblem, active }
+  // v: { draft, stagesHtml, hasOverrides, storageProblem, problems, problemIntro, saved, dirty, backupProblem, backupDone, active }
   function settingsScreen(v) {
     var s = v.draft;
     return '<main class="page page-settings">' +
@@ -284,6 +297,8 @@
       '<button type="button" class="link" data-action="backup-load">Load from a file</button>' +
       '<button type="button" class="link" data-action="settings-reset">Go back to the standard settings</button>' +
       '<input type="file" id="backup-input" class="visually-hidden" tabindex="-1" accept=".json,application/json"></span>' +
+      '<div class="saved-bar-help">' + layout.howSaving() + '</div>' +
+      (v.backupDone ? '<div class="backup-done" role="status">' + esc(messages.ui.backupDownloading()) + '</div>' : '') +
       (v.backupProblem ? '<div class="field-problem" role="alert">' + esc(v.backupProblem) + '</div>' : '') + '</div>' +
       '<div class="settings-layout">' + sideNav(v.active) +
       '<div class="settings-main">' + detailsSection(s) + managersSection(s) + (v.stagesHtml || '') + emailsSection(s) + advancedCard() +

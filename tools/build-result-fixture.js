@@ -74,6 +74,13 @@ function buildRecord(exp, fields) {
   return record;
 }
 
+// The same fields as setAsideItem in src/records.js. The sample has no phone column.
+function setAsideFor(s, fields) {
+  const [name, email, job, manager, status, statusDateText, scoreText] = fields;
+  return Object.assign({}, s, { name, job, status, statusDateText, email, phone: '', manager,
+    score: scoreText === '' ? null : Number(scoreText) });
+}
+
 function main() {
   const lines = fs.readFileSync(path.join(ROOT, expected.file), 'utf8').split(/\r?\n/);
   const header = lines[0].split(',');
@@ -121,10 +128,7 @@ function main() {
     },
     fatal: null,
     records,
-    setAside: expected.setAside.map(s => Object.assign({}, s, {
-      name: lines[s.row - 1].split(',')[0], job: lines[s.row - 1].split(',')[2],
-      status: lines[s.row - 1].split(',')[4], statusDateText: lines[s.row - 1].split(',')[5]
-    })),
+    setAside: expected.setAside.map(s => setAsideFor(s, lines[s.row - 1].split(','))),
     totals: expected.totals,
     lists,
     notes,

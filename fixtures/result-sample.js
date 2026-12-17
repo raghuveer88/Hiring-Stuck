@@ -981,7 +981,11 @@
       "name": "Rosa Lopez",
       "job": "Plumber",
       "status": "Interview Scheduled",
-      "statusDateText": "2026-11-17"
+      "statusDateText": "2026-11-17",
+      "email": "rosa.lopez@example.com",
+      "phone": "",
+      "manager": "Mike Torres",
+      "score": 85
     },
     {
       "row": 25,
@@ -990,7 +994,11 @@
       "name": "Tara Reyes",
       "job": "HVAC Technician",
       "status": "Offer Sent",
-      "statusDateText": "24 Nov 2026"
+      "statusDateText": "24 Nov 2026",
+      "email": "tara.reyes@example.com",
+      "phone": "",
+      "manager": "Mike Torres",
+      "score": 85
     },
     {
       "row": 47,
@@ -999,7 +1007,11 @@
       "name": "Hana Lee",
       "job": "HVAC Technician",
       "status": "Send Assessment",
-      "statusDateText": "12 Nov 2026"
+      "statusDateText": "12 Nov 2026",
+      "email": "hana.lee@example.com",
+      "phone": "",
+      "manager": "Mike Torres",
+      "score": null
     }
   ],
   "totals": {
@@ -1187,7 +1199,7 @@
         45
       ],
       "headline": "10 Electrician candidates have no hiring manager.",
-      "text": "9 of them are on your own list: 6 stuck, 2 coming up, 1 needing a check. Assign a manager to the Electrician job in Discovered."
+      "text": "9 of them are on your own list: 6 stuck, 2 coming up, 1 needing a check; the other 1 is closed or not stuck yet. Assign a manager to the Electrician job in Discovered."
     },
     {
       "kind": "missingDates",
@@ -1211,7 +1223,7 @@
         46
       ],
       "headline": "5 of the 8 candidates in Send Assessment already have a score.",
-      "text": "They were treated as finished assessments and marked \"status not updated\". Rows 9, 16, 40, 44 and 46."
+      "text": "They were treated as finished assessments, and the manager is asked to update the status in Discovered. Rows 9, 16, 40, 44 and 46."
     },
     {
       "kind": "conflicts",
@@ -1249,13 +1261,13 @@
         48
       ],
       "headline": "5 people applied for more than one job.",
-      "text": "Every application is kept, with \"also applied for\" on their lists."
+      "text": "Every application is kept, and each line on their lists says \"also applied\" with the other jobs."
     },
     {
       "kind": "unknownManager",
       "rows": [],
       "headline": "2 managers in this file have no email address yet: Dana Wu and Mike Torres.",
-      "text": "Their lists are ready. Add the address under \"Fix first\" and it will be saved for next time."
+      "text": "Their lists are ready. Add the address under \"Who gets which list\" on the Check screen, and it will be saved for next time."
     }
   ],
   "unknownStatuses": [],

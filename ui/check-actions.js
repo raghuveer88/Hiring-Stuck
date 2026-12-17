@@ -149,6 +149,18 @@
       if (storeEmails()) focusOn('[data-action="check-save-emails"]');
     }
 
+    // Settings, scrolled to Hiring stages, where a stage for a new status can be added.
+    function openStages() {
+      ctx.goTo('settings');
+      state.settingsView.active = 'stages'; // so the side menu marks Hiring stages
+      ctx.render();
+      var heading = document.getElementById('st-title');
+      if (!heading) return;
+      heading.setAttribute('tabindex', '-1');
+      heading.scrollIntoView({ block: 'start' });
+      heading.focus({ preventScroll: true });
+    }
+
     // Next: addresses typed but not saved yet are saved on the way, so none is lost.
     // One that looks wrong, or a save the browser blocked, keeps her here to see why.
     function next() {
@@ -213,6 +225,7 @@
         'check-note-more': showMoreRows,
         'check-save-emails': saveEmails,
         'check-next': next,
+        'check-open-stages': openStages,
         'check-save-stages': saveStages
       }
     };
