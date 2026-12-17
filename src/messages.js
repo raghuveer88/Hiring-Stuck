@@ -143,7 +143,7 @@
       return {
         headline: 'This file seems to write dates ' + way + '.',
         text: 'For example "' + hint.example + '" can only be ' + way + ', and no date in it can only be ' + read + '. ' +
-          'The dates were read ' + read + ', so ' + count(hint.count, 'date is', 'dates are') + ' under "Needs a check" and other days may be counted wrong. ' +
+          'The dates were read ' + read + ', so ' + (hint.count ? count(hint.count, 'date is', 'dates are') + ' under "Needs a check" and other' : 'some') + ' days may be counted wrong. ' +
           'Choose ' + upperFirst(way) + ' where the Upload screen asks how dates are written, and check the file again.'
       };
     },

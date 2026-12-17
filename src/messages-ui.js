@@ -80,8 +80,8 @@
       var n = hint.count;
       return {
         headline: 'This file seems to write dates ' + way + ', for example ' + hint.example + '.',
-        text: 'Right now they are read ' + now + ', so ' + n.toLocaleString('en-US') + (n === 1 ? ' date is' : ' dates are') +
-          ' under "Needs a check" and other days may be counted wrong. Read the dates ' + way + '?',
+        text: 'Right now they are read ' + now + ', so ' + (n ? n.toLocaleString('en-US') + (n === 1 ? ' date is' : ' dates are') +
+          ' under "Needs a check" and other' : 'some') + ' days may be counted wrong. Read the dates ' + way + '?',
         button: 'Read dates ' + way
       };
     },

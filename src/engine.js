@@ -107,14 +107,14 @@
 
   // The file plainly uses the other date order: some dates can only be read
   // that way, and none only the chosen way. She is told; nothing is switched.
-  // -> { order, example, count } or null (DEFINITION decision 12).
+  // -> { order, example, count: how many of them are under Needs a check } or null (decision 12).
   function findDateOrderHint(entries, settings) {
     var chosen = settings.dateOrder === 'dayFirst' ? 'dayFirst' : 'monthFirst';
     var other = chosen === 'dayFirst' ? 'monthFirst' : 'dayFirst';
     var theirs = entries.filter(function (e) { return e.onlyOrder === other; });
     var mine = entries.some(function (e) { return e.onlyOrder === chosen; });
     if (mine || !theirs.length) return null;
-    return { order: other, example: theirs[0].record.statusDateText, count: theirs.length };
+    return { order: other, example: theirs[0].record.statusDateText, count: theirs.filter(function (e) { return e.record.group === 'needsCheck'; }).length };
   }
 
   // Judging a row must never lose it: if it fails, the row goes to "Needs a check".

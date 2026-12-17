@@ -173,3 +173,10 @@ test('the spreadsheet messages say what is happening and what still works (QA-19
   assert.equal(messages.ui.spreadsheetFailed(250000),
     'The spreadsheet couldn\'t be made: 250,000 rows is more than it can hold. The emails and the printed report still work.');
 });
+
+test('the date order question counts only dates under "Needs a check", and reads well when there are none', () => {
+  assert.equal(messages.ui.dateOrderAsk({ order: 'dayFirst', example: '18/11/2026', count: 0 }).text,
+    'Right now they are read month first, so some days may be counted wrong. Read the dates day first?');
+  assert.match(note.dateOrder({ order: 'dayFirst', example: '18/11/2026', count: 0 }).text, /were read month first, so some days may be counted wrong\. /);
+  assert.match(note.dateOrder({ order: 'dayFirst', example: '18/11/2026', count: 5 }).text, /so 5 dates are under "Needs a check" and other days may be counted wrong\. /);
+});
