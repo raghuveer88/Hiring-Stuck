@@ -48,6 +48,7 @@
         fileNote: state.fileNote,
         view: state.checkView,
         backupTip: state.backupTip,
+        storageProblem: state.storageProblem,
         table: state.table,
         prepared: prepared()
       });

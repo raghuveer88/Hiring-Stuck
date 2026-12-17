@@ -147,6 +147,7 @@ button.stepper-step:hover { background: var(--bg); color: var(--ink); }
 .btn-primary { background: var(--blue); border-color: var(--blue); color: #FFFFFF; font-weight: 600; padding: 0 22px; box-shadow: 0 1px 2px rgba(33, 73, 184, 0.35); }
 .btn-primary:hover { background: var(--blue-hover); border-color: var(--blue-hover); }
 .btn-quiet { box-shadow: none; }
+.btn-quiet:focus-visible { box-shadow: var(--focus-ring); } /* the rule above would hide the ring (QA-12) */
 .btn-quiet:hover { background: var(--bg); }
 .btn-small { font-size: 14px; min-height: 40px; padding: 0 14px; }
 .btn-strong { font-weight: 600; }
@@ -269,6 +270,9 @@ fieldset.plain legend { padding: 0; margin-bottom: 10px; }
   .stepper-label { display: none; }
   .is-current .stepper-label { display: inline; }
   h1 { font-size: 26px; }
+  /* A box she taps or tabs to scrolls clear of the bar at the bottom (QA-28). */
+  html { scroll-padding-bottom: 112px; }
+  .action-bar { padding: 10px 12px; gap: 8px; }
 }
 
 @media print {

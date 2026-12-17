@@ -93,6 +93,15 @@
       ctx.focusById(target.id);
     }
 
+    // The card goes away; the keyboard moves on to "Choose a file", not to the top (QA-12).
+    function skipSetup() {
+      state.setupView = {};
+      ctx.skipSetup();
+      ctx.render();
+      var choose = ctx.app.querySelector('.dropzone-button');
+      if (choose) choose.focus();
+    }
+
     function onKeydown(event) {
       var id = event.target.id;
       if (event.key !== 'Enter') return;
@@ -112,7 +121,7 @@
         'date-cancel': function () { editDate(false); },
         'date-use': useChosenDate,
         'setup-save': saveSetup,
-        'setup-skip': function () { state.setupView = {}; ctx.skipSetup(); ctx.render(); }
+        'setup-skip': skipSetup
       }
     };
   }

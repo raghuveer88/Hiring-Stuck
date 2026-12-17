@@ -345,3 +345,19 @@ test('"Who gets which list" leaves out Coming up when the emails do (QA-6)', () 
   assert.deepEqual(dana.chips.map((c) => c.text), ['12 stuck', '2 need a check']);
   assert.ok(checkView.whoGetsWhat(runSample(settings), settings).find((p) => p.manager === 'Dana Wu').chips.some((c) => /coming up/.test(c.text)));
 });
+
+test('while a typed address is refused, the line above says so instead of "Every email address is filled in" (QA-29)', () => {
+  const people = [{ manager: 'Lee Park', email: 'lee@acme.test', isYou: false }, { manager: '', email: 'me@acme.test', isYou: true }];
+  assert.match(checkView.whoSub(people, {}), /Every email address is filled in\./);
+  const refused = checkView.whoSub(people, { 'Lee Park': '"lee@acme.test?bcc=x@y.test" doesn\'t look like an email address.' });
+  assert.equal(refused, 'Each person below gets one email with their own list. 1 address needs fixing before it can be saved: see the message under the box.');
+});
+
+test('when the browser blocks saving, a known address is "in use for now, not saved" (QA-31b)', () => {
+  const withDana = withSettings({ managers: [{ name: 'Dana Wu', aliases: [], email: 'dana@acme.test' }] });
+  const result = runSample(withDana);
+  assert.match(screen({ result: result, settings: withDana }), /<span class="visually-hidden">Saved address<\/span>/);
+  const blocked = screen({ result: result, settings: withDana, storageProblem: 'Settings can\'t be saved on this computer.' });
+  assert.match(blocked, /<span class="visually-hidden">Address in use for now, not saved<\/span>/);
+  assert.doesNotMatch(blocked, /Saved address/);
+});

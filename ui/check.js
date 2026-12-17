@@ -180,11 +180,14 @@
     return 'Also gets the ' + jobs + ' candidates, because ' + (who.jobs.length === 1 ? 'that job has' : 'those jobs have') + ' no hiring manager in the file.';
   }
 
-  function whoSub(people) {
+  // problems: { manager: sentence } for addresses typed but refused (QA-29).
+  function whoSub(people, problems) {
     var missing = people.filter(function (p) { return !p.isYou && !p.email; }).length;
     var youMissing = people.some(function (p) { return p.isYou && !p.email; });
+    var refused = Object.keys(problems || {}).length;
     var lead = 'Each person below gets one email with their own list.';
     var yours = youMissing ? ' Your own email isn\'t set yet: add it in Settings.' : '';
+    if (refused) return lead + ' ' + (refused === 1 ? '1 address needs' : refused + ' addresses need') + ' fixing before it can be saved: see the message under the box.' + yours;
     if (!missing) return lead + (youMissing ? yours : ' Every email address is filled in.');
     var one = missing === 1;
     return lead + ' ' + (one ? '1 manager\'s email is' : missing + ' managers\' emails are') + ' missing. Add ' + (one ? 'it' : 'them') +
@@ -202,7 +205,8 @@
   }
 
   // typed: what she typed (kept across redraws); problems: { name: sentence }.
-  function emailBoxHtml(who, typed, problems) {
+  // notSaved: the browser blocks saving, so a known address is in use but not saved (QA-31).
+  function emailBoxHtml(who, typed, problems, notSaved) {
     if (who.isYou) {
       return '<div class="who-email who-you">' + (who.email ? '' : '<div class="who-missing">' + icon('warning', 16, 'currentColor', 2) + 'No email yet</div>') +
         '<button type="button" class="link" data-action="go" data-screen="settings">' + (who.email ? 'Change your email in Settings' : 'Add your email in Settings') + '</button></div>';
@@ -215,17 +219,17 @@
     return '<div class="who-email"><label for="' + who.id + '" class="field-label">Email<span class="visually-hidden"> for ' + esc(who.manager) + '</span></label>' +
       '<div class="who-input-wrap"><input id="' + who.id + '" type="email" class="input who-input' + (who.email ? '' : ' who-input-missing') + '" placeholder="name@company.com" autocomplete="off" spellcheck="false"' +
       ' data-list-email="' + esc(who.manager) + '" value="' + esc(value) + '"' + (problem ? ' aria-invalid="true"' : '') + described + '>' +
-      (known ? '<span class="who-tick">' + icon('tickCircle', 18, 'currentColor', 2) + '<span class="visually-hidden">Saved address</span></span>' : '') + '</div>' +
+      (known ? '<span class="who-tick">' + icon('tickCircle', 18, 'currentColor', 2) + '<span class="visually-hidden">' + (notSaved ? 'Address in use for now, not saved' : 'Saved address') + '</span></span>' : '') + '</div>' +
       (problem ? '<div class="field-problem" id="' + hintId + '">' + esc(problem) + '</div>'
         : (who.email ? '' : '<div class="who-missing" id="' + hintId + '">' + icon('warning', 16, 'currentColor', 2) + esc(missingHint(value)) + '</div>')) + '</div>';
   }
 
-  function whoRowHtml(who, view) {
+  function whoRowHtml(who, view, notSaved) {
     var name = who.isYou ? 'You' + (who.email ? ' <span class="who-address">(' + esc(who.email) + ')</span>' : '') : esc(who.manager);
     var why = whyLine(who);
     return '<li class="who-row' + (!who.isYou && !who.email ? ' who-row-missing' : '') + '"><div class="who-main"><div class="who-name">' + name + '</div>' +
       '<div class="chips who-chips">' + chipsHtml(who.chips) + '</div>' + (why ? '<div class="who-why">' + esc(why) + '</div>' : '') + '</div>' +
-      emailBoxHtml(who, (view.typed && view.typed.emails) || {}, (view.problems && view.problems.emails) || {}) + '</li>';
+      emailBoxHtml(who, (view.typed && view.typed.emails) || {}, (view.problems && view.problems.emails) || {}, notSaved) + '</li>';
   }
 
   function savedOrProblem(saved, problem) {
@@ -240,15 +244,16 @@
   }
 
   // view: { typed: { emails }, problems: { emails }, emailsSaved, emailsProblem }
-  function whoHtml(result, settings, view, backupTip) {
+  // extra: { backupTip, notSaved }
+  function whoHtml(result, settings, view, extra) {
     var people = whoGetsWhat(result, settings);
     var askable = people.some(function (p) { return !p.isYou; });
     return '<section aria-labelledby="who-title" class="card stack-16 who-card"><div class="card-head"><div><h2 id="who-title">' +
-      icon('users', 20, 'currentColor', 2) + 'Who gets which list</h2><p class="card-sub">' + esc(whoSub(people)) + '</p></div></div>' +
-      '<ul class="who-list">' + people.map(function (p) { return whoRowHtml(p, view); }).join('') + '</ul>' +
+      icon('users', 20, 'currentColor', 2) + 'Who gets which list</h2><p class="card-sub">' + esc(whoSub(people, view.problems && view.problems.emails)) + '</p></div></div>' +
+      '<ul class="who-list">' + people.map(function (p) { return whoRowHtml(p, view, extra.notSaved); }).join('') + '</ul>' +
       (askable ? '<div class="card-foot"><div class="card-foot-note">' + savedOrProblem(view.emailsSaved, view.emailsProblem) + '</div>' +
         '<button type="button" class="btn btn-strong" data-action="check-save-emails">Save emails</button></div>' : '') +
-      (backupTip ? backupTipHtml() : '') + '</section>';
+      (extra.backupTip ? backupTipHtml() : '') + '</section>';
   }
 
   // ---------- new statuses ----------
@@ -367,7 +372,7 @@
       '<button type="button" class="btn btn-primary" data-action="check-next">Next: the emails' + icon('next', 18, '#FFFFFF', 2) + '</button></div>';
   }
 
-  // c: { result, settings, dates, asOfIsToday, datePicked, editingDate, dateProblem, fileNote, view, backupTip, table, prepared }
+  // c: { result, settings, dates, asOfIsToday, datePicked, editingDate, dateProblem, fileNote, view, backupTip, storageProblem, table, prepared }
   // view (state.checkView): filter, search, page, typed, problems, saved flags, openCards, cardLimits.
   function checkScreen(c) {
     var view = c.view || {};
@@ -376,7 +381,7 @@
     var filter = tables.FILTERS.indexOf(view.filter) >= 0 ? view.filter : 'all';
     return '<main class="page check-page stack-24">' + headHtml(c) +
       totalsHtml(totals(c.result, c.settings), filter) +
-      whoHtml(c.result, c.settings, view, c.backupTip) +
+      whoHtml(c.result, c.settings, view, { backupTip: c.backupTip, notSaved: !!c.storageProblem }) +
       newStatusesHtml(newStatuses(c.result, c.settings), view) +
       tables.knowHtml(ctx, view) +
       candidatesHtml(ctx, view) +
