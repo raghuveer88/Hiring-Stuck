@@ -1,0 +1,5 @@
+Candidate Name,Email,Job Title,Hiring Manager,Status,Status Date,Assessment Score
+L01 Feb28,l01.feb28@example.com,Office Assistant,Dana Wu,Interview Requested,2028-02-28,
+L02 Feb29,l02.feb29@example.com,Office Assistant,Dana Wu,Interview Requested,2028-02-29,
+L03 Feb26,l03.feb26@example.com,Office Assistant,Dana Wu,Offer Sent,2028-02-22,
+L04 Feb29 bad,l04.feb29.bad@example.com,Office Assistant,Dana Wu,Offer Sent,02/29/2027,

@@ -1,0 +1,5 @@
+[
+ {"do":"open"},
+ {"do":"eval","js":"'setup card shown again: ' + document.body.innerText.includes('Set up once')"},
+ {"do":"eval","js":"navigator.storage.estimate().then(e=>'quota MB: '+Math.round(e.quota/1e6))"}
+]

@@ -1,0 +1,22 @@
+[
+ {"do":"open"},
+ {"do":"click","text":"Skip for now"},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"},
+ {"do":"wait","ms":300},
+ {"do":"type","selector":"#co-name","value":"Unsaved Plumbing Co"},
+ {"do":"type","selector":"#om-name","value":"Priya Shah"},
+ {"do":"click","text":"Back to the steps"},
+ {"do":"wait","ms":400},
+ {"do":"text","selector":"body","max":700},
+ {"do":"eval","js":"(()=>{const b=Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings'); if(b) b.click(); return !!b})()"},
+ {"do":"wait","ms":300},
+ {"do":"eval","js":"'co-name now: ' + document.querySelector('#co-name').value + ' | om-name: ' + document.querySelector('#om-name').value"},
+ {"do":"type","selector":"#om-name","value":"Priya Shah"},
+ {"do":"click","text":"Save changes"},
+ {"do":"wait","ms":400},
+ {"do":"eval","js":"(document.querySelector('main').innerText.match(/Using[^\\n]*/)||[''])[0]"},
+ {"do":"click","text":"Go back to the standard settings"},
+ {"do":"wait","ms":500},
+ {"do":"shot","name":"reset-confirm"},
+ {"do":"text","selector":"main","max":900}
+]

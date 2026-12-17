@@ -1,0 +1,19 @@
+[
+ {"do":"open"},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"},
+ {"do":"wait","ms":400},
+ {"do":"eval","js":"window.setVal=(el,v)=>{el.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));el.blur();}; const n=document.querySelectorAll('input[type=number]'); setVal(n[1],'-3'); setVal(n[2],'1.5'); setVal(n[5],'0'); 'min='+n[1].min+' step='+n[1].step"},
+ {"do":"click","text":"Save changes"},
+ {"do":"wait","ms":500},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('[role=alert], [aria-live]')).map(e=>(e.innerText||'').slice(0,600)).filter(Boolean).join(' || ')"},
+ {"do":"eval","js":"JSON.parse(localStorage.getItem('stuckTool.settings.v1')||'{}').stages"},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('input[type=number]')).slice(0,7).map(x=>x.value).join(',')"},
+ {"do":"click","text":"Back to the steps"},
+ {"do":"click","text":"Change date"},
+ {"do":"type","selector":"#as-of-input","value":"2026-11-30"},
+ {"do":"click","text":"Use this date"},
+ {"do":"file","path":"samples/discovered-sample.csv"},
+ {"do":"waitFor","text":"Here's what"},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('[data-action=check-filter]')).slice(0,6).map(b=>b.innerText.split('\\n').slice(0,2).join(' ')).join(', ')"},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('table tbody tr')).filter(tr=>/Send Assessment|Assessment Completed/.test(tr.innerText)).slice(0,8).map(tr=>tr.innerText.replace(/\\s+/g,' ').slice(0,160)).join(' || ')"}
+]

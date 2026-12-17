@@ -1,0 +1,23 @@
+[
+ {"do":"open"},
+ {"do":"file","path":"samples/discovered-sample.csv"},
+ {"do":"waitFor","text":"Here's what"},
+ {"do":"click","text":"Next: the emails"},
+ {"do":"wait","ms":300},
+ {"do":"eval","js":"'history length: ' + history.length + ' | hash: ' + location.hash"},
+ {"do":"media","media":"print"},
+ {"do":"shot","name":"send-print-media","full":true},
+ {"do":"pdf","name":"send-screen-printed"},
+ {"do":"media","media":""},
+ {"do":"eval","js":"history.back(); 1"},
+ {"do":"wait","ms":800},
+ {"do":"eval","js":"location.href.slice(-40) + ' | ' + document.body.innerText.slice(0,120).replace(/\\n+/g,' | ')"},
+ {"do":"open"},
+ {"do":"cpu","rate":6},
+ {"do":"eval","js":"window.__t0 = performance.now(); 1"},
+ {"do":"file","path":"qa/files/big-5k.csv","ms":100},
+ {"do":"timed","text":"Here's what","timeout":60000},
+ {"do":"eval","js":"Math.round(performance.now() - window.__t0) + ' ms for 5k rows at 6x slower CPU'"},
+ {"do":"eval","js":"window.__t1 = performance.now(); document.querySelector('#cand-search').value='Kai'; document.querySelector('#cand-search').dispatchEvent(new Event('input',{bubbles:true})); Math.round(performance.now() - window.__t1) + ' ms to filter by search'"},
+ {"do":"cpu","rate":1}
+]

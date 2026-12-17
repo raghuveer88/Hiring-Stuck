@@ -1,0 +1,21 @@
+[
+ {"do":"open"},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"},
+ {"do":"wait","ms":400},
+ {"do":"eval","js":"(()=>{const n=document.querySelectorAll('input[type=number]')[1]; n.scrollIntoView({block:'center'}); n.focus(); n.select(); return 1})()"},
+ {"do":"insertText","value":"-3"},
+ {"do":"key","key":"Tab"},
+ {"do":"wait","ms":300},
+ {"do":"eval","js":"(()=>{const n=document.querySelectorAll('input[type=number]')[1]; return 'value now: ' + JSON.stringify(n.value) + ' validity ok: ' + n.validity.valid + ' msg: ' + n.validationMessage})()"},
+ {"do":"shot","name":"after-typing-minus3"},
+ {"do":"eval","js":"(()=>{const n=document.querySelectorAll('input[type=number]')[2]; n.focus(); n.select(); return 1})()"},
+ {"do":"insertText","value":"1.5"},
+ {"do":"key","key":"Tab"},
+ {"do":"wait","ms":300},
+ {"do":"eval","js":"(()=>{const n=document.querySelectorAll('input[type=number]')[2]; return 'value now: ' + JSON.stringify(n.value) + ' validity ok: ' + n.validity.valid})()"},
+ {"do":"click","text":"Save changes"},
+ {"do":"wait","ms":500},
+ {"do":"eval","js":"(document.querySelector('main').innerText.match(/Using[^\\n]*/)||[''])[0] + ' | alerts: ' + Array.from(document.querySelectorAll('[role=alert]')).map(e=>e.innerText).join('|')"},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('input[type=number]')).slice(0,7).map(x=>x.value).join(',')"},
+ {"do":"shot","name":"after-save-minus3"}
+]

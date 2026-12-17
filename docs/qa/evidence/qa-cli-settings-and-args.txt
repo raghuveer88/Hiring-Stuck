@@ -1,0 +1,36 @@
+$ --settings a JSON array ([1,2,3])
+Stuck candidates
+
+Read 47 rows from discovered-sample.csv.
+Days counted up to Mon 30 Nov 2026.
+All 47 rows accounted for.
+
+  Stuck              23   on this week's lists
+  Coming up          11   stuck in the next 7 days
+
+$ --settings qa/settings/xss.json (a manager email that the browser refuses)
+"email": "dana.wu@acmehome.test"
+"email": "mike.torres@acmehome.test"
+"email": "x@y.test?bcc=leak@evil.test"
+Stuck candidates
+
+Read 47 rows from discovered-sample.csv.
+Days counted up to Mon 30 Nov 2026.
+All 47 rows accounted for.
+
+  Stuck              23   on this week's lists
+  Coming up          11   stuck in the next 7 days
+  Needs a check       5   on this week's lists
+  Fine for now        1   not stuck yet, not emailed
+  Closed              4   hired or rejected
+  Duplicate           3   1 exact copy, 2 records for the same job
+
+Lists
+  Dana Wu (dana.wu@acmehome.test): 12 stuck, 5 coming up, 2 need a check
+  Mike Torres (mike.torres@acmehome.test): 5 stuck, 4 coming up, 2 need a check
+  No manager (sent to you, priya@acmehome.test): 6 stuck, 2 coming up, 1 needs a check
+
+
+$ a folder instead of a file: node bin/stuck.js qa/files
+The tool couldn't find the file "qa/files". Check the name and the folder.
+Run "node bin/stuck.js --help" to see how to use it.

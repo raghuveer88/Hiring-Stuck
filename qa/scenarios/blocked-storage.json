@@ -1,0 +1,21 @@
+[
+ {"do":"blockStorage"},
+ {"do":"open"},
+ {"do":"shot","name":"blocked-01-open"},
+ {"do":"text","selector":"main","max":600},
+ {"do":"type","selector":"#setup-name","value":"Priya Shah"},
+ {"do":"type","selector":"#setup-email","value":"priya@acmehome.test"},
+ {"do":"click","text":"Save"},
+ {"do":"wait","ms":300},
+ {"do":"text","selector":"main","max":500},
+ {"do":"file","path":"samples/discovered-sample.csv"},
+ {"do":"waitFor","text":"Here's what"},
+ {"do":"type","selector":"#list-email-0","value":"dana.wu@acmehome.test"},
+ {"do":"click","text":"Save emails"},
+ {"do":"wait","ms":300},
+ {"do":"eval","js":"document.querySelector('main').innerText.slice(document.querySelector('main').innerText.indexOf('Who gets'), document.querySelector('main').innerText.indexOf('Things to know')).replace(/\\n+/g,' | ')"},
+ {"do":"click","text":"Next: the emails"},
+ {"do":"wait","ms":300},
+ {"do":"text","selector":"main","max":500},
+ {"do":"shot","name":"blocked-02-send"}
+]

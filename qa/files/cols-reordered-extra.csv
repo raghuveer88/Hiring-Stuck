@@ -1,0 +1,48 @@
+Assessment Score,Status,Candidate Name,Status Date,Hiring Manager,Job Title,Email,Phone,Location,Notes
+,Interview Scheduled,Kai Lopez,2026-11-10,Dana Wu,Office Assistant,kai.lopez@example.com,555-0100,Austin,note
+64,Interview Requested,Lena Lee,,Mike Torres,HVAC Technician,lena.lee@example.com,555-0100,Austin,note
+,Interview Scheduled,Carla Nguyen,,Mike Torres,HVAC Technician,carla.nguyen@example.com,555-0100,Austin,note
+,Send Assessment,Hana Lee,12 Nov 2026,Mike Torres,HVAC Technician,hana.lee@example.com,555-0100,Austin,note
+85,Interview Scheduled,Rosa Lopez,2026-11-17,Mike Torres,Plumber,rosa.lopez@example.com,555-0100,Austin,note
+,Assessment Completed,Rosa Lopez,12 Nov 2026,Mike Torres,HVAC Technician,rosa.lopez@example.com,555-0100,Austin,note
+91,Offer Sent,Rosa Smith,29 Nov 2026,,Electrician,rosa.smith@example.com,555-0100,Austin,note
+72,Send Assessment,Nia Brown,11/12/2026,Dana Wu,Office Assistant,nia.brown@example.com,555-0100,Austin,note
+64,Assessment Completed,Hana Smith,21 Nov 2026,,Electrician,hana.smith@example.com,555-0100,Austin,note
+85,Rejected,Jade Lee,27 Nov 2026,Mike Torres,HVAC Technician,jade.lee@example.com,555-0100,Austin,note
+91,Interview Scheduled,Eli Kim,29 Nov 2026,Dana Wu,Office Assistant,eli.kim@example.com,555-0100,Austin,note
+,Interview Requested,Kai Brown,11/11/2026,Mike Torres,Plumber,kai.brown@example.com,555-0100,Austin,note
+91,Assessment Completed,Carla Patel,2026-11-28,Dana Wu,Office Assistant,carla.patel@example.com,555-0100,Austin,note
+72,Assessment Completed,Omar Patel,2026-11-19,Dana Wu,Office Assistant,omar.patel@example.com,555-0100,Austin,note
+72,Send Assessment,Tara Smith,2026-11-29,Dana Wu,Office Assistant,tara.smith@example.com,555-0100,Austin,note
+85,Interview Scheduled,Marco Garcia,2026-11-28,Dana Wu,Office Assistant,marco.garcia@example.com,555-0100,Austin,note
+64,Assessment Completed,Eli Garcia,22 Nov 2026,,Electrician,eli.garcia@example.com,555-0100,Austin,note
+,Send Assessment,Hana Lopez,2026-11-25,Mike Torres,HVAC Technician,hana.lopez@example.com,555-0100,Austin,note
+91,Interview Requested,Pia Lee,,Dana Wu,Customer Service Rep,pia.lee@example.com,555-0100,Austin,note
+91,Interview Scheduled,Lena Lee,2026-11-20,,Electrician,lena.lee@example.com,555-0100,Austin,note
+64,New candidate,Ben Kim,11/18/2026,,Electrician,ben.kim@example.com,555-0100,Austin,note
+85,New candidate,Marco Reyes,2026-11-28,Dana Wu,Customer Service Rep,marco.reyes@example.com,555-0100,Austin,note
+85,New candidate,Tara Reyes,30 Nov 2026,Mike Torres,HVAC Technician,tara.reyes@example.com,555-0100,Austin,note
+85,Offer Sent,Tara Reyes,24 Nov 2026,Mike Torres,HVAC Technician,tara.reyes@example.com,555-0100,Austin,note
+64,Interview Requested,Lena Lee,2026-11-15,Mike Torres,Plumber,lena.lee@example.com,555-0100,Austin,note
+85,Assessment Completed,Pia Kim,2026-11-28,Mike Torres,Plumber,pia.kim@example.com,555-0100,Austin,note
+85,Interview Scheduled,Pia Lopez,2026-11-30,,Electrician,pia.lopez@example.com,555-0100,Austin,note
+,Rejected,Eli Santos,11/14/2026,Mike Torres,HVAC Technician,eli.santos@example.com,555-0100,Austin,note
+91,Interview Scheduled,Ivan Santos,11/25/2026,Mike Torres,Plumber,ivan.santos@example.com,555-0100,Austin,note
+64,Rejected,Quinn Brown,2026-11-11,Dana Wu,Customer Service Rep,quinn.brown@example.com,555-0100,Austin,note
+85,New candidate,Hana Nguyen,11/15/2026,,Electrician,hana.nguyen@example.com,555-0100,Austin,note
+85,Offer Sent,Pia Patel,11/11/2026,Dana Wu,Customer Service Rep,pia.patel@example.com,555-0100,Austin,note
+72,Assessment Completed,Lena Smith,2026-11-27,Dana Wu,Customer Service Rep,lena.smith@example.com,555-0100,Austin,note
+,Assessment Completed,Pia Lee,11/30/2026,,Electrician,pia.lee@example.com,555-0100,Austin,note
+85,Offer Sent,Dev Garcia,2026-11-15,Dana Wu,Customer Service Rep,dev.garcia@example.com,555-0100,Austin,note
+72,Offer Sent,Carla Garcia,18 Nov 2026,Dana Wu,Office Assistant,carla.garcia@example.com,555-0100,Austin,note
+72,Rejected,Fay Lopez,26 Nov 2026,Mike Torres,HVAC Technician,fay.lopez@example.com,555-0100,Austin,note
+,Send Assessment,Tara Lee,2026-11-19,Dana Wu,Office Assistant,tara.lee@example.com,555-0100,Austin,note
+72,Send Assessment,Ana Smith,11/26/2026,,Electrician,ana.smith@example.com,555-0100,Austin,note
+85,Interview Scheduled,Ana Patel,21 Nov 2026,Dana Wu,Customer Service Rep,ana.patel@example.com,555-0100,Austin,note
+64,Assessment Completed,Ivan Santos,2026-11-26,Dana Wu,Office Assistant,ivan.santos@example.com,555-0100,Austin,note
+91,Interview Scheduled,Sam Santos,2026-11-14,Dana Wu,Office Assistant,sam.santos@example.com,555-0100,Austin,note
+72,Send Assessment,Ana Kim,2026-11-11,Dana Wu,Customer Service Rep,ana.kim@example.com,555-0100,Austin,note
+91,Offer Sent,Eli Kim,,,Electrician,eli.kim@example.com,555-0100,Austin,note
+85,Send Assessment,Quinn Santos,,Dana Wu,Office Assistant,quinn.santos@example.com,555-0100,Austin,note
+,Send Assessment,Hana Lee,12 Nov 2026,Mike Torres,HVAC Technician,hana.lee@example.com,555-0100,Austin,note
+,New candidate,Rosa Lopez,2026-11-28,Mike Torres,Plumber,rosa.lopez@example.com,555-0100,Austin,note

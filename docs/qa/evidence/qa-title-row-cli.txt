@@ -1,0 +1,11 @@
+This file can't be used yet.
+Nothing has been checked or sent. Fix the file and try again.
+
+The file has no Status column.
+Without each candidate's status, the tool can't tell who is stuck.
+Columns in the file: Discovered candidate export.
+Names the tool looks for: Status, Stage and Current Status.
+
+What to do:
+  - Export again from Discovered, with the Status column included.
+  - If your export names it differently, add that name under Settings, Advanced, Column names.

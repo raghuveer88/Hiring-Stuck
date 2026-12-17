@@ -1,0 +1,42 @@
+Stuck candidates
+
+Read 47 rows from cols-no-date.csv.
+Days counted up to Mon 30 Nov 2026.
+All 47 rows accounted for.
+
+  Stuck               0
+  Coming up           0
+  Needs a check      42   on this week's lists
+  Fine for now        0
+  Closed              4   hired or rejected
+  Duplicate           1   1 exact copy
+
+Lists
+  Dana Wu (no email address yet): 0 stuck, 0 coming up, 19 need a check
+  Mike Torres (no email address yet): 0 stuck, 0 coming up, 13 need a check
+  No manager (sent to you, office@example.com): 0 stuck, 0 coming up, 10 need a check
+
+Things to know
+  - 10 Electrician candidates have no hiring manager.
+    All 10 are on your own list: 10 needing a check. Assign a manager to the Electrician job in Discovered.
+  - 42 candidates have no status date.
+    They're under "Needs a check" on their manager's list. Rows 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 30, 32, 33, 34, 35, 36, 37, 39, 40, 41, 42, 43, 44, 45, 46 and 48.
+  - 5 of the 8 candidates in Send Assessment already have a score.
+    They were treated as finished assessments, and the manager is asked to update the status in Discovered. Rows 9, 16, 40, 44 and 46.
+  - Row 47 is an exact copy of row 5 (Hana Lee, HVAC Technician). It was counted once.
+  - 5 people applied for more than one job.
+    Every application is kept, and each line on their lists says "also applied" with the other jobs.
+  - 2 managers in this file have no email address yet: Dana Wu and Mike Torres.
+    Their lists are ready. Add the address under "Who gets which list" on the Check screen, and it will be saved for next time.
+
+Saved in out\qa\cli\cols-no-date.csv\2026-11-30:
+  dana-wu.eml
+  dana-wu.txt
+  mike-torres.eml
+  mike-torres.txt
+  no-manager.eml
+  no-manager.txt
+  all-rows.xlsx
+  report.html
+
+Open each .eml file to get a draft in your email app. Check it, then send it.

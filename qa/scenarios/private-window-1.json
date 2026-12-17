@@ -1,0 +1,15 @@
+[
+ {"do":"open"},
+ {"do":"type","selector":"#setup-name","value":"Priya Shah"},
+ {"do":"type","selector":"#setup-email","value":"priya@acmehome.test"},
+ {"do":"click","text":"Save"},
+ {"do":"wait","ms":300},
+ {"do":"text","selector":"main","max":250},
+ {"do":"file","path":"samples/discovered-sample.csv"},
+ {"do":"waitFor","text":"Here's what"},
+ {"do":"type","selector":"#list-email-0","value":"dana.wu@acmehome.test"},
+ {"do":"click","text":"Save emails"},
+ {"do":"wait","ms":300},
+ {"do":"eval","js":"(document.body.innerText.match(/Saved in this browser[^\\n]*/)||['(no saved message)'])[0]"},
+ {"do":"eval","js":"navigator.storage.estimate().then(e=>'quota MB: '+Math.round(e.quota/1e6))"}
+]

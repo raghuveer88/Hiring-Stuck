@@ -1,0 +1,15 @@
+[
+ {"do":"clock","at":"2026-12-07T15:00:00Z"},
+ {"do":"open"},
+ {"do":"eval","js":"(document.body.innerText.match(/Days are counted up to[^\\n]*/)||[''])[0] + ' | setup card shown: ' + document.body.innerText.includes('Set up once')"},
+ {"do":"file","path":"qa/files/week2-export.csv"},
+ {"do":"waitFor","text":"Here's what"},
+ {"do":"shot","name":"week2-check","full":true},
+ {"do":"text","selector":"main","max":2600},
+ {"do":"type","selector":"#list-email-0","value":"lee.park@acmehome.test"},
+ {"do":"click","text":"Save emails"},
+ {"do":"wait","ms":300},
+ {"do":"click","text":"Next: the emails"},
+ {"do":"wait","ms":300},
+ {"do":"text","selector":"main","max":900}
+]

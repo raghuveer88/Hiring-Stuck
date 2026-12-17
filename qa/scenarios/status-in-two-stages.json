@@ -1,0 +1,17 @@
+[
+ {"do":"open"},
+ {"do":"click","text":"Skip for now"},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"},
+ {"do":"wait","ms":300},
+ {"do":"type","selector":"[aria-label='Add a status name to Interview booked']","value":"offer sent"},
+ {"do":"eval","js":"(()=>{const i=document.querySelector(\"[aria-label='Add a status name to Interview booked']\"); i.parentElement.parentElement.querySelector('[data-action=chip-add]').click(); return 'add clicked'})()"},
+ {"do":"wait","ms":300},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('[role=alert], .field-error, [aria-live]')).map(e=>e.innerText.replace(/\\s+/g,' ')).filter(Boolean).join(' / ') || 'no message'"},
+ {"do":"eval","js":"(()=>{const i=document.querySelector(\"[aria-label='Add a status name to Interview booked']\"); return i.closest('li,section,fieldset,article').innerText.replace(/\\s+/g,' ').slice(0,300)})()"},
+ {"do":"type","selector":"[aria-label='Add a status name to On hold']","value":"   "},
+ {"do":"eval","js":"(()=>{const i=document.querySelector(\"[aria-label='Add a status name to On hold']\"); i.parentElement.parentElement.querySelector('[data-action=chip-add]').click(); return 'add blank clicked'})()"},
+ {"do":"wait","ms":200},
+ {"do":"click","text":"Save changes"},
+ {"do":"wait","ms":400},
+ {"do":"eval","js":"(document.querySelector('main').innerText.match(/Using[^\\n]*/)||[''])[0] + ' | alerts: ' + Array.from(document.querySelectorAll('[role=alert]')).map(e=>e.innerText.replace(/\\s+/g,' ')).filter(Boolean).join(' / ')"}
+]

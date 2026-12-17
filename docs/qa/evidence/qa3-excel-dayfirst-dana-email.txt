@@ -1,0 +1,41 @@
+To: (no email address yet)
+Subject: Candidates waiting on a next step (as of Mon 30 Nov)
+
+Hi Dana, these candidates have been waiting on a next step as of Mon 30 Nov. Longest wait first.
+
+Act now · 5
+
+Follow up on the offer
+Pia Patel · Customer Service Rep · Offer Sent since 11 Nov · 19 days
+Carla Garcia · Office Assistant · Offer Sent since 18 Nov · 12 days
+
+Update the status and call: score is in, status says Send Assessment
+Ana Kim · Customer Service Rep · Send Assessment since 11 Nov · 19 days · score 72
+Nia Brown · Office Assistant · Send Assessment since 12 Nov · 18 days · score 72
+
+Record the interview result: offer or reject
+Ana Patel · Customer Service Rep · Interview Scheduled since 21 Nov · 9 days
+
+Coming up this week · 1
+Not stuck yet. Each becomes stuck on the date shown if nothing changes.
+Eli Kim · Office Assistant · Interview Scheduled · stuck from Mon 7 Dec · also applied: Electrician
+
+Needs a check · 12
+The tool couldn't judge these. Check them in Discovered.
+Carla Patel · Office Assistant · Assessment Completed · date "28-11-2026" only makes sense day first
+Omar Patel · Office Assistant · Assessment Completed · date "19-11-2026" only makes sense day first
+Tara Smith · Office Assistant · Send Assessment · date "29-11-2026" only makes sense day first · score 72
+Marco Garcia · Office Assistant · Interview Scheduled · date "28-11-2026" only makes sense day first
+Pia Lee · Customer Service Rep · Interview Requested · status date missing · also applied: Electrician
+Marco Reyes · Customer Service Rep · New candidate · date "28-11-2026" only makes sense day first
+Lena Smith · Customer Service Rep · Assessment Completed · date "27-11-2026" only makes sense day first
+Dev Garcia · Customer Service Rep · Offer Sent · date "15-11-2026" only makes sense day first
+Tara Lee · Office Assistant · Send Assessment · date "19-11-2026" only makes sense day first
+Ivan Santos · Office Assistant · Assessment Completed · date "26-11-2026" only makes sense day first · also applied: Plumber
+Sam Santos · Office Assistant · Interview Scheduled · date "14-11-2026" only makes sense day first
+Quinn Santos · Office Assistant · Send Assessment · status date missing · score 85
+
+Waiting more than 45 days: consider closing these · 1
+Kai Lopez · Office Assistant · Interview Scheduled since 11 Oct · 50 days
+
+Questions about this list? Reply to Office Manager.

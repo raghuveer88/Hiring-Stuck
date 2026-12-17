@@ -1,0 +1,8 @@
+=== sheet "All rows" (7 rows x 17 cols)
+Counted up to Mon 30 Nov 2026 | File: reapplied.csv |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Row | Candidate | Email | Phone | Job | Hiring manager | Status | Status date (as in the file) | Score | What happened | On whose list | Days waiting | Stuck from | Reason | Next action | Also applied for | Notes
+2 | Omar Haddad | omar.h@example.com |  | Plumber | Mike Torres | Rejected | 2026-09-15 |  | Closed | Not on a list |  |  |  |  |  | Row 3 is a record of this one at an earlier stage, not counted
+3 | Omar Haddad | omar.h@example.com |  | Plumber | Mike Torres | New candidate | 2026-11-20 |  | Duplicate: earlier stage, row 2 kept | Not on a list |  |  |  |  |  | 
+4 | Lucy Park | lucy@example.com |  | Plumber | Mike Torres | Hired | 2026-06-01 |  | Closed | Not on a list |  |  |  |  |  | Row 5 is a record of this one at an earlier stage, not counted
+5 | Lucy Park | lucy@example.com |  | Plumber | Mike Torres | Interview Requested | 2026-11-25 |  | Duplicate: earlier stage, row 4 kept | Not on a list |  |  |  |  |  | 
+6 | Ben Ode | ben.ode@example.com |  | Plumber | Mike Torres | Offer Sent | 2026-11-02 |  | Stuck | Mike Torres | 28 | Tue 10 Nov 2026 | No answer to the offer | Follow up on the offer |  | 

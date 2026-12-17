@@ -1,0 +1,31 @@
+Stuck candidates
+
+Read 5 rows from reapplied.csv.
+Days counted up to Mon 30 Nov 2026.
+All 5 rows accounted for.
+
+  Stuck               3   on this week's lists
+  Coming up           0
+  Needs a check       0
+  Fine for now        0
+  Closed              0
+  Duplicate           2   2 records for the same job
+
+Lists
+  Mike Torres (no email address yet): 3 stuck, 0 coming up, 0 need a check
+
+Things to know
+  - Two candidates have two different records for the same job.
+    The newer record was kept for each: Omar Haddad, Plumber (rows 2 and 3) and Lucy Park, Plumber (rows 4 and 5). Please check them in Discovered.
+  - 1 manager in this file has no email address yet: Mike Torres.
+    Their lists are ready. Add the address under "Who gets which list" on the Check screen, and it will be saved for next time.
+  - This file may be an old export.
+    Its latest status change is Wed 25 Nov, 5 days before Mon 30 Nov. If you exported it on an earlier day, change the date to that day, so the days are counted right.
+
+Saved in out\qa\rerun\reapplied-newer\2026-11-30:
+  mike-torres.eml
+  mike-torres.txt
+  all-rows.xlsx
+  report.html
+
+Open each .eml file to get a draft in your email app. Check it, then send it.

@@ -1,0 +1,18 @@
+Stuck candidates: turns a Discovered export into one email per hiring manager.
+
+How to use it:
+  node bin/stuck.js <file> [--as-of YYYY-MM-DD] [--settings my-settings.json] [--out folder]
+
+Example:
+  node bin/stuck.js samples/discovered-sample.csv --as-of 2026-11-30
+
+Options:
+  <file>              the export: a .csv, .xlsx or .xls file
+  --as-of YYYY-MM-DD  the day to count up to. Without it, today is used.
+  --settings FILE     a settings backup (.json) to use instead of the defaults
+  --out FOLDER        where to save the emails and the report. Without it, "out".
+  --help              show this help
+
+It prints a summary, then saves in <folder>/<date>/: a draft email (.eml) and a
+plain-text copy (.txt) for each manager, all-rows.xlsx (what happened to every
+row) and report.html (a printable report). Nothing is sent: you check and send.

@@ -1,0 +1,1 @@
+working: checked 3180 row-days from 2026-11-01 to 2027-01-10; 0 mismatches

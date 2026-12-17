@@ -1,0 +1,16 @@
+[
+ {"do":"open"},
+ {"do":"dropFile","paths":["samples/discovered-sample.csv","qa/files/week2-export.csv"]},
+ {"do":"wait","ms":800},
+ {"do":"text","selector":"main","max":500},
+ {"do":"open"},
+ {"do":"file","path":"samples/discovered-sample.csv"},
+ {"do":"waitFor","text":"Here's what"},
+ {"do":"dropFile","selector":"main","path":"qa/files/week2-export.csv"},
+ {"do":"wait","ms":800},
+ {"do":"text","selector":"main","max":200},
+ {"do":"open"},
+ {"do":"dropFile","path":"qa/files/not-export.png"},
+ {"do":"wait","ms":600},
+ {"do":"text","selector":"main","max":500}
+]

@@ -1,0 +1,2 @@
+calendar: checked 3180 row-days from 2026-11-01 to 2027-01-10; 0 mismatches
+  "consider closing" seen 211 times; smallest days waiting among them: 46

@@ -1,0 +1,48 @@
+Row | Candidate | Status | Status date (as in the file) | What happened | Days waiting
+2 | Kai Lopez | Interview Scheduled | 10-11-2026 | Stuck a long time: consider closing | 50
+3 | Lena Lee | Interview Requested |  | Needs a check: status date missing | 
+4 | Carla Nguyen | Interview Scheduled |  | Needs a check: status date missing | 
+5 | Hana Lee | Send Assessment | 12-Nov-26 | Stuck | 18
+6 | Rosa Lopez | Interview Scheduled | 17-11-2026 | Needs a check: date "17-11-2026" only makes sense day first | 
+7 | Rosa Lopez | Assessment Completed | 12-Nov-26 | Stuck | 18
+8 | Rosa Smith | Offer Sent | 29-Nov-26 | Coming up this week | 1
+9 | Nia Brown | Send Assessment | 11-12-2026 | Stuck | 18
+10 | Hana Smith | Assessment Completed | 21-Nov-26 | Stuck | 9
+11 | Jade Lee | Rejected | 27-Nov-26 | Closed | 
+12 | Eli Kim | Interview Scheduled | 29-Nov-26 | Coming up this week | 1
+13 | Kai Brown | Interview Requested | 11-11-2026 | Stuck | 19
+14 | Carla Patel | Assessment Completed | 28-11-2026 | Needs a check: date "28-11-2026" only makes sense day first | 
+15 | Omar Patel | Assessment Completed | 19-11-2026 | Needs a check: date "19-11-2026" only makes sense day first | 
+16 | Tara Smith | Send Assessment | 29-11-2026 | Needs a check: date "29-11-2026" only makes sense day first | 
+17 | Marco Garcia | Interview Scheduled | 28-11-2026 | Needs a check: date "28-11-2026" only makes sense day first | 
+18 | Eli Garcia | Assessment Completed | 22-Nov-26 | Stuck | 8
+19 | Hana Lopez | Send Assessment | 25-11-2026 | Needs a check: date "25-11-2026" only makes sense day first | 
+20 | Pia Lee | Interview Requested |  | Needs a check: status date missing | 
+21 | Lena Lee | Interview Scheduled | 20-11-2026 | Needs a check: date "20-11-2026" only makes sense day first | 
+22 | Ben Kim | New candidate | 11/18/2026 | Stuck | 12
+23 | Marco Reyes | New candidate | 28-11-2026 | Needs a check: date "28-11-2026" only makes sense day first | 
+24 | Tara Reyes | New candidate | 30-Nov-26 | Duplicate: earlier stage, row 25 kept | 
+25 | Tara Reyes | Offer Sent | 24-Nov-26 | Coming up this week | 6
+26 | Lena Lee | Interview Requested | 15-11-2026 | Needs a check: date "15-11-2026" only makes sense day first | 
+27 | Pia Kim | Assessment Completed | 28-11-2026 | Needs a check: date "28-11-2026" only makes sense day first | 
+28 | Pia Lopez | Interview Scheduled | 30-11-2026 | Needs a check: date "30-11-2026" only makes sense day first | 
+29 | Eli Santos | Rejected | 11/14/2026 | Closed | 
+30 | Ivan Santos | Interview Scheduled | 11/25/2026 | Coming up this week | 5
+31 | Quinn Brown | Rejected | 11-11-2026 | Closed | 
+32 | Hana Nguyen | New candidate | 11/15/2026 | Stuck | 15
+33 | Pia Patel | Offer Sent | 11-11-2026 | Stuck | 19
+34 | Lena Smith | Assessment Completed | 27-11-2026 | Needs a check: date "27-11-2026" only makes sense day first | 
+35 | Pia Lee | Assessment Completed | 11/30/2026 | Coming up this week | 0
+36 | Dev Garcia | Offer Sent | 15-11-2026 | Needs a check: date "15-11-2026" only makes sense day first | 
+37 | Carla Garcia | Offer Sent | 18-Nov-26 | Stuck | 12
+38 | Fay Lopez | Rejected | 26-Nov-26 | Closed | 
+39 | Tara Lee | Send Assessment | 19-11-2026 | Needs a check: date "19-11-2026" only makes sense day first | 
+40 | Ana Smith | Send Assessment | 11/26/2026 | Stuck | 4
+41 | Ana Patel | Interview Scheduled | 21-Nov-26 | Stuck | 9
+42 | Ivan Santos | Assessment Completed | 26-11-2026 | Needs a check: date "26-11-2026" only makes sense day first | 
+43 | Sam Santos | Interview Scheduled | 14-11-2026 | Needs a check: date "14-11-2026" only makes sense day first | 
+44 | Ana Kim | Send Assessment | 11-11-2026 | Stuck | 19
+45 | Eli Kim | Offer Sent |  | Needs a check: status date missing | 
+46 | Quinn Santos | Send Assessment |  | Needs a check: status date missing | 
+47 | Hana Lee | Send Assessment | 12-Nov-26 | Duplicate: exact copy of row 5 | 
+48 | Rosa Lopez | New candidate | 28-11-2026 | Needs a check: date "28-11-2026" only makes sense day first | 
