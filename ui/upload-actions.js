@@ -20,11 +20,15 @@
     // { done: true, ok, problem } once saved, which shows the "Saved" line in the card's place.
     function drawUpload() {
       var setupView = state.setupView || {};
+      if (!state.datePicked) state.asOf = engine.todayIso();
       return ns.uploadView.uploadScreen({
         asOf: state.asOf,
         asOfLabel: engine.formatLong(state.asOf),
         isToday: state.asOf === engine.todayIso(),
         editing: state.editingDate,
+        dateProblem: state.dateProblem,
+        dateOrder: state.settings.dateOrder,
+        dateOrderProblem: state.dateOrderProblem,
         busyText: state.busyText,
         settingsProblem: state.storageProblem,
         setup: ctx.needsSetup() ? setupView : null,
@@ -36,14 +40,29 @@
       return ns.uploadView.errorScreen({ fatal: state.fatal, fileName: state.fileName, unexpected: state.unexpected });
     }
 
-    // An empty date box keeps the date already in use.
+    // An empty box stays open with a message; a date she picks is kept for this visit.
     function useChosenDate() {
       var input = document.getElementById('as-of-input');
       var value = input ? input.value : '';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+        state.dateProblem = ns.messages.ui.emptyDate();
+        ctx.render();
+        ctx.focusById('as-of-input');
+        return;
+      }
       state.editingDate = false;
-      if (/^\d{4}-\d{2}-\d{2}$/.test(value)) state.asOf = value;
-      if (state.table && value) return ctx.rerun();
+      state.dateProblem = '';
+      state.asOf = value;
+      state.datePicked = true;
+      if (state.table) return ctx.rerun();
       ctx.render();
+    }
+
+    function editDate(editing) {
+      state.editingDate = editing;
+      state.dateProblem = '';
+      ctx.render();
+      if (editing) ctx.focusById('as-of-input');
     }
 
     function readSetup() {
@@ -64,6 +83,16 @@
       ctx.render();
     }
 
+    // "Dates in my file are written": saved at once; a file already read is read again.
+    function onChange(target) {
+      if (target.name !== 'date-order') return;
+      var outcome = ctx.setDateOrder(target.value);
+      // A blocked browser is already told at the top of the screen.
+      state.dateOrderProblem = outcome.ok || outcome.problem === state.storageProblem ? '' : outcome.problem;
+      if (state.table) ctx.rerun(); else ctx.render();
+      ctx.focusById(target.id);
+    }
+
     function onKeydown(event) {
       var id = event.target.id;
       if (event.key !== 'Enter') return;
@@ -74,12 +103,13 @@
     return {
       draws: { upload: drawUpload, error: drawError },
       onKeydown: onKeydown,
+      onChange: onChange,
       // The "Saved" line belongs to the visit when she saved; a new file clears it.
-      onNewFile: function () { state.setupView = {}; },
+      onNewFile: function () { state.setupView = {}; state.dateOrderProblem = ''; },
       actions: {
         'choose-file': function () { var input = document.getElementById('file-input'); if (input) input.click(); },
-        'date-edit': function () { state.editingDate = true; ctx.render(); ctx.focusById('as-of-input'); },
-        'date-cancel': function () { state.editingDate = false; ctx.render(); },
+        'date-edit': function () { editDate(true); },
+        'date-cancel': function () { editDate(false); },
         'date-use': useChosenDate,
         'setup-save': saveSetup,
         'setup-skip': function () { state.setupView = {}; ctx.skipSetup(); ctx.render(); }

@@ -121,3 +121,6 @@
 
 /* The old-file reminder under the date */
 .send-intro .notice { margin-top: 14px; }
+/* "Making the spreadsheet…" while a big file is turned into Excel */
+.busy-note { color: var(--muted); }
+.spinner-small { width: 16px; height: 16px; border-width: 2px; margin: 0; flex: none; }

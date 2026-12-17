@@ -34,17 +34,37 @@
   }
 
   // The sentence with a "Change date" link, or a date box while she changes it.
+  // d.problem: what was wrong with the last try, such as an empty box.
   function dateLine(d) {
     if (d.editing) {
+      var problem = d.problem ? '<div class="field-problem date-problem" id="as-of-problem" role="alert">' + esc(d.problem) + '</div>' : '';
       return '<div class="date-line"><label class="date-edit" for="as-of-input">' + icon('calendar', 20, '#3D4350') +
-        '<span>Count days up to</span></label><input type="date" id="as-of-input" class="input date-input" value="' + esc(d.asOf) + '" required>' +
+        '<span>Count days up to</span></label><input type="date" id="as-of-input" class="input date-input" value="' + esc(d.asOf) + '" required' +
+        (d.problem ? ' aria-invalid="true" aria-describedby="as-of-problem"' : '') + '>' +
         '<span class="date-actions"><button type="button" class="btn btn-quiet btn-small" data-action="date-cancel">Cancel</button>' +
-        '<button type="button" class="btn btn-primary btn-small" data-action="date-use">Use this date</button></span></div>';
+        '<button type="button" class="btn btn-primary btn-small" data-action="date-use">Use this date</button></span>' + problem + '</div>';
     }
     var w = dateWords(d);
     return '<div class="date-line"><div class="date-text">' + icon('calendar', 20, '#3D4350') +
       '<span>' + esc(w.lead) + '<strong>' + esc(w.date) + '</strong>' + esc(w.tail) + '</span></div>' +
       '<button type="button" class="link" data-action="date-edit">Change date</button></div>';
+  }
+
+  // "Dates in my file are written: (•) Month first 11/25/2026 ( ) Day first 25/11/2026".
+  // The same setting as Date order in Advanced; nothing changes it but her.
+  function dateOrderHtml(order, problem) {
+    var w = messages.ui.dateOrderChoice();
+    var chosen = order === 'dayFirst' ? 'dayFirst' : 'monthFirst';
+    function option(value, label, example) {
+      var id = 'date-order-' + (value === 'dayFirst' ? 'day' : 'month');
+      return '<label class="date-order-opt" for="' + id + '"><input type="radio" id="' + id + '" name="date-order" value="' + value + '"' +
+        (chosen === value ? ' checked' : '') + '><span>' + esc(label) + ' <span class="date-order-example">' + esc(example) + '</span></span></label>';
+    }
+    return '<div class="date-order" role="radiogroup" aria-labelledby="date-order-label" aria-describedby="date-order-hint">' +
+      '<span class="date-order-label" id="date-order-label">' + esc(w.legend) + '</span>' +
+      '<span class="date-order-opts">' + option('monthFirst', w.monthFirst, w.monthFirstExample) + option('dayFirst', w.dayFirst, w.dayFirstExample) + '</span>' +
+      '<span class="date-order-hint" id="date-order-hint">' + esc(w.hint) + '</span></div>' +
+      (problem ? notice('problem', esc(problem), 'alert') : '');
   }
 
   // ---------- "Set up once" ----------
@@ -135,7 +155,7 @@
     return text ? notice('problem', esc(text), 'alert') : '';
   }
 
-  // u: { asOf, asOfLabel, isToday, editing, busyText, settingsProblem, setup, setupSaved }
+  // u: { asOf, asOfLabel, isToday, editing, dateProblem, dateOrder, dateOrderProblem, busyText, settingsProblem, setup, setupSaved }
   function uploadScreen(u) {
     return '<main class="page page-narrow upload-page">' +
       '<div><h1>Find this week\'s stuck candidates</h1>' +
@@ -143,7 +163,7 @@
       settingsNotice(u.settingsProblem) +
       setupSavedLine(u.setupSaved, u.settingsProblem) +
       setupCard(u.setup) +
-      '<section aria-label="Upload" class="card card-roomy upload-card">' + dropZone(u.busyText) + dateLine(u) +
+      '<section aria-label="Upload" class="card card-roomy upload-card">' + dropZone(u.busyText) + dateLine({ asOf: u.asOf, asOfLabel: u.asOfLabel, isToday: u.isToday, editing: u.editing, problem: u.dateProblem }) + dateOrderHtml(u.dateOrder, u.dateOrderProblem) +
       '<div class="privacy">' + icon('lock', 18, '#5B6271') + 'Your file is read on this computer. Nothing is uploaded.</div></section>' +
       howHtml() + '</main>';
   }
@@ -190,7 +210,7 @@
 
   return {
     uploadView: {
-      uploadScreen: uploadScreen, errorScreen: errorScreen, dateLine: dateLine, dateText: dateText,
+      uploadScreen: uploadScreen, errorScreen: errorScreen, dateLine: dateLine, dateText: dateText, dateOrderHtml: dateOrderHtml,
       setupCard: setupCard, howSteps: howSteps
     }
   };

@@ -161,8 +161,10 @@
       var described = bothKept.map(function (p) {
         return p.name + ', ' + p.job + ' (rows ' + joinAnd(p.rows.map(String)) + ': ' + (WHY[p.why] || WHY.unknownStatus) + ')';
       });
+      var pairs = bothKept.every(function (p) { return p.rows.length === 2; });
       return {
-        headline: (n === 1 ? 'One candidate has' : n.toLocaleString('en-US') + ' candidates have') + ' two records for the same job, and both are on the lists.',
+        headline: (n === 1 ? 'One candidate has' : n.toLocaleString('en-US') + ' candidates have') +
+          (pairs ? ' two records for the same job, and both are on the lists.' : ' more than one record for the same job, and all of them are on the lists.'),
         text: 'The tool couldn\'t tell which one to keep: ' + joinSome(described, 10) + '. Please check ' + pick(n, 'it', 'them') + ' in Discovered.'
       };
     },

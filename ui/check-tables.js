@@ -1,16 +1,17 @@
 // The tables on the Check screen: the cards under "Things to know" (people who
 // applied for more than one job, two records for one job, exact copies, and the
 // rows behind every other note) and the Candidates table (filters, search, pages).
-// Pure functions: data in, HTML out. Owned by the check-v2 worktree (see PLAN.md, section 8).
+// What each card holds is worked out in ui/check-notes.js.
+// Pure functions: data in, HTML out.
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = factory(require('./html.js'), require('./layout.js'), require('../src/normalize.js'), require('../src/messages.js'));
+    module.exports = factory(require('./html.js'), require('./layout.js'), require('../src/normalize.js'), require('../src/messages.js'), require('./check-notes.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, ns, ns, ns);
+    var api = factory(ns, ns, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (htmlLib, layoutLib, normalize, messagesLib) {
+})(this, function (htmlLib, layoutLib, normalize, messagesLib, notesLib) {
   'use strict';
 
   var esc = htmlLib.uiHtml.esc;
@@ -18,6 +19,8 @@
   var dataTable = htmlLib.uiHtml.dataTable;
   var layout = layoutLib.uiLayout;
   var count = messagesLib.messages.count;
+  var notes = notesLib.uiCheckNotes;
+  var entryFor = notes.entryFor;
 
   // Rows shown at a time, in a note card and on one page of the Candidates table.
   var STEP = 50;
@@ -25,20 +28,6 @@
   function fmt(n) { return Number(n).toLocaleString('en-US'); }
 
   // ---------- one row of the file ----------
-
-  // Every kept record and every duplicate, by row number. Built once per result.
-  function rowBook(result) {
-    var records = new Map();
-    var aside = new Map();
-    result.records.forEach(function (r) { records.set(r.row, r); });
-    result.setAside.forEach(function (s) { aside.set(s.row, s); });
-    return { records: records, aside: aside };
-  }
-
-  // { row, record, aside }: a kept record, a duplicate, or (neither) a blank line.
-  function entryFor(book, row) {
-    return { row: row, record: book.records.get(row) || null, aside: book.aside.get(row) || null };
-  }
 
   // A duplicate keeps only its name, job, status and date, so its email and
   // manager are read from the file's own cells.
@@ -94,112 +83,9 @@
     return 'Nothing to do';
   }
 
-  // ---------- Things to know: what each note's card holds ----------
-
-  // Shown elsewhere on the screen: missing emails under "Who gets which list",
-  // and totals that don't add up and an old file at the top.
-  var SHOWN_ELSEWHERE = { unknownManager: true, totalsDontAddUp: true, oldFile: true };
-  var CARD_LOOK = {
-    alsoApplied: ['users', 'info'], noManager: ['users', 'info'],
-    conflicts: ['duplicate', 'aside'], exactCopy: ['duplicate', 'aside'], exactCopies: ['duplicate', 'aside'],
-    missingDates: ['calendar', 'check'], unreadableDates: ['calendar', 'check'], dayFirstDates: ['calendar', 'check'], futureDates: ['calendar', 'check'],
-    scoreButNotDone: ['flag', 'check'], unknownStatus: ['flag', 'check'], noStatus: ['flag', 'check'], noNameOrEmailRow: ['flag', 'check'],
-    sameEmailDifferentNames: ['users', 'check'], oldFile: ['clock', 'plain'], veryOld: ['clock', 'plain']
-  };
-  var UNITS = { people: ['person', 'people'], pairs: ['candidate', 'candidates'], copies: ['set of copies', 'sets of copies'], rows: ['row', 'rows'] };
-
-  function visibleNotes(result) {
-    return result.notes.filter(function (n) { return !SHOWN_ELSEWHERE[n.kind]; });
-  }
-
-  function uniqueSorted(rows) { return Array.from(new Set(rows)).sort(function (a, b) { return a - b; }); }
-
-  // The same person, as the engine matches them: by email (plus the name when one
-  // email has different names: they are different people), or with no email by name.
-  function personKey(record) {
-    var email = normalize.normalizeEmail(record.email);
-    var name = normalize.normalizeKey(record.name);
-    if (!email) return 'name:' + name;
-    return 'email:' + email + (record.flags.indexOf('same-email-different-names') >= 0 ? '\u0001' + name : '');
-  }
-
-  // One group per person, in order of their first row, each with their applications.
-  function personGroups(ctx, rows) {
-    var groups = new Map();
-    uniqueSorted(rows).forEach(function (row) {
-      var r = ctx.book.records.get(row);
-      if (!r) return;
-      var key = personKey(r);
-      if (!groups.has(key)) groups.set(key, { name: r.name, email: r.email, records: [] });
-      groups.get(key).records.push(r);
-    });
-    return Array.from(groups.values());
-  }
-
-  // The kept record and the rows set aside for it, one set per kept row.
-  function setsFor(ctx, rows, reason) {
-    var inNote = new Set(rows);
-    var sets = new Map();
-    ctx.result.setAside.forEach(function (s) {
-      if (s.reason !== reason || !inNote.has(s.row)) return;
-      if (!sets.has(s.keptRow)) sets.set(s.keptRow, { keptRow: s.keptRow, kept: ctx.book.records.get(s.keptRow) || null, others: [] });
-      sets.get(s.keptRow).others.push(s);
-    });
-    return Array.from(sets.values()).sort(function (a, b) { return a.keptRow - b.keptRow; });
-  }
-
-  var KEPT_BY = { 'kept-newer-record': 'newer', 'kept-further-record': 'further', 'kept-later-row': 'row' };
-
-  // "Row 24 was kept because its status date is newer."
-  function whyKept(set) {
-    var lead = 'Row ' + set.keptRow + ' was kept';
-    var reasons = set.kept ? set.kept.flags.map(function (f) { return KEPT_BY[f]; }).filter(Boolean) : [];
-    var many = set.others.length > 1;
-    if (!reasons.length) return lead + '.';
-    if (reasons.length > 1) return lead + ' because it is the newest or the furthest along of these records.';
-    if (reasons[0] === 'newer') return lead + ' because its status date is ' + (many ? 'the newest.' : 'newer.');
-    if (reasons[0] === 'further') return lead + ' because it is ' + (many ? 'the furthest along.' : 'further along.');
-    return lead + ' because it is the ' + (many ? 'last' : 'later') + ' row: the status date and stage are the same.';
-  }
-
-  function conflictSets(ctx, rows) {
-    return setsFor(ctx, rows, 'older-record').map(function (set) { set.why = whyKept(set); return set; });
-  }
-
-  function copySets(ctx, rows) {
-    return setsFor(ctx, rows, 'exact-copy');
-  }
-
-  function cardBody(note, ctx) {
-    var rows = note.rows || [];
-    if (!rows.length) return { shape: 'none', items: [], rowCount: 0 };
-    if (note.kind === 'alsoApplied') {
-      var people = personGroups(ctx, rows);
-      return { shape: 'people', items: people, rowCount: people.reduce(function (n, p) { return n + p.records.length; }, 0) };
-    }
-    if (note.kind === 'conflicts' || note.kind === 'exactCopy' || note.kind === 'exactCopies') {
-      var sets = note.kind === 'conflicts' ? conflictSets(ctx, rows) : copySets(ctx, rows);
-      return { shape: note.kind === 'conflicts' ? 'pairs' : 'copies', items: sets, rowCount: sets.reduce(function (n, s) { return n + 1 + s.others.length; }, 0) };
-    }
-    var entries = uniqueSorted(rows).map(function (row) { return entryFor(ctx.book, row); });
-    return { shape: 'rows', items: entries, rowCount: entries.length, withScore: note.kind === 'scoreButNotDone' };
-  }
-
-  // -> [{ key, kind, headline, text, icon, tone, shape, items, rowCount, withScore }], in the engine's order.
-  function noteCards(ctx) {
-    var seen = {};
-    return visibleNotes(ctx.result).map(function (note) {
-      seen[note.kind] = (seen[note.kind] || 0) + 1;
-      var look = CARD_LOOK[note.kind] || ['info', 'plain'];
-      var card = { key: note.kind + '-' + (seen[note.kind] - 1), kind: note.kind, headline: note.headline, text: note.text, icon: look[0], tone: look[1] };
-      var body = cardBody(note, ctx);
-      Object.keys(body).forEach(function (k) { card[k] = body[k]; });
-      return card;
-    });
-  }
-
   // ---------- Things to know: HTML ----------
 
+  var UNITS = { people: ['person', 'people'], pairs: ['candidate', 'candidates'], copies: ['set of copies', 'sets of copies'], rows: ['row', 'rows'] };
   var COL = {
     row: { label: 'Row', cls: 'num' }, candidate: { label: 'Candidate' }, job: { label: 'Job' }, manager: { label: 'Hiring manager' },
     status: { label: 'Status' }, statusInFile: { label: 'Status in the file' }, date: { label: 'Status date', cls: 'nowrap' },
@@ -220,12 +106,13 @@
     return '<div class="t-wrap"><table class="t t-grouped"><caption class="visually-hidden">' + esc(caption) + '</caption>' + head + bodies + '</table></div>';
   }
 
-  function peopleTable(people, ctx) {
+  // unit: what each line is, 'application' or 'record'.
+  function peopleTable(people, ctx, unit) {
     return groupedTable([COL.row, COL.job, COL.manager, COL.status, COL.date, COL.result], people.map(function (p) {
       return {
         head: '<span class="t-group-name">' + (p.name ? esc(p.name) : 'No name') + '</span>' +
           (p.email ? '<span class="t-group-sub">' + esc(p.email) + '</span>' : '') +
-          '<span class="t-group-sub">' + count(p.records.length, 'application') + '</span>',
+          '<span class="t-group-sub">' + count(p.records.length, unit || 'application') + '</span>',
         rows: p.records.map(function (r) {
           var e = { row: r.row, record: r, aside: null };
           return [String(r.row), orNone(r.job), orNone(r.manager), orNone(r.status), dateHtml(e, ctx), resultHtml(e, ctx)];
@@ -283,7 +170,7 @@
   }
 
   function cardTable(card, items, ctx) {
-    if (card.shape === 'people') return peopleTable(items, ctx);
+    if (card.shape === 'people') return peopleTable(items, ctx, card.unit);
     if (card.shape === 'pairs') return pairsTable(items, ctx);
     if (card.shape === 'copies') return '<div class="stack-14">' + items.map(function (s) { return copyTable(s, ctx); }).join('') + '</div>';
     return rowsTable(items, ctx, card.withScore);
@@ -313,7 +200,7 @@
   }
 
   function knowHtml(ctx, view) {
-    var cards = noteCards(ctx);
+    var cards = notes.noteCards(ctx);
     var body = cards.length ? cards.map(function (c) { return cardHtml(c, ctx, view); }).join('')
       : '<div class="know-card know-none">' + icon('tickCircle', 18, 'currentColor', 2) + '<span>Nothing else to know about this file.</span></div>';
     return '<section aria-labelledby="know-title" class="stack-14"><div><h2 id="know-title">Things to know</h2>' +
@@ -344,7 +231,7 @@
 
   // What the screen builds once per result: the rows by number, and every row for the table.
   function prepare(result, table) {
-    var ctx = { result: result, table: table || null, book: rowBook(result) };
+    var ctx = { result: result, table: table || null, book: notes.rowBook(result) };
     return { book: ctx.book, items: candidateItems(ctx) };
   }
 
@@ -387,10 +274,10 @@
 
   return {
     uiCheckTables: {
-      STEP: STEP, FILTERS: FILTERS, COL: COL, cells: cells, rowBook: rowBook, fieldsOf: fieldsOf, nextAction: nextAction,
+      STEP: STEP, FILTERS: FILTERS, COL: COL, cells: cells, rowBook: notes.rowBook, fieldsOf: fieldsOf, nextAction: nextAction,
       filterLabel: filterLabel, filterKind: filterKind,
-      visibleNotes: visibleNotes, noteCards: noteCards, personGroups: personGroups, conflictSets: conflictSets, copySets: copySets,
-      whyKept: whyKept, cardHtml: cardHtml, knowHtml: knowHtml,
+      visibleNotes: notes.visibleNotes, noteCards: notes.noteCards, personGroups: notes.personGroups, conflictSets: notes.conflictSets, copySets: notes.copySets,
+      whyKept: notes.whyKept, cardHtml: cardHtml, knowHtml: knowHtml,
       prepare: prepare, candidateItems: candidateItems, candidateCounts: candidateCounts, filterCandidates: filterCandidates, pageOf: pageOf,
       showingText: showingText
     }

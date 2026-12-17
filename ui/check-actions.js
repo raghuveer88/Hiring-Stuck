@@ -14,6 +14,7 @@
       filter: 'all', search: '', page: 0,
       typed: { emails: {}, stages: {} }, problems: { emails: {} },
       emailsSaved: false, emailsProblem: '', stagesSaved: false, stagesProblem: '',
+      dateOrderSwitched: '', dateOrderProblem: '',
       openCards: {}, cardLimits: {}
     };
   }
@@ -41,7 +42,10 @@
         settings: state.settings,
         dates: engine,
         asOfIsToday: state.result.asOf === engine.todayIso(),
+        datePicked: state.datePicked,
         editingDate: state.editingDate,
+        dateProblem: state.dateProblem,
+        fileNote: state.fileNote,
         view: state.checkView,
         backupTip: state.backupTip,
         table: state.table,
@@ -189,6 +193,18 @@
       if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus(); }
     }
 
+    // The card at the top: "This file seems to write dates day first … Read dates day first".
+    // Saved like the Upload choice, then the file is read again.
+    function switchDateOrder(el) {
+      var order = el.getAttribute('data-order');
+      var outcome = ctx.setDateOrder(order);
+      var view = state.checkView;
+      view.dateOrderSwitched = order;
+      view.dateOrderProblem = outcome.ok || outcome.problem === state.storageProblem ? '' : outcome.problem;
+      ctx.rerun();
+      focusOn('#date-order-note');
+    }
+
     return {
       draw: draw,
       onInput: function (el, event) {
@@ -226,7 +242,8 @@
         'check-save-emails': saveEmails,
         'check-next': next,
         'check-open-stages': openStages,
-        'check-save-stages': saveStages
+        'check-save-stages': saveStages,
+        'date-order-switch': switchDateOrder
       }
     };
   }

@@ -364,3 +364,36 @@ test('text from the file and from the search box is escaped everywhere', () => {
   assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.match(html, /value="&quot;&gt;&lt;script&gt;x&lt;\/script&gt;"/);
 });
+
+// ---------- QA round: reapplied, records both kept, the date order card ----------
+
+function qaFile(name) {
+  const file = 'qa/files/' + name;
+  const table = tableOf(file);
+  return contextFor(engine.run({ fileName: name, table: table, asOf: '2026-11-30', settings: settings }), table);
+}
+
+test('a newer open record kept over a closed one says why (QA-1)', () => {
+  const pairs = card(qaFile('reapplied.csv'), 'conflicts');
+  assert.deepEqual(pairs.items.map((s) => [s.keptRow, s.why]), [
+    [3, 'Row 3 was kept because it is newer and still open: the other one had already closed.'],
+    [5, 'Row 5 was kept because it is newer and still open: the other one had already closed.']
+  ]);
+});
+
+test('records the tool could not choose between get one block per candidate, counted in records (QA-4)', () => {
+  const both = card(qaFile('people-dupes.csv'), 'bothKept');
+  assert.equal(both.shape, 'people');
+  assert.equal(both.unit, 'record');
+  assert.equal(both.tone, 'check');
+  assert.deepEqual(both.items.map((p) => [p.name, p.records.map((r) => r.row)]), [['John Smith', [8, 9]], ['Fi Lu', [19, 20]], ['Gu Po', [21, 22]]]);
+  const html = T.cardHtml(both, qaFile('people-dupes.csv'), {});
+  assert.match(html, /Show 6 rows/);
+  assert.match(html, /<span class="t-group-name">John Smith<\/span><span class="t-group-sub">2 records<\/span>/);
+});
+
+test('the date order note is shown at the top of Check, not again under Things to know (QA-2)', () => {
+  const result = runRowsWith([['Ann Ames', 'ann@example.com', 'Plumber', 'Mike Torres', 'New candidate', '25/11/2026']], settings);
+  assert.ok(result.notes.some((n) => n.kind === 'dateOrder'));
+  assert.ok(!T.visibleNotes(result).some((n) => n.kind === 'dateOrder'));
+});

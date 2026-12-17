@@ -296,7 +296,10 @@ test('a row the tool fails on goes to needs a check and is still counted', () =>
   assert.equal(logged.length, 1);
 });
 
-test('speed: 100,000 rows in under 3 seconds', () => {
+// An early warning for the engine alone; the promise (10 seconds, start to finish)
+// is in perf.test.js. Alone this takes about 2 seconds; 5 leaves room for the
+// rest of the suite running at the same time on a laptop.
+test('speed: 100,000 rows in under 5 seconds', () => {
   const statuses = ['New candidate', 'Send Assessment', 'Assessment Completed', 'Interview Requested',
     'Interview Scheduled', 'Offer Sent', 'Hired', 'Rejected', 'Phone Screen'];
   const managers = ['Dana Wu', 'Mike Torres', '', 'Pat Doe'];
@@ -314,5 +317,15 @@ test('speed: 100,000 rows in under 3 seconds', () => {
   assert.equal(result.fatal, null);
   assert.equal(result.rowsRead, 100001);
   assert.equal(result.totals.balanced, true);
-  assert.ok(ms < 3000, 'took ' + Math.round(ms) + ' ms');
+  assert.ok(ms < 5000, 'took ' + Math.round(ms) + ' ms');
+});
+
+test('a workbook with the export on another sheet names that sheet; with a note on it, the usual message (QA-24)', () => {
+  const HEAD = ['Candidate Name', 'Email', 'Job Title', 'Hiring Manager', 'Status', 'Status Date'];
+  const firstSheet = [['This workbook was exported from Discovered.']];
+  const withExport = run({ fileName: 'book.xlsx', table: firstSheet, asOf: AS_OF, settings: KNOWN,
+    otherSheets: [{ name: 'Notes', top: [['Read me']] }, { name: 'Candidates', top: [['Export'], HEAD] }] });
+  assert.deepEqual(withExport.fatal, messages.fatal.candidatesOnOtherSheet('Candidates'));
+  const without = run({ fileName: 'book.xlsx', table: firstSheet, asOf: AS_OF, settings: KNOWN, otherSheets: [{ name: 'Notes', top: [['Read me']] }] });
+  assert.equal(without.fatal.problem, 'The file has no Status column');
 });

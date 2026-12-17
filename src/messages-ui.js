@@ -40,6 +40,13 @@
     spreadsheetMissing: function () {
       return 'The spreadsheet couldn\'t be made, because part of the tool is missing (vendor/xlsx.full.min.js). The emails still work. Please tell whoever set up this tool.';
     },
+    spreadsheetMaking: function () {
+      return 'Making the spreadsheet. A big file can take a few seconds.';
+    },
+    spreadsheetFailed: function (rows) {
+      return 'The spreadsheet couldn\'t be made: ' + rows.toLocaleString('en-US') + ' rows is more than it can hold. ' +
+        'The emails and the printed report still work.';
+    },
     // Shown beside every save, and behind the "How saving works" link.
     savedHere: function () {
       return 'Saved in this browser on this computer.';
@@ -56,6 +63,44 @@
     },
     backupSuggested: function () {
       return 'Tip: download a backup of your settings, so you can get them back if this browser is ever cleared.';
+    },
+    // The Upload screen's choice, the same setting as Date order in Advanced (DEFINITION decision 12).
+    dateOrderChoice: function () {
+      return {
+        legend: 'Dates in my file are written',
+        monthFirst: 'Month first', monthFirstExample: '11/25/2026',
+        dayFirst: 'Day first', dayFirstExample: '25/11/2026',
+        hint: 'The tool remembers your choice.'
+      };
+    },
+    // hint: { order, example, count }: the file plainly writes dates the other way. She decides.
+    dateOrderAsk: function (hint) {
+      var way = hint.order === 'dayFirst' ? 'day first' : 'month first';
+      var now = hint.order === 'dayFirst' ? 'month first' : 'day first';
+      var n = hint.count;
+      return {
+        headline: 'This file seems to write dates ' + way + ', for example ' + hint.example + '.',
+        text: 'Right now they are read ' + now + ', so ' + n.toLocaleString('en-US') + (n === 1 ? ' date is' : ' dates are') +
+          ' under "Needs a check" and other days may be counted wrong. Read the dates ' + way + '?',
+        button: 'Read dates ' + way
+      };
+    },
+    // A date she picked more than a year after the file's latest status change.
+    dateFarAway: function (asOfLabel, newestLabel, days) {
+      return {
+        headline: 'Is ' + asOfLabel + ' the date you meant?',
+        text: 'It is ' + days.toLocaleString('en-US') + ' days after the latest status change in the file, ' + newestLabel + ', so nearly everyone looks stuck.'
+      };
+    },
+    emptyDate: function () {
+      return 'The date box was empty. Pick a date, or press Cancel to keep the date you had.';
+    },
+    // Two files dropped at once.
+    oneFileAtATime: function (fileName) {
+      return 'Drop one file at a time. Only ' + fileName + ' was read.';
+    },
+    dateOrderSwitched: function (order) {
+      return 'Dates are now read ' + (order === 'dayFirst' ? 'day first' : 'month first') + '. You can change this on the Upload screen.';
     }
   };
 

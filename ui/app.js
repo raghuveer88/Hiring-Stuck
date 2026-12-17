@@ -17,7 +17,12 @@
   var state = {
     screen: 'upload',
     asOf: engine.todayIso(),
+    // False until she picks a date: then "today" is worked out again for each new
+    // file, so a page left open since Friday counts to Monday (QA-3).
+    datePicked: false,
     editingDate: false,
+    dateProblem: '',
+    fileNote: '',
     busyText: '',
     overrides: saved.overrides,
     settings: ns.uiStore.combine(ns.defaultSettings, saved.overrides),
@@ -106,8 +111,11 @@
     });
   }
 
-  function handleFile(file) {
+  // dropped: how many files came with it; only one is read, and she is told.
+  function handleFile(file, dropped) {
     if (!file || state.busyText) return;
+    if (!state.datePicked) state.asOf = engine.todayIso();
+    state.fileNote = dropped > 1 ? messages.ui.oneFileAtATime(file.name) : '';
     state.fileName = file.name;
     state.showing = 0;
     state.sent = {};
@@ -121,6 +129,7 @@
         var read = engine.readFile(file.name, bytes, state.settings);
         if (read.fatal) return showFatal(read.fatal);
         state.table = read.table;
+        state.otherSheets = read.otherSheets || null;
         state.busyText = 'Reading ' + Math.max(read.table.length - 1, 0).toLocaleString('en-US') + ' rows…';
         render();
         return nextFrame().then(function () { runLoadedFile('check'); });
@@ -130,7 +139,9 @@
 
   // Runs the loaded table again (new file, new date or new settings) and shows `screen`.
   function runLoadedFile(screen) {
-    var result = engine.run({ fileName: state.fileName, table: state.table, asOf: state.asOf, settings: ns.uiStore.forRun(state.settings) });
+    var result = engine.run({
+      fileName: state.fileName, table: state.table, otherSheets: state.otherSheets, asOf: state.asOf, settings: ns.uiStore.forRun(state.settings)
+    });
     state.busyText = '';
     if (result.fatal) return showFatal(result.fatal);
     state.result = result;
@@ -177,6 +188,13 @@
     state.settings = ns.uiStore.combine(ns.defaultSettings, overrides);
     state.storageProblem = saving.problem;
     return saving;
+  }
+
+  // The Upload choice and the Check card's button (DEFINITION decision 12). Only she changes it.
+  function setDateOrder(order) {
+    var next = Object.assign({}, state.settings, { dateOrder: order === 'dayFirst' ? 'dayFirst' : 'monthFirst' });
+    var outcome = applySettings(next);
+    return { ok: outcome.ok, problem: problemText(outcome) };
   }
 
   function problemText(outcome) {
@@ -325,7 +343,7 @@
     if (z) z.classList.remove('is-over');
     var files = event.dataTransfer && event.dataTransfer.files;
     if (files && files.length) {
-      if (state.screen === 'upload') handleFile(files[0]);
+      if (state.screen === 'upload') handleFile(files[0], files.length);
       return;
     }
     var handler = forScreen('onDrop');
@@ -343,6 +361,7 @@
     rerun: function () { runLoadedFile(); },
     saveFixes: saveFixes,
     saveYourDetails: saveYourDetails,
+    setDateOrder: setDateOrder,
     skipSetup: function () { state.setupSkipped = true; },
     needsSetup: function () { return !state.setupSkipped && ns.uiStore.needsSetup(state.settings, state.prefs); },
     setPrefs: setPrefs

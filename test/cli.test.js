@@ -42,14 +42,15 @@ function requireEngine() {
 test('cli: --help explains the options in plain words', () => {
   const out = runCli(['--help']);
   assert.equal(out.code, 0);
-  ['<file>', '--as-of', '--settings', '--out', 'Nothing is sent'].forEach(word => assert.ok(out.stdout.includes(word), word));
+  ['<file>', '--as-of', '--date-order', '--settings', '--out', 'Nothing is sent'].forEach(word => assert.ok(out.stdout.includes(word), word));
 });
 
 const USAGE_MISTAKES = [
   { name: 'no file', args: [], says: 'Say which file to check' },
   { name: 'an unknown option', args: [SAMPLE, '--bogus'], says: 'doesn\'t know the option "--bogus"' },
   { name: 'a file that is not there', args: [path.join(MESSY, 'not-there.csv')], says: 'couldn\'t find the file' },
-  { name: 'a folder instead of a file', args: [MESSY], says: 'couldn\'t find the file' },
+  { name: 'a folder instead of a file', args: [MESSY], says: 'is a folder. Give the export file itself' },
+  { name: 'a date order the tool doesn\'t know', args: [SAMPLE, '--date-order', 'sideways'], says: 'Use month-first or day-first' },
   { name: 'two files', args: [SAMPLE, SAMPLE], says: 'Give one file at a time' },
   { name: 'an impossible date', args: [SAMPLE, '--as-of', '2026-13-45'], says: 'isn\'t a date the tool can use' },
   { name: 'a date in another format', args: [SAMPLE, '--as-of', '30/11/2026'], says: 'year-month-day' },
@@ -175,4 +176,75 @@ test('cli: the answer is the same in every time zone', () => {
   assert.match(outputs[0], /Stuck\s+12/);
   assert.equal(outputs[1], outputs[0], 'Los Angeles matches Auckland');
   assert.equal(outputs[2], outputs[0], 'UTC matches Auckland');
+});
+
+// ---------- QA round ----------
+
+function withTemp(fn) {
+  const outDir = tempDir();
+  try { return fn(outDir); } finally { fs.rmSync(outDir, { recursive: true, force: true }); }
+}
+
+test('cli: JSON that is not a settings backup is refused, as on the page (QA-21)', () => {
+  requireEngine();
+  withTemp(outDir => {
+    const settingsFile = path.join(outDir, 'list.json');
+    fs.writeFileSync(settingsFile, '[1,2,3]');
+    const out = runCli([SAMPLE, '--settings', settingsFile, '--out', outDir]);
+    assert.equal(out.code, 2, out.all);
+    assert.ok(out.stderr.includes('isn\'t a settings backup from this tool, so nothing was checked.'), out.all);
+    assertNoTechnicalText(out);
+  });
+});
+
+test('cli: a manager address with ?bcc= is refused, as on the page (QA-21)', () => {
+  requireEngine();
+  withTemp(outDir => {
+    const settingsFile = path.join(outDir, 'odd.json');
+    fs.writeFileSync(settingsFile, JSON.stringify({ managers: [{ name: 'Dana Wu', email: 'x@y.test?bcc=leak@evil.test', aliases: [] }] }));
+    const out = runCli([SAMPLE, '--settings', settingsFile, '--out', outDir]);
+    assert.equal(out.code, 2, out.all);
+    assert.ok(out.stderr.includes('x@y.test?bcc=leak@evil.test'), out.all);
+  });
+});
+
+test('cli: --date-order day-first reads 05/11/2026 as 5 November (QA-2)', () => {
+  requireEngine();
+  withTemp(outDir => {
+    const file = path.join(outDir, 'day-first.csv');
+    fs.writeFileSync(file, 'Candidate Name,Email,Job Title,Hiring Manager,Status,Status Date\n' +
+      'Ann Ames,ann@example.com,Plumber,Mike Torres,New candidate,25/11/2026\nBo Bell,bo@example.com,Plumber,Mike Torres,New candidate,05/11/2026\n');
+    const monthFirst = runCli([file, '--as-of', '2026-11-30', '--out', outDir]);
+    assert.match(monthFirst.stdout, /This file seems to write dates day first\./);
+    assert.match(monthFirst.stdout, /Needs a check\s+1/);
+    const dayFirst = runCli([file, '--as-of', '2026-11-30', '--date-order', 'day-first', '--out', outDir]);
+    assert.equal(dayFirst.code, 0, dayFirst.all);
+    assert.doesNotMatch(dayFirst.stdout, /seems to write dates/);
+    assert.match(dayFirst.stdout, /Stuck\s+1/);
+    assert.match(dayFirst.stdout, /Needs a check\s+0\n/);
+    assert.match(monthFirst.stdout, /To read them day first, run it again with --date-order day-first\./);
+  });
+});
+
+test('cli: a second run into the same folder names the drafts left from the first (QA-8)', () => {
+  requireEngine();
+  withTemp(outDir => {
+    assert.equal(runCli([SAMPLE, '--as-of', '2026-11-30', '--out', outDir]).code, 0);
+    const out = runCli([path.join(ROOT, 'qa', 'files', 'reapplied.csv'), '--as-of', '2026-11-30', '--out', outDir]);
+    assert.equal(out.code, 0, out.all);
+    assert.match(out.stdout, /This folder also has drafts from an earlier run: dana-wu\.eml, dana-wu\.txt, no-manager\.eml and no-manager\.txt\./);
+    assert.match(out.stdout, /Delete them or move them before you send anything\./);
+    assert.doesNotMatch(runCli([SAMPLE, '--as-of', '2026-11-30', '--out', path.join(outDir, 'fresh')]).stdout, /earlier run/);
+  });
+});
+
+test('cli: accents come off file names, so José Ñúñez is jose-nunez (QA-30)', () => {
+  requireEngine();
+  withTemp(outDir => {
+    const file = path.join(outDir, 'accents.csv');
+    fs.writeFileSync(file, 'Candidate Name,Email,Job Title,Hiring Manager,Status,Status Date\nAnn Ames,ann@example.com,Plumber,José Ñúñez,New candidate,2026-11-02\n');
+    const out = runCli([file, '--as-of', '2026-11-30', '--out', outDir]);
+    assert.equal(out.code, 0, out.all);
+    assert.ok(fs.existsSync(path.join(outDir, '2026-11-30', 'jose-nunez.eml')), out.all);
+  });
 });

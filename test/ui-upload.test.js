@@ -236,3 +236,28 @@ test('the page path: saved manager emails reach the lists on a re-run', () => {
   assert.equal(dana.noEmailYet, false);
   assert.deepEqual(result.unknownManagers, ['Mike Torres']);
 });
+
+// ---------- QA round ----------
+
+test('Upload: "Dates in my file are written", month first unless she chose day first (QA-2)', () => {
+  const html = screen();
+  assert.match(html, /<span class="date-order-label" id="date-order-label">Dates in my file are written<\/span>/);
+  assert.match(html, /id="date-order-month" name="date-order" value="monthFirst" checked>/);
+  assert.match(html, /id="date-order-day" name="date-order" value="dayFirst">/);
+  assert.match(html, /Month first <span class="date-order-example">11\/25\/2026<\/span>/);
+  assert.match(html, /Day first <span class="date-order-example">25\/11\/2026<\/span>/);
+  assert.match(html, /The tool remembers your choice\./);
+  assert.match(screen({ dateOrder: 'dayFirst' }), /value="dayFirst" checked>/);
+  assert.doesNotMatch(screen({ dateOrder: 'dayFirst' }), /value="monthFirst" checked>/);
+  assert.match(screen({ dateOrderProblem: 'It could not be saved.' }), /notice-problem[^]*It could not be saved\./);
+  // The choice sits in the upload card, just under the date line.
+  assert.ok(html.indexOf('class="date-line"') < html.indexOf('class="date-order"'));
+  assert.ok(html.indexOf('class="date-order"') < html.indexOf('class="privacy"'));
+});
+
+test('Upload: an empty date box stays open and says what to do (QA-20)', () => {
+  const html = screen({ editing: true, dateProblem: messages.ui.emptyDate() });
+  assert.match(html, /id="as-of-input"[^>]*aria-invalid="true" aria-describedby="as-of-problem"/);
+  assert.match(html, /id="as-of-problem" role="alert">The date box was empty\. Pick a date, or press Cancel to keep the date you had\.</);
+  assert.doesNotMatch(screen({ editing: true }), /as-of-problem/);
+});

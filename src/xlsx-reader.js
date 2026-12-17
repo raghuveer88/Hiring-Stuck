@@ -17,8 +17,10 @@
   var WORKBOOK_STREAMS = ['Workbook', 'Book', 'EncryptionInfo', 'EncryptedPackage'];
   var EXCEL_NAME = /\.xlsx?$/i;
 
-  // readFile('export.csv', bytesOrText, settings) -> { table, fatal }
+  // readFile('export.csv', bytesOrText, settings) -> { table, fatal, otherSheets }
   // table is string[][] with the header first; fatal is null or a message.
+  // otherSheets (workbooks only): [{ name, top }], the first rows of every other
+  // sheet, so engine.run can say when the candidates are on one of them.
   function readFile(fileName, data, settings) {
     var name = fileName === null || fileName === undefined ? '' : String(fileName);
     if (typeof data === 'string') return readText(name, data);
@@ -72,11 +74,21 @@
     } catch (err) {
       return stopped(fatal.unreadable(name));
     }
+    var date1904 = uses1904Dates(workbook);
     var sheet = workbook.SheetNames.length ? workbook.Sheets[workbook.SheetNames[0]] : null;
-    var table = sheet ? sheetToTable(sheet, uses1904Dates(workbook)) : [];
-    if (isAllBlank(table)) return stopped(fatal.empty(name));
-    return { table: table, fatal: null };
+    var table = sheet ? sheetToTable(sheet, date1904) : [];
+    var otherSheets = workbook.SheetNames.slice(1).map(function (sheetName) {
+      return { name: sheetName, top: sheetToTable(workbook.Sheets[sheetName], date1904, OTHER_SHEET_ROWS) };
+    });
+    if (isAllBlank(table)) {
+      var filled = otherSheets.filter(function (other) { return !isAllBlank(other.top); })[0];
+      return stopped(filled ? fatal.candidatesOnOtherSheet(filled.name) : fatal.empty(name));
+    }
+    return { table: table, fatal: null, otherSheets: otherSheets };
   }
+
+  // Enough rows of another sheet to find column names under a title line or two.
+  var OTHER_SHEET_ROWS = 10;
 
   function uses1904Dates(workbook) {
     return !!(workbook.Workbook && workbook.Workbook.WBProps && workbook.Workbook.WBProps.date1904);
@@ -84,12 +96,14 @@
 
   // Always starts at A1, even when the sheet's used range starts lower, so
   // table[i] is spreadsheet row i + 1. Every row is as wide as the used range.
-  function sheetToTable(sheet, date1904) {
-    if (!sheet['!ref']) return [];
+  // maxRows (optional) reads only the first rows.
+  function sheetToTable(sheet, date1904, maxRows) {
+    if (!sheet || !sheet['!ref']) return [];
     var range = XLSX.utils.decode_range(sheet['!ref']);
     var rows = sheet['!data'];
     var table = [];
-    for (var r = 0; r <= range.e.r; r++) {
+    var last = maxRows ? Math.min(range.e.r, maxRows - 1) : range.e.r;
+    for (var r = 0; r <= last; r++) {
       var row = new Array(range.e.c + 1);
       for (var c = 0; c <= range.e.c; c++) row[c] = cellText(getCell(sheet, rows, r, c), date1904);
       table.push(row);

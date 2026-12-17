@@ -50,6 +50,18 @@
 .date-text svg, .date-edit svg { flex: none; }
 .date-input { width: auto; min-height: 40px; flex: 0 1 200px; }
 .date-actions { display: flex; gap: 8px; margin-left: auto; }
+.date-problem { flex-basis: 100%; margin: 0; }
+/* "Dates in my file are written": the same grey line as the date, just under it */
+.date-order {
+  display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center;
+  padding: 12px 18px; background: var(--bg); border-radius: var(--radius-control); margin-top: -10px;
+}
+.date-order-label { font-weight: 600; }
+.date-order-opts { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.date-order-opt { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; cursor: pointer; }
+.date-order-opt input { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--blue); }
+.date-order-example { color: var(--muted); font-variant-numeric: tabular-nums; }
+.date-order-hint { flex-basis: 100%; color: var(--muted); font-size: 14px; }
 .privacy { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
 .privacy svg { flex: none; }
 

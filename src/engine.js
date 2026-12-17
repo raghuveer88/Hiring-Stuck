@@ -17,6 +17,7 @@
   var GROUPS = ['stuck', 'comingUp', 'needsCheck', 'fine', 'closed'];
   var ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+  // input: { fileName, table, asOf, settings, otherSheets (from readFile, optional) }
   function run(input) {
     var options = input || {};
     try {
@@ -39,7 +40,10 @@
 
     var mapping = columns.mapColumns(table[0], settings);
     var columnInfo = { found: mapping.found, headers: mapping.headers, ignored: mapping.ignored, repeated: mapping.repeated };
-    if (mapping.fatal) return fatalResult(options, lowerHeadersFatal(table, settings) || mapping.fatal, columnInfo);
+    if (mapping.fatal) {
+      var better = lowerHeadersFatal(table, settings) || otherSheetFatal(options.otherSheets, settings);
+      return fatalResult(options, better || mapping.fatal, columnInfo);
+    }
     var read = records.readRows(table, mapping.found, settings);
     if (!read.entries.length) return fatalResult(options, messages.fatal.headersOnly(fileName), columnInfo, read.blankRows.length);
 
@@ -84,6 +88,15 @@
       if (!columns.mapColumns(table[i], settings).fatal) return messages.fatal.headersLower(i + 1);
     }
     return null;
+  }
+
+  // A workbook whose first sheet isn't the export, with the candidates on another
+  // sheet. She is told which; the tool doesn't pick a sheet by itself.
+  function otherSheetFatal(otherSheets, settings) {
+    var found = (otherSheets || []).filter(function (other) {
+      return other.top.some(function (row) { return !columns.mapColumns(row, settings).fatal; });
+    })[0];
+    return found ? messages.fatal.candidatesOnOtherSheet(found.name) : null;
   }
 
   function closedStagesOf(book) {

@@ -251,3 +251,21 @@ test('the reading files work as plain browser scripts, in index.html order', () 
   const book = save(workbook([[text('Status Date')], [dateCell('2026-11-12')]]));
   assert.equal(JSON.stringify(tool.readFile('x.xlsx', book).table), '[["Status Date"],["2026-11-12"]]');
 });
+
+// ---------- QA round: the candidates on another sheet (QA-24) ----------
+
+test('the first rows of every other sheet come back, so the engine can say where the candidates are', () => {
+  const long = Array.from({ length: 30 }, (_, i) => [text('line ' + (i + 1))]);
+  const book = workbook([[text('Status')], [text('Hired')]], { more: [long] });
+  const read = readFile('two-sheets.xlsx', save(book));
+  assert.deepEqual(read.otherSheets.map((s) => [s.name, s.top.length, s.top[0][0], s.top[9][0]]), [['Other0', 10, 'line 1', 'line 10']]);
+  assert.deepEqual(readFile('one-sheet.xlsx', save(workbook([[text('Status')]]))).otherSheets, []);
+  assert.equal(readFile('plain.csv', Buffer.from('Status\nHired\n')).otherSheets, undefined);
+});
+
+test('an empty first sheet with candidates on another names that sheet', () => {
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, {}, 'Notes');
+  XLSX.utils.book_append_sheet(book, sheet([[text('Candidate Name'), text('Status')], [text('Ann'), text('Hired')]], { r: 0, c: 0 }), 'Candidates');
+  assert.deepEqual(readFile('second.xlsx', save(book)).fatal, messages.fatal.candidatesOnOtherSheet('Candidates'));
+});

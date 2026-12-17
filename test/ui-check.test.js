@@ -276,3 +276,65 @@ test('when her own email is not set, the sub-line says so too', () => {
   people[0].email = '';
   assert.equal(checkView.whoSub(people), 'Each person below gets one email with their own list. 1 manager\'s email is missing. Add it and save, and it is remembered next time. Your own email isn\'t set yet: add it in Settings.');
 });
+
+// ---------- QA round: dates and files ----------
+
+const freshView = require('../ui/check-actions.js').uiCheckActions.freshView;
+const DAY_FIRST_ROWS = [
+  ['Ann Ames', 'ann@example.com', 'Plumber', 'Mike Torres', 'New candidate', '25/11/2026'],
+  ['Bo Bell', 'bo@example.com', 'Plumber', 'Mike Torres', 'New candidate', '05/11/2026'],
+  ['Cy Cole', 'cy@example.com', 'Plumber', 'Mike Torres', 'New candidate', '2026-11-20']
+];
+
+test('a file that plainly writes dates day first gets a card at the top with one button; nothing switches by itself (QA-2)', () => {
+  const result = runRowsWith(DAY_FIRST_ROWS, settings);
+  assert.deepEqual(result.dateOrderHint, { order: 'dayFirst', example: '25/11/2026', count: 1 });
+  assert.equal(result.records.find((r) => r.name === 'Bo Bell').statusDate, '2026-05-11');
+  const html = screen({ result: result, table: null, view: freshView() });
+  const head = html.slice(0, html.indexOf('class="totals')).replace(/&quot;/g, '"');
+  assert.match(head, /This file seems to write dates day first, for example 25\/11\/2026\./);
+  assert.match(head, /Right now they are read month first, so 1 date is under "Needs a check" and other days may be counted wrong\. Read the dates day first\?/);
+  assert.match(head, /data-action="date-order-switch" data-order="dayFirst">[^]*Read dates day first<\/button>/);
+  assert.doesNotMatch(html.slice(html.indexOf('id="know-title"')), /seems to write dates/);
+});
+
+test('after "Read dates day first" the card is gone and a line says what changed (QA-2)', () => {
+  const dayFirst = withSettings({ dateOrder: 'dayFirst' });
+  const after = runRowsWith(DAY_FIRST_ROWS, dayFirst);
+  assert.equal(after.dateOrderHint, null);
+  assert.equal(after.records.find((r) => r.name === 'Bo Bell').statusDate, '2026-11-05');
+  const view = Object.assign(freshView(), { dateOrderSwitched: 'dayFirst' });
+  const html = screen({ result: after, settings: dayFirst, table: null, view: view });
+  assert.match(html, /id="date-order-note" tabindex="-1"><div class="notice notice-good"[^]*Dates are now read day first\. You can change this on the Upload screen\./);
+  assert.doesNotMatch(html, /date-order-switch/);
+  assert.doesNotMatch(screen({ result: after, settings: dayFirst, table: null, view: freshView() }), /date-order-note/);
+});
+
+test('the date label: today, a date she picked, or the day she dropped the file when the page stayed open (QA-3)', () => {
+  assert.match(screen({ asOfIsToday: false, datePicked: false }), /Mon 30 Nov 2026<\/strong> \(the day you dropped the file\)/);
+  assert.match(screen({ asOfIsToday: false, datePicked: true }), /Mon 30 Nov 2026<\/strong> \(a date you picked\)/);
+  // Left open past midnight, the old-file warning still shows: she didn't pick the date.
+  const old = runSample(settings, '2026-12-16');
+  assert.match(screen({ result: old, asOfIsToday: false, datePicked: false }), /old export/);
+  assert.doesNotMatch(screen({ result: old, asOfIsToday: false, datePicked: true }), /old export/);
+});
+
+test('a picked date over a year after the file asks if it is the date she meant (QA-20)', () => {
+  const result = runSample(settings, '2099-01-01');
+  const days = engine.daysBetween(result.newestDate, '2099-01-01').toLocaleString('en-US');
+  const html = screen({ result: result, asOfIsToday: false, datePicked: true });
+  assert.match(html, new RegExp('Is Thu 1 Jan 2099 the date you meant\\?</strong> It is ' + days + ' days after the latest status change in the file, ' + engine.formatLong(result.newestDate)));
+  assert.match(html, /the date you meant[^]*data-action="date-edit"/);
+  assert.doesNotMatch(screen({ result: runSample(settings, '2027-06-30'), asOfIsToday: false, datePicked: true }), /the date you meant/);
+});
+
+test('the date box on Check shows its problem too, and two dropped files get a line (QA-20, QA-26)', () => {
+  assert.match(screen({ editingDate: true, dateProblem: 'The date box was empty. Pick a date, or press Cancel to keep the date you had.' }), /id="as-of-problem" role="alert">The date box was empty\. Pick a date/);
+  const html = screen({ fileNote: 'Drop one file at a time. Only export-30-nov.csv was read.' });
+  assert.match(html.slice(0, html.indexOf('class="totals')), /notice-info" role="status">[^]*Drop one file at a time\. Only export-30-nov\.csv was read\./);
+});
+
+test('the date order card comes before the old-file warning, which is wrong until the order is right', () => {
+  const html = screen({ result: runRowsWith(DAY_FIRST_ROWS, settings, '2026-12-17'), table: null, view: freshView() });
+  assert.ok(html.indexOf('seems to write dates') > 0 && html.indexOf('old export') > html.indexOf('seems to write dates'));
+});

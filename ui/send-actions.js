@@ -184,6 +184,20 @@
         setStatus({ kind: 'problem', where: 'record', text: messages.ui.spreadsheetMissing() });
         return;
       }
+      // A big file takes a few seconds: she sees that first, then the download.
+      setStatus({ kind: 'busy', where: 'record', text: messages.ui.spreadsheetMaking() });
+      setTimeout(function () {
+        try {
+          makeSpreadsheet();
+        } catch (error) {
+          // Too many rows for the spreadsheet: told in Keep a record, and the emails still work (QA-19).
+          if (ctx.root.console) ctx.root.console.error('Stuck candidates: the spreadsheet could not be made', error);
+          setStatus({ kind: 'problem', where: 'record', text: messages.ui.spreadsheetFailed(state.result.rowsRead) });
+        }
+      }, 30);
+    }
+
+    function makeSpreadsheet() {
       var sheet = engine.buildSpreadsheet(state.result);
       if (!sheet || !sheet.xlsx) throw new Error('the spreadsheet builder returned no file');
       ctx.download(sheet.xlsx, view.spreadsheetFileName(state.result.asOf), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');

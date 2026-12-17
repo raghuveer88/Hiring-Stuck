@@ -186,10 +186,11 @@
       '<label for="' + id + '">' + tick + '</label></div></div>';
   }
 
-  // status: { kind: 'good' | 'problem', text, mailto?, where?: 'email' | 'record' }
+  // status: { kind: 'good' | 'busy' | 'problem', text, mailto?, where?: 'email' | 'record' }
   function statusHtml(status) {
     if (!status || !status.text) return '';
     if (status.kind === 'good') return '<div class="saved-note" role="status">' + icon('tickCircle', 18, '#1E6B3A', 2) + esc(status.text) + '</div>';
+    if (status.kind === 'busy') return '<div class="saved-note busy-note" role="status"><span class="spinner spinner-small" aria-hidden="true"></span>' + esc(status.text) + '</div>';
     return '<div class="field-problem" role="alert">' + esc(status.text) +
       (status.mailto ? ' <a href="' + esc(status.mailto) + '">Open the email</a>' : '') + '</div>';
   }

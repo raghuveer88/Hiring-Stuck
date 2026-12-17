@@ -140,3 +140,22 @@ test('notes about one row use one-row wording', () => {
   assert.equal(n.scoreButNotDone([5, 6], 2, 'Send Assessment').headline, 'Both candidates in Send Assessment already have a score.');
   assert.equal(n.scoreButNotDone([9, 16, 40, 44, 46], 8, 'Send Assessment').headline, '5 of the 8 candidates in Send Assessment already have a score.');
 });
+
+test('bothKept: "two records … both" for pairs, "more than one record … all of them" when one job has three (QA-4)', () => {
+  const two = messages.note.bothKept([{ name: 'Fi Lu', job: 'Plumber', rows: [19, 20], why: 'unknownStatus' }]);
+  assert.equal(two.headline, 'One candidate has two records for the same job, and both are on the lists.');
+  assert.match(two.text, /Fi Lu, Plumber \(rows 19 and 20: a status the tool doesn't know\)/);
+  const three = messages.note.bothKept([{ name: 'Gu Po', job: 'Plumber', rows: [4, 5, 6], why: 'noDate' }, { name: 'Fi Lu', job: 'Plumber', rows: [7, 8], why: 'noEmail' }]);
+  assert.equal(three.headline, '2 candidates have more than one record for the same job, and all of them are on the lists.');
+});
+
+test('the date order wording, the same on Upload and Check (QA-2)', () => {
+  assert.deepEqual(messages.ui.dateOrderAsk({ order: 'dayFirst', example: '25/11/2026', count: 3 }), {
+    headline: 'This file seems to write dates day first, for example 25/11/2026.',
+    text: 'Right now they are read month first, so 3 dates are under "Needs a check" and other days may be counted wrong. Read the dates day first?',
+    button: 'Read dates day first'
+  });
+  assert.equal(messages.ui.dateOrderAsk({ order: 'monthFirst', example: '11/25/2026', count: 1 }).button, 'Read dates month first');
+  assert.equal(messages.ui.dateOrderSwitched('monthFirst'), 'Dates are now read month first. You can change this on the Upload screen.');
+  assert.equal(messages.ui.dateOrderChoice().legend, 'Dates in my file are written');
+});
