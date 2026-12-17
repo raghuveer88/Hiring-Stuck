@@ -164,9 +164,9 @@ test('day limits must be whole numbers of days, 0 or more (QA-11)', () => {
 test('the other day counts must be whole numbers too, each named for its box', () => {
   const bad = mergeSettings(defaults, { rules: { considerClosingAfterDays: 0, lookAheadDays: 2.5, oldFileNoteDays: -1 } });
   assert.deepEqual(checkSettings(bad), [
-    '"Consider closing after" needs a whole number of days, 1 or more.',
+    'The "Suggest closing" box under Hiring stages needs a whole number of days, 1 or more.',
     '"How far ahead" for Coming up needs a whole number of days, 1 or more.',
-    '"Warn me when the file looks old" needs a whole number of days, 0 or more.'
+    '"Warn me when the file looks old" needs a whole number of days, 1 or more.'
   ]);
 });
 

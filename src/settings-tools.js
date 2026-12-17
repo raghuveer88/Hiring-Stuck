@@ -122,9 +122,9 @@
   }
 
   var NUMBERS = [
-    { key: 'considerClosingAfterDays', label: '"Consider closing after"', min: 1 },
+    { key: 'considerClosingAfterDays', label: 'The "Suggest closing" box under Hiring stages', min: 1 },
     { key: 'lookAheadDays', label: '"How far ahead" for Coming up', min: 1 },
-    { key: 'oldFileNoteDays', label: '"Warn me when the file looks old"', min: 0 }
+    { key: 'oldFileNoteDays', label: '"Warn me when the file looks old"', min: 1 }
   ];
 
   function isWholeNumber(value, min) {

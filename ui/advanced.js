@@ -77,7 +77,7 @@
       '<div class="grid-2"><div class="field"><label for="s-reason" class="field-label">Reason</label>' + sv.input('rules.scoreReason', 'text', r.scoreReason, { id: 's-reason' }) + '</div>' +
       '<div class="field"><label for="s-action" class="field-label">Next action</label>' + sv.input('rules.scoreAction', 'text', r.scoreAction, { id: 's-action' }) + '</div></div></div>' +
       '<label class="inline-sentence" for="oldfile"><span><strong>Warn me when the file looks old:</strong> when nothing in it changed in the last</span>' +
-      sv.input('rules.oldFileNoteDays', 'number', r.oldFileNoteDays, { id: 'oldfile', min: 0, cls: 'f-days' }) + '<span>days.</span></label>');
+      sv.input('rules.oldFileNoteDays', 'number', r.oldFileNoteDays, { id: 'oldfile', min: 1, cls: 'f-days' }) + '<span>days.</span></label>');
   }
 
   // The jobs for "a chosen person for each job": those with no manager in the loaded
