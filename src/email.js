@@ -159,7 +159,7 @@
       var why = sharedReason(g.records);
       return { heading: g.action, why: why, lines: g.records.map(function (r) { return stuckLine(r, settings, !why); }) };
     });
-    if (actNowCount) sections.push({ key: 'actNow', title: WORDS.actNow + DOT + actNowCount, groups: actNowGroups });
+    if (actNowCount) sections.push({ key: 'actNow', title: WORDS.actNow + DOT + messages.num(actNowCount), groups: actNowGroups });
 
     addFlatSection(sections, 'comingUp', WORDS.comingUp, WORDS.comingUpNote,
       emailSettings.includeComingUp !== false ? list.comingUp : [], comingUpLine, settings);
@@ -174,7 +174,7 @@
     if (!records || !records.length) return;
     sections.push({
       key: key,
-      title: title + DOT + records.length,
+      title: title + DOT + messages.num(records.length),
       note: note,
       groups: [{ heading: '', lines: records.map(function (r) { return makeLine(r, settings); }) }]
     });

@@ -180,3 +180,10 @@ test('the date order question counts only dates under "Needs a check", and reads
   assert.match(note.dateOrder({ order: 'dayFirst', example: '18/11/2026', count: 0 }).text, /were read month first, so some days may be counted wrong\. /);
   assert.match(note.dateOrder({ order: 'dayFirst', example: '18/11/2026', count: 5 }).text, /so 5 dates are under "Needs a check" and other days may be counted wrong\. /);
 });
+
+test('counts are written with commas everywhere; row numbers are not', () => {
+  assert.equal(messages.num(70604), '70,604');
+  assert.equal(count(1603, 'candidate'), '1,603 candidates');
+  assert.equal(count(1, 'candidate'), '1 candidate');
+  assert.match(note.missingDates([1119, 1135]).text, /Rows 1119 and 1135\./);
+});

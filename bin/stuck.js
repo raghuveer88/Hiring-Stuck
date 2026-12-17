@@ -163,7 +163,7 @@ function printTotals(engine, result, settings) {
     ['Duplicate', t.setAside, setAsideDetail(engine, result)]
   ];
   if (t.blank) rows.push(['Blank lines', t.blank, 'skipped']);
-  rows.forEach(r => line('  ' + r[0].padEnd(15) + String(r[1]).padStart(6) + (r[2] && r[1] ? '   ' + r[2] : '')));
+  rows.forEach(r => line('  ' + r[0].padEnd(15) + engine.messages.num(r[1]).padStart(7) + (r[2] && r[1] ? '   ' + r[2] : '')));
 }
 
 function listLabel(list, settings) {
@@ -172,9 +172,10 @@ function listLabel(list, settings) {
   return list.manager + (list.noEmailYet ? ' (no email address yet)' : ' (' + list.email + ')');
 }
 
-function listCounts(counts) {
+function listCounts(engine, counts) {
   const c = counts;
-  return c.stuck + ' stuck, ' + c.comingUp + ' coming up, ' + c.needsCheck + ' ' + (c.needsCheck === 1 ? 'needs' : 'need') + ' a check';
+  const num = engine.messages.num;
+  return num(c.stuck) + ' stuck, ' + num(c.comingUp) + ' coming up, ' + num(c.needsCheck) + ' ' + (c.needsCheck === 1 ? 'needs' : 'need') + ' a check';
 }
 
 function printSummary(engine, result, settings, asOfWasGiven) {
@@ -184,13 +185,13 @@ function printSummary(engine, result, settings, asOfWasGiven) {
   line('Days counted up to ' + engine.formatLong(result.asOf) + (asOfWasGiven ? '' : ' (today)') + '.');
   const t = result.totals;
   const accounted = t.stuck + t.comingUp + t.needsCheck + t.fine + t.closed + t.setAside + t.blank;
-  if (t.balanced) line('All ' + result.rowsRead + ' rows accounted for.');
+  if (t.balanced) line('All ' + engine.messages.num(result.rowsRead) + ' rows accounted for.');
   else line(engine.messages.note.totalsDontAddUp(result.rowsRead, accounted).headline);
   line();
   printTotals(engine, result, settings);
   line();
   line('Lists');
-  result.lists.forEach(list => line('  ' + listLabel(list, settings) + ': ' + listCounts(list.counts)));
+  result.lists.forEach(list => line('  ' + listLabel(list, settings) + ': ' + listCounts(engine, list.counts)));
   if (result.notes.length) {
     line();
     line('Things to know');
@@ -362,6 +363,12 @@ function main(argv) {
 module.exports = { parseArgs, isRealIsoDate };
 
 if (require.main === module) {
+  // Output piped into a program that stops reading early, such as "head", is not a
+  // problem: stop quietly instead of printing a stack trace.
+  process.stdout.on('error', function (err) {
+    if (err.code === 'EPIPE') process.exit(0);
+    throw err;
+  });
   try {
     process.exitCode = main(process.argv.slice(2));
   } catch (err) {

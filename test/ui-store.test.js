@@ -133,7 +133,7 @@ test('page preferences are remembered apart from the settings, and a blocked sto
   assert.deepEqual(quietly(() => uiStore.loadPrefs(fakeStorage({ 'stuckTool.prefs.v1': '[1,2' }))), {});
 });
 
-test('the first-visit card shows until she saves her details, while her email is missing or an example', () => {
+test('the first-visit card shows until she saves her details, while her email is missing or the old sample one', () => {
   assert.equal(uiStore.needsSetup(defaults, {}), true);
   assert.equal(uiStore.needsSetup(defaults, { setupDone: true }), false);
   const mine = uiStore.applyYourDetails(defaults, { name: ' Pat  Lee ', email: ' Pat@Acme.com ', company: 'Acme Plumbing' }).settings;
@@ -147,13 +147,17 @@ test('the first-visit card shows until she saves her details, while her email is
   assert.equal(uiStore.needsSetup(realInFile, {}), false, 'a real address set up in settings.js needs no card');
   const example = JSON.parse(JSON.stringify(defaults));
   example.company.officeManagerEmail = 'office@example.com';
-  assert.equal(uiStore.needsSetup(example, {}), true, 'an example address, saved by an older version, still asks');
+  assert.equal(uiStore.needsSetup(example, {}), true, 'the old sample address, saved by an older version, still asks');
+  const typed = uiStore.applyYourDetails(defaults, { email: 'ana@example.com' }).settings;
+  assert.equal(uiStore.needsSetup(typed, {}), false, 'an example.com address she typed herself is hers');
   assert.equal(defaults.company.name, '', 'the settings passed in are not changed');
 });
 
-test('an example address of hers counts as not set: nothing is addressed to it', () => {
-  for (const email of ['office@example.com', 'Office@Example.COM', 'a@mail.example.org', 'b@example.net']) assert.equal(uiStore.isExampleAddress(email), true, email);
-  for (const email of ['pat@acme.com', 'pat@myexample.com', 'example.com@acme.com', '']) assert.equal(uiStore.isExampleAddress(email), false, email);
+test('only the old sample address counts as not set; any address she types is used, example.com included', () => {
+  for (const email of ['office@example.com', ' Office@Example.COM ']) assert.equal(uiStore.isOldSampleAddress(email), true, email);
+  for (const email of ['ana@example.com', 'a@mail.example.org', 'pat@acme.com', '']) assert.equal(uiStore.isOldSampleAddress(email), false, email);
+  const typed = uiStore.applyYourDetails(defaults, { email: 'ana@example.com' }).settings;
+  assert.equal(uiStore.forRun(typed), typed, 'Setup, Settings and Check all use the address she typed');
   // Older versions saved office@example.com as hers; it is still treated as not set.
   const old = JSON.parse(JSON.stringify(defaults));
   old.company.officeManagerEmail = 'office@example.com';

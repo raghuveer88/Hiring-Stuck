@@ -142,22 +142,25 @@
     }
   }
 
-  // Addresses at example.com, .org or .net (like the sample one in settings.js) can never receive mail.
-  function isExampleAddress(email) {
-    return /(^|\.)example\.(com|org|net)$/.test(normalize.normalizeEmail(email || '').split('@').pop());
+  // Older versions shipped office@example.com as her address in settings.js, and could
+  // save it. Only that one address counts as not set: any other address she types,
+  // example.com included, is used as typed, so Setup, Settings and Check always agree.
+  var OLD_SAMPLE_ADDRESS = 'office@example.com';
+  function isOldSampleAddress(email) {
+    return normalize.normalizeEmail(email || '') === OLD_SAMPLE_ADDRESS;
   }
 
   // The first-visit card shows until she saves her details, while her email is still
-  // missing or an example address. "Skip for now" hides it for that visit only (ui/app.js).
+  // missing or the old sample address. "Skip for now" hides it for that visit only (ui/app.js).
   function needsSetup(settings, prefs) {
     var email = settings.company.officeManagerEmail;
-    return !(prefs && prefs.setupDone) && (!email || isExampleAddress(email));
+    return !(prefs && prefs.setupDone) && (!email || isOldSampleAddress(email));
   }
 
-  // The settings a run and its emails use: an example address of hers counts as not set
+  // The settings a run and its emails use: the old sample address counts as not set
   // yet, so nothing is addressed to it and the screens ask for her own.
   function forRun(settings) {
-    if (!isExampleAddress(settings.company.officeManagerEmail)) return settings;
+    if (!isOldSampleAddress(settings.company.officeManagerEmail)) return settings;
     var next = copy(settings);
     next.company.officeManagerEmail = '';
     return next;
@@ -244,7 +247,7 @@
   return {
     uiStore: {
       KEY: KEY, PREFS_KEY: PREFS_KEY, diffSettings: diffSettings, combine: combine, load: load, save: save, rebase: rebase,
-      loadPrefs: loadPrefs, savePrefs: savePrefs, needsSetup: needsSetup, isExampleAddress: isExampleAddress, forRun: forRun, applyYourDetails: applyYourDetails,
+      loadPrefs: loadPrefs, savePrefs: savePrefs, needsSetup: needsSetup, isOldSampleAddress: isOldSampleAddress, forRun: forRun, applyYourDetails: applyYourDetails,
       checkEmail: checkEmail, applyFixFirst: applyFixFirst, backupText: backupText, readBackup: readBackup
     }
   };

@@ -20,10 +20,10 @@
   function onYourList(listed, totalRows, parts) {
     if (!listed) return '';
     var counts = ': ' + parts.join(', ') + '. ';
-    if (listed === totalRows) return (totalRows === 1 ? 'It is' : totalRows === 2 ? 'Both are' : 'All ' + totalRows + ' are') + ' on your own list' + counts;
+    if (listed === totalRows) return (totalRows === 1 ? 'It is' : totalRows === 2 ? 'Both are' : 'All ' + num(totalRows) + ' are') + ' on your own list' + counts;
     var rest = totalRows - listed;
-    return listed + ' of them ' + (listed === 1 ? 'is' : 'are') + ' on your own list' + counts.slice(0, -2) +
-      '; the other ' + rest + ' ' + (rest === 1 ? 'is' : 'are') + ' closed or not stuck yet. ';
+    return num(listed) + ' of them ' + (listed === 1 ? 'is' : 'are') + ' on your own list' + counts.slice(0, -2) +
+      '; the other ' + num(rest) + ' ' + (rest === 1 ? 'is' : 'are') + ' closed or not stuck yet. ';
   }
 
   // Past 30 rows the list stops at 25: "Rows 2, 3, ... 40 and 18,724 more". The spreadsheet has them all.
@@ -53,8 +53,13 @@
   }
 
   // count(1, 'candidate') -> "1 candidate"; count(2, 'candidate') -> "2 candidates"
+  // num(70604) -> "70,604". Counts are written this way everywhere; row numbers are not.
+  function num(n) {
+    return typeof n === 'number' ? n.toLocaleString('en-US') : String(n);
+  }
+
   function count(n, singular, plural) {
-    return n + ' ' + (n === 1 ? singular : (plural || singular + 's'));
+    return num(n) + ' ' + (n === 1 ? singular : (plural || singular + 's'));
   }
 
   // pick(1, 'it is', 'these are') -> 'it is'. For sentences that change with one item.
@@ -112,9 +117,9 @@
     noManager: function (jobs, totalRows, onListCounts) {
       var listed = onListCounts.stuck + onListCounts.comingUp + onListCounts.needsCheck;
       var parts = [];
-      if (onListCounts.stuck) parts.push(onListCounts.stuck + ' stuck');
-      if (onListCounts.comingUp) parts.push(onListCounts.comingUp + ' coming up');
-      if (onListCounts.needsCheck) parts.push(onListCounts.needsCheck + ' needing a check');
+      if (onListCounts.stuck) parts.push(num(onListCounts.stuck) + ' stuck');
+      if (onListCounts.comingUp) parts.push(num(onListCounts.comingUp) + ' coming up');
+      if (onListCounts.needsCheck) parts.push(num(onListCounts.needsCheck) + ' needing a check');
       var jobText = joinAnd(jobs);
       var assign = jobs.length
         ? 'Assign a manager to the ' + jobText + ' job' + (jobs.length === 1 ? '' : 's') + ' in Discovered.'
@@ -199,8 +204,8 @@
     scoreButNotDone: function (rows, totalInStatus, statusName) {
       return {
         headline: (rows.length === totalInStatus
-          ? pick(rows.length, 'The 1 candidate', rows.length === 2 ? 'Both candidates' : 'All ' + rows.length + ' candidates')
-          : rows.length + ' of the ' + count(totalInStatus, 'candidate')) +
+          ? pick(rows.length, 'The 1 candidate', rows.length === 2 ? 'Both candidates' : 'All ' + num(rows.length) + ' candidates')
+          : num(rows.length) + ' of the ' + count(totalInStatus, 'candidate')) +
           ' in ' + statusName + ' already ' + pick(rows.length, 'has', 'have') + ' a score.',
         text: pick(rows.length, 'It was treated as a finished assessment', 'They were treated as finished assessments') +
           ', and the manager is asked to update the status in Discovered. ' + listRows(rows) + '.'
@@ -323,7 +328,7 @@
     messages: {
       checkReason: checkReason, note: note, duplicate: duplicate,
       noManagerEmailIntro: noManagerEmailIntro,
-      listRows: listRows, joinAnd: joinAnd, count: count
+      listRows: listRows, joinAnd: joinAnd, count: count, num: num
     }
   };
 });

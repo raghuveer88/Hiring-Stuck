@@ -248,3 +248,16 @@ test('cli: accents come off file names, so José Ñúñez is jose-nunez (QA-30)'
     assert.ok(fs.existsSync(path.join(outDir, '2026-11-30', 'jose-nunez.eml')), out.all);
   });
 });
+
+test('cli: output piped into a program that stops reading early (like "head") ends quietly, with no stack trace', async () => {
+  const { spawn } = require('child_process');
+  const dir = tempDir();
+  const child = spawn(process.execPath, [CLI, SAMPLE, '--as-of', '2026-11-30', '--out', dir], { cwd: ROOT });
+  let stderr = '';
+  child.stderr.on('data', (d) => { stderr += d; });
+  child.stdout.once('data', () => child.stdout.destroy());
+  const code = await new Promise((resolve) => child.on('close', resolve));
+  assert.equal(code, 0, stderr);
+  assert.doesNotMatch(stderr, /EPIPE|^\s+at /m);
+  fs.rmSync(dir, { recursive: true, force: true });
+});

@@ -166,9 +166,9 @@
     return result.lists.map(function (list, i) {
       var c = list.counts || { stuck: 0, comingUp: 0, needsCheck: 0 };
       var chips = [];
-      if (c.stuck) chips.push({ kind: 'stuck', text: c.stuck + ' stuck' });
-      if (c.comingUp && withComing) chips.push({ kind: 'coming', text: c.comingUp + ' coming up' });
-      if (c.needsCheck) chips.push({ kind: 'check', text: c.needsCheck + (c.needsCheck === 1 ? ' needs a check' : ' need a check') });
+      if (c.stuck) chips.push({ kind: 'stuck', text: messages.num(c.stuck) + ' stuck' });
+      if (c.comingUp && withComing) chips.push({ kind: 'coming', text: messages.num(c.comingUp) + ' coming up' });
+      if (c.needsCheck) chips.push({ kind: 'check', text: messages.num(c.needsCheck) + (c.needsCheck === 1 ? ' needs a check' : ' need a check') });
       return { manager: list.manager, isYou: list.isNoManager, email: list.email || '', chips: chips, jobs: sortedJobs(list.jobsWithoutManager), id: 'list-email-' + i };
     });
   }

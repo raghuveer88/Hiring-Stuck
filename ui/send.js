@@ -78,9 +78,9 @@
 
   function chips(counts) {
     var out = [];
-    if (counts.stuck) out.push({ kind: 'stuck', text: counts.stuck + ' stuck' });
-    if (counts.comingUp) out.push({ kind: 'coming', text: counts.comingUp + ' coming up' });
-    if (counts.needsCheck) out.push({ kind: 'check', text: counts.needsCheck + (counts.needsCheck === 1 ? ' needs a check' : ' need a check') });
+    if (counts.stuck) out.push({ kind: 'stuck', text: messages.num(counts.stuck) + ' stuck' });
+    if (counts.comingUp) out.push({ kind: 'coming', text: messages.num(counts.comingUp) + ' coming up' });
+    if (counts.needsCheck) out.push({ kind: 'check', text: messages.num(counts.needsCheck) + (counts.needsCheck === 1 ? ' needs a check' : ' need a check') });
     return out;
   }
 
@@ -215,7 +215,7 @@
   function recordHtml(rowsRead, status) {
     return '<section class="record-card" aria-labelledby="record-title"><h2 id="record-title" class="record-title">Keep a record</h2>' +
       '<div class="record-item"><button type="button" class="record-link" data-action="download-spreadsheet">' + icon('download', 18, '#2D5BD7') +
-      'Download spreadsheet (all ' + rowsRead + ' rows)</button><div class="record-help">Every row and what happened to it.</div></div>' +
+      'Download spreadsheet (all ' + messages.num(rowsRead) + ' rows)</button><div class="record-help">Every row and what happened to it.</div></div>' +
       '<div class="record-item"><button type="button" class="record-link" data-action="print-report">' + icon('print', 18, '#2D5BD7') +
       'Download report to print</button><div class="record-help">The totals and every problem found, as a page to print.</div></div>' +
       '<div id="record-status">' + statusFor(status, 'record') + '</div></section>';
