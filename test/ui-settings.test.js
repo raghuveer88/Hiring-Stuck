@@ -263,3 +263,10 @@ test('jobRowsFor: jobs with no manager in the file, plus any already given a per
   const records = [{ manager: '', job: 'Electrician' }, { manager: 'Dana Wu', job: 'Plumber' }, { manager: '', job: 'Electrician' }];
   assert.deepEqual(advancedView.jobRowsFor(s, records), [{ job: 'Electrician', sendTo: '' }, { job: 'Roofer', sendTo: 'Dana Wu' }]);
 });
+
+test('when saving fails, the saved line says the changes last until the page is closed (QA-27)', () => {
+  assert.equal(settingsView.savedStatusText(true, true),
+    'Using <strong>your changes</strong> until this page is closed. They aren\'t saved in this browser.');
+  assert.match(settingsView.savedStatusText(true, false), /saved in this browser, and the standard settings/);
+  assert.match(settingsView.savedStatusText(false, true), /standard settings/);
+});

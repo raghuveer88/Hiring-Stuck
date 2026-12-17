@@ -1,0 +1,11 @@
+This file can't be used yet.
+Nothing has been checked or sent. Fix the file and try again.
+
+The file has no Status Date column.
+Without the date each status last changed, the tool can't tell how long anyone has waited.
+Columns in the file: Candidate Name, Email, Job Title, Hiring Manager, Status and Assessment Score.
+Names the tool looks for: Status Date, Status Changed and Last Status Change.
+
+What to do:
+  - Export again from Discovered, with the Status Date column included.
+  - If your export names it differently, add that name under Settings, Advanced, Column names.

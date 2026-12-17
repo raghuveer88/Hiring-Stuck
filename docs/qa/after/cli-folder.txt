@@ -1,0 +1,2 @@
+"qa/files" is a folder. Give the export file itself, for example qa\files\export.csv.
+Run "node bin/stuck.js --help" to see how to use it.

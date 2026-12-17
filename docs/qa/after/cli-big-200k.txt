@@ -1,0 +1,45 @@
+# node bin/stuck.js big-200k.csv --as-of 2026-11-30 (file made by tools/make-big-file.js --rows 200000, not committed)
+# exit 0, about 27 seconds, longest line 253 characters. First 30 and last 12 lines:
+Stuck candidates
+
+Read 200000 rows from big-200k.csv.
+Days counted up to Mon 30 Nov 2026.
+All 200000 rows accounted for.
+
+  Stuck          141662   on this week's lists
+  Coming up       13769   stuck in the next 7 days
+  Needs a check    1603   on this week's lists
+  Fine for now     1473   not stuck yet, not emailed
+  Closed          39512   hired or rejected
+  Duplicate        1981   1981 exact copies
+
+Lists
+  Dana Wu (no email address yet): 56216 stuck, 5408 coming up, 639 need a check
+  Mike Torres (no email address yet): 56030 stuck, 5543 coming up, 662 need a check
+  Sam Ortiz (no email address yet): 27997 stuck, 2694 coming up, 285 need a check
+  No manager (your own list, no email address yet): 1419 stuck, 124 coming up, 17 need a check
+
+Things to know
+  - 1971 Customer Service Rep, Electrician, HVAC Technician, Office Assistant and Plumber candidates have no hiring manager.
+    1560 of them are on your own list: 1419 stuck, 124 coming up, 17 needing a check; the other 411 are closed or not stuck yet. Assign a manager to the Customer Service Rep, Electrician, HVAC Technician, Office Assistant and Plumber jobs in Discovered.
+  - 1603 candidates have no status date.
+    They're under "Needs a check" on their manager's list. Rows 298, 742, 868, 1119, 1135, 1297, 1415, 1424, 1436, 1689, 1700, 1751, 1785, 2324, 2423, 2589, 2739, 3250, 3483, 3588, 3769, 4270, 4422, 4685, 4884 and 1,578 more.
+  - 14902 of the 29896 candidates in Send Assessment already have a score.
+    They were treated as finished assessments, and the manager is asked to update the status in Discovered. Rows 2, 20, 29, 37, 61, 68, 99, 106, 120, 129, 135, 140, 145, 148, 164, 173, 201, 203, 210, 215, 226, 228, 240, 247, 248 and 14,877 more.
+  - 1981 rows are exact copies of other rows.
+    Each was counted once.
+  - 3894 people applied for more than one job.
+    Every application is kept, and each line on their lists says "also applied" with the other jobs.
+...
+  dana-wu.eml
+  dana-wu.txt
+  mike-torres.eml
+  mike-torres.txt
+  sam-ortiz.eml
+  sam-ortiz.txt
+  no-manager.eml
+  no-manager.txt
+  all-rows.xlsx
+  report.html
+
+Open each .eml file to get a draft in your email app. Check it, then send it.

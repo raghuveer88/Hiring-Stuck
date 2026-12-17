@@ -1,0 +1,9 @@
+This file can't be used yet.
+Nothing has been checked or sent. Fix the file and try again.
+
+The candidates are on another sheet.
+The tool reads the first sheet of a workbook. In this file the candidates seem to be on the sheet "Candidates".
+
+What to do:
+  - Open the file, move the "Candidates" sheet to the front, and save it.
+  - Or export again from Discovered and drop that file here.

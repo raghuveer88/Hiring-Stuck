@@ -1,0 +1,60 @@
+Stuck candidates
+
+Read 15 rows from managers-variants.csv.
+Days counted up to Mon 30 Nov 2026.
+All 15 rows accounted for.
+
+  Stuck              14   on this week's lists
+  Coming up           0
+  Needs a check       0
+  Fine for now        0
+  Closed              1   hired or rejected
+  Duplicate           0
+
+Lists
+  Dana (no email address yet): 1 stuck, 0 coming up, 0 need a check
+  Dana Wu (no email address yet): 1 stuck, 0 coming up, 0 need a check
+  Dana Wu (HR) (no email address yet): 1 stuck, 0 coming up, 0 need a check
+  Dana Wu; Mike Torres (no email address yet): 1 stuck, 0 coming up, 0 need a check
+  Michael Torres (no email address yet): 1 stuck, 0 coming up, 0 need a check
+  Mike T (no email address yet): 1 stuck, 0 coming up, 0 need a check
+  Mike Torres (no email address yet): 3 stuck, 0 coming up, 0 need a check
+  mike.torres@acmehome.test (no email address yet): 1 stuck, 0 coming up, 0 need a check
+  Torres, Mike (no email address yet): 1 stuck, 0 coming up, 0 need a check
+  No manager (your own list, no email address yet): 3 stuck, 0 coming up, 0 need a check
+
+Things to know
+  - 3 Plumber candidates have no hiring manager.
+    All 3 are on your own list: 3 stuck. Assign a manager to the Plumber job in Discovered.
+  - 3 rows say "N/A", "-" or "Unassigned" for the hiring manager.
+    The tool took that to mean no manager, the same as a blank cell. Rows 12, 13 and 14.
+  - 9 managers in this file have no email address yet: Dana, Dana Wu, Dana Wu (HR), Dana Wu; Mike Torres, Michael Torres, Mike T, Mike Torres, mike.torres@acmehome.test and Torres, Mike.
+    Their lists are ready. Add the address under "Who gets which list" on the Check screen, and it will be saved for next time.
+  - This file may be an old export.
+    Its latest status change is Tue 10 Nov, 20 days before Mon 30 Nov. If you exported it on an earlier day, change the date to that day, so the days are counted right.
+
+Saved in out\qa-after\managers-variants\2026-11-30:
+  dana.eml
+  dana.txt
+  dana-wu.eml
+  dana-wu.txt
+  dana-wu-hr.eml
+  dana-wu-hr.txt
+  dana-wu-mike-torres.eml
+  dana-wu-mike-torres.txt
+  michael-torres.eml
+  michael-torres.txt
+  mike-t.eml
+  mike-t.txt
+  mike-torres.eml
+  mike-torres.txt
+  mike-torres-acmehome-test.eml
+  mike-torres-acmehome-test.txt
+  torres-mike.eml
+  torres-mike.txt
+  no-manager.eml
+  no-manager.txt
+  all-rows.xlsx
+  report.html
+
+Open each .eml file to get a draft in your email app. Check it, then send it.

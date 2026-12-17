@@ -1,0 +1,2 @@
+"out/qa-after/list.json" isn't a settings backup from this tool, so nothing was checked. Use the file saved with "Download a backup".
+Run "node bin/stuck.js --help" to see how to use it.

@@ -159,3 +159,17 @@ test('the date order wording, the same on Upload and Check (QA-2)', () => {
   assert.equal(messages.ui.dateOrderSwitched('monthFirst'), 'Dates are now read month first. You can change this on the Upload screen.');
   assert.equal(messages.ui.dateOrderChoice().legend, 'Dates in my file are written');
 });
+
+test('a long row list stops at 25 and counts the rest, so a big file gives a short line (QA-19)', () => {
+  const many = Array.from({ length: 18749 }, (_, i) => i + 2);
+  assert.equal(listRows(many), 'Rows ' + many.slice(0, 25).join(', ') + ' and 18,724 more');
+  const thirty = Array.from({ length: 30 }, (_, i) => i + 2);
+  assert.equal(listRows(thirty), 'Rows ' + thirty.slice(0, 29).join(', ') + ' and 31');
+  assert.match(note.missingDates(many).text, / and 18,724 more\.$/);
+});
+
+test('the spreadsheet messages say what is happening and what still works (QA-19)', () => {
+  assert.equal(messages.ui.spreadsheetMaking(), 'Making the spreadsheet. A big file can take a few seconds.');
+  assert.equal(messages.ui.spreadsheetFailed(250000),
+    'The spreadsheet couldn\'t be made: 250,000 rows is more than it can hold. The emails and the printed report still work.');
+});

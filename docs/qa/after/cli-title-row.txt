@@ -1,0 +1,9 @@
+This file can't be used yet.
+Nothing has been checked or sent. Fix the file and try again.
+
+The column names aren't on the first row.
+They seem to be on row 4, under some other lines.
+
+What to do:
+  - Open the file, delete the lines above the column names, and save it.
+  - Drop the saved file here.

@@ -411,3 +411,47 @@ The user changed decision 11 of DEFINITION.md on 2026-12-16, after using the too
 - The sample's answer changes from 22 / 11 / 5 / 2 / 4 / 3 to 23 / 11 / 5 / 1 / 4 / 3. Rows 6 and 25 are kept, rows 48 and 24 set aside. Rosa Lopez (row 6, Interview Scheduled on 17 Nov) is stuck on Mike's list, and Tara Reyes (row 25, Offer Sent on 24 Nov) is coming up. The hand-checked answer was edited by hand to match.
 - Each `setAside` entry for two records also carries `keptBy` (`'newer'`, `'further'` or `'row'`). The reason code stays `'older-record'`, but the words come from `keptBy` (`messages.duplicate`), so a set-aside record that is newer is never called "older": "Duplicate · earlier stage, row 6 kept".
 - When the stage decides first and one of the two has a status the tool doesn't know, both records are kept, as on any tie the tool can't judge. Under the "newer" rule the date still decided first.
+
+## 9. QA round: fixes from the QA report
+
+A QA session tested the finished tool in its own worktree (`qa`, brief `docs/briefs/qa-test.md`) and wrote `docs/qa/qa-report.md`: 31 issues, 93 scenarios. Every issue, and what was done about it, is in `docs/qa/triage.md`. The user decided QA-1, QA-2 and QA-4, which changed DEFINITION decisions 11 and 12 on 2026-12-17. The user left the other choices to the main session, including clearer wording for decisions 7, 8 and 13.
+
+### 9.1 Interface changes
+
+The engine (the Result and its helpers):
+
+- `setAside[].keptBy` can also be `'reapplied'`: a newer open record kept over a closed one further along. The kept record has the flag `kept-reapplied`.
+- `result.bothKept: [{ name, job, rows, why: 'noEmail' | 'noDate' | 'unknownStatus' }]`: records the tool could not choose between, all kept. Each has the flag `kept-both-records`, and the note `bothKept` names them.
+- `result.dateOrderHint: { order, example, count } | null` when the file plainly uses the other date order, with the note `dateOrder`. The Check screen shows it at the top, not under Things to know.
+- New flags: `date-month-first-only` (from `parseDate`'s new problem `'month-first-only'` under day first) and `manager-means-nobody` (the record's manager is then blank). `same-email-different-names` now means two people.
+- `columns.repeated: [{ field, header }]` and the note `repeatedColumn`. New notes `monthFirstDates` and `managerMeansNobody`.
+- New stops in `messages.fatal`: `noStatusDateColumn`, `headersLower(row)` and `candidatesOnOtherSheet(sheet)`.
+- `readFile()` also returns `otherSheets: [{ name, top }]` for a workbook (the first 10 rows of every other sheet), and `run()` takes `otherSheets`.
+- `dates.onlyOrder(text)`. `parseDate` also reads a leading weekday ("Thu 12 Nov 2026") and Excel day numbers from 36526 to 73050.
+- `normalize.meansNobody(value)`: N/A, none, TBD, unassigned and the like mean no manager.
+
+Settings:
+
+- The company details start blank. `email.includeNeedsCheck` is gone: "Needs a check" is always in the emails. A status "On Hold" (also "Paused") belongs to the On hold stage.
+- `checkSettings` also checks that every day count is a whole number, that no `{placeholder}` is unknown, the addresses, and one address per manager. It lists each problem once. `looksLikeSettings`, `isEmailAddress` and `FILLED_IN` are exported.
+
+Screens and files (all shared: changed only in the main folder):
+
+- `src/messages-ui.js` (`messages.ui`) and `src/messages-fatal.js` (`messages.fatal`, `FATAL_INTRO`), split out of `src/messages.js` and loaded right after it.
+- `ui/check-notes.js` (`uiCheckNotes`: what each Things to know card holds), split out of `ui/check-tables.js`, which still exports the same names.
+- `ui/app-saving.js` (`uiSaving`: saving settings, with what another tab saved), `ui/app-history.js` (`uiHistory`: Back and Forward, and the leave prompt) and `ui/stages-drag.js` (`uiStagesDrag`), split out of `ui/app.js` and `ui/settings-actions.js`.
+- `uiStore.rebase(base, next, fresh)`, `sendView.unsentCount`, `sendView.inEmail`, and the header's `reachable` step.
+- Upload: the date order choice. Check: the date order card, the one-file note, the label "(the day you dropped the file)", and a question when a picked date is over a year after the file.
+- The command line: `--date-order month-first|day-first`.
+
+### 9.2 Decisions made in this round
+
+- **Dates with dots or dashes follow her date order**, like slashes (QA-17). Reading 12.11.2026 as day first by itself would be the silent switching the user ruled out.
+- **A workbook with the candidates on another sheet is refused, with that sheet's name** (QA-24). The tool does not pick a sheet by itself.
+- **Saving in two tabs:** this tab's changes go on top of what is saved now, managers one by one by name. When both tabs changed the same value, the one saving last wins (QA-5).
+- **Two managers can't have the same address** (QA-9): one slip of copy and paste would send one manager's list to another.
+- **The step bar goes forward too** once a file is read, and the browser's Back and Forward move between the steps. Closing the page asks first only while lists are unsent (QA-10).
+- **The spreadsheet is compressed** (QA-19): a third of the size, faster, and 200,000 rows fit. If it still can't be made, Send says so and keeps the results.
+- **The engine's own speed check allows 5 seconds** while the whole suite runs at once. Alone it takes about 2. The promise, 100,000 rows from file to emails in under 10 seconds, is unchanged in `test/perf.test.js`.
+- **The CLI names drafts left from an earlier run but never deletes them** (QA-8). They are her files, and an email app may still have one open.
+- **`qa/files/**` is kept byte for byte** in `.gitattributes`, like `samples/` and `fixtures/messy/`, so a fresh copy has the line endings the tester used.
