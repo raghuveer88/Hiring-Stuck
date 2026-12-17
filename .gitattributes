@@ -3,6 +3,7 @@
 # Data files are kept byte for byte: some test files exist to test CRLF, BOM and encodings.
 samples/** -text
 fixtures/messy/** -text
+qa/files/** -text
 vendor/** -text
 *.png binary
 *.woff2 binary
