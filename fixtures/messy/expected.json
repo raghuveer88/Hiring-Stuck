@@ -32,7 +32,7 @@
       "lists": [
         { "manager": "Dana Wu", "counts": { "stuck": 1, "comingUp": 0, "needsCheck": 0 } },
         { "manager": "Mike Torres", "counts": { "stuck": 0, "comingUp": 1, "needsCheck": 0 } },
-        { "isNoManager": true, "to": "office@example.com", "jobsWithoutManager": ["Electrician", "Plumber"], "counts": { "stuck": 2, "comingUp": 2, "needsCheck": 0 },
+        { "isNoManager": true, "to": null, "jobsWithoutManager": ["Electrician", "Plumber"], "counts": { "stuck": 2, "comingUp": 2, "needsCheck": 0 },
           "emailIncludes": [{ "fn": "noManagerEmailIntro", "args": [["Electrician", "Plumber"]] }] }
       ],
       "notes": [

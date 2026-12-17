@@ -93,14 +93,75 @@
     return 'stage' + n;
   }
 
-  // Checks run before settings are saved. Returns plain-English problems; empty means fine.
+  // A settings backup has at least one of these at its top level.
+  var KNOWN_KEYS = ['version', 'company', 'managers', 'stages', 'statuses', 'columns', 'dateOrder', 'matching', 'rules', 'noManager', 'email'];
+  function looksLikeSettings(parsed) {
+    return isPlainObject(parsed) && Object.keys(parsed).some(function (k) { return KNOWN_KEYS.indexOf(k) >= 0; });
+  }
+
+  // An address the emails can be sent to: no spaces, commas or second "@" (so no "?bcc=" tricks).
+  function isEmailAddress(text) {
+    return /^[^\s@<>,;?]+@[^\s@<>,;?]+\.[^\s@<>,;?]+$/.test(normalize.normalizeEmail(text));
+  }
+
+  // The words in braces the emails fill in (src/email.js).
+  var FILLED_IN = ['manager_first_name', 'manager_name', 'as_of_date', 'office_manager_name', 'company_name'];
+
+  // Checks run before settings are saved, and on a --settings file. Returns
+  // plain-English problems, each once; empty means fine.
   function checkSettings(raw) {
     var settings = upgradeSettings(raw);
     var problems = [];
     var stageByKey = checkStages(settings, problems);
     checkStatuses(settings, stageByKey, problems);
     checkColumns(settings, problems);
-    return problems;
+    checkNumbers(settings, problems);
+    checkEmailWords(settings, problems);
+    checkAddresses(settings, problems);
+    return problems.filter(function (p, i) { return problems.indexOf(p) === i; });
+  }
+
+  var NUMBERS = [
+    { key: 'considerClosingAfterDays', label: '"Consider closing after"', min: 1 },
+    { key: 'lookAheadDays', label: '"How far ahead" for Coming up', min: 1 },
+    { key: 'oldFileNoteDays', label: '"Warn me when the file looks old"', min: 0 }
+  ];
+
+  function isWholeNumber(value, min) {
+    return typeof value === 'number' && Math.floor(value) === value && value >= min;
+  }
+
+  function checkNumbers(settings, problems) {
+    var rules = settings.rules || {};
+    NUMBERS.forEach(function (n) {
+      if (!isWholeNumber(rules[n.key], n.min)) problems.push(n.label + ' needs a whole number of days, ' + n.min + ' or more.');
+    });
+  }
+
+  function checkEmailWords(settings, problems) {
+    var email = settings.email || {};
+    var allowed = FILLED_IN.map(function (k) { return '{' + k + '}'; });
+    [['subject', 'The subject'], ['opening', 'The opening line'], ['closing', 'The closing line']].forEach(function (part) {
+      var unknown = [];
+      String(email[part[0]] || '').replace(/\{(\w+)\}/g, function (whole, key) {
+        if (FILLED_IN.indexOf(key) < 0 && unknown.indexOf(whole) < 0) unknown.push(whole);
+        return whole;
+      });
+      if (unknown.length) {
+        problems.push(part[1] + ' of the emails has ' + unknown.join(' and ') + ', which the tool can\'t fill in. It can fill in ' +
+          allowed.slice(0, -1).join(', ') + ' and ' + allowed[allowed.length - 1] + '.');
+      }
+    });
+  }
+
+  function checkAddresses(settings, problems) {
+    var company = settings.company || {};
+    var mine = normalize.cleanDisplay(company.officeManagerEmail || '');
+    if (mine && !isEmailAddress(mine)) problems.push('Your email, "' + mine + '", doesn\'t look like an email address.');
+    (settings.managers || []).forEach(function (m) {
+      var email = normalize.cleanDisplay(m.email || '');
+      if (email && !isEmailAddress(email)) problems.push('The email for ' + (m.name || 'a manager') + ', "' + email + '", doesn\'t look like an email address.');
+    });
   }
 
   function checkStages(settings, problems) {
@@ -114,8 +175,8 @@
       if (!name) unnamed = true;
       else if (names[key]) problems.push('Two stages are called "' + name + '". Give each stage its own name.');
       names[key] = true;
-      if (!stage.closed && !(typeof stage.limitDays === 'number' && stage.limitDays >= 0)) {
-        problems.push('The stage "' + (name || 'with no name') + '" needs a day limit.');
+      if (!stage.closed && !isWholeNumber(stage.limitDays, 0)) {
+        problems.push('The stage "' + (name || 'with no name') + '" needs a day limit: a whole number of days, 0 or more.');
       }
       // An open stage's next action heads its group in each manager's email.
       if (!stage.closed && !normalize.cleanDisplay(stage.action || '')) {
@@ -164,6 +225,7 @@
 
   return {
     mergeSettings: mergeSettings, checkSettings: checkSettings, upgradeSettings: upgradeSettings,
-    newStageKey: newStageKey, SCORE_TARGET: SCORE_TARGET
+    newStageKey: newStageKey, SCORE_TARGET: SCORE_TARGET, looksLikeSettings: looksLikeSettings,
+    isEmailAddress: isEmailAddress, FILLED_IN: FILLED_IN
   };
 });

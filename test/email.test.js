@@ -9,6 +9,9 @@ const { mergeSettings } = require('../src/settings-tools.js');
 const golden = require('./expected/sample-2026-11-30.json');
 
 function fresh() { return JSON.parse(JSON.stringify(resultSample)); }
+// The mockups show a company and an office manager by these placeholder names. The
+// standard settings leave them empty (QA-15), so the mockup tests set them.
+const MOCKUP = mergeSettings(defaultSettings, { company: { name: 'Sample Home Services', officeManagerName: 'Office Manager', officeManagerEmail: 'office@example.com' } });
 function listFor(result, manager) { return result.lists.find((l) => l.manager === manager); }
 
 // Typed by hand from docs/mockups/png/04-send.png, with the approved decisions:
@@ -62,7 +65,7 @@ function danaEmail() {
   const list = listFor(result, 'Dana Wu');
   list.email = 'dana.wu@example.com';
   list.noEmailYet = false;
-  return buildEmail(list, result, defaultSettings);
+  return buildEmail(list, result, MOCKUP);
 }
 
 test("Dana's text email matches the mockup line for line", () => {
@@ -114,7 +117,8 @@ test("Dana's html follows the phone mockup", () => {
 test('the No manager list goes to the office manager and names the Electrician job', () => {
   const result = fresh();
   const list = result.lists.find((l) => l.isNoManager);
-  const email = buildEmail(list, result, defaultSettings);
+  list.email = 'office@example.com'; // as the engine fills it in once her email is set
+  const email = buildEmail(list, result, MOCKUP);
   assert.equal(email.to, 'office@example.com');
   assert.deepEqual(email.text.split('\n').slice(0, 5), [
     'Hi Office Manager,',
@@ -126,7 +130,7 @@ test('the No manager list goes to the office manager and names the Electrician j
   assert.match(email.text, /\nAct now · 6\n/);
   assert.match(email.html, />The Electrician job has no hiring manager in Discovered/);
   assert.doesNotMatch(email.text + email.html, /Reply to/, 'her own list does not ask her to reply to herself');
-  const dana = buildEmail(result.lists.find((l) => l.manager === 'Dana Wu'), result, defaultSettings);
+  const dana = buildEmail(result.lists.find((l) => l.manager === 'Dana Wu'), result, MOCKUP);
   assert.match(dana.text, /\n\nQuestions about this list\? Reply to Office Manager\.$/);
 });
 
@@ -145,7 +149,7 @@ test("Mike's email is in the golden file's order", () => {
   const result = fresh();
   const expected = golden.lists[1];
   const nameOf = (row) => result.records.find((r) => r.row === row).name;
-  const email = buildEmail(listFor(result, 'Mike Torres'), result, defaultSettings);
+  const email = buildEmail(listFor(result, 'Mike Torres'), result, MOCKUP);
   const blocks = namesByHeading(email.text);
   const actNow = blocks.slice(0, expected.actNowOrder.length);
   assert.deepEqual(actNow, expected.actNowOrder.map((g) => ({ heading: g.action, names: g.rows.map(nameOf) })));
@@ -181,7 +185,7 @@ test('very old candidates go last, under "consider closing these"', () => {
   const recent = record({ row: 3, name: 'Recent One' });
   const old = record({ row: 4, name: 'Old One', statusDate: '2026-09-01', days: 90, veryOld: true });
   const list = smallList({ actNow: [{ action: 'Follow up on the offer', records: [recent] }], veryOld: [old] });
-  const email = buildEmail(list, smallResult(list), defaultSettings);
+  const email = buildEmail(list, smallResult(list), MOCKUP);
   const blocks = email.text.split('\n\n');
   assert.equal(blocks[1], 'Act now · 1');
   assert.equal(blocks[2], 'Follow up on the offer\nRecent One · Plumber · Offer Sent since 20 Nov · 10 days');
@@ -197,26 +201,43 @@ test('the very-old heading uses the days from settings', () => {
   assert.match(buildEmail(list, smallResult(list), settings).text, /\nWaiting more than 60 days: consider closing these · 1\n/);
 });
 
-test('settings can turn off Coming up and Needs a check', () => {
+test('Coming up can be turned off; Needs a check never can, so nobody is left out (QA-6)', () => {
   const result = fresh();
   const list = listFor(result, 'Dana Wu');
+  // includeNeedsCheck: false is what older saved settings may still hold: it is ignored.
   const settings = mergeSettings(defaultSettings, { email: { includeComingUp: false, includeNeedsCheck: false } });
   const email = buildEmail(list, result, settings);
   assert.match(email.text, /Act now · 12/);
-  assert.doesNotMatch(email.text + email.html, /Coming up this week|Needs a check|Carla Patel|Quinn Santos/);
+  assert.doesNotMatch(email.text + email.html, /Coming up this week|Carla Patel/);
+  assert.match(email.text, /\nNeeds a check · 2\n/);
+  assert.match(email.text, /Quinn Santos/);
+});
+
+test('with her name not set yet, nothing made up goes in: "Hi," and "Just reply to this email." (QA-15)', () => {
+  const result = fresh();
+  const mine = buildEmail(listFor(result, ''), result, defaultSettings);
+  assert.equal(defaultSettings.company.officeManagerName, '');
+  assert.match(mine.text, /^Hi,\n\nThe Electrician job has no hiring manager/);
+  assert.doesNotMatch(mine.text, /Hi ,|Office Manager/);
+  const dana = buildEmail(listFor(result, 'Dana Wu'), result, defaultSettings);
+  assert.match(dana.text, /\n\nQuestions about this list\? Just reply to this email\.$/);
+  const custom = mergeSettings(defaultSettings, { email: { closing: 'Thanks! Ask {office_manager_name} at {company_name} if unsure.' } });
+  assert.match(buildEmail(listFor(result, 'Dana Wu'), result, custom).text, /Thanks! Ask me at if unsure\.$|Thanks! Ask me if unsure\.$/);
+  const named = mergeSettings(defaultSettings, { company: { officeManagerName: 'Nora Diaz', name: 'Acme' } });
+  assert.match(buildEmail(listFor(result, 'Dana Wu'), result, named).text, /Reply to Nora Diaz\.$/);
 });
 
 test('a manager with no email yet gets an empty To', () => {
   const result = fresh();
   const list = listFor(result, 'Dana Wu');
   assert.equal(list.email, null);
-  assert.equal(buildEmail(list, result, defaultSettings).to, '');
+  assert.equal(buildEmail(list, result, MOCKUP).to, '');
 });
 
 test('names with <, & and " are escaped in the html and unchanged in the text', () => {
   const tricky = record({ name: 'Al <b>"Bo"</b> & Co', job: 'R&D <Lead>' });
   const list = smallList({ manager: 'Jo "J" <Smith>', actNow: [{ action: 'Follow up on the offer', records: [tricky] }] });
-  const email = buildEmail(list, smallResult(list), defaultSettings);
+  const email = buildEmail(list, smallResult(list), MOCKUP);
   assert.match(email.text, /^Hi Jo, /);
   assert.ok(email.text.includes('Al <b>"Bo"</b> & Co · R&D <Lead> · Offer Sent since 20 Nov · 10 days'));
   assert.ok(email.html.includes('>Al &lt;b&gt;&quot;Bo&quot;&lt;/b&gt; &amp; Co<'));
@@ -242,7 +263,7 @@ test('templates fill every placeholder from settings', () => {
 
 test('a list with nothing to send is marked empty, and shows no empty sections', () => {
   const list = smallList({});
-  const email = buildEmail(list, smallResult(list), defaultSettings);
+  const email = buildEmail(list, smallResult(list), MOCKUP);
   assert.equal(email.empty, true);
   assert.doesNotMatch(email.text, /· 0/);
 });
@@ -251,7 +272,7 @@ test('a candidate with no name shows the email, and one with neither shows the r
   const a = record({ row: 7, name: '', email: 'x@example.com', group: 'needsCheck', checkReason: 'no status', status: '', statusDate: null, days: null });
   const b = record({ row: 8, name: '', email: '', group: 'needsCheck', checkReason: 'no name or email' });
   const list = smallList({ needsCheck: [a, b] });
-  const text = buildEmail(list, smallResult(list), defaultSettings).text;
+  const text = buildEmail(list, smallResult(list), MOCKUP).text;
   assert.ok(text.includes('\nx@example.com · Plumber · no status\n'));
   assert.ok(text.includes('\nNo name or email (row 8) · Plumber · Offer Sent · no name or email\n'));
 });
@@ -259,6 +280,6 @@ test('a candidate with no name shows the email, and one with neither shows the r
 test('buildEmail does not change the Result it is given', () => {
   const result = fresh();
   const before = JSON.stringify(result);
-  result.lists.forEach((l) => buildEmail(l, result, defaultSettings));
+  result.lists.forEach((l) => buildEmail(l, result, MOCKUP));
   assert.equal(JSON.stringify(result), before);
 });

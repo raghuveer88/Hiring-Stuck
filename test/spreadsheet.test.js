@@ -59,7 +59,7 @@ test('a needs-a-check line says what the Check screen says', () => {
   const result = fresh();
   const row3 = result.records.find((r) => r.row === 3);
   row3.flags = row3.flags.concat('status-unknown');
-  assert.equal(lineFor(buildSpreadsheet(result).rows, 3)[COL.action], 'Pick a stage for this status on the Check screen');
+  assert.equal(lineFor(buildSpreadsheet(result).rows, 3)[COL.action], 'Add this status to a hiring stage in Settings');
 });
 
 test('every group adds up to the totals', () => {
@@ -133,5 +133,5 @@ test('a very old candidate says so', () => {
   const result = fresh();
   const rec = result.records.find((r) => r.row === 2);
   rec.veryOld = true;
-  assert.equal(lineFor(buildSpreadsheet(result).rows, 2)[COL.what], 'Stuck a long time: consider closing');
+  assert.equal(lineFor(buildSpreadsheet(result).rows, 2)[COL.what], 'Stuck, waiting 20 days: consider closing');
 });

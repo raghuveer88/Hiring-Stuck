@@ -15,10 +15,12 @@
     version: 2,
 
     // 1. Company. The office manager gets the "No manager" list and is named in every email.
+    // Empty on purpose: the page asks for them on the first visit, and nothing
+    // made up ever goes into an email as if it were hers.
     company: {
-      name: 'Sample Home Services',
-      officeManagerName: 'Office Manager',
-      officeManagerEmail: 'office@example.com'
+      name: '',
+      officeManagerName: '',
+      officeManagerEmail: ''
     },
 
     // Hiring managers. "name" must match the export; "aliases" catch other spellings.
@@ -67,6 +69,7 @@
       { name: 'Interview Requested', aliases: ['Interview Invited'], stage: 'interviewAsked' },
       { name: 'Interview Scheduled', aliases: ['Interview Booked'], stage: 'interviewBooked' },
       { name: 'Offer Sent', aliases: ['Offer Made'], stage: 'offerOut' },
+      { name: 'On Hold', aliases: ['Paused'], stage: 'onHold' },
       { name: 'Hired', aliases: [], stage: 'hired' },
       { name: 'Rejected', aliases: ['Withdrawn'], stage: 'rejected' }
     ],
@@ -118,8 +121,8 @@
       subject: 'Candidates waiting on a next step (as of {as_of_date})',
       opening: 'Hi {manager_first_name}, these candidates have been waiting on a next step as of {as_of_date}. Longest wait first.',
       closing: 'Questions about this list? Reply to {office_manager_name}.',
+      // "Needs a check" is always in the emails: no setting can make a candidate disappear.
       includeComingUp: true,
-      includeNeedsCheck: true,
       skipEmpty: true
     }
   };

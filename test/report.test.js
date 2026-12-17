@@ -24,7 +24,10 @@ test('the report is a whole page with print styles and no outside links', () => 
 test('it shows the date used, the file and the rows read', () => {
   const html = buildReport(fresh(), defaultSettings);
   assert.ok(html.includes('<title>Stuck candidates report, Mon 30 Nov 2026</title>'));
-  assert.ok(html.includes('Sample Home Services · Counted up to Mon 30 Nov 2026'));
+  // The standard settings have no company name (QA-15): the line starts with the date.
+  assert.ok(html.includes('<p class="sub">Counted up to Mon 30 Nov 2026</p>'));
+  const named = buildReport(fresh(), Object.assign({}, defaultSettings, { company: { name: 'Sample Home Services' } }));
+  assert.ok(named.includes('Sample Home Services · Counted up to Mon 30 Nov 2026'));
   assert.ok(html.includes('File: export-30-nov.csv · 47 rows read'));
 });
 
@@ -42,7 +45,7 @@ test('it shows each list with its counts', () => {
   const rows = rowTexts(buildReport(fresh(), defaultSettings));
   assert.ok(rows.includes('Dana Wu|No email address yet|12|5|2'));
   assert.ok(rows.includes('Mike Torres|No email address yet|5|4|2'));
-  assert.ok(rows.includes('No manager (your own list)|office@example.com|6|2|1'));
+  assert.ok(rows.includes('No manager (your own list)|No email address yet|6|2|1'));
 });
 
 test('every note is there, with its rows', () => {

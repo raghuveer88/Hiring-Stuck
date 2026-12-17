@@ -53,8 +53,10 @@ test('every line ends in CRLF', () => {
   eml.split('\r\n').forEach((line) => assert.ok(line.length <= 78, 'line too long: ' + line));
 });
 
+const ME = mergeSettings(defaultSettings, { company: { officeManagerName: 'Office Manager', officeManagerEmail: 'office@example.com' } });
+
 test('the headers make an unsent draft from the office manager', () => {
-  const { headers } = parseEml(toEml(danaEmail(), defaultSettings));
+  const { headers } = parseEml(toEml(danaEmail(), ME));
   assert.equal(headers.From, '"Office Manager" <office@example.com>');
   assert.equal(headers.To, 'dana.wu@example.com');
   assert.equal(headers.Subject, 'Candidates waiting on a next step (as of Mon 30 Nov)');
@@ -96,7 +98,7 @@ test('a subject that is not plain ASCII is RFC 2047 encoded, without splitting c
 });
 
 test('a sender name that is not plain ASCII is encoded too', () => {
-  const settings = mergeSettings(defaultSettings, { company: { officeManagerName: 'Zoë Ruiz' } });
+  const settings = mergeSettings(ME, { company: { officeManagerName: 'Zoë Ruiz' } });
   const { headers } = parseEml(toEml(danaEmail(), settings));
   const [name, address] = headers.From.split(' <');
   assert.equal(decodeWords(name), 'Zoë Ruiz');
@@ -104,8 +106,14 @@ test('a sender name that is not plain ASCII is encoded too', () => {
 });
 
 test('quotes in a sender name are escaped', () => {
-  const settings = mergeSettings(defaultSettings, { company: { officeManagerName: 'Pat "PJ" Lee' } });
+  const settings = mergeSettings(ME, { company: { officeManagerName: 'Pat "PJ" Lee' } });
   assert.equal(parseEml(toEml(danaEmail(), settings)).headers.From, '"Pat \\"PJ\\" Lee" <office@example.com>');
+});
+
+test('no From line while her email isn\'t set: the draft opens from her own account (QA-15)', () => {
+  const { headers } = parseEml(toEml(danaEmail(), defaultSettings));
+  assert.equal(headers.From, undefined);
+  assert.equal(headers['X-Unsent'], '1');
 });
 
 test('no To line when the manager has no email yet', () => {

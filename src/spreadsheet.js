@@ -59,15 +59,17 @@
   }
 
   function whatHappened(record) {
-    if (record.group === 'stuck' && record.veryOld) return 'Stuck a long time: consider closing';
+    // The same meaning as the email's "Waiting more than 45 days": days since the status changed.
+    if (record.group === 'stuck' && record.veryOld) return 'Stuck, waiting ' + record.days + ' days: consider closing';
     if (record.group === 'needsCheck') return WHAT_HAPPENED.needsCheck + (record.checkReason ? ': ' + record.checkReason : '');
     return WHAT_HAPPENED[record.group] || WHAT_HAPPENED.needsCheck;
   }
 
-  // The same words as the Check screen: a row the tool couldn't judge is checked in Discovered.
+  // A row the tool couldn't judge is checked in Discovered. A status it doesn't know
+  // is given a stage once, in Settings (on the page, also on the Check screen).
   function needsCheckAction(record) {
     if (record.group !== 'needsCheck') return '';
-    return (record.flags || []).indexOf('status-unknown') >= 0 ? 'Pick a stage for this status on the Check screen' : 'Check this row in Discovered';
+    return (record.flags || []).indexOf('status-unknown') >= 0 ? 'Add this status to a hiring stage in Settings' : 'Check this row in Discovered';
   }
 
   function keptNotes(record, setAsideFor) {

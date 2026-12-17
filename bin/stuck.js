@@ -145,7 +145,8 @@ function printTotals(engine, result, settings) {
 }
 
 function listLabel(list, settings) {
-  if (list.isNoManager) return 'No manager (sent to you, ' + (list.email || settings.company.officeManagerEmail) + ')';
+  const mine = list.email || settings.company.officeManagerEmail;
+  if (list.isNoManager) return 'No manager (your own list, ' + (mine ? 'sent to ' + mine : 'no email address yet') + ')';
   return list.manager + (list.noEmailYet ? ' (no email address yet)' : ' (' + list.email + ')');
 }
 

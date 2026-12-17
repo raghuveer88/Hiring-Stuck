@@ -52,10 +52,21 @@
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
+  // A value that is empty takes the space before it too: "Hi {manager_first_name}," is "Hi,".
   function fillTemplate(template, values) {
-    return String(template || '').replace(/\{(\w+)\}/g, function (whole, key) {
-      return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : whole;
+    return String(template || '').replace(/( ?)\{(\w+)\}/g, function (whole, space, key) {
+      if (!Object.prototype.hasOwnProperty.call(values, key)) return whole;
+      return values[key] ? space + values[key] : '';
     });
+  }
+
+  // With her name not set yet, "Reply to {office_manager_name}." becomes "Just reply to this email."
+  // (the email goes out from her own account), and any other use of it reads "me".
+  function closingTemplate(template, officeName) {
+    if (officeName) return template;
+    return String(template || '').replace(/\breply to \{office_manager_name\}/i, function (found) {
+      return (found.charAt(0) === 'R' ? 'Just reply' : 'just reply') + ' to this email';
+    }).replace(/\{office_manager_name\}/g, 'me');
   }
 
   function joinParts(parts) {
@@ -140,8 +151,8 @@
 
     addFlatSection(sections, 'comingUp', WORDS.comingUp, WORDS.comingUpNote,
       emailSettings.includeComingUp !== false ? list.comingUp : [], comingUpLine, settings);
-    addFlatSection(sections, 'needsCheck', WORDS.needsCheck, WORDS.needsCheckNote,
-      emailSettings.includeNeedsCheck !== false ? list.needsCheck : [], needsCheckLine, settings);
+    // Always included: no setting can make a candidate disappear (DEFINITION decision 17).
+    addFlatSection(sections, 'needsCheck', WORDS.needsCheck, WORDS.needsCheckNote, list.needsCheck, needsCheckLine, settings);
     addFlatSection(sections, 'veryOld', WORDS.veryOld(settings.rules.considerClosingAfterDays), '',
       list.veryOld, stuckLine, settings);
     return sections;
@@ -239,7 +250,7 @@
     var sections = buildSections(list, settings);
     var opening = openingParagraphs(list, settings, values);
     // Her own list (No manager) has no closing: it would ask her to reply to herself.
-    var closing = list.isNoManager ? '' : fillTemplate(emailSettings.closing, values);
+    var closing = list.isNoManager ? '' : fillTemplate(closingTemplate(emailSettings.closing, values.office_manager_name), values);
     return {
       to: list.email || '',
       subject: fillTemplate(emailSettings.subject, values),

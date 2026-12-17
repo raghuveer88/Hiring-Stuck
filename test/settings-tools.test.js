@@ -38,7 +38,7 @@ test('checkSettings: a name used twice, ignoring capitals and spaces', () => {
 
 test('checkSettings: an open stage without a day limit', () => {
   const stages = defaults.stages.map(s => (s.key === 'offerOut' ? Object.assign({}, s, { limitDays: null }) : s));
-  assert.deepEqual(checkSettings(mergeSettings(defaults, { stages })), ['The stage "Offer out" needs a day limit.']);
+  assert.deepEqual(checkSettings(mergeSettings(defaults, { stages })), ['The stage "Offer out" needs a day limit: a whole number of days, 0 or more.']);
 });
 
 test('checkSettings: a status with an unknown stage, and no Hired status', () => {
@@ -121,7 +121,7 @@ test('a stage she adds is checked: it needs a name used once, a day limit and a 
   assert.deepEqual(checkSettings(extra({ action: '', closed: true, limitDays: null })), [], 'a closed stage needs no next action');
   assert.ok(checkSettings(extra({ label: '  ' })).includes('Every stage needs a name.'));
   assert.ok(checkSettings(extra({ label: 'offer OUT' })).includes('Two stages are called "offer OUT". Give each stage its own name.'));
-  assert.ok(checkSettings(extra({ limitDays: null })).includes('The stage "Phone screen" needs a day limit.'));
+  assert.ok(checkSettings(extra({ limitDays: null })).includes('The stage "Phone screen" needs a day limit: a whole number of days, 0 or more.'));
   assert.deepEqual(checkSettings(extra({ limitDays: null, closed: true })), []);
 });
 
@@ -147,4 +147,59 @@ test('a stage she adds works in a run: its limit, reason and next action are use
   assert.equal(ann.days, 5);
   assert.equal(ann.reason, 'No phone screen yet');
   assert.equal(ann.action, 'Book the phone screen');
+});
+
+// ---------- checks added after the QA test ----------
+
+test('day limits must be whole numbers of days, 0 or more (QA-11)', () => {
+  for (const bad of [-3, 1.5, NaN, '7', null]) {
+    const stages = defaults.stages.map(s => s.key === 'assessmentSent' ? Object.assign({}, s, { limitDays: bad }) : s);
+    assert.deepEqual(checkSettings(mergeSettings(defaults, { stages })),
+      ['The stage "Assessment sent" needs a day limit: a whole number of days, 0 or more.'], String(bad));
+  }
+  const zero = defaults.stages.map(s => s.key === 'assessmentSent' ? Object.assign({}, s, { limitDays: 0 }) : s);
+  assert.deepEqual(checkSettings(mergeSettings(defaults, { stages: zero })), []);
+});
+
+test('the other day counts must be whole numbers too, each named for its box', () => {
+  const bad = mergeSettings(defaults, { rules: { considerClosingAfterDays: 0, lookAheadDays: 2.5, oldFileNoteDays: -1 } });
+  assert.deepEqual(checkSettings(bad), [
+    '"Consider closing after" needs a whole number of days, 1 or more.',
+    '"How far ahead" for Coming up needs a whole number of days, 1 or more.',
+    '"Warn me when the file looks old" needs a whole number of days, 0 or more.'
+  ]);
+});
+
+test('email wording: a word in braces the tool can\'t fill in is named before saving (QA-16)', () => {
+  const s = mergeSettings(defaults, { email: { subject: 'List {as_of_date} {unknown_thing}', opening: 'Hi {manager_first_name} {manager_last_name}, for {company_name}.' } });
+  const all = '{manager_first_name}, {manager_name}, {as_of_date}, {office_manager_name} and {company_name}';
+  assert.deepEqual(checkSettings(s), [
+    'The subject of the emails has {unknown_thing}, which the tool can\'t fill in. It can fill in ' + all + '.',
+    'The opening line of the emails has {manager_last_name}, which the tool can\'t fill in. It can fill in ' + all + '.'
+  ]);
+  assert.deepEqual(checkSettings(mergeSettings(defaults, { email: { closing: 'Thanks, {office_manager_name} at {company_name} ({manager_name}).' } })), []);
+});
+
+test('addresses in the settings are checked, as on the page (QA-21)', () => {
+  const s = mergeSettings(defaults, {
+    company: { officeManagerEmail: 'me at acme' },
+    managers: [{ name: 'Lee Park', aliases: [], email: 'x@y.test?bcc=leak@evil.test' }, { name: 'Ann Fox', aliases: [], email: '' }]
+  });
+  assert.deepEqual(checkSettings(s), [
+    'Your email, "me at acme", doesn\'t look like an email address.',
+    'The email for Lee Park, "x@y.test?bcc=leak@evil.test", doesn\'t look like an email address.'
+  ]);
+});
+
+test('each problem is listed once (QA-31)', () => {
+  const noScoreStages = defaults.stages.filter(s => s.key !== 'assessmentSent' && s.key !== 'assessmentDone');
+  const statuses = defaults.statuses.filter(s => s.stage !== 'assessmentSent' && s.stage !== 'assessmentDone');
+  const problems = checkSettings(mergeSettings(defaults, { stages: noScoreStages, statuses }));
+  assert.equal(problems.filter(p => /score rule/.test(p)).length, 1);
+});
+
+test('looksLikeSettings: a backup has at least one known part; a list or other JSON is not one', () => {
+  const { looksLikeSettings } = require('../src/settings-tools.js');
+  assert.equal(looksLikeSettings({ company: {} }), true);
+  for (const other of [[1, 2, 3], {}, { hello: 1 }, null, 'text', 42]) assert.equal(looksLikeSettings(other), false, JSON.stringify(other));
 });

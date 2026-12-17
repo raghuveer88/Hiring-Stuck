@@ -44,18 +44,18 @@
     return path.split('.').reduce(function (node, key) { return node === undefined || node === null ? undefined : node[key]; }, target);
   }
 
-  // A box's text as the kind of value its setting holds. A day limit left blank is
-  // null, so the check before saving names it; other numbers keep their old value.
+  // A box's text as the kind of value its setting holds.
   // 'weekends' is the "Count Saturdays and Sundays" box: ticked means calendar days.
   function readValue(kind, raw, old) {
     if (kind === 'bool') return !!raw;
     if (kind === 'weekends') return raw ? 'calendar' : 'working';
     if (kind === 'list') return splitList(raw);
     if (kind === 'text') return normalize.cleanDisplay(raw);
+    // Anything but a whole number (blank, -3, 1.5) becomes null, so the check before
+    // saving names the box instead of the old value coming back unseen (QA-11).
     if (kind === 'limit' || kind === 'number') {
       var text = String(raw).trim();
-      if (text === '' && kind === 'limit') return null;
-      return /^\d+$/.test(text) ? Number(text) : old;
+      return /^\d+$/.test(text) ? Number(text) : null;
     }
     return raw;
   }
@@ -68,7 +68,9 @@
       .map(function (m) { return { name: m.name, aliases: m.aliases || [], email: m.email || '' }; });
   }
 
-  function savedStatusText(hasOverrides) {
+  // notSaved: saving failed or is blocked, so the changes last only until the page is closed (QA-27).
+  function savedStatusText(hasOverrides, notSaved) {
+    if (hasOverrides && notSaved) return 'Using <strong>your changes</strong> until this page is closed. They aren\'t saved in this browser.';
     return hasOverrides
       ? 'Using <strong>your changes</strong>, saved in this browser, and the standard settings for everything else.'
       : 'Using the <strong>standard settings</strong>. You haven\'t saved any changes yet.';
@@ -93,9 +95,9 @@
   }
 
   // A labelled box with one plain sentence under it saying what it is used for.
-  function field(s, id, label, path, hint, type) {
+  function field(s, id, label, path, hint, type, placeholder) {
     return '<div class="field"><label for="' + id + '" class="field-label">' + label + '</label>' +
-      input(path, 'text', getPath(s, path), { id: id, type: type, describedBy: id + '-hint' }) +
+      input(path, 'text', getPath(s, path), { id: id, type: type, describedBy: id + '-hint', placeholder: placeholder }) +
       '<div id="' + id + '-hint" class="field-hint">' + hint + '</div></div>';
   }
 
@@ -109,9 +111,9 @@
     return '<section id="details" aria-labelledby="d-title" class="card stack-16">' +
       sectionHead('d-title', 'Your details', 'Used in the emails the tool writes for you.') +
       '<div class="grid-3">' +
-      field(s, 'co-name', 'Company name', 'company.name', 'Shown at the top of every screen and on the printed report.') +
-      field(s, 'om-name', 'Your name', 'company.officeManagerName', 'Each email ends by asking managers to reply to you by name.') +
-      field(s, 'om-email', 'Your email', 'company.officeManagerEmail', 'Email drafts are from this address, and the list of candidates with no hiring manager comes to it.', 'email') +
+      field(s, 'co-name', 'Company name', 'company.name', 'Shown at the top of every screen and on the printed report.', 'text', 'For example: Acme Home Services') +
+      field(s, 'om-name', 'Your name', 'company.officeManagerName', 'Each email ends by asking managers to reply to you by name.', 'text', 'For example: Nora Diaz') +
+      field(s, 'om-email', 'Your email', 'company.officeManagerEmail', 'Email drafts are from this address, and the list of candidates with no hiring manager comes to it.', 'email', 'you@company.com') +
       '</div></section>';
   }
 
@@ -129,9 +131,10 @@
   }
 
   function managersSection(s) {
+    var mine = s.company.officeManagerEmail ? esc(s.company.officeManagerEmail) : 'add your email under Your details';
     var goesTo = s.noManager.sendTo === 'perJob'
-      ? 'Goes to the person chosen for each job (see Advanced), or to you: ' + esc(s.company.officeManagerEmail)
-      : 'Goes to you: ' + esc(s.company.officeManagerEmail);
+      ? 'Goes to the person chosen for each job (see Advanced), or to you: ' + mine
+      : 'Goes to you: ' + mine;
     var rows = s.managers.length
       ? '<div class="mgr-row mgr-head" aria-hidden="true"><span>Name in your file</span><span>Other spellings</span><span>Email</span></div>' + s.managers.map(managerRow).join('')
       : emptyState('No managers yet', 'Add them here, or type their emails on the Check screen after you upload a file.');
@@ -149,13 +152,15 @@
       return '<div class="field"><label for="' + id + '" class="field-label">' + label + '</label>' + input(path, 'text', getPath(s, path), { id: id }) + '</div>';
     }
     return '<section id="emails" aria-labelledby="e-title" class="card stack-16">' +
-      sectionHead('e-title', 'Emails', 'Words in braces are filled in for each email: <span class="tpl">{manager_first_name}</span> is the manager\'s first name, ' +
-        '<span class="tpl">{as_of_date}</span> is the date the days are counted to, and <span class="tpl">{office_manager_name}</span> is your name.') +
+      sectionHead('e-title', 'Emails', 'Words in braces are filled in for each email: <span class="tpl">{manager_first_name}</span> is the manager\'s first name ' +
+        '(<span class="tpl">{manager_name}</span> the full name), <span class="tpl">{as_of_date}</span> is the date the days are counted to, ' +
+        '<span class="tpl">{office_manager_name}</span> is your name, and <span class="tpl">{company_name}</span> is the company name.') +
       line('subject', 'Subject', 'email.subject') + line('opening', 'Opening line', 'email.opening') + line('closing', 'Closing line', 'email.closing') +
       '<fieldset class="plain email-options"><legend class="field-label">What each email includes</legend>' +
       checkbox('email.includeComingUp', s.email.includeComingUp, 'inc-coming', '<strong>"Coming up this week"</strong>: candidates who will be stuck soon') +
       '<div class="opt-sub"><label for="ahead">How far ahead</label>' + input('rules.lookAheadDays', 'number', s.rules.lookAheadDays, { id: 'ahead', min: 1, cls: 'f-days' }) + '<span>days</span></div>' +
-      checkbox('email.includeNeedsCheck', s.email.includeNeedsCheck, 'inc-check', '<strong>"Needs a check"</strong>: rows the tool couldn\'t judge, such as a missing date') +
+      '<div class="opt opt-fixed">' + icon('check', 16, '#1F6F43', 2.5) + '<span><strong>"Needs a check"</strong>: rows the tool couldn\'t judge, such as a missing date. ' +
+        'Always included, so no candidate is left out.</span></div>' +
       checkbox('email.skipEmpty', s.email.skipEmpty, 'skip-empty', '<strong>Skip managers with nothing to report</strong>, so nobody gets an empty email') +
       '</fieldset></section>';
   }
@@ -198,9 +203,9 @@
     return '<div class="stage-rules">' +
       '<div>' + checkbox('rules.countDays', r.countDays !== 'working', 'weekends', '<strong>Count Saturdays and Sundays</strong>', 'weekends') +
       '<p class="field-hint opt-hint">Ticked, every day counts. Not ticked, only Monday to Friday count.</p></div>' +
-      '<div><label class="stage-limit" for="close-after"><span>Suggest closing a candidate after</span>' +
-      input('rules.considerClosingAfterDays', 'number', r.considerClosingAfterDays, { id: 'close-after', min: 1, cls: 'f-days' }) + '<span>days stuck</span></label>' +
-      '<p class="field-hint">They go in their own section at the end of each email.</p></div></div>';
+      '<div><label class="stage-limit" for="close-after"><span>Suggest closing a candidate who has waited more than</span>' +
+      input('rules.considerClosingAfterDays', 'number', r.considerClosingAfterDays, { id: 'close-after', min: 1, cls: 'f-days' }) + '<span>days</span></label>' +
+      '<p class="field-hint">Counted from the last status change. They go at the end of each email, under "consider closing these".</p></div></div>';
   }
 
   function advancedCard() {
@@ -292,7 +297,7 @@
     var s = v.draft;
     return '<main class="page page-settings">' +
       '<h1 class="h1-tight">Settings</h1><p class="lead lead-20">Changes are saved on this computer and used every time you run the tool.</p>' +
-      '<div class="saved-bar"><span>' + savedStatusText(v.hasOverrides) + '</span><span class="saved-bar-links">' +
+      '<div class="saved-bar"><span>' + savedStatusText(v.hasOverrides, !!(v.storageProblem)) + '</span><span class="saved-bar-links">' +
       '<button type="button" class="link" data-action="backup-download">Download a backup</button>' +
       '<button type="button" class="link" data-action="backup-load">Load from a file</button>' +
       '<button type="button" class="link" data-action="settings-reset">Go back to the standard settings</button>' +

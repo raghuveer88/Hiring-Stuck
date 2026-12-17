@@ -99,7 +99,7 @@
     {
       "manager": "",
       "isNoManager": true,
-      "to": "office@example.com",
+      "to": null,
       "counts": { "stuck": 6, "comingUp": 2, "needsCheck": 1 },
       "actNowOrder": [
         { "action": "Review: send the assessment or reject", "rows": [32, 22] },

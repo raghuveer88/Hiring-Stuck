@@ -192,3 +192,7 @@
   .stage-body { margin-left: 0; }
   .opt-hint, .opt-sub { padding-left: 0; }
 }
+
+/* "Needs a check" is always in the emails: a fixed line, not a box to untick (QA-6). */
+.opt-fixed { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; }
+.opt-fixed svg { flex: none; margin: 3px 2px 0; }

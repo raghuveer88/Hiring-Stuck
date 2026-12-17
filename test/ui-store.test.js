@@ -145,15 +145,21 @@ test('the first-visit card shows until she saves her details, while her email is
   const realInFile = JSON.parse(JSON.stringify(defaults));
   realInFile.company.officeManagerEmail = 'pat@acme.com';
   assert.equal(uiStore.needsSetup(realInFile, {}), false, 'a real address set up in settings.js needs no card');
-  assert.equal(defaults.company.name, 'Sample Home Services', 'the settings passed in are not changed');
+  const example = JSON.parse(JSON.stringify(defaults));
+  example.company.officeManagerEmail = 'office@example.com';
+  assert.equal(uiStore.needsSetup(example, {}), true, 'an example address, saved by an older version, still asks');
+  assert.equal(defaults.company.name, '', 'the settings passed in are not changed');
 });
 
 test('an example address of hers counts as not set: nothing is addressed to it', () => {
   for (const email of ['office@example.com', 'Office@Example.COM', 'a@mail.example.org', 'b@example.net']) assert.equal(uiStore.isExampleAddress(email), true, email);
   for (const email of ['pat@acme.com', 'pat@myexample.com', 'example.com@acme.com', '']) assert.equal(uiStore.isExampleAddress(email), false, email);
-  const run = uiStore.forRun(defaults);
+  // Older versions saved office@example.com as hers; it is still treated as not set.
+  const old = JSON.parse(JSON.stringify(defaults));
+  old.company.officeManagerEmail = 'office@example.com';
+  const run = uiStore.forRun(old);
   assert.equal(run.company.officeManagerEmail, '');
-  assert.equal(defaults.company.officeManagerEmail, 'office@example.com', 'the settings passed in are not changed');
+  assert.equal(old.company.officeManagerEmail, 'office@example.com', 'the settings passed in are not changed');
   const mine = uiStore.applyYourDetails(defaults, { email: 'pat@acme.com' }).settings;
   assert.equal(uiStore.forRun(mine), mine);
   const r = runSample(run);

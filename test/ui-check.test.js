@@ -8,7 +8,8 @@ const path = require('node:path');
 
 const { checkView } = require('../ui/check.js');
 const { engine, runSample, runMessy, runRowsWith } = require('../fixtures/run-sample.js');
-const settings = require('../settings.js');
+// The mockups' company and office manager: the standard settings leave them empty (QA-15).
+const settings = require('../src/settings-tools.js').mergeSettings(require('../settings.js'), { company: { name: 'Sample Home Services', officeManagerName: 'Office Manager', officeManagerEmail: 'office@example.com' } });
 
 const SAMPLE_TABLE = engine.readFile('export-30-nov.csv', fs.readFileSync(path.join(__dirname, '..', 'samples', 'discovered-sample.csv')), settings).table;
 

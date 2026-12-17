@@ -52,7 +52,7 @@
   // opts: { companyName, current: 1..3 } for the steps, or { companyName, back: 'steps' | 'settings' }.
   function header(opts) {
     var brand = '<div class="brand"><div class="brand-mark">' + icon('logo', 20, '#FFFFFF', 2) + '</div>' +
-      '<div><div class="brand-name">Stuck candidates</div><div class="brand-company">' + esc(opts.companyName) + '</div></div></div>';
+      '<div><div class="brand-name">Stuck candidates</div>' + (opts.companyName ? '<div class="brand-company">' + esc(opts.companyName) + '</div>' : '') + '</div></div>';
     var right;
     if (opts.back === 'steps') {
       right = '<button type="button" class="btn btn-quiet btn-small" data-action="leave-settings">' + icon('back', 18, '#3D4350') + 'Back to the steps</button>';

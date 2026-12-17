@@ -68,7 +68,7 @@ test('day limit and wording: set on an open stage, ignored on a closed one', () 
   const closed = st.setStageField(defaults, 'hired', 'limitDays', 7);
   assert.equal(closed.stages[7].limitDays, null, 'Hired can never be given a day limit');
   assert.equal(st.setStageField(defaults, 'rejected', 'reason', 'x').stages[8].reason, '');
-  assert.deepEqual(checkSettings(st.setStageField(defaults, 'offerOut', 'limitDays', null)), ['The stage "Offer out" needs a day limit.']);
+  assert.deepEqual(checkSettings(st.setStageField(defaults, 'offerOut', 'limitDays', null)), ['The stage "Offer out" needs a day limit: a whole number of days, 0 or more.']);
 });
 
 test('move a stage up and down, and not past either end', () => {
@@ -109,8 +109,8 @@ test('delete is allowed for a stage with no status names', () => {
   assert.deepEqual(keys(out.settings), DEFAULT_ORDER);
   assert.equal(out.refused, undefined);
   assert.deepEqual(checkSettings(out.settings), []);
-  // On hold has no status in the sample settings, so it can go too.
-  assert.deepEqual(st.deleteCheck(defaults, 'onHold'), { ok: true });
+  // On hold now has the status "On Hold" (QA-18), so it stays until that name is moved.
+  assert.deepEqual(st.deleteCheck(defaults, 'onHold'), { ok: false, why: 'hasStatusNames' });
 });
 
 test('delete is refused, with its reason: status names, needed stages, the score rule', () => {
@@ -138,11 +138,12 @@ test('with the score rule off, its stages follow the usual rule', () => {
 // ---------- status names (chips) ----------
 
 test('adding a name makes a new status in that stage', () => {
-  const out = st.addStatusName(defaults, 'onHold', '  Paused ');
+  const added = st.addStage(defaults, { label: 'Phone screen', limitDays: 3 });
+  const out = st.addStatusName(added.settings, added.key, '  Phone Screen ');
   assert.equal(out.outcome, 'added');
-  assert.deepEqual(out.settings.statuses[out.settings.statuses.length - 1], { name: 'Paused', aliases: [], stage: 'onHold' });
-  assert.deepEqual(st.deleteCheck(out.settings, 'onHold'), { ok: false, why: 'hasStatusNames' });
-  assert.deepEqual(checkSettings(out.settings), []);
+  assert.deepEqual(out.settings.statuses[out.settings.statuses.length - 1], { name: 'Phone Screen', aliases: [], stage: added.key });
+  assert.deepEqual(st.deleteCheck(out.settings, added.key), { ok: false, why: 'hasStatusNames' });
+  assert.deepEqual(checkSettings(st.setStageField(out.settings, added.key, 'action', 'Call to book the phone screen')), []);
 });
 
 test('adding a blank name, or one already on this tile, changes nothing', () => {
@@ -327,9 +328,12 @@ test('Hired and Rejected: closed, never stuck, always needed, and their status n
 });
 
 test('Delete: allowed on an empty stage, and explained when it is not', () => {
+  const added = st.addStage(defaults, { label: 'Phone screen', limitDays: 3 });
+  const empty = st.stagesSection(added.settings, {});
+  assert.match(tileOf(empty, added.key), new RegExp('class="btn btn-quiet btn-small stage-delete btn-danger" data-action="stage-delete" data-key="' + added.key + '" aria-label="Delete Phone screen">'));
+  assert.match(tileOf(empty, added.key), /No status names yet\. Add the status from your file that means this stage\./);
   const html = st.stagesSection(defaults, {});
-  assert.match(tileOf(html, 'onHold'), /class="btn btn-quiet btn-small stage-delete btn-danger" data-action="stage-delete" data-key="onHold" aria-label="Delete On hold">/);
-  assert.match(tileOf(html, 'onHold'), /No status names yet\. Add the status from your file that means this stage\./);
+  assert.match(tileOf(html, 'onHold'), /On Hold/);
   assert.match(tileOf(html, 'offerOut'), /data-action="stage-delete" data-key="offerOut" aria-disabled="true" title="Move or remove its status names first\."/);
   const asked = st.stagesSection(defaults, { deleteWhy: 'offerOut' });
   assert.match(tileOf(asked, 'offerOut'), /role="status">.*Can't delete this stage yet\. Move or remove its status names first\./s);
@@ -398,7 +402,9 @@ test('under the tiles: count weekends and consider closing, in plain words, and 
   const html = st.stagesSection(defaults, {});
   assert.match(html, /id="weekends" type="checkbox" data-bind="rules.countDays" data-kind="weekends" checked><label for="weekends"><strong>Count Saturdays and Sundays<\/strong>/);
   assert.match(html, /Ticked, every day counts\. Not ticked, only Monday to Friday count\./);
-  assert.match(html, /<span>Suggest closing a candidate after<\/span><input class="f f-days" type="number" data-bind="rules.considerClosingAfterDays" data-kind="number" id="close-after" min="1" value="45"><span>days stuck<\/span>/);
+  // Days since the status last changed, as in the email's "Waiting more than 45 days" (QA-22).
+  assert.match(html, /<span>Suggest closing a candidate who has waited more than<\/span><input class="f f-days" type="number" data-bind="rules.considerClosingAfterDays" data-kind="number" id="close-after" min="1" value="45"><span>days<\/span>/);
+  assert.match(html, /Counted from the last status change\./);
   const working = mergeSettingsFor({ rules: { countDays: 'working' } });
   assert.match(st.stagesSection(working, {}), /data-kind="weekends">/);
 });

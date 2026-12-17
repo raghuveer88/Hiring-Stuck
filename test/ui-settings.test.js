@@ -37,12 +37,15 @@ test('setPath and getPath reach into the settings', () => {
   assert.equal(settingsView.getPath(s, 'email.nothing.here'), undefined);
 });
 
-test('readValue: a blank day limit is null (so the check names it), a bad number keeps the old one', () => {
+test('readValue: anything but a whole number is null, so the check before saving names the box (QA-11)', () => {
   assert.equal(settingsView.readValue('limit', '', 7), null);
-  assert.equal(settingsView.readValue('limit', '3', 7), 3);
-  assert.equal(settingsView.readValue('number', '', 45), 45);
-  assert.equal(settingsView.readValue('number', '-2', 45), 45);
-  assert.equal(settingsView.readValue('number', '2.5', 45), 45);
+  assert.equal(settingsView.readValue('limit', '-3', 7), null);
+  assert.equal(settingsView.readValue('limit', '1.5', 7), null);
+  assert.equal(settingsView.readValue('limit', ' 3 ', 7), 3);
+  assert.equal(settingsView.readValue('number', '', 45), null);
+  assert.equal(settingsView.readValue('number', '-2', 45), null);
+  assert.equal(settingsView.readValue('number', '2.5', 45), null);
+  assert.equal(settingsView.readValue('number', '0', 45), 0);
   assert.equal(settingsView.readValue('bool', true), true);
   assert.deepEqual(settingsView.readValue('list', 'a, b'), ['a', 'b']);
 });
@@ -54,7 +57,7 @@ test('"Count Saturdays and Sundays": ticked is calendar days, not ticked is work
 
 test('a blank day limit typed in a tile is caught by the check before saving', () => {
   const s = uiStages.setStageField(defaults, 'assessmentDone', 'limitDays', settingsView.readValue('limit', '', 2));
-  assert.deepEqual(checkSettings(s), ['The stage "Assessment done" needs a day limit.']);
+  assert.deepEqual(checkSettings(s), ['The stage "Assessment done" needs a day limit: a whole number of days, 0 or more.']);
 });
 
 test('blank new manager rows are not saved, and the new-row mark never is', () => {
@@ -129,19 +132,24 @@ test('Your details: company, your name and your email, each saying what it is us
     'Each email ends by asking managers to reply to you by name.',
     'Email drafts are from this address, and the list of candidates with no hiring manager comes to it.'
   ]);
-  assert.match(html, /type="email" data-bind="company.officeManagerEmail" data-kind="text" id="om-email" aria-describedby="om-email-hint" value="office@example.com"/);
-  assert.match(html, /data-bind="company.officeManagerName" data-kind="text" id="om-name" aria-describedby="om-name-hint" value="Office Manager"/);
+  // Empty to start with, and grey hints show what goes in: nothing made up looks like hers (QA-15).
+  assert.match(html, /type="email" data-bind="company.officeManagerEmail" data-kind="text" id="om-email" placeholder="you@company.com" aria-describedby="om-email-hint" value=""/);
+  assert.match(html, /data-bind="company.officeManagerName" data-kind="text" id="om-name" placeholder="For example: Nora Diaz" aria-describedby="om-name-hint" value=""/);
+  assert.match(html, /data-bind="company.name" data-kind="text" id="co-name" placeholder="For example: Acme Home Services" aria-describedby="co-name-hint" value=""/);
+  const mine = screen(mergeSettings(defaults, { company: { officeManagerName: 'Nora Diaz', officeManagerEmail: 'nora@acmehome.test' } }));
+  assert.match(mine, /id="om-email" placeholder="you@company.com" aria-describedby="om-email-hint" value="nora@acmehome.test"/);
 });
 
 test('Managers: a row each with other spellings and email, then where "No manager" goes', () => {
   const html = screen(withManagers);
   includesAll(html, ['Write each name the way it appears in the Hiring Manager column of your file.', 'Rows with no hiring manager',
-    'Goes to you: office@example.com', 'Add a manager']);
+    'Goes to you: add your email under Your details', 'Add a manager']);
+  assert.match(screen(mergeSettings(withManagers, { company: { officeManagerEmail: 'nora@acmehome.test' } })), /Goes to you: nora@acmehome\.test/);
   assert.match(html, /<span class="mgr-name-text">Dana Wu<\/span>/);
   assert.match(html, /aria-label="Other spellings for Mike Torres" placeholder="None" value="Mike T"/);
   assert.match(html, /aria-label="Email for Dana Wu" placeholder="name@company.com" value="dana.wu@example.com"/);
   const perJob = mergeSettings(withManagers, { noManager: { sendTo: 'perJob' } });
-  assert.match(screen(perJob), /Goes to the person chosen for each job \(see Advanced\), or to you: office@example.com/);
+  assert.match(screen(perJob), /Goes to the person chosen for each job \(see Advanced\), or to you: add your email under Your details/);
 });
 
 test('Managers with none yet says how to add them', () => {
@@ -177,8 +185,8 @@ test('the save bar: "not saved yet" while typing, the saved line after saving', 
 });
 
 test('Settings shows save problems in plain words above the bar', () => {
-  const html = screen(defaults, { problems: ['The stage "Offer out" needs a day limit.'], problemIntro: "These settings weren't saved yet. Please fix:" });
-  assert.match(html, /role="alert"><div>These settings weren&#39;t saved yet\. Please fix:<\/div><ul><li>The stage &quot;Offer out&quot; needs a day limit\.<\/li><\/ul>/);
+  const html = screen(defaults, { problems: ['The stage "Offer out" needs a day limit: a whole number of days, 0 or more.'], problemIntro: "These settings weren't saved yet. Please fix:" });
+  assert.match(html, /role="alert"><div>These settings weren&#39;t saved yet\. Please fix:<\/div><ul><li>The stage &quot;Offer out&quot; needs a day limit: a whole number of days, 0 or more\.<\/li><\/ul>/);
 });
 
 test('Settings tells her when settings cannot be saved on this computer', () => {

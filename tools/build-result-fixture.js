@@ -93,9 +93,10 @@ function main() {
 
   const lists = expected.lists.map(l => ({
     manager: l.manager,
-    email: l.isNoManager ? settings.company.officeManagerEmail : null,
+    // As the engine: the address from the settings, or null (the standard settings have none).
+    email: l.to || null,
     isNoManager: l.isNoManager,
-    noEmailYet: !l.isNoManager,
+    noEmailYet: !l.to,
     jobsWithoutManager: l.isNoManager ? ['Electrician'] : [],
     counts: l.counts,
     actNow: l.actNowOrder.map(a => ({ action: a.action, records: a.rows.map(r => byRow[r]) })),

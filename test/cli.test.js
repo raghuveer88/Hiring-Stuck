@@ -82,7 +82,8 @@ test('cli: the sample prints the summary and saves every file', () => {
     ['Read 47 rows from discovered-sample.csv.', 'Days counted up to Mon 30 Nov 2026.', 'All 47 rows accounted for.',
       'Dana Wu (no email address yet): 12 stuck, 5 coming up, 2 need a check',
       'Mike Torres (no email address yet): 5 stuck, 4 coming up, 2 need a check',
-      'No manager (sent to you, office@example.com): 6 stuck, 2 coming up, 1 needs a check']
+      // The standard settings have no email of hers (QA-15), so nothing is addressed to a made-up one.
+      'No manager (your own list, no email address yet): 6 stuck, 2 coming up, 1 needs a check']
       .forEach(text => assert.ok(s.includes(text), 'prints "' + text + '":\n' + s));
     [/Stuck\s+23/, /Coming up\s+11/, /Needs a check\s+5/, /Fine for now\s+1/, /Closed\s+4/, /Duplicate\s+3\s+1 exact copy, 2 records for the same job/]
       .forEach(re => assert.match(s, re));
@@ -94,7 +95,8 @@ test('cli: the sample prints the summary and saves every file', () => {
     assert.deepEqual(files, ['all-rows.xlsx', 'dana-wu.eml', 'dana-wu.txt', 'mike-torres.eml', 'mike-torres.txt',
       'no-manager.eml', 'no-manager.txt', 'report.html']);
     assert.match(fs.readFileSync(path.join(folder, 'dana-wu.eml'), 'utf8'), /X-Unsent: 1/);
-    assert.match(fs.readFileSync(path.join(folder, 'no-manager.txt'), 'utf8'), /^To: office@example\.com\n/);
+    assert.doesNotMatch(fs.readFileSync(path.join(folder, 'no-manager.txt'), 'utf8'), /example\.com|Office Manager/);
+    assert.doesNotMatch(fs.readFileSync(path.join(folder, 'no-manager.eml'), 'utf8'), /^(From|To): /m, 'opens from her own account, with no made-up address');
     assert.equal(fs.readFileSync(path.join(folder, 'all-rows.xlsx')).subarray(0, 2).toString('latin1'), 'PK');
     assert.match(fs.readFileSync(path.join(folder, 'report.html'), 'utf8'), /<html/i);
   } finally {

@@ -15,7 +15,6 @@
   var KEY = 'stuckTool.settings.v1';
   var PREFS_KEY = 'stuckTool.prefs.v1';
   var messages = messagesLib.messages;
-  var KNOWN_KEYS = ['version', 'company', 'managers', 'stages', 'statuses', 'columns', 'dateOrder', 'matching', 'rules', 'noManager', 'email'];
 
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
   function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
@@ -144,9 +143,8 @@
   function checkEmail(text) {
     var shown = normalize.cleanDisplay(text);
     if (!shown) return { email: '' };
-    var email = normalize.normalizeEmail(shown);
-    if (!/^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/.test(email)) return { problem: messages.ui.emailLooksWrong(shown) };
-    return { email: email };
+    if (!tools.isEmailAddress(shown)) return { problem: messages.ui.emailLooksWrong(shown) };
+    return { email: normalize.normalizeEmail(shown) };
   }
 
   function findByName(items, name) {
@@ -198,8 +196,7 @@
       logDetail('reading a backup', error);
       return { problem: messages.ui.backupUnreadable(fileName) };
     }
-    var looksRight = isPlainObject(parsed) && Object.keys(parsed).some(function (k) { return KNOWN_KEYS.indexOf(k) >= 0; });
-    if (!looksRight) return { problem: messages.ui.backupUnreadable(fileName) };
+    if (!tools.looksLikeSettings(parsed)) return { problem: messages.ui.backupUnreadable(fileName) };
     return { settings: combine(defaults, parsed) };
   }
 

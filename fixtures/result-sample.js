@@ -1142,9 +1142,9 @@
     },
     {
       "manager": "",
-      "email": "office@example.com",
+      "email": null,
       "isNoManager": true,
-      "noEmailYet": false,
+      "noEmailYet": true,
       "jobsWithoutManager": [
         "Electrician"
       ],

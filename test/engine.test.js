@@ -10,7 +10,7 @@ const defaults = require('../settings.js');
 
 const AS_OF = '2026-11-30';
 const HEADER = ['Candidate Name', 'Email', 'Job Title', 'Hiring Manager', 'Status', 'Status Date', 'Assessment Score'];
-const KNOWN = mergeSettings(defaults, { managers: [
+const KNOWN = mergeSettings(defaults, { company: { officeManagerName: 'Nora Diaz', officeManagerEmail: 'office@example.com' }, managers: [
   { name: 'Dana Wu', aliases: ['D. Wu'], email: 'dana.wu@example.com' },
   { name: 'Mike Torres', aliases: [], email: 'mike.torres@example.com' }
 ] });

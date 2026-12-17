@@ -9,7 +9,8 @@ const { uiStore } = require('../ui/store.js');
 const { engine, runSample } = require('../fixtures/run-sample.js');
 const { messages } = require('../src/messages.js');
 const { mergeSettings } = require('../src/settings-tools.js');
-const defaults = require('../settings.js');
+// The mockups' company and office manager: the standard settings leave them empty (QA-15).
+const defaults = require('../src/settings-tools.js').mergeSettings(require('../settings.js'), { company: { name: 'Sample Home Services', officeManagerName: 'Office Manager', officeManagerEmail: 'office@example.com' } });
 
 const withEmails = mergeSettings(defaults, { managers: [
   { name: 'Dana Wu', aliases: [], email: 'dana.wu@example.com' },
