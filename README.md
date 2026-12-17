@@ -13,13 +13,13 @@ It is a page that opens straight from your computer. There is nothing to install
 1. **Open the tool.** Double-click `index.html`. It opens in your web browser (Chrome or Edge).
 2. **The first time only:** fill in "Set up once" with your name, your email and the company name, then press **Save**. Emails are signed with your name. Candidates with no hiring manager come to you.
 3. **Drop in the file.** Drag the export onto the page, or press **Choose a file**.
-   - Below the drop area, check "Dates in my file are written". Leave it on **Month first** (11/25/2026) unless your dates are written day first (25/11/2026). The tool remembers your choice.
-   - Days are counted up to today. If the file is from an earlier day, press **Change date** and pick that day.
+   - Below the drop area, look at "Dates in my file are written". Leave it on **Month first** (11/25/2026) unless your dates are written day first (25/11/2026). The tool remembers your choice.
+   - Days are counted up to today. If the file is from an earlier day, press **Change date**, pick that day and press **Use this date**.
 4. **Check the summary.** You see how many candidates are stuck, coming up, and so on. "All rows accounted for" means nothing in the file was lost.
    - **Who gets which list:** type each manager's email the first time, then press **Save emails**. Next week they are filled in for you.
    - **Things to know:** short cards about anything odd in the file, such as a missing manager or two records for one person. Each card says what the tool did about it.
 5. **Send the emails.** Press **Next: the emails**. For each manager:
-   - press **Copy and open email**, paste with Ctrl+V, look it over and press send in your email app (or use **Download draft** to open it in Outlook);
+   - press **Copy and open email**, paste with Ctrl+V, look it over and press send in your email app. (**Copy email** copies it for any email app, and **Download draft** gives a file that opens in Outlook.)
    - tick **Mark as sent**.
 6. **Keep a record (optional).** **Download spreadsheet** gives every row and what happened to it.
 
@@ -43,18 +43,24 @@ git clone https://github.com/raghuveer88/Hiring-Stuck.git
 cd Hiring-Stuck
 ```
 
-1. **The page.** Double-click `index.html`, then drop in `samples/discovered-sample.csv`. Press **Change date** and pick **30 Nov 2026**, the day the sample was exported. You should see the hand-checked answer: 23 stuck, 11 coming up, 5 need a check, 1 fine for now, 4 closed and 3 duplicates. That adds up to all 47 rows.
-2. **The tests.** `node --test` runs 651 tests in about 10 seconds. They include the sample's hand-checked answer, every messy file and a 100,000-row file.
+1. **The page.** Double-click `index.html`, then drop in `samples/discovered-sample.csv`. Press **Change date**. The box already shows 30 Nov 2026, the day the sample was exported, so press **Use this date**. You should see the hand-checked answer: 23 stuck, 11 coming up, 5 need a check, 1 fine for now, 4 closed and 3 duplicates. That adds up to all 47 rows.
+2. **The tests.** `node --test` runs 653 tests in about 10 seconds. They include the sample's hand-checked answer, every messy file and a 100,000-row file.
 3. **The command line.** It uses the same engine as the page:
    ```
    node bin/stuck.js samples/discovered-sample.csv --as-of 2026-11-30
    ```
    It prints the summary and saves a draft email (`.eml`) and a text copy for each manager, plus `all-rows.xlsx` and `report.html`, in `out/2026-11-30/`. Run `node bin/stuck.js --help` for the options.
-4. **Messy and big files.** Try any file in `fixtures/messy/` (each one's expected result is in `fixtures/messy/expected.json`) or `qa/files/`. To make a big file:
+4. **Messy files.** Any file in `fixtures/messy/` or `qa/files/`, counted up to the same day. Use your own `--out` folder, so the sample's emails stay apart:
+   ```
+   node bin/stuck.js fixtures/messy/conflicts.csv --as-of 2026-11-30 --out out/messy
+   ```
+   Each file's expected result is in `fixtures/messy/expected.json`. A case there with `"dateOrder": "dayFirst"` also needs `--date-order day-first`.
+5. **Big files.** Make one, then run it. The made-up dates fit 30 Nov 2026 too.
    ```
    node tools/make-big-file.js --rows 100000 --out out/big-100k.csv
+   node bin/stuck.js out/big-100k.csv --as-of 2026-11-30 --out out/big
    ```
-   Use `--xlsx` for an Excel file. The made-up dates fit 30 Nov 2026.
+   For an Excel file: `node tools/make-big-file.js --rows 100000 --xlsx --out out/big-100k.xlsx`.
 
 ## What's where
 
