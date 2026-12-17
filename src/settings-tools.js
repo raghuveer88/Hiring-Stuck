@@ -33,18 +33,107 @@
     return result;
   }
 
-  // Checks run before settings are saved. Returns plain-English problems; empty means fine.
-  function checkSettings(settings) {
-    var problems = [];
+  var SCORE_TARGET = 'assessmentDone';
+  var NEEDED_CLOSED = { hired: 'Hired', rejected: 'Rejected' };
+  var REASON_FIELDS = ['reason', 'action'];
+
+  function has(object, key) {
+    return Object.prototype.hasOwnProperty.call(object, key);
+  }
+
+  // Settings saved before version 2 put "turn" on each stage and the reason and
+  // next action on each status. Version 2 marks a closed stage with closed: true
+  // and keeps the reason and next action on the stage.
+  function needsUpgrade(settings) {
+    return (settings.stages || []).some(function (stage) {
+      return !!stage && (has(stage, 'turn') || typeof stage.closed !== 'boolean' ||
+        typeof stage.reason !== 'string' || typeof stage.action !== 'string');
+    });
+  }
+
+  // Returns version 2 settings. Settings already in version 2 come back as the
+  // same object, untouched. defaults (optional) fill the reason and next action
+  // of an old stage from the stage with the same key.
+  function upgradeSettings(settings, defaults) {
+    if (!isPlainObject(settings) || !needsUpgrade(settings)) return settings;
+    var next = copy(settings);
+    var model = {};
+    ((defaults && defaults.stages) || []).forEach(function (stage) { model[stage.key] = stage; });
     var stageByKey = {};
+    next.stages.forEach(function (stage) {
+      var wasOld = has(stage, 'turn');
+      if (typeof stage.closed !== 'boolean') stage.closed = stage.turn === 'closed';
+      delete stage.turn;
+      REASON_FIELDS.forEach(function (field) {
+        if (typeof stage[field] !== 'string' || (wasOld && !stage[field])) stage[field] = (model[stage.key] || {})[field] || '';
+      });
+      stageByKey[stage.key] = stage;
+    });
+    (next.statuses || []).forEach(function (status) { moveReasonsToStage(status, stageByKey[status.stage]); });
+    next.version = 2;
+    return next;
+  }
+
+  // A status keeps its own reason or next action only when it differs from its stage's.
+  function moveReasonsToStage(status, stage) {
+    REASON_FIELDS.forEach(function (field) {
+      if (!status[field]) { delete status[field]; return; }
+      if (!stage) return;
+      if (!stage[field]) stage[field] = status[field];
+      if (status[field] === stage[field]) delete status[field];
+    });
+  }
+
+  // A key for a stage the office manager adds: "stage1", "stage2", ...
+  function newStageKey(settings) {
+    var used = {};
+    (settings.stages || []).forEach(function (stage) { used[stage.key] = true; });
+    var n = 1;
+    while (used['stage' + n]) n++;
+    return 'stage' + n;
+  }
+
+  // Checks run before settings are saved. Returns plain-English problems; empty means fine.
+  function checkSettings(raw) {
+    var settings = upgradeSettings(raw);
+    var problems = [];
+    var stageByKey = checkStages(settings, problems);
+    checkStatuses(settings, stageByKey, problems);
+    checkColumns(settings, problems);
+    return problems;
+  }
+
+  function checkStages(settings, problems) {
+    var stageByKey = {};
+    var names = {};
+    var unnamed = false;
     (settings.stages || []).forEach(function (stage) {
       stageByKey[stage.key] = stage;
-      var closed = stage.turn === 'closed';
-      if (!closed && !(typeof stage.limitDays === 'number' && stage.limitDays >= 0)) {
-        problems.push('The stage "' + stage.label + '" needs a day limit.');
+      var name = normalize.cleanDisplay(stage.label);
+      var key = normalize.normalizeKey(name);
+      if (!name) unnamed = true;
+      else if (names[key]) problems.push('Two stages are called "' + name + '". Give each stage its own name.');
+      names[key] = true;
+      if (!stage.closed && !(typeof stage.limitDays === 'number' && stage.limitDays >= 0)) {
+        problems.push('The stage "' + (name || 'with no name') + '" needs a day limit.');
       }
     });
+    if (unnamed) problems.push('Every stage needs a name.');
+    Object.keys(NEEDED_CLOSED).forEach(function (key) {
+      var stage = stageByKey[key];
+      if (!stage) problems.push('The ' + NEEDED_CLOSED[key] + ' stage is needed. Put it back with "Reset to the file" or load a backup.');
+      else if (!stage.closed) problems.push('The stage "' + stage.label + '" must stay closed, so those candidates are never listed as stuck.');
+    });
+    var rules = settings.rules || {};
+    if (rules.scoreMeansDone !== false) {
+      (rules.scoreStatuses || []).concat([SCORE_TARGET]).forEach(function (key) {
+        if (!stageByKey[key]) problems.push('The score rule needs the stage it uses. Keep that stage, or turn the score rule off under Advanced.');
+      });
+    }
+    return stageByKey;
+  }
 
+  function checkStatuses(settings, stageByKey, problems) {
     var seen = {};
     (settings.statuses || []).forEach(function (status) {
       [status.name].concat(status.aliases || []).forEach(function (spelling) {
@@ -55,19 +144,22 @@
       });
       if (!stageByKey[status.stage]) problems.push('The status "' + status.name + '" needs a stage.');
     });
-
     var hasHired = (settings.statuses || []).some(function (s) { return s.stage === 'hired'; });
     var hasRejected = (settings.statuses || []).some(function (s) { return s.stage === 'rejected'; });
     if (!hasHired) problems.push('At least one status must mean Hired.');
     if (!hasRejected) problems.push('At least one status must mean Rejected.');
+  }
 
+  function checkColumns(settings, problems) {
     var columns = settings.columns || {};
     if (!columns.status || !columns.status.length) problems.push('The Status column needs at least one name.');
     if ((!columns.name || !columns.name.length) && (!columns.email || !columns.email.length)) {
       problems.push('The name or email column needs at least one name.');
     }
-    return problems;
   }
 
-  return { mergeSettings: mergeSettings, checkSettings: checkSettings };
+  return {
+    mergeSettings: mergeSettings, checkSettings: checkSettings, upgradeSettings: upgradeSettings,
+    newStageKey: newStageKey, SCORE_TARGET: SCORE_TARGET
+  };
 });

@@ -58,7 +58,7 @@
 
   function isClosedStage(settings, key) {
     var i = stageIndex(settings, key);
-    return i >= 0 && settings.stages[i].turn === 'closed';
+    return i >= 0 && settings.stages[i].closed === true;
   }
 
   // Rows left completely blank (an "Add a manager" never filled in) are not kept,
@@ -117,10 +117,10 @@
     var rows = s.statuses.map(function (st) {
       var i = stageIndex(s, st.stage);
       var stage = s.stages[i];
-      var limit = !stage || stage.turn === 'closed'
+      var limit = !stage || stage.closed === true
         ? '<span class="muted">Never stuck</span>'
         : '<div class="days">' + input('stages.' + i + '.limitDays', 'limit', stage.limitDays, { label: 'Day limit for ' + st.name, min: 0, cls: 'f-days' }) + '<span>days</span></div>';
-      return '<tr><th scope="row" class="medium">' + esc(st.name) + '</th><td>' + esc(stage ? (stage.turn === 'closed' ? 'Closed' : stage.label) : '') + '</td><td>' + limit + '</td></tr>';
+      return '<tr><th scope="row" class="medium">' + esc(st.name) + '</th><td>' + esc(stage ? (stage.closed === true ? 'Closed' : stage.label) : '') + '</td><td>' + limit + '</td></tr>';
     }).join('');
     var weekends = s.rules.countDays === 'working' ? '<strong>No</strong> (working days only)' : '<strong>Yes</strong> (calendar days)';
     return '<section id="limits" aria-labelledby="l-title" class="card">' +

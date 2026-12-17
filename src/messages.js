@@ -253,8 +253,9 @@
     },
     oldFile: function (newestLabel, asOfLabel, days) {
       return {
-        headline: 'The newest date in this file is ' + newestLabel + ', ' + count(days, 'day') + ' before ' + asOfLabel + '.',
-        text: 'If this is an old export, use "Change date" to count up to the day it was made.'
+        headline: 'This file may be an old export.',
+        text: 'Its latest status change is ' + newestLabel + ', ' + count(days, 'day') + ' before ' + asOfLabel + '. ' +
+          'If you exported it on an earlier day, use "Change date" and pick that day, so the day counts are right.'
       };
     },
     veryOld: function (n, days) {
@@ -314,6 +315,20 @@
     },
     spreadsheetMissing: function () {
       return 'The spreadsheet couldn\'t be made, because part of the tool is missing (vendor/xlsx.full.min.js). The emails still work. Please tell whoever set up this tool.';
+    },
+    // Shown beside every save, and behind the "How saving works" link.
+    savedHere: function () {
+      return 'Saved in this browser on this computer.';
+    },
+    savingExplained: function () {
+      return [
+        'Your changes stay saved after you close the page or the browser.',
+        'They are lost if you clear your browsing history, use a private window, or switch to another browser or computer.',
+        'To be safe, keep a backup: in Settings, choose "Download a backup".'
+      ];
+    },
+    backupSuggested: function () {
+      return 'Tip: download a backup of your settings, so you can get them back if this browser is ever cleared.';
     }
   };
 

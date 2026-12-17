@@ -13,6 +13,7 @@
   'use strict';
 
   var KEY = 'stuckTool.settings.v1';
+  var PREFS_KEY = 'stuckTool.prefs.v1';
   var messages = messagesLib.messages;
   var KNOWN_KEYS = ['version', 'company', 'managers', 'stages', 'statuses', 'columns', 'dateOrder', 'matching', 'rules', 'noManager', 'email'];
 
@@ -37,8 +38,9 @@
     return out;
   }
 
+  // Saved overrides on top of the defaults, upgraded if they were saved by an older version.
   function combine(defaults, overrides) {
-    return tools.mergeSettings(defaults, overrides);
+    return tools.upgradeSettings(tools.mergeSettings(defaults, overrides), defaults);
   }
 
   // -> { overrides, problem }. A missing or blocked storage is a problem she sees, never silent.
@@ -75,6 +77,50 @@
     }
   }
 
+  // Small things the page remembers apart from the settings: whether the first-visit
+  // setup was done or skipped, and whether the backup tip was shown.
+  function loadPrefs(storage) {
+    if (!storage) return {};
+    try {
+      var parsed = JSON.parse(storage.getItem(PREFS_KEY) || '{}');
+      return isPlainObject(parsed) ? parsed : {};
+    } catch (error) {
+      logDetail('reading page preferences', error);
+      return {};
+    }
+  }
+
+  // -> { ok, problem }
+  function savePrefs(storage, prefs) {
+    if (!storage) return { ok: false, problem: messages.ui.storageUnavailable() };
+    try {
+      storage.setItem(PREFS_KEY, JSON.stringify(prefs));
+      return { ok: true, problem: '' };
+    } catch (error) {
+      logDetail('saving page preferences', error);
+      return { ok: false, problem: messages.ui.storageFailed() };
+    }
+  }
+
+  // The first-visit card shows until she saves her details or skips it, and only
+  // while the company details are still the ones in settings.js.
+  function needsSetup(settings, defaults, prefs) {
+    return !(prefs && prefs.setupDone) && same(settings.company, defaults.company);
+  }
+
+  // details: { name, email, company } as typed -> { settings } or { problems: { email } }.
+  function applyYourDetails(settings, details) {
+    var checked = checkEmail(details.email || '');
+    if (checked.problem) return { problems: { email: checked.problem } };
+    var next = copy(settings);
+    var name = normalize.cleanDisplay(details.name || '');
+    var company = normalize.cleanDisplay(details.company || '');
+    if (name) next.company.officeManagerName = name;
+    if (checked.email) next.company.officeManagerEmail = checked.email;
+    if (company) next.company.name = company;
+    return { settings: next };
+  }
+
   function logDetail(what, error) {
     if (typeof console !== 'undefined') console.error('Stuck candidates: problem ' + what, error);
   }
@@ -97,10 +143,9 @@
     return null;
   }
 
-  // A new status copies the reason and action of the first status already in that stage.
+  // A new status uses its stage's reason and next action.
   function newStatus(settings, name, stageKey) {
-    var model = (settings.statuses || []).filter(function (s) { return s.stage === stageKey; })[0];
-    return { name: name, aliases: [], stage: stageKey, reason: model ? model.reason : '', action: model ? model.action : '' };
+    return { name: name, aliases: [], stage: stageKey };
   }
 
   // fixes: { emails: { 'Dana Wu': 'dana@x.com' }, stages: { 'Phone Screen': 'new' } } -> new full settings.
@@ -145,7 +190,8 @@
 
   return {
     uiStore: {
-      KEY: KEY, diffSettings: diffSettings, combine: combine, load: load, save: save,
+      KEY: KEY, PREFS_KEY: PREFS_KEY, diffSettings: diffSettings, combine: combine, load: load, save: save,
+      loadPrefs: loadPrefs, savePrefs: savePrefs, needsSetup: needsSetup, applyYourDetails: applyYourDetails,
       checkEmail: checkEmail, applyFixFirst: applyFixFirst, backupText: backupText, readBackup: readBackup
     }
   };

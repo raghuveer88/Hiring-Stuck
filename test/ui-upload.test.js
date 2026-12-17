@@ -14,25 +14,6 @@ test('esc makes file text safe to put in the page', () => {
   assert.equal(uiHtml.esc(47), '47');
 });
 
-test('header: the current step is marked, earlier steps can be clicked, later ones cannot', () => {
-  const html = uploadView.header({ companyName: 'Sample Home Services', current: 2 });
-  assert.match(html, /aria-current="step"><span class="step-dot">2<\/span>Check/);
-  assert.match(html, /data-action="go" data-screen="upload"/);
-  assert.doesNotMatch(html, /data-screen="send"/);
-  assert.match(html, /Sample Home Services/);
-  assert.match(html, /Settings<\/button>/);
-});
-
-test('header on the Settings screens has a way back instead of the steps', () => {
-  assert.match(uploadView.header({ companyName: 'X', back: 'steps' }), /Back to the steps/);
-  assert.match(uploadView.header({ companyName: 'X', back: 'settings' }), /Back to Settings/);
-  assert.doesNotMatch(uploadView.header({ companyName: 'X', back: 'steps' }), /aria-label="Steps"/);
-});
-
-test('header escapes the company name', () => {
-  assert.match(uploadView.header({ companyName: 'A & <B>', current: 1 }), /A &amp; &lt;B&gt;/);
-});
-
 test('upload screen matches the mockup wording', () => {
   const html = uploadView.uploadScreen({ asOf: '2026-12-16', asOfLabel: 'Wed 16 Dec 2026', isToday: true, editing: false, busyText: '' });
   for (const text of [

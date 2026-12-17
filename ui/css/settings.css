@@ -1,0 +1,66 @@
+/* Settings and Advanced screen styles. Owned by the settings-v2 worktree (see PLAN.md, Revision round 1).
+   Shared pieces (buttons, cards, badges, tables, notices, forms) are in ui/styles.css. */
+
+/* Settings and Advanced */
+.f-days { width: 72px; }
+.f-days-sm { width: 60px; }
+.f-normal { font-weight: 400; }
+.lead-20 { margin-bottom: 20px; font-size: 15px; }
+.saved-bar {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 14px 18px; margin-bottom: 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-box);
+}
+.saved-bar-links { display: flex; flex-wrap: wrap; gap: 16px; font-size: 14px; }
+.settings-layout { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+.side-nav { flex: 1 1 200px; max-width: 240px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 16px; }
+.side-link {
+  padding: 10px 14px; border-radius: var(--radius-control); color: var(--ink); background: none; border: 0;
+  text-align: left; cursor: pointer; line-height: 1.5;
+}
+.side-link:hover { background: var(--surface); }
+.side-link.is-active { background: var(--blue-soft); color: var(--blue-ink); font-weight: 600; }
+.settings-main { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.sub { margin: 2px 0 14px; color: var(--muted); font-size: 14px; }
+.sub-tight { margin-bottom: 0; }
+.sub-block { display: block; color: var(--muted); font-size: 14px; }
+.h2-text { font-size: 19px; font-weight: 600; }
+.btn-add { margin-top: 14px; padding: 0 18px; }
+.btn-add-0 { padding: 0 18px; }
+.add-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.days { display: flex; align-items: center; gap: 8px; }
+.limits-foot { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 12px 28px; font-size: 14px; color: var(--ink-2); }
+.email-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; font-size: 14px; }
+.opt-center { align-items: center; }
+.opt-center .f { width: 72px; }
+.advanced-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; align-items: center; }
+.save-row { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; }
+.save-row > .saved-note, .save-row > .field-problem { margin-right: auto; width: auto; }
+.page-advanced { padding-top: 32px; }
+.crumbs { font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+.link-muted { color: var(--muted); font-weight: 400; }
+.link-amber { color: var(--amber-ink); font-weight: 600; }
+.link-inline { font-size: inherit; }
+.amber-bar {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 14px 18px; background: var(--amber-bg); border: 1px solid var(--amber-line); border-radius: var(--radius-box); color: var(--amber-ink);
+}
+.pad-34 { padding-top: 34px !important; }
+.status-name { padding: 4px 0 6px; }
+.told { display: flex; flex-direction: column; gap: 8px; }
+.told-label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+.told-label .f { margin-top: 2px; font-weight: 400; color: var(--ink); }
+.rows-wrap-0 { margin-top: 0; }
+.chip.chip-stuck { padding: 3px 10px; }
+fieldset.plain.gap-8 legend { margin-bottom: 8px; }
+.rule-box { padding: 16px; border-radius: var(--radius-box); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 12px; }
+.t-narrow { max-width: 640px; }
+.always-on {
+  background: #F0F3F9; border: 1px solid #D9E1F2; border-radius: var(--radius-card); padding: 24px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.always-on ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+
+@media (max-width: 720px) {
+  .side-nav { position: static; max-width: none; }
+  .email-options { grid-template-columns: 1fr; }
+}

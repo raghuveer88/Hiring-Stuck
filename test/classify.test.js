@@ -12,8 +12,7 @@ const AS_OF = '2026-11-30'; // a Monday
 
 function withOnHold(settings) {
   return mergeSettings(settings, {
-    statuses: settings.statuses.concat([{ name: 'On Hold', aliases: [], stage: 'onHold',
-      reason: 'On hold for over a month', action: 'Check whether it is still on hold' }])
+    statuses: settings.statuses.concat([{ name: 'On Hold', aliases: [], stage: 'onHold' }])
   });
 }
 
@@ -57,15 +56,16 @@ const STAGE_TABLE = [
 STAGE_TABLE.forEach(function (row) {
   test('stage table: "' + row.status + '" is stuck after ' + row.limit + ' days, with its reason and action', () => {
     const settings = withOnHold(defaults);
-    const status = settings.statuses.find(s => s.name === row.status);
+    const stage = settings.stages.find(s => s.key === row.stage);
     const atLimit = judge({ status: row.status, date: dates.addDays(AS_OF, -row.limit) }, { settings });
     const overLimit = judge({ status: row.status, date: dates.addDays(AS_OF, -row.limit - 1) }, { settings });
     assert.equal(atLimit.stage, row.stage);
     assert.notEqual(atLimit.group, 'stuck');
     assert.equal(overLimit.group, 'stuck');
     assert.equal(overLimit.days, row.limit + 1);
-    assert.equal(overLimit.reason, status.reason);
-    assert.equal(overLimit.action, status.action);
+    assert.equal(overLimit.reason, stage.reason);
+    assert.equal(overLimit.action, stage.action);
+    assert.ok(stage.reason && stage.action, 'every open stage tells managers why and what to do');
     assert.equal(overLimit.checkReason, null);
   });
 });

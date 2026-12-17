@@ -15,13 +15,6 @@
   var esc = htmlLib.uiHtml.esc;
   var sv = settingsLib.settingsView;
 
-  var TURNS = [
-    { turn: 'company', label: 'Company\'s turn' },
-    { turn: 'candidate', label: 'Candidate\'s turn' },
-    { turn: 'onPurpose', label: 'Waiting on purpose' },
-    { turn: 'closed', label: 'Closed, never stuck' }
-  ];
-
   var FIELDS = [
     { key: 'status', label: 'Status', needed: '<span class="chip chip-stuck">Required</span>' },
     { key: 'name', label: 'Candidate name', needed: 'A name or an email' },
@@ -85,17 +78,6 @@
       '</div></td></tr>';
   }
 
-  function stageChips(s) {
-    return '<div class="stage-box"><div class="field-label">The stages a status can belong to</div><div class="grid-4 small-13">' +
-      TURNS.map(function (t) {
-        var chips = s.stages.filter(function (g) { return g.turn === t.turn; }).map(function (g) {
-          var text = t.turn === 'onPurpose' ? g.label + ' (stuck after ' + g.limitDays + ' days)' : g.label;
-          return '<span class="chip chip-turn-' + t.turn + '">' + esc(text) + '</span>';
-        }).join('');
-        return '<div class="turn-col"><span class="turn-title">' + t.label + '</span>' + chips + '</div>';
-      }).join('') + '</div></div>';
-  }
-
   function statusesSection(s) {
     return section('st-t', '2. Statuses and stages',
       'Every status this company uses, the stage it belongs to, and what managers are told. Names are matched ignoring capitals and extra spaces.',
@@ -104,7 +86,6 @@
       '<tbody>' + s.statuses.map(function (st, i) { return statusRow(s, st, i); }).join('') + '</tbody></table></div>' +
       '<div class="add-row"><button type="button" class="btn btn-add-0" data-action="add-status">Add a status</button>' +
       '<span class="muted small">A new status found in a file can also be added from the Check screen.</span></div>' +
-      stageChips(s) +
       '<div class="ink2 small"><strong>Checked before saving:</strong> every open stage has a day limit · each name and spelling is used once · at least one status is Hired and one is Rejected.</div>');
   }
 

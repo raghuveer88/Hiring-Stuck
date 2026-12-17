@@ -230,7 +230,7 @@ function saveOutputs(engine, result, settings, folder, withEmails) {
 // ---------- Main ----------
 
 function buildSettings(engine, args) {
-  const settings = engine.mergeSettings(engine.defaultSettings, args.settingsOverrides || {});
+  const settings = engine.upgradeSettings(engine.mergeSettings(engine.defaultSettings, args.settingsOverrides || {}), engine.defaultSettings);
   return { settings, problems: engine.checkSettings(settings) };
 }
 

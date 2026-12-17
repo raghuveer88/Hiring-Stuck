@@ -1,0 +1,44 @@
+/* Check screen styles. Owned by the check-v2 worktree (see PLAN.md, Revision round 1).
+   Shared pieces (buttons, cards, badges, tables, notices, forms) are in ui/styles.css. */
+
+/* Check */
+.summary-line { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; color: var(--ink-2); }
+.badge-good, .badge-bad { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.badge-good { color: var(--good); }
+.badge-bad { color: var(--stuck-label); }
+.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.tile { padding: 16px; border-radius: var(--radius-box); background: var(--surface); border: 1px solid var(--line); }
+.tile-label { font-size: 13px; font-weight: 600; color: var(--ink-2); }
+.tile-count { font-size: 34px; font-weight: 700; line-height: 1.2; }
+.tile-sub { font-size: 13px; color: var(--muted); }
+.tile-stuck { background: var(--stuck-bg); border-color: var(--stuck-line); }
+.tile-stuck .tile-label { color: var(--stuck-label); }
+.tile-stuck .tile-count, .tile-stuck .tile-sub { color: var(--stuck-ink); }
+.tile-coming { background: var(--blue-soft); border-color: var(--blue-line); }
+.tile-coming .tile-label { color: var(--blue-ink); }
+.tile-coming .tile-count, .tile-coming .tile-sub { color: var(--blue-deep); }
+.tile-check { background: var(--check-bg); border-color: var(--check-line); }
+.tile-check .tile-label { color: var(--check-label); }
+.tile-check .tile-count, .tile-check .tile-sub { color: var(--check-ink); }
+.fix-statuses { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.fix-foot { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.fix-foot .btn { margin-left: auto; }
+.know { display: flex; flex-direction: column; gap: 4px; }
+.know h2 { margin: 0 0 8px; }
+.note { border-top: 1px solid var(--line-soft); padding: 14px 0; }
+.note:last-child { padding-bottom: 0; }
+.note summary { display: flex; justify-content: space-between; gap: 16px; align-items: center; cursor: pointer; list-style: none; }
+.note summary::-webkit-details-marker { display: none; }
+.note summary:focus-visible { outline: 3px solid var(--blue-line); outline-offset: 2px; border-radius: 4px; }
+.note-toggle { flex: 0 0 auto; color: var(--blue); font-weight: 500; font-size: 14px; }
+.note .when-open, .note[open] .when-closed { display: none; }
+.note[open] .when-open { display: inline; }
+
+@media (max-width: 1000px) {
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 720px) {
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fix-statuses { grid-template-columns: 1fr; }
+}

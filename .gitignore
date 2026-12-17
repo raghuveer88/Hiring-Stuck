@@ -6,3 +6,4 @@ out/
 Thumbs.db
 fixtures/messy/big-*.csv
 .worktrees/
+shots/

@@ -64,8 +64,10 @@
     var status = matchStatus(record.status, book);
     var stage = status && book.stageByKey[status.stage] ? status.stage : null;
     entry.statusSetting = stage ? status : null;
-    record.reason = stage ? status.reason || '' : '';
-    record.action = stage ? status.action || '' : '';
+    // A status may override the reason and next action; otherwise its stage's are used.
+    var stageSetting = stage ? book.stageByKey[stage] : null;
+    record.reason = stage ? status.reason || stageSetting.reason || '' : '';
+    record.action = stage ? status.action || stageSetting.action || '' : '';
     if (stage && scoreRuleApplies(stage, record.score, book)) {
       stage = SCORE_STAGE;
       record.reason = book.scoreReason;
@@ -122,7 +124,7 @@
     var stage = record.stage ? book.stageByKey[record.stage] : null;
     var cannotJudgeStatus = checks.some(function (check) { return !check.aboutDate; });
 
-    if (stage && stage.turn === 'closed' && !cannotJudgeStatus) return markClosed(record);
+    if (stage && stage.closed === true && !cannotJudgeStatus) return markClosed(record);
     if (hasUsableDate(record, asOf)) countWait(record, stage, asOf, book);
     if (checks.length) {
       record.group = 'needsCheck';
@@ -149,7 +151,7 @@
 
   function countWait(record, stage, asOf, book) {
     record.days = dates.countDays(record.statusDate, asOf, book.mode);
-    record.stuckFrom = hasLimit(stage) && stage.turn !== 'closed'
+    record.stuckFrom = hasLimit(stage) && stage.closed !== true
       ? dates.addCountedDays(record.statusDate, stage.limitDays + 1, book.mode)
       : null;
   }

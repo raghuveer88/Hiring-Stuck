@@ -219,7 +219,8 @@ test('note "oldFile": shown when the newest date is more than 3 days before the 
   const old = runRows([row({ date: '2026-11-26' }), row({ date: '2026-12-25' })]);
   assert.equal(old.newestDate, '2026-11-26'); // dates after "as of" are left out
   const note = old.notes.find(n => n.kind === 'oldFile');
-  assert.equal(note.headline, 'The newest date in this file is Thu 26 Nov, 4 days before Mon 30 Nov.');
+  assert.equal(note.headline, 'This file may be an old export.');
+  assert.equal(note.text, 'Its latest status change is Thu 26 Nov, 4 days before Mon 30 Nov. If you exported it on an earlier day, use "Change date" and pick that day, so the day counts are right.');
   const recent = runRows([row({ date: '2026-11-27' })]);
   assert.equal(recent.notes.find(n => n.kind === 'oldFile'), undefined);
 });

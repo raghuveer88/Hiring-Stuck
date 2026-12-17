@@ -48,6 +48,7 @@ function buildRecord(exp, fields) {
   const flags = exp.flags || [];
   const scored = flags.includes('status-not-updated');
   const st = statusSettings(status);
+  const stageOf = (key) => settings.stages.find(g => g.key === key) || {};
   const record = {
     row: exp.row,
     name, email, job, manager, status,
@@ -58,8 +59,8 @@ function buildRecord(exp, fields) {
     group: exp.group,
     days: exp.days === undefined ? null : exp.days,
     stuckFrom: exp.stuckFrom || null,
-    reason: scored ? settings.rules.scoreReason : st.reason,
-    action: scored ? settings.rules.scoreAction : st.action,
+    reason: scored ? settings.rules.scoreReason : st.reason || stageOf(st.stage).reason,
+    action: scored ? settings.rules.scoreAction : st.action || stageOf(st.stage).action,
     flags: flags.slice(),
     alsoApplied: expected.alsoApplied[String(exp.row)] || [],
     veryOld: false

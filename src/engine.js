@@ -4,13 +4,13 @@
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = factory(require('./normalize.js'), require('./messages.js'), require('./dates.js'),
-      require('./columns.js'), require('./records.js'), require('./classify.js'));
+      require('./columns.js'), require('./records.js'), require('./classify.js'), require('./settings-tools.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, ns, ns, ns, ns, ns);
+    var api = factory(ns, ns, ns, ns, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (normalize, messagesModule, dates, columns, records, classify) {
+})(this, function (normalize, messagesModule, dates, columns, records, classify, settingsTools) {
   'use strict';
 
   var messages = messagesModule.messages;
@@ -30,7 +30,8 @@
 
   function runChecked(options) {
     var table = options.table;
-    var settings = options.settings;
+    // Settings saved by an older version are read the same way as new ones.
+    var settings = settingsTools.upgradeSettings(options.settings);
     var asOf = options.asOf;
     var fileName = options.fileName || '';
     if (!ISO_DATE.test(String(asOf))) throw new Error('run() needs asOf as YYYY-MM-DD, got ' + asOf);

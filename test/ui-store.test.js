@@ -91,13 +91,10 @@ test('Fix first emails save into managers, matching names with normalizeKey', ()
   assert.deepEqual(start.managers[0].email, '', 'the settings passed in are not changed');
 });
 
-test('a stage picked for an unknown status saves a new status with that stage\'s wording', () => {
+test('a stage picked for an unknown status saves a new status that uses its stage\'s wording', () => {
   const next = uiStore.applyFixFirst(defaults, { stages: { 'Phone Screen': 'new', 'Not picked': '' } });
   const added = next.statuses.filter((s) => s.name === 'Phone Screen');
-  assert.deepEqual(added, [{
-    name: 'Phone Screen', aliases: [], stage: 'new',
-    reason: 'Nobody has reviewed this application', action: 'Review: send the assessment or reject'
-  }]);
+  assert.deepEqual(added, [{ name: 'Phone Screen', aliases: [], stage: 'new' }]);
   assert.ok(!next.statuses.some((s) => s.name === 'Not picked'));
   assert.deepEqual(checkSettings(next), []);
 });
@@ -122,4 +119,40 @@ test('a file that is not a backup changes nothing and says why', () => {
   assert.deepEqual(quietly(() => uiStore.readBackup('\x89PNG...', 'photo.png', defaults)), want);
   assert.deepEqual(uiStore.readBackup('{"hello":1}', 'photo.png', defaults), want);
   assert.deepEqual(uiStore.readBackup('[1,2]', 'photo.png', defaults), want);
+});
+
+// ---------- Revision round 1: page preferences and Your details ----------
+
+test('page preferences are remembered apart from the settings, and a blocked storage is told', () => {
+  const storage = fakeStorage({});
+  assert.deepEqual(uiStore.loadPrefs(storage), {});
+  assert.deepEqual(uiStore.savePrefs(storage, { setupDone: true }), { ok: true, problem: '' });
+  assert.deepEqual(uiStore.loadPrefs(storage), { setupDone: true });
+  assert.equal(quietly(() => uiStore.savePrefs(throwingStorage(), {})).problem, messages.ui.storageFailed());
+  assert.deepEqual(quietly(() => uiStore.loadPrefs(fakeStorage({ 'stuckTool.prefs.v1': '[1,2' }))), {});
+});
+
+test('the first-visit card shows until she saves her details or skips it', () => {
+  assert.equal(uiStore.needsSetup(defaults, defaults, {}), true);
+  assert.equal(uiStore.needsSetup(defaults, defaults, { setupDone: true }), false);
+  const mine = uiStore.applyYourDetails(defaults, { name: ' Pat  Lee ', email: ' Pat@Acme.com ', company: 'Acme Plumbing' }).settings;
+  assert.deepEqual(mine.company, { name: 'Acme Plumbing', officeManagerName: 'Pat Lee', officeManagerEmail: 'pat@acme.com' });
+  assert.equal(uiStore.needsSetup(mine, defaults, {}), false);
+  assert.equal(defaults.company.name, 'Sample Home Services', 'the settings passed in are not changed');
+});
+
+test('Your details: a wrong email is refused, blanks keep what was there', () => {
+  assert.deepEqual(uiStore.applyYourDetails(defaults, { email: 'pat@' }), { problems: { email: messages.ui.emailLooksWrong('pat@') } });
+  const blank = uiStore.applyYourDetails(defaults, { name: '', email: '', company: '' }).settings;
+  assert.deepEqual(blank.company, defaults.company);
+});
+
+test('settings saved by the first version load and upgrade', () => {
+  const v1Overrides = { stages: defaults.stages.map(s => ({ key: s.key, label: s.label, turn: s.closed ? 'closed' : 'company', limitDays: s.key === 'new' ? 5 : s.limitDays })) };
+  const combined = uiStore.combine(defaults, v1Overrides);
+  const stage = combined.stages.find(s => s.key === 'new');
+  assert.equal(stage.limitDays, 5);
+  assert.equal(stage.reason, 'Nobody has reviewed this application');
+  assert.equal(combined.stages.find(s => s.key === 'hired').closed, true);
+  assert.deepEqual(checkSettings(combined), []);
 });

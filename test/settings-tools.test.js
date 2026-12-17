@@ -54,3 +54,95 @@ test('checkSettings: the file must be able to find a Status and a name or email 
   assert.ok(problems.includes('The Status column needs at least one name.'));
   assert.ok(problems.includes('The name or email column needs at least one name.'));
 });
+
+// ---------- Revision round 1: settings version 2 ----------
+
+const { upgradeSettings, newStageKey } = require('../src/settings-tools.js');
+
+// The shape saved by the first version: "turn" on stages, reasons on statuses.
+function versionOneSettings() {
+  const v1 = JSON.parse(JSON.stringify(defaults));
+  v1.version = 1;
+  const turns = { new: 'company', assessmentSent: 'candidate', assessmentDone: 'company', interviewAsked: 'candidate',
+    interviewBooked: 'company', offerOut: 'candidate', onHold: 'onPurpose', hired: 'closed', rejected: 'closed' };
+  v1.stages = v1.stages.map(s => ({ key: s.key, label: s.label, turn: turns[s.key], limitDays: s.limitDays }));
+  v1.statuses = v1.statuses.map(st => {
+    const stage = defaults.stages.find(s => s.key === st.stage);
+    return Object.assign({}, st, { reason: stage.reason, action: stage.action });
+  });
+  return v1;
+}
+
+test('settings already in version 2 come back as the same object', () => {
+  assert.equal(upgradeSettings(defaults), defaults);
+  assert.equal(defaults.version, 2);
+});
+
+test('settings saved by version 1 upgrade to the same settings as the defaults', () => {
+  const upgraded = upgradeSettings(versionOneSettings(), defaults);
+  assert.deepEqual(upgraded.stages, defaults.stages);
+  assert.deepEqual(upgraded.statuses, defaults.statuses);
+  assert.equal(upgraded.version, 2);
+});
+
+test('upgrading keeps a reason she changed on one status, and moves a reason to a stage that had none', () => {
+  const v1 = versionOneSettings();
+  v1.statuses.find(s => s.name === 'Offer Sent').reason = 'Offer not signed';
+  const withDefaults = upgradeSettings(v1, defaults);
+  assert.equal(withDefaults.statuses.find(s => s.name === 'Offer Sent').reason, 'Offer not signed');
+  assert.equal(withDefaults.stages.find(s => s.key === 'offerOut').reason, 'No answer to the offer');
+  const upgraded = upgradeSettings(v1);
+  assert.equal(upgraded.stages.find(s => s.key === 'offerOut').reason, 'Offer not signed');
+  assert.ok(!('reason' in upgraded.statuses.find(s => s.name === 'Offer Sent')));
+  assert.equal(upgraded.stages.find(s => s.key === 'hired').closed, true);
+  assert.equal(upgraded.stages.find(s => s.key === 'onHold').closed, false);
+  assert.equal(upgraded.stages.find(s => s.key === 'new').reason, 'Nobody has reviewed this application');
+  assert.ok(!('turn' in upgraded.stages[0]));
+});
+
+test('version 1 settings give the same answer for the sample as version 2', () => {
+  const { runSample } = require('../fixtures/run-sample.js');
+  const now = runSample(defaults);
+  const old = runSample(versionOneSettings());
+  assert.deepEqual(old.totals, now.totals);
+  assert.deepEqual(old.records.map(r => [r.row, r.group, r.reason, r.action]), now.records.map(r => [r.row, r.group, r.reason, r.action]));
+});
+
+test('a new stage gets a key nobody uses', () => {
+  assert.equal(newStageKey(defaults), 'stage1');
+  const more = mergeSettings(defaults, { stages: defaults.stages.concat([{ key: 'stage1', label: 'Phone screen', limitDays: 3, closed: false, reason: '', action: '' }]) });
+  assert.equal(newStageKey(more), 'stage2');
+});
+
+test('a stage she adds is checked: it needs a name used once and a day limit', () => {
+  const extra = (fields) => mergeSettings(defaults, { stages: defaults.stages.concat([Object.assign({ key: 'stage1', label: 'Phone screen', limitDays: 3, closed: false, reason: '', action: '' }, fields)]) });
+  assert.deepEqual(checkSettings(extra({})), []);
+  assert.ok(checkSettings(extra({ label: '  ' })).includes('Every stage needs a name.'));
+  assert.ok(checkSettings(extra({ label: 'offer OUT' })).includes('Two stages are called "offer OUT". Give each stage its own name.'));
+  assert.ok(checkSettings(extra({ limitDays: null })).includes('The stage "Phone screen" needs a day limit.'));
+  assert.deepEqual(checkSettings(extra({ limitDays: null, closed: true })), []);
+});
+
+test('Hired and Rejected must stay, and stay closed; the score rule keeps its stages', () => {
+  const without = (key) => mergeSettings(defaults, { stages: defaults.stages.filter(s => s.key !== key) });
+  assert.ok(checkSettings(without('hired')).some(p => /Hired stage is needed/.test(p)));
+  const openHired = mergeSettings(defaults, { stages: defaults.stages.map(s => (s.key === 'hired' ? Object.assign({}, s, { closed: false, limitDays: 5 }) : s)) });
+  assert.ok(checkSettings(openHired).some(p => /must stay closed/.test(p)));
+  assert.ok(checkSettings(without('assessmentDone')).some(p => /score rule needs the stage/.test(p)));
+  const ruleOff = mergeSettings(without('assessmentDone'), { rules: { scoreMeansDone: false } });
+  assert.deepEqual(checkSettings(ruleOff).filter(p => /score rule/.test(p)), []);
+});
+
+test('a stage she adds works in a run: its limit, reason and next action are used', () => {
+  const { runRowsWith } = require('../fixtures/run-sample.js');
+  const settings = mergeSettings(defaults, {
+    stages: defaults.stages.slice(0, 1).concat([{ key: 'stage1', label: 'Phone screen', limitDays: 3, closed: false, reason: 'No phone screen yet', action: 'Book the phone screen' }], defaults.stages.slice(1)),
+    statuses: defaults.statuses.concat([{ name: 'Phone Screen', aliases: [], stage: 'stage1' }])
+  });
+  const result = runRowsWith([['Ann Lee', 'ann@x.com', 'Plumber', 'Dana Wu', 'Phone Screen', '2026-11-25']], settings, '2026-11-30');
+  const ann = result.records[0];
+  assert.equal(ann.group, 'stuck');
+  assert.equal(ann.days, 5);
+  assert.equal(ann.reason, 'No phone screen yet');
+  assert.equal(ann.action, 'Book the phone screen');
+});

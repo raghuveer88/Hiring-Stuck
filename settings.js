@@ -12,7 +12,7 @@
   'use strict';
 
   return {
-    version: 1,
+    version: 2,
 
     // 1. Company. The office manager gets the "No manager" list and is named in every email.
     company: {
@@ -25,42 +25,50 @@
     // Emails start empty on purpose: the Check screen asks for them once.
     managers: [],
 
-    // The stages a status can belong to. limitDays: stuck when MORE than this many days.
-    // null means never stuck. Order matters: it is "how far along" for conflicting records.
+    // 2. The hiring stages, in the order candidates move through them. The order
+    // matters: it decides which record is "further along" (DEFINITION decision 11).
+    // limitDays: stuck when MORE than this many days. closed: hired or rejected,
+    // never stuck (limitDays null). reason and action are what managers are told.
+    // A company can rename, reorder and add stages. Hired and Rejected must stay,
+    // and so must Assessment sent and Assessment done while the score rule is on.
     stages: [
-      { key: 'new',            label: 'New application',       turn: 'company',   limitDays: 7 },
-      { key: 'assessmentSent', label: 'Assessment sent',       turn: 'candidate', limitDays: 7 },
-      { key: 'assessmentDone', label: 'Assessment done',       turn: 'company',   limitDays: 2 },
-      { key: 'interviewAsked', label: 'Interview invited',     turn: 'candidate', limitDays: 2 },
-      { key: 'interviewBooked',label: 'Interview booked',      turn: 'company',   limitDays: 7 },
-      { key: 'offerOut',       label: 'Offer out',             turn: 'candidate', limitDays: 7 },
-      { key: 'onHold',         label: 'On hold',               turn: 'onPurpose', limitDays: 30 },
-      { key: 'hired',          label: 'Hired',                 turn: 'closed',    limitDays: null },
-      { key: 'rejected',       label: 'Rejected or withdrawn', turn: 'closed',    limitDays: null }
-    ],
-
-    // 2. Every status this company uses. Names match ignoring capitals and extra spaces.
-    statuses: [
-      { name: 'New candidate', aliases: ['New', 'Applied'], stage: 'new',
+      { key: 'new', label: 'New application', limitDays: 7, closed: false,
         reason: 'Nobody has reviewed this application',
         action: 'Review: send the assessment or reject' },
-      { name: 'Send Assessment', aliases: ['Assessment Sent'], stage: 'assessmentSent',
+      { key: 'assessmentSent', label: 'Assessment sent', limitDays: 7, closed: false,
         reason: 'Assessment not done after a week',
         action: 'Check the assessment was sent, then nudge the candidate' },
-      { name: 'Assessment Completed', aliases: ['Assessment Complete'], stage: 'assessmentDone',
+      { key: 'assessmentDone', label: 'Assessment done', limitDays: 2, closed: false,
         reason: 'Finished the assessment, nobody has followed up',
         action: 'Call to set up an interview' },
-      { name: 'Interview Requested', aliases: ['Interview Invited'], stage: 'interviewAsked',
+      { key: 'interviewAsked', label: 'Interview invited', limitDays: 2, closed: false,
         reason: 'Invited to interview but has not booked',
         action: 'Call or text, and resend the booking link' },
-      { name: 'Interview Scheduled', aliases: ['Interview Booked'], stage: 'interviewBooked',
+      { key: 'interviewBooked', label: 'Interview booked', limitDays: 7, closed: false,
         reason: 'Interview has probably happened, but no result is recorded',
         action: 'Record the interview result: offer or reject' },
-      { name: 'Offer Sent', aliases: ['Offer Made'], stage: 'offerOut',
+      { key: 'offerOut', label: 'Offer out', limitDays: 7, closed: false,
         reason: 'No answer to the offer',
         action: 'Follow up on the offer' },
-      { name: 'Hired', aliases: [], stage: 'hired', reason: '', action: '' },
-      { name: 'Rejected', aliases: ['Withdrawn'], stage: 'rejected', reason: '', action: '' }
+      { key: 'onHold', label: 'On hold', limitDays: 30, closed: false,
+        reason: 'On hold for over a month',
+        action: 'Check whether it is still on hold' },
+      { key: 'hired', label: 'Hired', limitDays: null, closed: true, reason: '', action: '' },
+      { key: 'rejected', label: 'Rejected or withdrawn', limitDays: null, closed: true, reason: '', action: '' }
+    ],
+
+    // Every status name the export uses, and the stage it belongs to. Names match
+    // ignoring capitals and extra spaces. A status may set its own "reason" and
+    // "action"; without them it uses its stage's.
+    statuses: [
+      { name: 'New candidate', aliases: ['New', 'Applied'], stage: 'new' },
+      { name: 'Send Assessment', aliases: ['Assessment Sent'], stage: 'assessmentSent' },
+      { name: 'Assessment Completed', aliases: ['Assessment Complete'], stage: 'assessmentDone' },
+      { name: 'Interview Requested', aliases: ['Interview Invited'], stage: 'interviewAsked' },
+      { name: 'Interview Scheduled', aliases: ['Interview Booked'], stage: 'interviewBooked' },
+      { name: 'Offer Sent', aliases: ['Offer Made'], stage: 'offerOut' },
+      { name: 'Hired', aliases: [], stage: 'hired' },
+      { name: 'Rejected', aliases: ['Withdrawn'], stage: 'rejected' }
     ],
 
     // 3. Reading the file. Columns are found by name; capitals, spaces and punctuation are ignored.

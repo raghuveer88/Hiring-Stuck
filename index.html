@@ -7,9 +7,12 @@
   <!-- No network: every file below is in this folder. Plain scripts, no modules,
        so the page works when opened straight from the computer. -->
   <link rel="stylesheet" href="ui/styles.css">
+  <link rel="stylesheet" href="ui/css/upload.css">
+  <link rel="stylesheet" href="ui/css/check.css">
+  <link rel="stylesheet" href="ui/css/send.css">
+  <link rel="stylesheet" href="ui/css/settings.css">
 </head>
 <body>
-  <!-- SCREENS: the "screens" worktree owns everything between here and the engine scripts. -->
   <div id="app">
     <noscript>This page needs JavaScript turned on to work. Please turn it on in your browser settings, then open the page again.</noscript>
   </div>
@@ -32,15 +35,20 @@
   <script src="src/spreadsheet.js"></script>
   <script src="src/report.js"></script>
 
-  <!-- UI -->
+  <!-- UI (shared files first, then one group per screen; see PLAN.md, Revision round 1) -->
   <script src="ui/html.js"></script>
+  <script src="ui/layout.js"></script>
   <script src="ui/store.js"></script>
-  <script src="ui/upload.js"></script>
-  <script src="ui/check.js"></script>
   <script src="ui/clipboard.js"></script>
+  <script src="ui/upload.js"></script>
+  <script src="ui/upload-actions.js"></script>
+  <script src="ui/check-tables.js"></script>
+  <script src="ui/check.js"></script>
+  <script src="ui/check-actions.js"></script>
   <script src="ui/send.js"></script>
   <script src="ui/send-actions.js"></script>
   <script src="ui/settings.js"></script>
+  <script src="ui/stages.js"></script>
   <script src="ui/advanced.js"></script>
   <script src="ui/settings-actions.js"></script>
   <script src="ui/app.js"></script>

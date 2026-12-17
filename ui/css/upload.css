@@ -1,0 +1,40 @@
+/* Upload and "This file can't be used yet" screen styles. Owned by the send-upload-v2 worktree (see PLAN.md, Revision round 1).
+   Shared pieces (buttons, cards, badges, tables, notices, forms) are in ui/styles.css. */
+
+/* Upload */
+.dropzone {
+  border: 2px dashed var(--drop-line); border-radius: var(--radius-box); background: var(--drop-bg);
+  padding: 52px 24px; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center;
+}
+.dropzone.is-over { border-color: var(--blue); background: var(--blue-soft); }
+.dropzone-busy { padding: 72px 24px; }
+.dropzone-title { font-size: 20px; font-weight: 600; }
+.dropzone-button { margin-top: 8px; }
+.date-line {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+  padding: 14px 18px; background: var(--bg); border-radius: var(--radius-control);
+}
+.date-text, .date-edit { display: flex; align-items: center; gap: 10px; }
+.date-edit input { min-height: 40px; padding: 0 10px; border: 1px solid var(--input-line); border-radius: 8px; background: var(--surface); }
+.date-actions { display: flex; gap: 8px; }
+.privacy { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 14px; }
+.how-grid { margin-top: 32px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.how-step { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-box); background: var(--surface); }
+.how-title { font-weight: 600; margin-bottom: 4px; }
+
+/* "This file can't be used yet" */
+.problem-head { display: flex; gap: 16px; align-items: flex-start; }
+.problem-icon {
+  flex: 0 0 auto; width: 44px; height: 44px; border-radius: var(--radius-box); background: var(--stuck-bg);
+  display: flex; align-items: center; justify-content: center;
+}
+.problem-title { font-size: 19px; font-weight: 600; }
+.info-box { padding: 16px; border-radius: var(--radius-control); background: var(--bg); }
+.info-title { font-size: 13px; font-weight: 600; color: var(--ink-2); margin-bottom: 6px; }
+.info-title-lg, .label-strong { font-weight: 600; margin-bottom: 6px; }
+.steps-list { margin: 0; padding-left: 20px; color: var(--ink-2); display: flex; flex-direction: column; gap: 4px; }
+.note-box { margin-top: 24px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius-box); background: var(--surface); }
+
+@media (max-width: 720px) {
+  .how-grid { grid-template-columns: 1fr; }
+}

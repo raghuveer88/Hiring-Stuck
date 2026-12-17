@@ -1,6 +1,8 @@
-// The page itself: holds the state, draws the current screen into #app and
-// handles clicks, drops and typing. Browser only; the screens it draws are
-// pure functions in the other ui/*.js files, tested in Node.
+// The page itself: holds the state, reads the file, saves settings, draws the
+// current screen into #app and passes clicks, typing and drags to that screen.
+// Browser only; the screens are pure functions in the other ui/*.js files,
+// tested in Node, and each screen's buttons live in its ui/*-actions.js file.
+// Shared file: change it only in the main folder (see PLAN.md).
 (function (root) {
   'use strict';
   if (typeof document === 'undefined') return;
@@ -20,6 +22,9 @@
     overrides: saved.overrides,
     settings: ns.uiStore.combine(ns.defaultSettings, saved.overrides),
     storageProblem: saved.problem,
+    prefs: ns.uiStore.loadPrefs(storage),
+    setupView: {},
+    backupTip: false,
     fixView: {},
     openNotes: {},
     showing: 0,
@@ -51,9 +56,9 @@
   // ---------- drawing ----------
 
   var SCREENS = {
-    upload: { step: 1, draw: drawUpload },
-    error: { step: 1, draw: drawError },
-    check: { step: 2, draw: drawCheck, needsResult: true },
+    upload: { step: 1, draw: function () { return upload.draws.upload(); } },
+    error: { step: 1, draw: function () { return upload.draws.error(); } },
+    check: { step: 2, draw: function () { return check.draw(); }, needsResult: true },
     send: { step: 3, draw: function () { return send.draw(); }, needsResult: true },
     settings: { back: 'steps', draw: function () { return settings.draws.settings(); } },
     advanced: { back: 'settings', draw: function () { return settings.draws.advanced(); } }
@@ -72,34 +77,8 @@
 
   function drawHeader(screen) {
     var name = state.settings.company.name;
-    if (screen.back) return ns.uploadView.header({ companyName: name, back: screen.back });
-    return ns.uploadView.header({ companyName: name, current: screen.step });
-  }
-
-  function drawUpload() {
-    return ns.uploadView.uploadScreen({
-      asOf: state.asOf,
-      asOfLabel: engine.formatLong(state.asOf),
-      isToday: state.asOf === engine.todayIso(),
-      editing: state.editingDate,
-      busyText: state.busyText,
-      settingsProblem: state.storageProblem
-    });
-  }
-
-  function drawError() {
-    return ns.uploadView.errorScreen({ fatal: state.fatal, fileName: state.fileName, unexpected: state.unexpected });
-  }
-
-  function drawCheck() {
-    return ns.checkView.checkScreen({
-      result: state.result,
-      settings: state.settings,
-      dates: engine,
-      asOfIsToday: state.result.asOf === engine.todayIso(),
-      fixView: state.fixView,
-      openNotes: state.openNotes
-    });
+    if (screen.back) return ns.uiLayout.header({ companyName: name, back: screen.back });
+    return ns.uiLayout.header({ companyName: name, current: screen.step });
   }
 
   function goTo(screen) {
@@ -136,6 +115,7 @@
     state.showing = 0;
     state.sent = {};
     state.sendStatus = null;
+    Object.keys(owners).forEach(function (screen) { if (owners[screen].onNewFile) owners[screen].onNewFile(); });
     state.busyText = 'Reading ' + file.name + '...';
     render();
     nextFrame()
@@ -187,19 +167,7 @@
     goTo('upload');
   }
 
-  // ---------- actions (buttons with data-action) ----------
-
-  var actions = {
-    'go': function (el) { goTo(el.getAttribute('data-screen')); },
-    'start-over': startOver,
-    'choose-file': function () { var input = document.getElementById('file-input'); if (input) input.click(); },
-    'date-edit': function () { state.editingDate = true; render(); focusById('as-of-input'); },
-    'date-cancel': function () { state.editingDate = false; render(); },
-    'date-use': useChosenDate,
-    'save-fix': saveFixFirst
-  };
-
-  // ---------- saving settings ----------
+  // ---------- saving settings (shared by every screen) ----------
 
   // Checks, saves the overrides and uses the new settings. Even when saving fails,
   // the new settings work until the page is closed (the message says so).
@@ -214,43 +182,46 @@
     return saving;
   }
 
-  function readFixInputs() {
-    var typed = { emails: {}, stages: {} };
-    app.querySelectorAll('[data-fix-email]').forEach(function (el) { typed.emails[el.getAttribute('data-fix-email')] = el.value; });
-    app.querySelectorAll('[data-fix-status]').forEach(function (el) { typed.stages[el.getAttribute('data-fix-status')] = el.value; });
-    return typed;
+  function problemText(outcome) {
+    return outcome.problems ? outcome.problem + ' ' + outcome.problems.join(' ') : outcome.problem;
   }
 
-  function saveFixFirst() {
-    var typed = readFixInputs();
-    var fixes = { emails: {}, stages: typed.stages };
-    var problems = { emails: {} };
+  function setPrefs(patch) {
+    state.prefs = Object.assign({}, state.prefs, patch);
+    var saving = ns.uiStore.savePrefs(storage, state.prefs);
+    if (!saving.ok) state.storageProblem = saving.problem;
+  }
+
+  // Manager emails and the stages picked for new statuses, from Check or Send.
+  // typed: { emails: { 'Dana Wu': 'text' }, stages: { 'Phone Screen': 'new' } }
+  // -> { ok, problem } or { ok: false, emailProblems: { name: sentence } }, saving nothing.
+  // The caller runs the file again (ctx.rerun) so the lists pick up the change.
+  function saveFixes(typed) {
+    var fixes = { emails: {}, stages: typed.stages || {} };
+    var emailProblems = {};
     var bad = false;
-    Object.keys(typed.emails).forEach(function (name) {
+    Object.keys(typed.emails || {}).forEach(function (name) {
       var checked = ns.uiStore.checkEmail(typed.emails[name]);
-      if (checked.problem) { problems.emails[name] = checked.problem; bad = true; } else fixes.emails[name] = checked.email;
+      if (checked.problem) { emailProblems[name] = checked.problem; bad = true; } else fixes.emails[name] = checked.email;
     });
-    if (bad) {
-      state.fixView = { typed: typed, problems: problems };
-      render();
-      var invalid = app.querySelector('[aria-invalid="true"]');
-      if (invalid) invalid.focus();
-      return;
-    }
+    if (bad) return { ok: false, emailProblems: emailProblems };
     var outcome = applySettings(ns.uiStore.applyFixFirst(state.settings, fixes));
-    var problemText = outcome.problems ? outcome.problem + ' ' + outcome.problems.join(' ') : outcome.problem;
-    state.fixView = { typed: typed, saved: outcome.ok, saveProblem: problemText };
-    runLoadedFile('check');
+    var addedEmail = Object.keys(fixes.emails).some(function (name) { return !!fixes.emails[name]; });
+    if (outcome.ok && addedEmail && !state.prefs.backupSuggested) {
+      state.backupTip = true;
+      setPrefs({ backupSuggested: true });
+    }
+    return { ok: outcome.ok, problem: problemText(outcome) };
   }
 
-  // An empty date box keeps the date already in use.
-  function useChosenDate() {
-    var input = document.getElementById('as-of-input');
-    var value = input ? input.value : '';
-    state.editingDate = false;
-    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) state.asOf = value;
-    if (state.table && value) return runLoadedFile();
-    render();
+  // Her name, email and company, from the first-visit card.
+  // -> { ok, problem } or { ok: false, problems: { email: sentence } }.
+  function saveYourDetails(details) {
+    var applied = ns.uiStore.applyYourDetails(state.settings, details);
+    if (applied.problems) return { ok: false, problems: applied.problems };
+    var outcome = applySettings(applied.settings);
+    setPrefs({ setupDone: true });
+    return { ok: outcome.ok, problem: problemText(outcome) };
   }
 
   function download(data, fileName, type) {
@@ -269,6 +240,8 @@
     if (el) el.focus();
   }
 
+  // ---------- events: passed to the screen that is showing ----------
+
   function guarded(fn) {
     return function (event) {
       try { fn(event); } catch (error) { showUnexpected(error); }
@@ -281,6 +254,25 @@
     if (outcome && typeof outcome.then === 'function') outcome.then(null, showUnexpected);
   }
 
+  var actions = {
+    'go': function (el) { goTo(el.getAttribute('data-screen')); },
+    'start-over': startOver,
+    'backup-tip-close': function () { state.backupTip = false; render(); }
+  };
+
+  // The screen modules, by the screens they draw.
+  var owners = {};
+  function forScreen(hook) {
+    var owner = owners[state.screen];
+    return owner && typeof owner[hook] === 'function' ? owner[hook] : null;
+  }
+  function pass(hook) {
+    return guarded(function (event) {
+      var handler = forScreen(hook);
+      if (handler) handler(event.target, event);
+    });
+  }
+
   app.addEventListener('click', guarded(function (event) {
     if (event.target.closest('.sent-tick')) return;
     var el = event.target.closest('[data-action]');
@@ -290,34 +282,42 @@
   }));
 
   app.addEventListener('change', guarded(function (event) {
-    if (event.target.id === 'file-input' && event.target.files.length) handleFile(event.target.files[0]);
-    if (event.target.hasAttribute('data-sent')) send.onSentTick(event.target);
-    if (event.target.id === 'backup-input' && event.target.files.length) settings.onBackupFile(event.target.files[0]);
-    if (inSettings()) settings.onField(event.target, 'change');
+    if (event.target.id === 'file-input' && event.target.files.length) return handleFile(event.target.files[0]);
+    if (event.target.id === 'backup-input' && event.target.files.length) return settings.onBackupFile(event.target.files[0]);
+    var handler = forScreen('onChange');
+    if (handler) handler(event.target, event);
   }));
-
-  app.addEventListener('input', guarded(function (event) {
-    if (inSettings()) settings.onField(event.target, 'input');
-  }));
-
-  // Remember which "Show rows" lists are open, so they stay open when the screen is redrawn.
-  app.addEventListener('toggle', function (event) {
-    var el = event.target;
-    if (el.matches && el.matches('details[data-note]')) state.openNotes[el.getAttribute('data-note')] = el.open;
-  }, true);
-
+  app.addEventListener('input', pass('onInput'));
   app.addEventListener('keydown', guarded(function (event) {
-    if (event.key === 'Enter' && event.target.id === 'as-of-input') { event.preventDefault(); useChosenDate(); }
+    var handler = forScreen('onKeydown');
+    if (handler) handler(event);
   }));
+  app.addEventListener('toggle', guarded(function (event) {
+    var handler = forScreen('onToggle');
+    if (handler) handler(event.target, event);
+  }), true);
+  ['dragstart', 'dragend'].forEach(function (type) {
+    app.addEventListener(type, guarded(function (event) {
+      var handler = forScreen(type === 'dragstart' ? 'onDragStart' : 'onDragEnd');
+      if (handler) handler(event.target, event);
+    }));
+  });
 
-  // Dropping a file anywhere on the Upload screen reads it. Elsewhere a drop does
-  // nothing, so the browser never opens the file in place of the page.
+  // A file dropped on the Upload screen is read. Elsewhere a dropped file does
+  // nothing, so the browser never opens it in place of the page; screens that
+  // drag their own things (Settings stages) get onDragOver and onDrop.
   function zone() { return app.querySelector('[data-dropzone]'); }
-  root.addEventListener('dragover', function (event) {
+  function hasFiles(event) {
+    var types = event.dataTransfer && event.dataTransfer.types;
+    return !!types && Array.prototype.indexOf.call(types, 'Files') >= 0;
+  }
+  root.addEventListener('dragover', guarded(function (event) {
     event.preventDefault();
     var z = zone();
-    if (z) z.classList.add('is-over');
-  });
+    if (z && hasFiles(event)) z.classList.add('is-over');
+    var handler = forScreen('onDragOver');
+    if (handler && !hasFiles(event)) handler(event.target, event);
+  }));
   root.addEventListener('dragleave', function (event) {
     var z = zone();
     if (z && !event.relatedTarget) z.classList.remove('is-over');
@@ -327,21 +327,41 @@
     var z = zone();
     if (z) z.classList.remove('is-over');
     var files = event.dataTransfer && event.dataTransfer.files;
-    if (state.screen === 'upload' && files && files.length) handleFile(files[0]);
+    if (files && files.length) {
+      if (state.screen === 'upload') handleFile(files[0]);
+      return;
+    }
+    var handler = forScreen('onDrop');
+    if (handler) handler(event.target, event);
   }));
 
-  function inSettings() {
-    return state.screen === 'settings' || state.screen === 'advanced';
-  }
+  // ---------- the screens ----------
 
+  // What every screen module may use. Each install() returns
+  // { draw or draws, actions, and optional onChange, onInput, onKeydown, onToggle,
+  //   onDragStart, onDragOver, onDrop, onDragEnd, and onNewFile (a new file is being read) }.
   var ctx = {
     ns: ns, state: state, engine: engine, render: render, goTo: goTo, app: app, root: root,
-    showUnexpected: showUnexpected, applySettings: applySettings, download: download,
-    rerun: function () { runLoadedFile(); }
+    showUnexpected: showUnexpected, applySettings: applySettings, download: download, focusById: focusById,
+    rerun: function () { runLoadedFile(); },
+    saveFixes: saveFixes,
+    saveYourDetails: saveYourDetails,
+    skipSetup: function () { setPrefs({ setupDone: true }); },
+    needsSetup: function () { return ns.uiStore.needsSetup(state.settings, ns.defaultSettings, state.prefs); },
+    setPrefs: setPrefs
   };
+  var upload = ns.uiUploadActions.install(ctx);
+  var check = ns.uiCheckActions.install(ctx);
   var send = ns.uiSendActions.install(ctx);
   var settings = ns.uiSettingsActions.install(ctx);
-  [send.actions, settings.actions].forEach(function (more) {
+  owners = { upload: upload, error: upload, check: check, send: send, settings: settings, advanced: settings };
+
+  // Settings and Advanced still use onField for typing; the hooks pass it on.
+  if (!settings.onChange) settings.onChange = function (target) { settings.onField(target, 'change'); };
+  if (!settings.onInput) settings.onInput = function (target) { settings.onField(target, 'input'); };
+  if (!send.onChange) send.onChange = function (target) { if (target.hasAttribute('data-sent')) send.onSentTick(target); };
+
+  [upload.actions, check.actions, send.actions, settings.actions].forEach(function (more) {
     Object.keys(more).forEach(function (name) { actions[name] = more[name]; });
   });
 

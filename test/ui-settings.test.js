@@ -104,7 +104,6 @@ test('Advanced screen has the six numbered sections and Always on', () => {
   ]) assert.ok(html.includes(text) || html.includes(text.replace(/&#39;/g, "'")), 'missing: ' + text);
   assert.match(html, /value="Sample Home Services"/);
   assert.match(html, /aria-label="Names for Status" value="Status, Stage, Current Status"/);
-  assert.match(html, /<span class="chip chip-turn-onPurpose">On hold \(stuck after 30 days\)<\/span>/);
   assert.match(html, /id="d-us" type="radio" name="dates" data-bind="dateOrder" data-kind="raw" value="monthFirst" checked/);
   assert.match(html, /<th scope="row" class="medium">Electrician<\/th>/);
   assert.match(html, /<option value="Dana Wu">Dana Wu<\/option>/);

@@ -25,4 +25,10 @@ function runMessy(name, settings, asOf) {
   return runFile(fs.readFileSync(path.join(MESSY, name)), name, settings || engine.defaultSettings, asOf || '2026-11-30');
 }
 
-module.exports = { engine, runSample, runMessy };
+// A few rows with the columns Candidate Name, Email, Job Title, Hiring Manager, Status, Status Date.
+function runRowsWith(rows, settings, asOf) {
+  const table = [['Candidate Name', 'Email', 'Job Title', 'Hiring Manager', 'Status', 'Status Date']].concat(rows);
+  return engine.run({ fileName: 'rows.csv', table: table, asOf: asOf || '2026-11-30', settings: settings || engine.defaultSettings });
+}
+
+module.exports = { engine, runSample, runMessy, runRowsWith };

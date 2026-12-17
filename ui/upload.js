@@ -1,5 +1,5 @@
-// The page header (with the three step tabs), the Upload screen and the
-// "This file can't be used yet" screen. Pure functions: data in, HTML out.
+// The Upload screen and the "This file can't be used yet" screen.
+// The page header is in ui/layout.js. Pure functions: data in, HTML out.
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = factory(require('./html.js'), require('../src/messages.js'));
@@ -15,39 +15,6 @@
   var icon = htmlLib.uiHtml.icon;
   var messages = messagesLib.messages;
 
-  var STEPS = [
-    { number: 1, label: 'Upload', screen: 'upload' },
-    { number: 2, label: 'Check', screen: 'check' },
-    { number: 3, label: 'Send', screen: 'send' }
-  ];
-
-  // Steps before the current one are finished: they show a tick and can be clicked to go back.
-  function stepTab(step, current) {
-    if (step.number === current) {
-      return '<span class="step step-current" aria-current="step"><span class="step-dot">' + step.number + '</span>' + step.label + '</span>';
-    }
-    if (step.number < current) {
-      return '<button type="button" class="step step-done" data-action="go" data-screen="' + step.screen + '">' +
-        '<span class="step-dot">' + icon('tick', 12, '#1F47B0', 3) + '</span>' + step.label + '</button>';
-    }
-    return '<span class="step"><span class="step-dot">' + step.number + '</span>' + step.label + '</span>';
-  }
-
-  // opts: { companyName, current: 1..3 } for the steps, or { companyName, back: 'steps' | 'settings' }.
-  function header(opts) {
-    var brand = '<div class="brand"><div class="brand-mark">' + icon('logo', 20, '#FFFFFF', 2) + '</div>' +
-      '<div><div class="brand-name">Stuck candidates</div><div class="brand-company">' + esc(opts.companyName) + '</div></div></div>';
-    var right;
-    if (opts.back === 'steps') {
-      right = '<button type="button" class="btn btn-quiet btn-small" data-action="leave-settings">' + icon('back', 18, '#3F4552') + 'Back to the steps</button>';
-    } else if (opts.back === 'settings') {
-      right = '<button type="button" class="btn btn-quiet btn-small" data-action="go" data-screen="settings">' + icon('back', 18, '#3F4552') + 'Back to Settings</button>';
-    } else {
-      right = '<nav aria-label="Steps" class="steps">' + STEPS.map(function (s) { return stepTab(s, opts.current); }).join('') + '</nav>' +
-        '<button type="button" class="btn btn-quiet btn-small" data-action="go" data-screen="settings">' + icon('gear', 18, '#3F4552') + 'Settings</button>';
-    }
-    return '<header class="topbar"><div class="topbar-inner">' + brand + right + '</div></header>';
-  }
 
   // "Counting days up to Wed 16 Dec 2026 (today)", or a date box while she changes it.
   function dateLine(d) {
@@ -119,5 +86,5 @@
       '</section>' + alsoStops + '</main>';
   }
 
-  return { uploadView: { header: header, uploadScreen: uploadScreen, errorScreen: errorScreen, dateLine: dateLine } };
+  return { uploadView: { uploadScreen: uploadScreen, errorScreen: errorScreen, dateLine: dateLine } };
 });

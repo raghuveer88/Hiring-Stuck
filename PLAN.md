@@ -310,3 +310,77 @@ ManagerList = {
 - The "No manager" list uses the office manager's address from settings (`office@example.com` in the sample).
 - Manager emails start empty in `settings.js`, so the first run asks for them on the Check screen, as in the mockup.
 - `settings.js` dropped the alias "New Candidate": it is the same as "New candidate" when capitals are ignored. `checkSettings` caught it.
+
+## 8. Revision round 1: clear for a first-time user
+
+Approved by the user on 16 Dec 2026, after their own review of the working tool. What they asked for:
+- saving manager emails that she can trust and understand
+- the "applied for more than one job" rows and the two-records-for-one-job rows grouped together
+- more informative columns on Check
+- an email box in Send's "To" line when an address is missing
+- stages she can add, rename and reorder as tiles, without the "whose turn" box
+- every sentence and the whole flow reviewed
+- a better look (the mockups are a starting point, not a limit)
+- an end-to-end test as a first-time user
+
+The engine's answers do not change. The sample still gives 22 / 11 / 5 / 2 / 4 / 3 and the emails read the same. DEFINITION.md does not change: decision 17 already makes stages, limits and wording settings, and decision 11 already makes stage order mean "further along".
+
+### 8.1 Settings version 2 (replaces the stage and status shape in 4.2)
+
+- `stages[]`: `{ key, label, limitDays, closed, reason, action }`, in the order candidates move through them.
+  - `closed: true` means hired or rejected: never stuck, `limitDays: null`.
+  - `reason` and `action` are what managers are told. The `turn` field is gone.
+- `statuses[]`: `{ name, aliases, stage }`. A status may still carry its own `reason` and `action`, which win over its stage's (`src/classify.js`: `status.reason || stage.reason`).
+- `src/settings-tools.js`:
+  - `upgradeSettings(settings, defaults?)`: turns settings saved by version 1 into version 2. Settings already in version 2 come back as the same object. `engine.run`, `uiStore.combine` and `bin/stuck.js` all call it, so any old backup gives the same answer.
+  - `newStageKey(settings)`: a key nobody uses, such as `"stage1"`.
+  - `checkSettings` also checks:
+    - every stage has a name, used once
+    - every open stage has a day limit
+    - `hired` and `rejected` exist and are closed
+    - while the score rule is on, its stages exist (`assessmentSent` and the target `assessmentDone`)
+- Built-in stages that can't be deleted, only renamed and moved: `hired` and `rejected`, plus `assessmentSent` and `assessmentDone` while the score rule is on. A stage can be deleted only when no status belongs to it, so no candidate can disappear.
+
+### 8.2 Shared screen pieces (main folder only)
+
+- `ui/layout.js` (`StuckTool.uiLayout`):
+  - `header(opts)`: the step bar, moved here from upload.js
+  - `savedLine()`: "Saved in this browser on this computer." plus "How saving works"
+  - `howSaving()`, `badge(kind, text)`
+  - `resultInfo(record, dates)` and `setAsideInfo(item)`: `{ kind, label, text }`
+  - `resultBadge(info)`, `GROUPS`
+- **One set of words and colours for each result**, used everywhere. The labels are Stuck, Coming up, Needs a check, Fine for now, Closed and **Duplicate**. "Duplicate" replaces "Set aside" on screen; DEFINITION's "set aside" is the same thing. The badge kinds are `stuck`, `coming`, `check`, `fine`, `closed` and `aside`, plus `kept` for the record that was kept.
+- `ui/html.js` (`StuckTool.uiHtml`): `esc`, `icon` (more icons: search, plus, trash, grip, up, down, users, info, edit, clock, help, duplicate, check, flag, chevron), `dataTable(columns, rows, opts)`, `notice(kind, html, role)`, `emptyState(title, text)`.
+- `ui/styles.css`: the design tokens and the shared components (header, buttons, forms, cards, `.action-bar`, notices, badges, chips, tables, empty states). Each screen's own styles are in `ui/css/<screen>.css`, owned by its worktree.
+- `ui/store.js`:
+  - `loadPrefs` and `savePrefs`: page preferences in `stuckTool.prefs.v1`, recording `setupDone` and `backupSuggested`
+  - `needsSetup(settings, defaults, prefs)`
+  - `applyYourDetails(settings, { name, email, company })`
+- `ui/app.js` gives each screen module a `ctx`:
+  - `state`, `engine`, `render`, `goTo`, `rerun`, `download`, `focusById`, `applySettings`
+  - `saveFixes({ emails, stages })`, which returns `{ ok, problem }` or `{ ok: false, emailProblems }`. It is shared by Check and Send, so an email typed on either screen is saved the same way.
+  - `saveYourDetails(details)`, `skipSetup()`, `needsSetup()`, `setPrefs(patch)`
+  - `state.backupTip` is true once, after the first manager email is saved. The action `backup-download` works from any screen, and `backup-tip-close` hides the tip.
+- **Screen modules.** Each `ui/*-actions.js` `install(ctx)` returns `{ draw | draws, actions }`, and may add the hooks `onChange`, `onInput`, `onKeydown`, `onToggle`, `onDragStart`, `onDragOver`, `onDrop` and `onDragEnd`. Hooks are called only while that module's screen is showing. `onNewFile()` is called on every module when a new file is read, to reset its view. A dropped file is handled by app.js; other drags go to the screen.
+
+- `tools/browse.js`: drives a real headless Chrome or Edge with `index.html` opened from disk (steps in a JSON file: open, file, click, type, drag, waitFor, shot, text, eval). Each session uses its own `--port`, so several can run at once. `--profile` keeps saved data between runs, to test a real restart. Screenshots go in `shots/`, which git ignores.
+
+### 8.3 Owners for this round
+
+| Worktree (branch) | Owns |
+| --- | --- |
+| `check-v2` | `ui/check.js`, `ui/check-tables.js`, `ui/check-actions.js`, `ui/css/check.css`, `test/ui-check.test.js`, `test/ui-check-tables.test.js` |
+| `send-upload-v2` | `ui/upload.js`, `ui/upload-actions.js`, `ui/send.js`, `ui/send-actions.js`, `ui/clipboard.js`, `ui/css/upload.css`, `ui/css/send.css`, `test/ui-upload.test.js`, `test/ui-send.test.js`, `test/ui-clipboard.test.js` |
+| `settings-v2` | `ui/settings.js`, `ui/stages.js`, `ui/advanced.js`, `ui/settings-actions.js`, `ui/css/settings.css`, `test/ui-settings.test.js`, `test/ui-stages.test.js` |
+
+Main keeps everything else, including all of `src/`, `settings.js`, `index.html`, `ui/layout.js`, `ui/html.js`, `ui/store.js`, `ui/app.js` and `ui/styles.css`. A session that needs a change there stops and asks.
+
+### 8.4 Order of work for this round
+
+0. **Main:** settings version 2, shared pieces, wording in messages.js, briefs. Commit, push, create the worktrees from main. *(Done.)*
+1. **Parallel:** the three sessions, each from `docs/briefs/v2-<name>.md`.
+2. **Main:**
+   - merge check-v2, send-upload-v2 and settings-v2 (any order: no shared files), running `node --test` after each
+   - wording pass across all screens, the report and the spreadsheet ("Duplicate"), recorded in `docs/evidence/wording-review.md`
+   - first-time-user test: once by main, and once by a fresh agent with no context, in `docs/evidence/first-time-user-test.md`. Fix what it finds and run it again.
+   - real Chrome and Edge from disk; commit and push
