@@ -1,45 +1,67 @@
-// The Check screen: the six totals, "All 47 rows accounted for", Fix first and
-// Things to know. Pure functions: a Result (plus date formatters) in, data or HTML out.
+// The Check screen: what the file shows, the six totals (which filter the
+// Candidates table), who gets which list (and the managers' emails), new
+// statuses, Things to know, and every row of the file.
+// Pure functions: a Result (plus the date helpers and the view state) in, HTML out.
+// Owned by the check-v2 worktree (see PLAN.md, section 8).
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = factory(require('./html.js'), require('../src/messages.js'));
+    module.exports = factory(require('./html.js'), require('./layout.js'), require('./check-tables.js'), require('../src/messages.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, ns);
+    var api = factory(ns, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (htmlLib, messagesLib) {
+})(this, function (htmlLib, layoutLib, tablesLib, messagesLib) {
   'use strict';
 
   var esc = htmlLib.uiHtml.esc;
   var icon = htmlLib.uiHtml.icon;
+  var notice = htmlLib.uiHtml.notice;
+  var dataTable = htmlLib.uiHtml.dataTable;
+  var emptyState = htmlLib.uiHtml.emptyState;
+  var layout = layoutLib.uiLayout;
+  var tables = tablesLib.uiCheckTables;
   var messages = messagesLib.messages;
   var count = messages.count;
-  var NUMBER_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+
+  function fmt(n) { return Number(n).toLocaleString('en-US'); }
+
+  // ---------- the head ----------
 
   function accountedFor(totals) {
     return totals.stuck + totals.comingUp + totals.needsCheck + totals.fine + totals.closed + totals.setAside + totals.blank;
   }
 
-  // "1 copy, 2 older records"
-  function setAsideText(result) {
+  // { ok, text, detail }: "All 47 rows accounted for", or the "don't add up" sentences.
+  function balance(result) {
+    if (result.totals.balanced) return { ok: true, text: 'All ' + fmt(result.rowsRead) + ' rows accounted for' };
+    var worded = messages.note.totalsDontAddUp(result.rowsRead, accountedFor(result.totals));
+    return { ok: false, text: worded.headline, detail: worded.text };
+  }
+
+  function headHtml(c) {
+    var r = c.result;
+    var bal = balance(r);
+    var rows = fmt(r.rowsRead) + ' ' + (r.rowsRead === 1 ? 'row' : 'rows');
+    var line = '<div class="file-line">' +
+      '<span class="file-fact">' + icon('logo', 18, 'currentColor', 2) + '<span>' + rows + ' read from <strong>' + esc(r.fileName) + '</strong></span></span>' +
+      '<span class="file-fact">' + icon('calendar', 18, 'currentColor', 2) + '<span>Days counted up to <strong>' + esc(c.dates.formatLong(r.asOf)) + '</strong> ' +
+      (c.asOfIsToday ? '(today)' : '(a date you picked)') + '</span></span>' +
+      (bal.ok ? '<span class="balance-ok" role="status">' + icon('tickCircle', 18, 'currentColor', 2) + esc(bal.text) + '</span>' : '') + '</div>';
+    var problem = bal.ok ? '' : notice('problem', '<strong>' + esc(bal.text) + '</strong> ' + esc(bal.detail), 'alert');
+    return '<div class="check-head"><h1>Here\'s what the file shows</h1>' + line + problem + '</div>';
+  }
+
+  // ---------- the six totals ----------
+
+  // "1 exact copy, 2 older records"
+  function duplicateText(result) {
     var copies = result.setAside.filter(function (s) { return s.reason === 'exact-copy'; }).length;
     var older = result.setAside.length - copies;
     var parts = [];
-    if (copies) parts.push(count(copies, 'copy', 'copies'));
+    if (copies) parts.push(count(copies, 'exact copy', 'exact copies'));
     if (older) parts.push(count(older, 'older record'));
     return parts.length ? parts.join(', ') : 'none';
-  }
-
-  // "rejected", "hired", or "1 hired, 3 rejected"
-  function closedText(result) {
-    var closed = result.records.filter(function (r) { return r.group === 'closed'; });
-    var hired = closed.filter(function (r) { return r.stage === 'hired'; }).length;
-    var other = closed.length - hired;
-    if (!closed.length) return 'none';
-    if (!hired) return 'rejected';
-    if (!other) return 'hired';
-    return hired + ' hired, ' + other + ' rejected';
   }
 
   // The shared reason when every "Needs a check" row has the same one.
@@ -48,186 +70,250 @@
     result.records.forEach(function (r) { if (r.group === 'needsCheck') reasons[r.checkReason] = true; });
     var keys = Object.keys(reasons);
     if (!keys.length) return 'none';
-    return keys.length === 1 ? keys[0] : 'see Things to know';
+    return keys.length === 1 ? keys[0] : 'see below';
   }
 
-  function tiles(result, settings) {
+  // -> [{ filter, kind, label, count, sub, icon }], in the order of the filters.
+  function totals(result, settings) {
     var t = result.totals;
     return [
-      { kind: 'stuck', label: 'Stuck', count: t.stuck, sub: "on managers' lists" },
-      { kind: 'coming', label: 'Coming up', count: t.comingUp, sub: 'stuck within ' + count(settings.rules.lookAheadDays, 'day') },
-      { kind: 'check', label: 'Needs a check', count: t.needsCheck, sub: needsCheckText(result) },
-      { kind: 'plain', label: 'Fine for now', count: t.fine, sub: 'counted only' },
-      { kind: 'plain', label: 'Closed', count: t.closed, sub: closedText(result) },
-      { kind: 'plain', label: 'Set aside', count: t.setAside, sub: setAsideText(result) }
-    ];
-  }
-
-  // { ok, text }: "All 47 rows accounted for", or the "don't add up" sentence.
-  function balance(result) {
-    if (result.totals.balanced) return { ok: true, text: 'All ' + result.rowsRead + ' rows accounted for' };
-    return { ok: false, text: messages.note.totalsDontAddUp(result.rowsRead, accountedFor(result.totals)).headline };
-  }
-
-  // ---------- Things to know: the rows behind each note ----------
-
-  function statusCell(r, dates) {
-    var date = r.statusDate ? dates.formatDayMonth(r.statusDate) : (r.statusDateText ? '"' + r.statusDateText + '"' : 'no date');
-    var text = (r.status || 'No status') + ', ' + date;
-    if (r.flags && r.flags.indexOf('status-not-updated') >= 0 && r.score !== null && r.score !== undefined) text += ', score ' + r.score;
-    return text;
-  }
-
-  function whereItWent(r, dates) {
-    var notUpdated = r.flags && r.flags.indexOf('status-not-updated') >= 0 ? ', status not updated' : '';
-    if (r.group === 'stuck') return 'Stuck: ' + count(r.days, 'day') + notUpdated + (r.veryOld ? ', consider closing' : '');
-    if (r.group === 'comingUp') return 'Coming up: stuck from ' + dates.formatShort(r.stuckFrom) + notUpdated;
-    if (r.group === 'needsCheck') return 'Needs a check: ' + r.checkReason;
-    if (r.group === 'fine') return 'Fine for now';
-    return 'Closed';
-  }
-
-  function setAsideWhere(s) {
-    if (s.reason === 'exact-copy') return 'Set aside: exact copy of row ' + s.keptRow;
-    return 'Set aside: older record, row ' + s.keptRow + ' kept';
-  }
-
-  function personName(item) {
-    return item.name || item.email || 'No name or email';
-  }
-
-  // One table line per row number: a kept record, a set-aside row, or a skipped blank line.
-  function noteRows(note, result, dates) {
-    var records = {};
-    var aside = {};
-    result.records.forEach(function (r) { records[r.row] = r; });
-    result.setAside.forEach(function (s) { aside[s.row] = s; });
-    var rows = (note.rows || []).filter(function (row, i, all) { return all.indexOf(row) === i; }).sort(function (a, b) { return a - b; });
-    return rows.map(function (row) {
-      if (records[row]) return { row: row, name: personName(records[row]), status: statusCell(records[row], dates), where: whereItWent(records[row], dates) };
-      if (aside[row]) {
-        var s = aside[row];
-        return { row: row, name: personName(s), status: (s.status || 'No status') + ', ' + (s.statusDateText || 'no date'), where: setAsideWhere(s) };
-      }
-      return { row: row, name: '', status: '', where: 'Blank line, skipped' };
+      { filter: 'stuck', icon: 'clock', count: t.stuck, sub: 'on managers\' lists' },
+      { filter: 'comingUp', icon: 'calendar', count: t.comingUp, sub: 'stuck within ' + count(settings.rules.lookAheadDays, 'day') },
+      { filter: 'needsCheck', icon: 'flag', count: t.needsCheck, sub: needsCheckText(result) },
+      { filter: 'fine', icon: 'tickCircle', count: t.fine, sub: 'not stuck yet, not emailed' },
+      { filter: 'closed', icon: 'check', count: t.closed, sub: 'hired or rejected' },
+      { filter: 'setAside', icon: 'duplicate', count: t.setAside, sub: duplicateText(result) }
+    ].map(function (x) {
+      var g = layout.GROUPS[x.filter];
+      x.kind = g.kind;
+      x.label = g.label;
+      return x;
     });
   }
 
-  // The notes shown under Things to know. The "no email yet" note is left out
-  // while Fix first is asking for those emails, as in the mockup.
-  function visibleNotes(result) {
-    var asking = result.unknownManagers && result.unknownManagers.length;
-    return result.notes.filter(function (n) { return !(asking && n.kind === 'unknownManager'); });
+  function totalsHtml(list, filter) {
+    return '<section aria-labelledby="totals-title" class="totals-wrap"><h2 id="totals-title" class="visually-hidden">Totals</h2>' +
+      '<p class="totals-hint">Choose a total to see its rows in the Candidates table below.</p><div class="totals">' +
+      list.map(function (t) {
+        return '<button type="button" class="total total-' + t.kind + '" aria-pressed="' + (t.filter === filter) + '" data-action="check-filter" data-filter="' + t.filter + '" data-from="total">' +
+          '<span class="total-top"><span class="total-icon">' + icon(t.icon, 18, 'currentColor', 2) + '</span><span class="total-label">' + esc(t.label) + '</span></span>' +
+          '<span class="total-count">' + fmt(t.count) + '</span><span class="total-sub">' + esc(t.sub) + '</span>' +
+          '<span class="total-shown">' + icon('tick', 14, 'currentColor', 3) + 'Shown below</span></button>';
+      }).join('') + '</div></section>';
   }
 
-  // ---------- Fix first ----------
+  // ---------- who gets which list ----------
 
-  function fixFirst(result, settings) {
-    var managers = result.unknownManagers || [];
-    var statuses = result.unknownStatuses || [];
-    if (!managers.length && !statuses.length) return null;
-    var intro = managers.length
-      ? (NUMBER_WORDS[managers.length] || managers.length) + (managers.length === 1 ? ' manager has' : ' managers have') +
-        ' no email address yet. Add ' + (managers.length === 1 ? 'it once; it\'s' : 'them once; they\'re') + ' saved for next time.'
-      : '';
-    var button = managers.length && statuses.length ? 'Save' : (managers.length ? 'Save emails' : 'Save stages');
+  function sortedJobs(jobs) {
+    return (jobs || []).slice().sort();
+  }
+
+  // One line per email: who it goes to, what is on it, and the address.
+  function whoGetsWhat(result) {
+    return result.lists.map(function (list, i) {
+      var c = list.counts || { stuck: 0, comingUp: 0, needsCheck: 0 };
+      var chips = [];
+      if (c.stuck) chips.push({ kind: 'stuck', text: c.stuck + ' stuck' });
+      if (c.comingUp) chips.push({ kind: 'coming', text: c.comingUp + ' coming up' });
+      if (c.needsCheck) chips.push({ kind: 'check', text: c.needsCheck + (c.needsCheck === 1 ? ' needs a check' : ' need a check') });
+      return { manager: list.manager, isYou: list.isNoManager, email: list.email || '', chips: chips, jobs: sortedJobs(list.jobsWithoutManager), id: 'list-email-' + i };
+    });
+  }
+
+  function whyLine(who) {
+    var jobs = messages.joinAnd(who.jobs);
+    if (who.isYou) return 'These ' + (jobs ? jobs + ' ' : '') + 'candidates have no hiring manager in the file, so they come to you.';
+    if (!who.jobs.length) return '';
+    return 'Also gets the ' + jobs + ' candidates, because ' + (who.jobs.length === 1 ? 'that job has' : 'those jobs have') + ' no hiring manager in the file.';
+  }
+
+  function whoSub(people) {
+    var missing = people.filter(function (p) { return !p.isYou && !p.email; }).length;
+    var lead = 'Each person below gets one email with their own list.';
+    if (!missing) return lead + ' Every email address is filled in.';
+    var one = missing === 1;
+    return lead + ' ' + (one ? '1 email address is' : missing + ' email addresses are') + ' missing. Add ' + (one ? 'it' : 'them') +
+      ' and save, and ' + (one ? 'it is' : 'they are') + ' remembered next time.';
+  }
+
+  function chipsHtml(chips) {
+    if (!chips.length) return '<span class="chip chip-plain">Nothing on their list</span>';
+    return chips.map(function (ch) { return '<span class="chip chip-' + ch.kind + '">' + esc(ch.text) + '</span>'; }).join('<span class="chip-dot" aria-hidden="true">·</span>');
+  }
+
+  // typed: what she typed (kept across redraws); problems: { name: sentence }.
+  function emailBoxHtml(who, typed, problems) {
+    if (who.isYou) {
+      return '<div class="who-email who-you">' + (who.email ? '' : '<div class="who-missing">' + icon('warning', 16, 'currentColor', 2) + 'No email yet</div>') +
+        '<button type="button" class="link" data-action="go" data-screen="settings">' + (who.email ? 'Change your email in Settings' : 'Add your email in Settings') + '</button></div>';
+    }
+    var value = typeof typed[who.manager] === 'string' ? typed[who.manager] : who.email;
+    var problem = problems[who.manager];
+    var known = who.email && value === who.email;
+    var hintId = who.id + (problem ? '-problem' : '-missing');
+    var described = problem || !who.email ? ' aria-describedby="' + hintId + '"' : '';
+    return '<div class="who-email"><label for="' + who.id + '" class="field-label">Email<span class="visually-hidden"> for ' + esc(who.manager) + '</span></label>' +
+      '<div class="who-input-wrap"><input id="' + who.id + '" type="email" class="input who-input' + (who.email ? '' : ' who-input-missing') + '" placeholder="name@company.com" autocomplete="off" spellcheck="false"' +
+      ' data-list-email="' + esc(who.manager) + '" value="' + esc(value) + '"' + (problem ? ' aria-invalid="true"' : '') + described + '>' +
+      (known ? '<span class="who-tick">' + icon('tickCircle', 18, 'currentColor', 2) + '<span class="visually-hidden">Saved address</span></span>' : '') + '</div>' +
+      (problem ? '<div class="field-problem" id="' + hintId + '">' + esc(problem) + '</div>'
+        : (who.email ? '' : '<div class="who-missing" id="' + hintId + '">' + icon('warning', 16, 'currentColor', 2) + 'No email yet</div>')) + '</div>';
+  }
+
+  function whoRowHtml(who, view) {
+    var name = who.isYou ? 'You' + (who.email ? ' <span class="who-address">(' + esc(who.email) + ')</span>' : '') : esc(who.manager);
+    var why = whyLine(who);
+    return '<li class="who-row' + (!who.isYou && !who.email ? ' who-row-missing' : '') + '"><div class="who-main"><div class="who-name">' + name + '</div>' +
+      '<div class="chips who-chips">' + chipsHtml(who.chips) + '</div>' + (why ? '<div class="who-why">' + esc(why) + '</div>' : '') + '</div>' +
+      emailBoxHtml(who, (view.typed && view.typed.emails) || {}, (view.problems && view.problems.emails) || {}) + '</li>';
+  }
+
+  function savedOrProblem(saved, problem) {
+    if (problem) return '<div class="field-problem" role="alert">' + esc(problem) + '</div>';
+    return saved ? layout.savedLine() : '';
+  }
+
+  function backupTipHtml() {
+    return notice('info', '<div class="tip">' + esc(messages.ui.backupSuggested()) + '</div><div class="button-row tip-buttons">' +
+      '<button type="button" class="btn btn-small" data-action="backup-download">' + icon('download', 16, 'currentColor', 2) + 'Download a backup</button>' +
+      '<button type="button" class="btn btn-quiet btn-small" data-action="backup-tip-close">Not now</button></div>', 'status');
+  }
+
+  // view: { typed: { emails }, problems: { emails }, emailsSaved, emailsProblem }
+  function whoHtml(result, view, backupTip) {
+    var people = whoGetsWhat(result);
+    var askable = people.some(function (p) { return !p.isYou; });
+    return '<section aria-labelledby="who-title" class="card stack-16 who-card"><div class="card-head"><div><h2 id="who-title">' +
+      icon('users', 20, 'currentColor', 2) + 'Who gets which list</h2><p class="card-sub">' + esc(whoSub(people)) + '</p></div></div>' +
+      '<ul class="who-list">' + people.map(function (p) { return whoRowHtml(p, view); }).join('') + '</ul>' +
+      (askable ? '<div class="card-foot"><div class="card-foot-note">' + savedOrProblem(view.emailsSaved, view.emailsProblem) + '</div>' +
+        '<button type="button" class="btn btn-strong" data-action="check-save-emails">Save emails</button></div>' : '') +
+      (backupTip ? backupTipHtml() : '') + '</section>';
+  }
+
+  // ---------- new statuses ----------
+
+  function newStatuses(result, settings) {
     return {
-      intro: intro,
-      managers: managers,
-      statuses: statuses.map(function (s) { return { status: s.status, rows: s.rows, rowsText: messages.listRows(s.rows) }; }),
-      stages: settings.stages.map(function (s) { return { key: s.key, label: s.label }; }),
-      button: button
+      statuses: (result.unknownStatuses || []).map(function (s) { return { status: s.status, rows: s.rows, rowsText: messages.listRows(s.rows) }; }),
+      stages: settings.stages.map(function (s) { return { key: s.key, label: s.label }; })
     };
   }
 
-  // ---------- HTML ----------
-
-  function tileHtml(t) {
-    return '<div class="tile tile-' + t.kind + '"><div class="tile-label">' + esc(t.label) + '</div>' +
-      '<div class="tile-count">' + t.count + '</div><div class="tile-sub">' + esc(t.sub) + '</div></div>';
-  }
-
-  // view: { typed: { emails: {}, stages: {} }, problems: { emails: {} }, saveProblem, saved }
-  function fixFirstHtml(fix, view) {
-    if (!fix) {
-      if (view.saveProblem) return '<div class="field-problem" role="alert">' + esc(view.saveProblem) + '</div>';
-      return view.saved ? '<div class="saved-note" role="status">' + icon('tickCircle', 18, '#1E6B3A', 2) + 'Saved for next time.</div>' : '';
-    }
-    var typed = view.typed || { emails: {}, stages: {} };
-    var problems = (view.problems && view.problems.emails) || {};
-    var emails = fix.managers.map(function (name, i) {
-      var id = 'fix-email-' + i;
-      var problem = problems[name];
-      return '<div class="field"><label for="' + id + '" class="field-label">' + esc(name) + '\'s email</label>' +
-        '<input id="' + id + '" type="email" class="input" placeholder="name@company.com" autocomplete="off" data-fix-email="' + esc(name) + '" value="' + esc(typed.emails[name] || '') + '"' +
-        (problem ? ' aria-invalid="true" aria-describedby="' + id + '-problem"' : '') + '>' +
-        (problem ? '<div class="field-problem" id="' + id + '-problem">' + esc(problem) + '</div>' : '') + '</div>';
-    }).join('');
-    var statuses = fix.statuses.length
-      ? '<div class="fix-statuses">' + fix.statuses.map(function (s, i) { return statusPicker(s, i, fix.stages, typed.stages[s.status]); }).join('') + '</div>'
-      : '';
-    var left = fix.statuses.length ? '' : '<span class="muted small">No unknown statuses in this file.</span>';
-    var message = view.saveProblem ? '<div class="field-problem" role="alert">' + esc(view.saveProblem) + '</div>'
-      : (view.saved ? '<div class="saved-note" role="status">' + icon('tickCircle', 18, '#1E6B3A', 2) + 'Saved for next time.</div>' : '');
-    return '<section aria-labelledby="fix-title" class="card card-warn stack-16">' +
-      '<div><h2 id="fix-title">Fix first</h2>' + (fix.intro ? '<div class="muted small mt-4">' + esc(fix.intro) + '</div>' : '') + '</div>' +
-      (emails ? '<div class="two-col">' + emails + '</div>' : '') + statuses +
-      '<div class="fix-foot">' + left + message + '<button type="button" class="btn btn-strong" data-action="save-fix">' + esc(fix.button) + '</button></div></section>';
-  }
-
   function statusPicker(s, i, stages, chosen) {
-    var id = 'fix-status-' + i;
+    var id = 'new-status-' + i;
     var options = '<option value="">Pick a stage</option>' + stages.map(function (st) {
       return '<option value="' + esc(st.key) + '"' + (chosen === st.key ? ' selected' : '') + '>' + esc(st.label) + '</option>';
     }).join('');
-    return '<div class="field"><label for="' + id + '" class="field-label">New status "' + esc(s.status) + '" <span class="muted">(' + esc(s.rowsText) + ')</span></label>' +
-      '<select id="' + id + '" class="input" data-fix-status="' + esc(s.status) + '">' + options + '</select></div>';
+    return '<div class="field"><label for="' + id + '" class="field-label">' + esc(s.status) + ' <span class="muted medium">(' + esc(s.rowsText) + ')</span></label>' +
+      '<select id="' + id + '" class="input" data-new-status="' + esc(s.status) + '">' + options + '</select></div>';
   }
 
-  function rowsTable(rows) {
-    return '<div class="rows-wrap"><table class="t"><thead><tr><th scope="col" style="width:10%">Row</th><th scope="col" style="width:22%">Candidate</th>' +
-      '<th scope="col" style="width:26%">Status</th><th scope="col" style="width:42%">Where it went</th></tr></thead><tbody>' +
-      rows.map(function (r) {
-        return '<tr><td>' + r.row + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.status) + '</td><td>' + esc(r.where) + '</td></tr>';
-      }).join('') + '</tbody></table></div>';
+  // view: { typed: { stages }, stagesSaved, stagesProblem }. Shown only while there are new statuses, or just after saving them.
+  function newStatusesHtml(data, view) {
+    if (!data.statuses.length && !view.stagesSaved && !view.stagesProblem) return '';
+    var one = data.statuses.length === 1;
+    var head = '<div><h2 id="new-status-title">' + icon('flag', 20, 'currentColor', 2) + 'New statuses in this file</h2><p class="card-sub">' + esc(data.statuses.length
+      ? 'The tool doesn\'t know ' + (one ? 'this status' : 'these statuses') + ' yet, so ' + (one ? 'its' : 'their') +
+        ' candidates are under "Needs a check". ' + (one ? 'Pick the stage it belongs to, then save. It is remembered next time.'
+        : 'Pick the stage each one belongs to, then save. They are remembered next time.')
+      : 'Every status in this file has a stage now.') + '</p></div>';
+    var chosen = (view.typed && view.typed.stages) || {};
+    var pickers = data.statuses.length ? '<div class="status-grid">' + data.statuses.map(function (s, i) { return statusPicker(s, i, data.stages, chosen[s.status]); }).join('') + '</div>' : '';
+    var foot = '<div class="card-foot"><div class="card-foot-note">' + savedOrProblem(view.stagesSaved, view.stagesProblem) + '</div>' +
+      (data.statuses.length ? '<button type="button" class="btn btn-strong" data-action="check-save-stages">Save stages</button>' : '') + '</div>';
+    return '<section aria-labelledby="new-status-title" class="card card-warn stack-16 status-card">' + head + pickers + foot + '</section>';
   }
 
-  function noteHtml(note, result, dates, open) {
-    var text = '<span><strong>' + esc(note.headline) + '</strong> ' + esc(note.text) + '</span>';
-    var rows = noteRows(note, result, dates);
-    if (!rows.length) return '<div class="note">' + text + '</div>';
-    return '<details class="note" data-note="' + esc(note.kind) + '"' + (open ? ' open' : '') + '><summary>' + text +
-      '<span class="note-toggle"><span class="when-closed">Show rows</span><span class="when-open">Hide rows</span></span></summary>' +
-      rowsTable(rows) + '</details>';
+  // ---------- the Candidates table (its rows, filters and pages are in ui/check-tables.js) ----------
+
+  function filterChipsHtml(counts, filter) {
+    return '<div class="filter-chips" role="group" aria-label="Show only">' + tables.FILTERS.map(function (key) {
+      return '<button type="button" class="filter-chip chip-for-' + tables.filterKind(key) + '" aria-pressed="' + (key === filter) + '" data-action="check-filter" data-filter="' + key + '" data-from="chip">' +
+        esc(tables.filterLabel(key)) + '<span class="filter-count">' + fmt(counts[key]) + '</span></button>';
+    }).join('') + '</div>';
   }
 
-  // c: { result, settings, dates, asOfIsToday, fixView, openNotes }
+  function searchHtml(search) {
+    return '<div class="search-box">' + icon('search', 18, 'currentColor', 2) +
+      '<label for="cand-search" class="visually-hidden">Search by name, email, job or hiring manager</label>' +
+      '<input id="cand-search" type="search" class="input search-input" placeholder="Name, email, job or manager" autocomplete="off" spellcheck="false" value="' + esc(search) + '"></div>';
+  }
+
+  function candidateTable(rows, ctx) {
+    var COL = tables.COL;
+    var cell = tables.cells;
+    var columns = [COL.row, COL.candidate, COL.job, COL.manager, COL.statusInFile, COL.date, COL.result, COL.next];
+    return dataTable(columns, rows.map(function (e) {
+      return [String(e.row), e.filter === 'blank' ? '' : cell.person(e.fields), esc(e.fields.job), e.filter === 'blank' ? '' : cell.orNone(e.fields.manager),
+        esc(e.fields.status), cell.date(e, ctx), cell.result(e, ctx), esc(cell.nextAction(e))];
+    }), { caption: 'Every row of the file', cls: 't-candidates' });
+  }
+
+  function emptyHtml(filter, search) {
+    var where = filter === 'all' ? '' : ' under ' + tables.filterLabel(filter);
+    if (search) {
+      return '<div class="cand-empty">' + emptyState('Nobody' + where + ' matches "' + search + '"', 'Check the spelling, or clear the search to see more rows.') +
+        '<button type="button" class="btn btn-small" data-action="check-clear-search">Clear the search</button></div>';
+    }
+    return '<div class="cand-empty">' + emptyState('No rows' + where, 'Nothing in this file ended up here.') +
+      '<button type="button" class="btn btn-small" data-action="check-filter" data-filter="all" data-from="chip">Show all rows</button></div>';
+  }
+
+  function pagerHtml(page) {
+    if (page.pages <= 1) return '';
+    var last = page.page === page.pages - 1;
+    var next = last ? tables.STEP : Math.min(tables.STEP, page.total - page.end);
+    return '<nav class="pager" aria-label="Pages of the Candidates table">' +
+      '<button type="button" class="btn btn-small" data-action="check-page" data-page="' + (page.page - 1) + '"' + (page.page === 0 ? ' disabled' : '') + '>' +
+      icon('back', 16, 'currentColor', 2) + 'Previous ' + tables.STEP + '</button>' +
+      '<span class="pager-where">Page ' + fmt(page.page + 1) + ' of ' + fmt(page.pages) + '</span>' +
+      '<button type="button" class="btn btn-small" data-action="check-page" data-page="' + (page.page + 1) + '"' + (last ? ' disabled' : '') + '>' +
+      'Next ' + next + icon('next', 16, 'currentColor', 2) + '</button></nav>';
+  }
+
+  // view: { filter, search, page }. ctx.items comes from candidateItems.
+  function candidatesHtml(ctx, view) {
+    var v = view || {};
+    var filter = tables.FILTERS.indexOf(v.filter) >= 0 ? v.filter : 'all';
+    var search = v.search || '';
+    var page = tables.pageOf(tables.filterCandidates(ctx.items, filter, search), v.page);
+    return '<section aria-labelledby="cand-title" class="card stack-16" id="candidates">' +
+      '<div><h2 id="cand-title" tabindex="-1">Candidates</h2><p class="card-sub">Every row of the file, and where it went.</p></div>' +
+      '<div class="cand-tools">' + filterChipsHtml(tables.candidateCounts(ctx.items), filter) + searchHtml(search) + '</div>' +
+      '<div class="cand-showing" role="status">' + esc(tables.showingText(page, filter, search)) + '</div>' +
+      (page.total ? candidateTable(page.rows, ctx) : emptyHtml(filter, search)) + pagerHtml(page) + '</section>';
+  }
+
+  // ---------- the action bar and the whole screen ----------
+
+  function actionBarHtml(result) {
+    var note = result.totals.balanced ? 'Nothing is sent yet. Next you\'ll see each manager\'s email and send it yourself.' : messages.ui.sendLocked();
+    return '<div class="action-bar"><span class="action-bar-note">' + esc(note) + '</span>' +
+      '<button type="button" class="btn" data-action="start-over">Start over</button>' +
+      '<button type="button" class="btn btn-primary" data-action="go" data-screen="send">Next: the emails' + icon('next', 18, '#FFFFFF', 2) + '</button></div>';
+  }
+
+  // c: { result, settings, dates, asOfIsToday, view, backupTip, table, prepared }
+  // view (state.checkView): filter, search, page, typed, problems, saved flags, openCards, cardLimits.
   function checkScreen(c) {
-    var r = c.result;
-    var bal = balance(r);
-    var notes = visibleNotes(r);
-    var open = c.openNotes || {};
-    var know = notes.length
-      ? notes.map(function (n) { return noteHtml(n, r, c.dates, open[n.kind]); }).join('')
-      : '<div class="note muted">Nothing else to know about this file.</div>';
-    return '<main class="page stack-24">' +
-      '<div><h1>Here\'s what the file shows</h1><div class="summary-line">' +
-      '<span>Read ' + r.rowsRead + ' rows from ' + esc(r.fileName) + '</span>' +
-      '<span>Counting days up to <strong>' + esc(c.dates.formatLong(r.asOf)) + '</strong> ' + (c.asOfIsToday ? '(today)' : '(you changed the date)') + '</span>' +
-      '<span class="' + (bal.ok ? 'badge-good' : 'badge-bad') + '">' + (bal.ok ? icon('tickCircle', 18, '#1E6B3A', 2) : icon('warning', 18, '#9A3A0B', 2)) + esc(bal.text) + '</span>' +
-      '</div></div>' +
-      '<section aria-label="Totals" class="tiles">' + tiles(r, c.settings).map(tileHtml).join('') + '</section>' +
-      fixFirstHtml(fixFirst(r, c.settings), c.fixView || {}) +
-      '<section aria-labelledby="know-title" class="card know"><h2 id="know-title">Things to know</h2>' + know + '</section>' +
-      '<div class="button-row button-row-end"><button type="button" class="btn" data-action="start-over">Start over</button>' +
-      '<button type="button" class="btn btn-primary" data-action="go" data-screen="send">Show the emails' + icon('next', 18, '#FFFFFF', 2) + '</button></div>' +
-      '</main>';
+    var view = c.view || {};
+    var prepared = c.prepared || tables.prepare(c.result, c.table);
+    var ctx = { result: c.result, dates: c.dates, settings: c.settings, table: c.table || null, book: prepared.book, items: prepared.items };
+    var filter = tables.FILTERS.indexOf(view.filter) >= 0 ? view.filter : 'all';
+    return '<main class="page check-page stack-24">' + headHtml(c) +
+      totalsHtml(totals(c.result, c.settings), filter) +
+      whoHtml(c.result, view, c.backupTip) +
+      newStatusesHtml(newStatuses(c.result, c.settings), view) +
+      tables.knowHtml(ctx, view) +
+      candidatesHtml(ctx, view) +
+      actionBarHtml(c.result) + '</main>';
   }
 
   return {
     checkView: {
-      tiles: tiles, balance: balance, noteRows: noteRows, visibleNotes: visibleNotes, fixFirst: fixFirst,
-      whereItWent: whereItWent, statusCell: statusCell, checkScreen: checkScreen, accountedFor: accountedFor
+      accountedFor: accountedFor, balance: balance, totals: totals, whoGetsWhat: whoGetsWhat, whyLine: whyLine, whoSub: whoSub,
+      newStatuses: newStatuses, candidatesHtml: candidatesHtml, checkScreen: checkScreen
     }
   };
 });

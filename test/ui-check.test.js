@@ -1,177 +1,230 @@
 'use strict';
+// The Check screen: the head, the six totals, "Who gets which list", new statuses,
+// the action bar and the screen as a whole, run against the real sample.
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 
 const { checkView } = require('../ui/check.js');
-const { engine: dates, runSample } = require('../fixtures/run-sample.js');
+const { engine, runSample, runMessy, runRowsWith } = require('../fixtures/run-sample.js');
 const settings = require('../settings.js');
 
-// The real sample, read and checked by the real engine, as the page does.
-function sample() {
-  return runSample(settings);
+const SAMPLE_TABLE = engine.readFile('export-30-nov.csv', fs.readFileSync(path.join(__dirname, '..', 'samples', 'discovered-sample.csv')), settings).table;
+
+function withSettings(patch) {
+  return Object.assign(JSON.parse(JSON.stringify(settings)), patch);
 }
 
-test('the six tiles match the mockup', () => {
-  const tiles = checkView.tiles(sample(), settings).map((t) => [t.label, t.count, t.sub]);
-  assert.deepEqual(tiles, [
-    ['Stuck', 22, "on managers' lists"],
-    ['Coming up', 11, 'stuck within 7 days'],
-    ['Needs a check', 5, 'status date missing'],
-    ['Fine for now', 2, 'counted only'],
-    ['Closed', 4, 'rejected'],
-    ['Set aside', 3, '1 copy, 2 older records']
-  ]);
+function screen(extra) {
+  const c = Object.assign({ result: runSample(settings), settings: settings, dates: engine, table: SAMPLE_TABLE, asOfIsToday: true }, extra);
+  return checkView.checkScreen(c);
+}
+
+// ---------- the head ----------
+
+test('the head says what was read, the date counted to, and that every row is accounted for', () => {
+  const html = screen();
+  assert.match(html, /<h1>Here's what the file shows<\/h1>/);
+  assert.match(html, /47 rows read from <strong>export-30-nov\.csv<\/strong>/);
+  assert.match(html, /Days counted up to <strong>Mon 30 Nov 2026<\/strong> \(today\)/);
+  assert.match(html, /<span class="balance-ok" role="status">[^]*?All 47 rows accounted for<\/span>/);
+  assert.match(screen({ asOfIsToday: false }), /Mon 30 Nov 2026<\/strong> \(a date you picked\)/);
+  assert.equal(checkView.accountedFor(runSample(settings).totals), 47);
 });
 
-test('tile subtitles change with the file', () => {
-  const r = sample();
-  r.records.find((x) => x.group === 'closed').stage = 'hired';
-  r.records.find((x) => x.group === 'needsCheck').checkReason = 'no status';
-  r.setAside = r.setAside.filter((s) => s.reason === 'exact-copy');
-  const subs = checkView.tiles(r, settings).map((t) => t.sub);
-  assert.equal(subs[2], 'see Things to know');
-  assert.equal(subs[4], '1 hired, 3 rejected');
-  assert.equal(subs[5], '1 copy');
-});
-
-test('the totals add up to the rows read, and the badge says so', () => {
-  const r = sample();
-  assert.equal(checkView.accountedFor(r.totals), r.rowsRead);
-  assert.deepEqual(checkView.balance(r), { ok: true, text: 'All 47 rows accounted for' });
-});
-
-test('when the totals do not add up the badge says so in plain words', () => {
-  const r = sample();
+test('when the totals do not add up, a problem box says so and the bar says sending is locked', () => {
+  const r = runSample(settings);
   r.totals.balanced = false;
   r.totals.stuck = 21;
-  const b = checkView.balance(r);
-  assert.equal(b.ok, false);
-  assert.equal(b.text, "The totals don't add up: 47 rows were read but 46 are accounted for.");
-  assert.match(checkView.checkScreen({ result: r, settings: settings, dates: dates }), /badge-bad/);
+  assert.deepEqual(checkView.balance(r), {
+    ok: false,
+    text: "The totals don't add up: 47 rows were read but 46 are accounted for.",
+    detail: 'Sending is locked so nothing goes out with a candidate missing. Please send the file to whoever set up this tool.'
+  });
+  const html = screen({ result: r });
+  assert.match(html, /class="notice notice-problem" role="alert">[^]*<strong>The totals don&#39;t add up: 47 rows were read but 46 are accounted for\.<\/strong> Sending is locked/);
+  assert.doesNotMatch(html, /balance-ok/);
+  assert.match(html, /<span class="action-bar-note">Sending is locked because the totals don&#39;t add up\./);
 });
 
-test('the Electrician rows table matches the mockup line for line', () => {
-  const r = sample();
-  const note = r.notes.find((n) => n.kind === 'noManager');
-  const rows = checkView.noteRows(note, r, dates).map((x) => [x.row, x.name, x.status, x.where]);
-  assert.deepEqual(rows, [
-    [8, 'Rosa Smith', 'Offer Sent, 29 Nov', 'Coming up: stuck from Mon 7 Dec'],
-    [10, 'Hana Smith', 'Assessment Completed, 21 Nov', 'Stuck: 9 days'],
-    [18, 'Eli Garcia', 'Assessment Completed, 22 Nov', 'Stuck: 8 days'],
-    [21, 'Lena Lee', 'Interview Scheduled, 20 Nov', 'Stuck: 10 days'],
-    [22, 'Ben Kim', 'New candidate, 18 Nov', 'Stuck: 12 days'],
-    [28, 'Pia Lopez', 'Interview Scheduled, 30 Nov', 'Fine for now'],
-    [32, 'Hana Nguyen', 'New candidate, 15 Nov', 'Stuck: 15 days'],
-    [35, 'Pia Lee', 'Assessment Completed, 30 Nov', 'Coming up: stuck from Thu 3 Dec'],
-    [40, 'Ana Smith', 'Send Assessment, 26 Nov, score 72', 'Stuck: 4 days, status not updated'],
-    [45, 'Eli Kim', 'Offer Sent, no date', 'Needs a check: status date missing']
+// ---------- the six totals ----------
+
+test('the six totals and their sub-lines', () => {
+  const list = checkView.totals(runSample(settings), settings).map((t) => [t.label, t.count, t.sub, t.filter]);
+  assert.deepEqual(list, [
+    ['Stuck', 22, "on managers' lists", 'stuck'],
+    ['Coming up', 11, 'stuck within 7 days', 'comingUp'],
+    ['Needs a check', 5, 'status date missing', 'needsCheck'],
+    ['Fine for now', 2, 'not stuck yet, not emailed', 'fine'],
+    ['Closed', 4, 'hired or rejected', 'closed'],
+    ['Duplicate', 3, '1 exact copy, 2 older records', 'setAside']
   ]);
 });
 
-test('set-aside rows appear in the tables with where they went', () => {
-  const r = sample();
-  const conflicts = r.notes.find((n) => n.kind === 'conflicts');
-  const rows = checkView.noteRows(conflicts, r, dates);
-  assert.deepEqual(rows.map((x) => x.row), [6, 24, 25, 48]);
-  assert.equal(rows[0].where, 'Set aside: older record, row 48 kept');
-  assert.equal(rows[0].status, 'Interview Scheduled, 2026-11-17');
-  const copy = checkView.noteRows(r.notes.find((n) => n.kind === 'exactCopy'), r, dates);
-  assert.equal(copy.find((x) => x.row === 47).where, 'Set aside: exact copy of row 5');
+test('the sub-lines change with the file', () => {
+  const subs = (r) => checkView.totals(r, settings).map((t) => t.sub);
+  assert.equal(subs(runMessy('bad-dates.csv', settings))[2], 'see below');
+  assert.equal(subs(runMessy('unknown-status.csv', settings))[2], 'new status "Background Check"');
+  assert.equal(subs(runMessy('exact-copies.csv', settings))[5], '2 exact copies');
+  assert.equal(subs(runMessy('conflicts.csv', settings))[5], '4 older records');
+  assert.deepEqual(subs(runMessy('two-jobs.csv', settings)).filter((s, i) => i === 2 || i === 5), ['none', 'none']);
+  const oneDay = withSettings({ rules: Object.assign({}, settings.rules, { lookAheadDays: 1 }) });
+  assert.equal(checkView.totals(runSample(oneDay), oneDay)[1].sub, 'stuck within 1 day');
 });
 
-test('a row that is neither kept nor set aside is a skipped blank line', () => {
-  const rows = checkView.noteRows({ rows: [99] }, sample(), dates);
-  assert.deepEqual(rows, [{ row: 99, name: '', status: '', where: 'Blank line, skipped' }]);
+test('the totals are buttons that filter the table, in step with its chips', () => {
+  let html = screen();
+  assert.equal((html.match(/data-from="total"/g) || []).length, 6);
+  assert.match(html, /<button type="button" class="total total-stuck" aria-pressed="false" data-action="check-filter" data-filter="stuck" data-from="total">/);
+  assert.match(html, /Choose a total to see its rows in the Candidates table below\./);
+  html = screen({ view: { filter: 'needsCheck' } });
+  assert.match(html, /class="total total-check" aria-pressed="true" data-action="check-filter" data-filter="needsCheck" data-from="total"/);
+  assert.match(html, /class="filter-chip chip-for-check" aria-pressed="true" data-action="check-filter" data-filter="needsCheck" data-from="chip"/);
+  assert.equal((html.match(/aria-pressed="true"/g) || []).length, 2);
+  assert.match(html, /Showing 1–5 of 5 rows under Needs a check\./);
+  assert.match(screen({ view: { filter: 'nonsense' } }), /data-filter="all" data-from="chip">All/);
 });
 
-test('an unreadable date is shown as written, a missing name falls back to the email', () => {
-  const r = sample();
-  const rec = r.records[0];
-  rec.statusDate = null; rec.statusDateText = '13/45/2026'; rec.name = ''; rec.group = 'needsCheck';
-  rec.checkReason = 'status date "13/45/2026" can\'t be read';
-  const [row] = checkView.noteRows({ rows: [rec.row] }, r, dates);
-  assert.equal(row.name, rec.email);
-  assert.equal(row.status, 'Interview Scheduled, "13/45/2026"');
-  assert.equal(row.where, 'Needs a check: status date "13/45/2026" can\'t be read');
+// ---------- who gets which list ----------
+
+test('every list is shown, with what is on it and its email', () => {
+  const people = checkView.whoGetsWhat(runSample(settings));
+  assert.deepEqual(people.map((p) => [p.manager, p.isYou, p.email, p.chips.map((c) => c.text)]), [
+    ['Dana Wu', false, '', ['12 stuck', '5 coming up', '2 need a check']],
+    ['Mike Torres', false, '', ['4 stuck', '4 coming up', '2 need a check']],
+    ['', true, 'office@example.com', ['6 stuck', '2 coming up', '1 needs a check']]
+  ]);
+  assert.equal(checkView.whyLine(people[2]), 'These Electrician candidates have no hiring manager in the file, so they come to you.');
+  assert.equal(checkView.whyLine(people[0]), '');
 });
 
-test('Things to know lists the mockup notes, without the "no email yet" note while Fix first asks', () => {
-  const kinds = checkView.visibleNotes(sample()).map((n) => n.kind);
-  assert.deepEqual(kinds, ['noManager', 'missingDates', 'scoreButNotDone', 'conflicts', 'exactCopy', 'alsoApplied']);
-  const r = sample();
-  r.unknownManagers = [];
-  assert.ok(checkView.visibleNotes(r).some((n) => n.kind === 'unknownManager'));
+test('missing emails are highlighted, and the No manager list says it comes to you', () => {
+  const html = screen();
+  assert.match(html, /<h2 id="who-title">[^]*Who gets which list<\/h2><p class="card-sub">Each person below gets one email with their own list\. 2 email addresses are missing\. Add them and save, and they are remembered next time\.<\/p>/);
+  assert.match(html, /<li class="who-row who-row-missing"><div class="who-main"><div class="who-name">Dana Wu<\/div><div class="chips who-chips"><span class="chip chip-stuck">12 stuck<\/span>/);
+  assert.match(html, /<label for="list-email-0" class="field-label">Email<span class="visually-hidden"> for Dana Wu<\/span><\/label>/);
+  assert.match(html, /<input id="list-email-0" type="email" class="input who-input who-input-missing" placeholder="name@company.com"[^>]*data-list-email="Dana Wu" value="" aria-describedby="list-email-0-missing">/);
+  assert.match(html, /<div class="who-missing" id="list-email-0-missing">[^]*?No email yet<\/div>/);
+  assert.match(html, /<div class="who-name">You <span class="who-address">\(office@example\.com\)<\/span><\/div>/);
+  assert.match(html, /These Electrician candidates have no hiring manager in the file, so they come to you\./);
+  assert.match(html, /data-action="go" data-screen="settings">Change your email in Settings<\/button>/);
+  assert.match(html, /data-action="check-save-emails">Save emails<\/button>/);
+  assert.equal((html.match(/data-list-email=/g) || []).length, 2, 'no email box for her own list');
 });
 
-test('Fix first asks for the two managers, as in the mockup', () => {
-  const fix = checkView.fixFirst(sample(), settings);
-  assert.equal(fix.intro, "Two managers have no email address yet. Add them once; they're saved for next time.");
-  assert.deepEqual(fix.managers, ['Dana Wu', 'Mike Torres']);
-  assert.equal(fix.button, 'Save emails');
-  const html = checkView.checkScreen({ result: sample(), settings: settings, dates: dates });
-  assert.match(html, /Dana Wu's email/);
-  assert.match(html, /Mike Torres's email/);
-  assert.match(html, /No unknown statuses in this file\./);
-  assert.match(html, /placeholder="name@company.com"/);
+test('a known email is filled in with a tick; the sub-line counts what is still missing', () => {
+  const known = withSettings({ managers: [{ name: 'Dana Wu', aliases: [], email: 'dana@example.com' }] });
+  let html = screen({ result: runSample(known), settings: known });
+  assert.match(html, /<input id="list-email-0" type="email" class="input who-input"[^>]*data-list-email="Dana Wu" value="dana@example\.com">/);
+  assert.match(html, /<span class="who-tick">[^]*?Saved address<\/span>/);
+  assert.match(html, /1 email address is missing\. Add it and save, and it is remembered next time\./);
+  const all = withSettings({ managers: [{ name: 'Dana Wu', aliases: [], email: 'dana@example.com' }, { name: 'Mike Torres', aliases: [], email: 'mike@example.com' }] });
+  html = screen({ result: runSample(all), settings: all });
+  assert.match(html, /Each person below gets one email with their own list\. Every email address is filled in\./);
+  assert.doesNotMatch(html, /No email yet/);
 });
 
-test('Fix first offers a stage for each unknown status, and hides when nothing needs fixing', () => {
-  const r = sample();
-  r.unknownManagers = ['Mike Torres'];
-  r.unknownStatuses = [{ status: 'Phone Screen', rows: [9, 4] }];
-  const fix = checkView.fixFirst(r, settings);
-  assert.equal(fix.intro, "One manager has no email address yet. Add it once; it's saved for next time.");
-  assert.equal(fix.button, 'Save');
-  assert.equal(fix.statuses[0].rowsText, 'Rows 4 and 9');
-  const html = checkView.checkScreen({ result: r, settings: settings, dates: dates, fixView: { typed: { emails: {}, stages: { 'Phone Screen': 'new' } } } });
-  assert.match(html, /New status "Phone Screen"/);
-  assert.match(html, /<option value="new" selected>New application<\/option>/);
-  assert.doesNotMatch(html, /No unknown statuses/);
-  r.unknownManagers = []; r.unknownStatuses = [];
-  assert.equal(checkView.fixFirst(r, settings), null);
-  assert.doesNotMatch(checkView.checkScreen({ result: r, settings: settings, dates: dates }), /id="fix-title"/);
+test('what she typed stays after a redraw, and a changed email loses its tick', () => {
+  const known = withSettings({ managers: [{ name: 'Dana Wu', aliases: [], email: 'dana@example.com' }] });
+  const html = screen({ result: runSample(known), settings: known, view: { typed: { emails: { 'Dana Wu': 'dana.wu@example.com', 'Mike Torres': 'mi' } } } });
+  assert.match(html, /data-list-email="Dana Wu" value="dana\.wu@example\.com">/);
+  assert.match(html, /data-list-email="Mike Torres" value="mi" aria-describedby/);
+  assert.doesNotMatch(html, /who-tick/);
 });
 
-test('a wrong email is shown under its box and the typed text is kept', () => {
-  const html = checkView.checkScreen({
-    result: sample(), settings: settings, dates: dates,
-    fixView: { typed: { emails: { 'Dana Wu': 'dana.example.com' }, stages: {} }, problems: { emails: { 'Dana Wu': 'bad' } } }
-  });
-  assert.match(html, /value="dana.example.com" aria-invalid="true"/);
-  assert.match(html, /<div class="field-problem" id="fix-email-0-problem">bad<\/div>/);
+test('a wrong email shows its sentence under its box', () => {
+  const html = screen({ view: { typed: { emails: { 'Dana Wu': 'dana.example.com' } }, problems: { emails: { 'Dana Wu': '"dana.example.com" doesn\'t look like an email address. Check it and try again.' } } } });
+  assert.match(html, /value="dana\.example\.com" aria-invalid="true" aria-describedby="list-email-0-problem">/);
+  assert.match(html, /<div class="field-problem" id="list-email-0-problem">&quot;dana\.example\.com&quot; doesn&#39;t look like an email address\. Check it and try again\.<\/div>/);
 });
 
-test('the Check screen header line and buttons match the mockup', () => {
-  const html = checkView.checkScreen({ result: sample(), settings: settings, dates: dates, asOfIsToday: false });
-  assert.match(html, /Here&#39;s what the file shows|Here's what the file shows/);
-  assert.match(html, /Read 47 rows from export-30-nov.csv/);
-  assert.match(html, /Counting days up to <strong>Mon 30 Nov 2026<\/strong> \(you changed the date\)/);
-  assert.match(html, /All 47 rows accounted for/);
-  assert.match(html, /Things to know/);
-  assert.match(html, /Show rows<\/span><span class="when-open">Hide rows/);
-  assert.match(html, /data-action="start-over">Start over/);
-  assert.match(html, /data-screen="send">Show the emails/);
+test('after saving: the saved line, then the backup tip; or the problem if saving failed', () => {
+  let html = screen({ view: { emailsSaved: true }, backupTip: true });
+  assert.match(html, /<div class="card-foot-note"><div class="saved-line" role="status">[^]*Saved in this browser on this computer\.[^]*How saving works/);
+  assert.match(html, /Tip: download a backup of your settings, so you can get them back if this browser is ever cleared\./);
+  assert.match(html, /data-action="backup-download">[^]*Download a backup<\/button>/);
+  assert.match(html, /data-action="backup-tip-close">Not now<\/button>/);
+  assert.doesNotMatch(screen({ view: { emailsSaved: true } }), /backup-tip-close/);
+  html = screen({ view: { emailsSaved: false, emailsProblem: 'Your settings couldn\'t be saved just now.' } });
+  assert.match(html, /<div class="field-problem" role="alert">Your settings couldn&#39;t be saved just now\.<\/div>/);
 });
 
-test('a note opened before stays open after the screen is redrawn', () => {
-  const html = checkView.checkScreen({ result: sample(), settings: settings, dates: dates, openNotes: { noManager: true } });
-  assert.match(html, /<details class="note" data-note="noManager" open>/);
-  assert.match(html, /<details class="note" data-note="missingDates">/);
+test('a list with nothing to act on says so; per-job lists say which jobs they also get', () => {
+  const perJob = withSettings({ noManager: { sendTo: 'perJob', perJob: { Electrician: 'Dana Wu' } } });
+  const people = checkView.whoGetsWhat(runSample(perJob));
+  assert.deepEqual(people.map((p) => p.manager), ['Dana Wu', 'Mike Torres']);
+  assert.equal(checkView.whyLine(people[0]), 'Also gets the Electrician candidates, because that job has no hiring manager in the file.');
+  const r = runRowsWith([['Ann Fox', 'ann@example.com', 'Plumber', 'Mike Torres', 'Hired', '2026-11-28']], settings);
+  assert.match(checkView.checkScreen({ result: r, settings: settings, dates: engine }), /<span class="chip chip-plain">Nothing on their list<\/span>/);
 });
 
-test('names from the file are escaped in the tables', () => {
-  const r = sample();
-  r.records.find((x) => x.row === 8).name = '<img src=x onerror=alert(1)>';
-  const html = checkView.checkScreen({ result: r, settings: settings, dates: dates });
+// ---------- new statuses ----------
+
+test('new statuses get a stage picker each, and the card is hidden when there are none', () => {
+  assert.doesNotMatch(screen(), /New statuses in this file/);
+  const r = runMessy('unknown-status.csv', settings);
+  const html = checkView.checkScreen({ result: r, settings: settings, dates: engine, view: { typed: { stages: { 'Background Check': 'onHold' } } } });
+  assert.match(html, /New statuses in this file<\/h2><p class="card-sub">The tool doesn&#39;t know this status yet, so its candidates are under &quot;Needs a check&quot;\. Pick the stage it belongs to, then save\. It is remembered next time\.<\/p>/);
+  assert.match(html, /<label for="new-status-0" class="field-label">Background Check <span class="muted medium">\(Rows 2 and 3\)<\/span><\/label>/);
+  assert.match(html, /<select id="new-status-0" class="input" data-new-status="Background Check"><option value="">Pick a stage<\/option><option value="new">New application<\/option>/);
+  assert.match(html, /<option value="onHold" selected>/);
+  assert.match(html, /data-action="check-save-stages">Save stages<\/button>/);
+  assert.match(html, /The status &quot;Background Check&quot; is new to the tool\./, 'its note stays under Things to know, with its rows');
+});
+
+test('two new statuses: the words are for more than one', () => {
+  const r = runMessy('unknown-status.csv', settings);
+  r.unknownStatuses.push({ status: 'Phone Screen', rows: [9, 4] });
+  const html = checkView.checkScreen({ result: r, settings: settings, dates: engine });
+  assert.match(html, /The tool doesn&#39;t know these statuses yet, so their candidates are under &quot;Needs a check&quot;\. Pick the stage each one belongs to, then save\. They are remembered next time\./);
+  assert.match(html, /<label for="new-status-1" class="field-label">Phone Screen <span class="muted medium">\(Rows 4 and 9\)<\/span>/);
+});
+
+test('after the stages are saved, the card says every status has a stage', () => {
+  const html = screen({ view: { stagesSaved: true } });
+  assert.match(html, /New statuses in this file<\/h2><p class="card-sub">Every status in this file has a stage now\.<\/p>/);
+  assert.match(html, /status-card[^]*Saved in this browser on this computer/);
+  assert.doesNotMatch(html, /check-save-stages/);
+});
+
+// ---------- the whole screen ----------
+
+test('the screen comes in order: head, totals, lists, things to know, candidates, then the action bar', () => {
+  const html = screen();
+  const order = ['<h1>', 'class="totals"', 'id="who-title"', 'id="know-title"', 'id="cand-title"', 'class="action-bar"'].map((s) => html.indexOf(s));
+  assert.ok(order.every((at) => at >= 0), 'every part is there');
+  assert.deepEqual(order.slice().sort((a, b) => a - b), order);
+  assert.match(html, /<div class="action-bar"><span class="action-bar-note">Nothing is sent yet\. Next you&#39;ll see each manager&#39;s email and send it yourself\.<\/span>/);
+  assert.match(html, /data-action="start-over">Start over<\/button><button type="button" class="btn btn-primary" data-action="go" data-screen="send">Next: the emails<svg/);
+});
+
+test('the old words are gone from the screen: no "Set aside", no "Fix first", no "Show the emails"', () => {
+  // The notes' own sentences come from src/messages.js (main's file), so they are left out here.
+  const html = (screen() + checkView.checkScreen({ result: runMessy('unknown-status.csv', settings), settings: settings, dates: engine }))
+    .replace(/<span class="know-text">[^<]*<\/span>/g, '');
+  assert.doesNotMatch(html, /Set aside|Fix first|Show the emails|Saved for next time/);
+});
+
+test('Things to know shows a card for each note, except the missing emails asked for above', () => {
+  const html = screen({ view: { openCards: { 'alsoApplied-0': true } } });
+  const cards = [...html.matchAll(/data-card="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(cards, ['noManager-0', 'missingDates-0', 'scoreButNotDone-0', 'conflicts-0', 'exactCopy-0', 'alsoApplied-0']);
+  assert.match(html, /<details class="know-card" data-card="alsoApplied-0" open>/);
+  assert.doesNotMatch(html, /have no email address yet/);
+});
+
+test('text from the file is escaped on the whole screen', () => {
+  const bad = '<img src=x onerror=alert(1)>';
+  const r = runRowsWith([
+    [bad, 'a@example.com', bad, bad, bad, '2026-11-28'],
+    ['Ann Fox', 'ann@example.com', 'Plumber', 'Mike "Q" Torres', 'New candidate', '2026-11-20']
+  ], settings);
+  r.fileName = bad + '.csv';
+  const html = checkView.checkScreen({ result: r, settings: settings, dates: engine, view: { typed: { emails: { [bad]: bad } } } });
   assert.doesNotMatch(html, /<img src=x/);
-  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
-});
-
-test('after Fix first is saved and nothing is left to fix, a short line says it was saved', () => {
-  const r = sample();
-  r.unknownManagers = [];
-  const html = checkView.checkScreen({ result: r, settings: settings, dates: dates, fixView: { saved: true } });
-  assert.match(html, /role="status">.*Saved for next time\.<\/div>/);
-  const failed = checkView.checkScreen({ result: r, settings: settings, dates: dates, fixView: { saved: false, saveProblem: 'Could not save.' } });
-  assert.match(failed, /role="alert">Could not save\.<\/div>/);
+  assert.match(html, /read from <strong>&lt;img src=x onerror=alert\(1\)&gt;\.csv<\/strong>/);
+  assert.match(html, /data-list-email="&lt;img src=x onerror=alert\(1\)&gt;" value="&lt;img src=x onerror=alert\(1\)&gt;"/);
+  assert.match(html, /data-new-status="&lt;img src=x onerror=alert\(1\)&gt;"/);
+  assert.match(html, /data-list-email="Mike &quot;Q&quot; Torres"/);
 });

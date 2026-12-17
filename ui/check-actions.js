@@ -1,6 +1,7 @@
-// What the Check screen does: save the managers' emails and the stages picked
-// for new statuses, and remember which notes are open. Browser only; installed by ui/app.js.
-// Owned by the check-v2 worktree (see PLAN.md, Revision round 1).
+// What the Check screen does: filter and search the Candidates table, turn its
+// pages, save the managers' emails and the stages picked for new statuses, and
+// remember which cards are open. Browser only; installed by ui/app.js.
+// The view state lives in state.checkView. Owned by the check-v2 worktree (see PLAN.md, section 8).
 (function (root, factory) {
   var api = factory();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
@@ -8,11 +9,31 @@
 })(this, function () {
   'use strict';
 
-  // ctx: see ui/app.js (state, engine, render, app, saveFixes, ...)
+  function freshView() {
+    return {
+      filter: 'all', search: '', page: 0,
+      typed: { emails: {}, stages: {} }, problems: { emails: {} },
+      emailsSaved: false, emailsProblem: '', stagesSaved: false, stagesProblem: '',
+      openCards: {}, cardLimits: {}
+    };
+  }
+
+  // ctx: see ui/app.js (ns, state, engine, render, rerun, saveFixes, app, ...)
   function install(ctx) {
     var ns = ctx.ns;
     var state = ctx.state;
     var engine = ctx.engine;
+    state.checkView = freshView();
+
+    // The rows of the table are built once for each result, not on every redraw.
+    var cache = { result: null, prepared: null };
+    function prepared() {
+      if (cache.result !== state.result) {
+        cache.result = state.result;
+        cache.prepared = ns.uiCheckTables.prepare(state.result, state.table);
+      }
+      return cache.prepared;
+    }
 
     function draw() {
       return ns.checkView.checkScreen({
@@ -20,43 +41,157 @@
         settings: state.settings,
         dates: engine,
         asOfIsToday: state.result.asOf === engine.todayIso(),
-        fixView: state.fixView,
-        openNotes: state.openNotes
+        view: state.checkView,
+        backupTip: state.backupTip,
+        table: state.table,
+        prepared: prepared()
       });
     }
 
-    function readFixInputs() {
-      var typed = { emails: {}, stages: {} };
-      ctx.app.querySelectorAll('[data-fix-email]').forEach(function (el) { typed.emails[el.getAttribute('data-fix-email')] = el.value; });
-      ctx.app.querySelectorAll('[data-fix-status]').forEach(function (el) { typed.stages[el.getAttribute('data-fix-status')] = el.value; });
-      return typed;
+    function find(selector) {
+      return ctx.app.querySelector(selector);
     }
 
-    function saveFixFirst() {
-      var typed = readFixInputs();
-      var outcome = ctx.saveFixes(typed);
+    function focusOn(selector) {
+      var el = find(selector);
+      if (el) el.focus();
+      return el;
+    }
+
+    // After a total or a page is chosen: move to the top of the Candidates table.
+    function showCandidates() {
+      var heading = find('#cand-title');
+      if (!heading) return;
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'start' });
+    }
+
+    // A total button: choose its rows, or (pressed again) show every row. A chip: the same, staying on the chip.
+    function chooseFilter(el) {
+      var view = state.checkView;
+      var filter = el.getAttribute('data-filter');
+      var fromTotal = el.getAttribute('data-from') === 'total';
+      if (fromTotal && view.filter === filter) filter = 'all';
+      view.filter = filter;
+      view.page = 0;
+      ctx.render();
+      if (fromTotal) showCandidates();
+      else focusOn('.filter-chip[data-filter="' + filter + '"]');
+    }
+
+    function turnPage(el) {
+      state.checkView.page = Number(el.getAttribute('data-page')) || 0;
+      ctx.render();
+      showCandidates();
+    }
+
+    // Redraws while she types, keeping the focus and the caret where they were.
+    function search(el, event) {
+      state.checkView.search = el.value;
+      state.checkView.page = 0;
+      if (event && event.isComposing) return;
+      var start = el.selectionStart;
+      var end = el.selectionEnd;
+      ctx.render();
+      var box = find('#cand-search');
+      if (!box) return;
+      box.focus({ preventScroll: true });
+      box.setSelectionRange(start, end);
+    }
+
+    function clearSearch() {
+      state.checkView.search = '';
+      state.checkView.page = 0;
+      ctx.render();
+      focusOn('#cand-search');
+    }
+
+    function showMoreRows(el) {
+      var key = el.getAttribute('data-card');
+      var view = state.checkView;
+      view.cardLimits[key] = (view.cardLimits[key] || ns.uiCheckTables.STEP) + ns.uiCheckTables.STEP;
+      view.openCards[key] = true;
+      ctx.render();
+      if (!focusOn('[data-card="' + key + '"] [data-action="check-note-more"]')) focusOn('[data-card="' + key + '"] > summary');
+    }
+
+    function readAll(attribute) {
+      var values = {};
+      ctx.app.querySelectorAll('[' + attribute + ']').forEach(function (el) { values[el.getAttribute(attribute)] = el.value; });
+      return values;
+    }
+
+    // Typed emails are checked first: one that looks wrong shows its sentence and nothing is saved.
+    function saveEmails() {
+      var view = state.checkView;
+      var typed = readAll('data-list-email');
+      var outcome = ctx.saveFixes({ emails: typed, stages: {} });
+      view.typed.emails = typed;
       if (outcome.emailProblems) {
-        state.fixView = { typed: typed, problems: { emails: outcome.emailProblems } };
+        view.problems.emails = outcome.emailProblems;
+        view.emailsSaved = false;
+        view.emailsProblem = '';
         ctx.render();
-        var invalid = ctx.app.querySelector('[aria-invalid="true"]');
-        if (invalid) invalid.focus();
+        focusOn('[data-list-email][aria-invalid="true"]');
         return;
       }
-      state.fixView = { typed: typed, saved: outcome.ok, saveProblem: outcome.problem };
+      view.problems.emails = {};
+      view.emailsSaved = outcome.ok;
+      view.emailsProblem = outcome.ok ? '' : outcome.problem;
+      if (outcome.ok) view.typed.emails = {};
       ctx.rerun();
+      focusOn('[data-action="check-save-emails"]');
+    }
+
+    function saveStages() {
+      var view = state.checkView;
+      var stages = readAll('data-new-status');
+      var outcome = ctx.saveFixes({ emails: {}, stages: stages });
+      view.typed.stages = stages;
+      view.stagesSaved = outcome.ok;
+      view.stagesProblem = outcome.ok ? '' : (outcome.problem || '');
+      ctx.rerun();
+      if (focusOn('[data-action="check-save-stages"]')) return;
+      var heading = find('#new-status-title');
+      if (heading) { heading.setAttribute('tabindex', '-1'); heading.focus(); }
     }
 
     return {
       draw: draw,
-      // Remember which "Show rows" lists are open, so they stay open when the screen is redrawn.
+      onInput: function (el, event) {
+        if (el.id === 'cand-search') return search(el, event);
+        if (el.hasAttribute('data-list-email')) state.checkView.typed.emails[el.getAttribute('data-list-email')] = el.value;
+      },
+      onChange: function (el) {
+        if (el.hasAttribute('data-new-status')) state.checkView.typed.stages[el.getAttribute('data-new-status')] = el.value;
+      },
+      // Remember which cards are open, so they stay open when the screen is redrawn.
       onToggle: function (el) {
-        if (el.matches && el.matches('details[data-note]')) state.openNotes[el.getAttribute('data-note')] = el.open;
+        if (el.matches && el.matches('details[data-card]')) state.checkView.openCards[el.getAttribute('data-card')] = el.open;
+      },
+      // Enter in an email box saves, as a form would.
+      onKeydown: function (event) {
+        var el = event.target;
+        if (event.key === 'Enter' && el.hasAttribute && el.hasAttribute('data-list-email')) {
+          event.preventDefault();
+          saveEmails();
+        }
+      },
+      onNewFile: function () {
+        state.checkView = freshView();
+        cache.result = null;
+        cache.prepared = null;
       },
       actions: {
-        'save-fix': saveFixFirst
+        'check-filter': chooseFilter,
+        'check-page': turnPage,
+        'check-clear-search': clearSearch,
+        'check-note-more': showMoreRows,
+        'check-save-emails': saveEmails,
+        'check-save-stages': saveStages
       }
     };
   }
 
-  return { uiCheckActions: { install: install } };
+  return { uiCheckActions: { install: install, freshView: freshView } };
 });
