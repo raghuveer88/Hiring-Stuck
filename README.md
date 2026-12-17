@@ -1,16 +1,82 @@
 # Stuck candidates
 
-Turns the weekly Discovered export into one short email per hiring manager: who is stuck, why, for how many days, and what to do next.
+Every Monday, this turns the Discovered export into one short email per hiring manager: which candidates are stuck, why, for how many days, and what to do next. You check everything first and send the emails yourself.
 
-> **Status:** being built. This README is finished at the end of the build (see `PLAN.md`, section 5).
+It is a page that opens straight from your computer. There is nothing to install, and your file never leaves your computer.
 
-## For the office manager
-1. Open `index.html` (double-click it). Nothing to install, and your file never leaves your computer.
-2. Drop this week's export from Discovered onto the page.
-3. Check the summary, then copy each manager's email into your email app and send it.
+---
 
-## For reviewers
-- What "stuck" means, and every decision: `DEFINITION.md`
-- How it is built: `PLAN.md`
-- Run the tests: `node --test` (Node 18 or newer, nothing to install)
-- Run it on the sample: `node bin/stuck.js samples/discovered-sample.csv --as-of 2026-11-30`
+## For the office manager: every Monday
+
+**Before you start:** export last week's applicants from Discovered as a CSV or Excel file.
+
+1. **Open the tool.** Double-click `index.html`. It opens in your web browser (Chrome or Edge).
+2. **The first time only:** fill in "Set up once" with your name, your email and the company name, then press **Save**. Emails are signed with your name. Candidates with no hiring manager come to you.
+3. **Drop in the file.** Drag the export onto the page, or press **Choose a file**.
+   - Below the drop area, check "Dates in my file are written". Leave it on **Month first** (11/25/2026) unless your dates are written day first (25/11/2026). The tool remembers your choice.
+   - Days are counted up to today. If the file is from an earlier day, press **Change date** and pick that day.
+4. **Check the summary.** You see how many candidates are stuck, coming up, and so on. "All rows accounted for" means nothing in the file was lost.
+   - **Who gets which list:** type each manager's email the first time, then press **Save emails**. Next week they are filled in for you.
+   - **Things to know:** short cards about anything odd in the file, such as a missing manager or two records for one person. Each card says what the tool did about it.
+5. **Send the emails.** Press **Next: the emails**. For each manager:
+   - press **Copy and open email**, paste with Ctrl+V, look it over and press send in your email app (or use **Download draft** to open it in Outlook);
+   - tick **Mark as sent**.
+6. **Keep a record (optional).** **Download spreadsheet** gives every row and what happened to it.
+
+That's it. It should take about ten minutes.
+
+### Good to know
+
+- **Nothing is sent for you.** You see every email before it goes.
+- **Your settings are saved in this browser, on this computer.** That includes manager emails and stage names. Clearing your browsing data, or using a private window, removes them. Use **Settings → Download a backup** now and then, and **Load from a file** to bring them back.
+- **If the tool can't use a file**, it says why and what to do. Nothing is half done.
+- **To change the rules**, open **Settings**. You can change how many days count as stuck, rename or add hiring stages, and edit the email wording.
+
+---
+
+## For reviewers: run it in under 10 minutes
+
+**You need:** Chrome or Edge, and Node.js 18 or newer (built and tested on Node 22) for the tests and the command line. There is no `npm install` and nothing is downloaded: every library is in the repository.
+
+```
+git clone https://github.com/raghuveer88/Hiring-Stuck.git
+cd Hiring-Stuck
+```
+
+1. **The page.** Double-click `index.html`, then drop in `samples/discovered-sample.csv`. Press **Change date** and pick **30 Nov 2026**, the day the sample was exported. You should see the hand-checked answer: 23 stuck, 11 coming up, 5 need a check, 1 fine for now, 4 closed and 3 duplicates. That adds up to all 47 rows.
+2. **The tests.** `node --test` runs 651 tests in about 10 seconds. They include the sample's hand-checked answer, every messy file and a 100,000-row file.
+3. **The command line.** It uses the same engine as the page:
+   ```
+   node bin/stuck.js samples/discovered-sample.csv --as-of 2026-11-30
+   ```
+   It prints the summary and saves a draft email (`.eml`) and a text copy for each manager, plus `all-rows.xlsx` and `report.html`, in `out/2026-11-30/`. Run `node bin/stuck.js --help` for the options.
+4. **Messy and big files.** Try any file in `fixtures/messy/` (each one's expected result is in `fixtures/messy/expected.json`) or `qa/files/`. To make a big file:
+   ```
+   node tools/make-big-file.js --rows 100000 --out out/big-100k.csv
+   ```
+   Use `--xlsx` for an Excel file. The made-up dates fit 30 Nov 2026.
+
+## What's where
+
+| The brief asks for | Where it is |
+| --- | --- |
+| The result | This repository: `index.html`, `src/` (the engine), `ui/` (the screens), `bin/stuck.js` (command line) |
+| The definition of "done" | [`DEFINITION.md`](DEFINITION.md), written before any code, with the questions I would ask the customer. [`docs/definition-of-done.md`](docs/definition-of-done.md) checks each point. |
+| Evidence I checked my work | [`docs/evidence/README.md`](docs/evidence/README.md): test output, screenshots, first-time-user tests, the QA report and what was done about each issue |
+| Raw agent session logs | Shared separately with the submission. They include personal details, so they are not in this public repository. |
+| The short write-up and note | [`WRITEUP.md`](WRITEUP.md): what I built, how I worked with the agents, what I'd build next and what can be reused |
+| How it was planned and split | [`PLAN.md`](PLAN.md), the session briefs in [`docs/briefs/`](docs/briefs/), the working rules in [`CLAUDE.md`](CLAUDE.md) |
+
+## How it is put together
+
+- **One engine, two front doors.** `src/` reads the file, applies the rules and builds the emails. The page (`index.html` with `ui/`) and the command line (`bin/stuck.js`) both use it, so they always give the same answer.
+- **Plain JavaScript, no build step.** The page has to work when opened from disk, so it uses no modules and makes no network requests. The only outside library, SheetJS for Excel files, is in `vendor/`.
+- **Rules are settings, not code.** Status names, stages, day limits, column names and email wording are in `settings.js`. The office manager changes the common ones on the Settings screen.
+- **No row is ever dropped.** Every row ends up in exactly one group, or is set aside with a reason. If the totals ever fail to add up, sending is locked.
+
+## Known limits
+
+- Nothing is sent automatically; she sends each email herself. That is on purpose for a first version.
+- Settings live in the browser. A private window forgets them when it closes, and the page can't tell it is in one. "How saving works" in Settings explains this.
+- Tested in Chrome and Edge on Windows. Other browsers should work but were not tested.
+- 200,000 rows work. At that size the spreadsheet is about 50 MB and takes about 16 seconds to make.

@@ -2,7 +2,9 @@
 
 Every screenshot here was taken by `tools/browse.js`, which drives headless Chrome or Edge with `index.html` opened straight from disk (`file://`), the way the office manager opens it. There was no server and no network. Each run reported "No errors from the page."
 
-## `round-1/`: the tool as it is now (after revision round 1, and the further-along rule of PLAN.md 8.6)
+## `round-1/`: the tool after revision round 1 (and the further-along rule of PLAN.md 8.6), before the QA round
+
+For the tool as it is now, see `final/` below.
 
 Taken in Chrome on 16 Dec 2026, 1280 px wide unless marked as phone. The sample was exported on 30 Nov, so the page first warns that the file looks old.
 
@@ -40,3 +42,23 @@ Taken in Chrome on 17 Dec 2026, with the sample counted up to 30 Nov.
 | --- | --- |
 | send-dana-why.png | Send: Dana's email preview. Under each action heading in "Act now" is a grey "Why:" line with the reason, such as "Why: Finished the assessment, nobody has followed up". |
 | dana-wu.txt | The same email as the command line writes it, with a "Why:" line under each action. |
+
+## `final/`: the tool as submitted (after the QA round)
+
+Taken in Chrome on 17 Dec 2026 at the final commit, with `index.html` opened from disk, 1280 px wide unless marked as phone. Every file is counted up to 30 Nov 2026, the day the sample was exported. The names and addresses typed in are made up.
+
+| File | What it shows |
+| --- | --- |
+| 01-first-visit.png | The first visit: "Set up once", the file drop, and "Dates in my file are written" below it. |
+| 02-upload-ready.png | After setup, with the date changed to 30 Nov. |
+| 03-check-sample.png | The sample: 23 / 11 / 5 / 1 / 4 / 3, all 47 rows accounted for, both managers' emails saved, the "Things to know" cards and the Candidates table. |
+| 04-send-dana.png | Send: Dana's email, with a "Why:" line under each action. |
+| 05-settings.png | Settings: her details, managers, the Hiring stages tiles and the email wording. |
+| 06-messy-duplicates.png | A file of tricky duplicates (`qa/files/people-dupes.csv`): exact copies, two records for one job, a shared email, the same name with no email. Each card says what was kept and why. |
+| 07a-messy-mixed-date-orders.png | A file that writes dates both ways: the one date that only fits day first is under "Needs a check", and the tool doesn't guess. |
+| 07b-messy-day-first-question.png | The sample with its dates written day first (`fixtures/messy/sample-day-first.csv`): Check asks "Read the dates day first?". |
+| 07c-messy-day-first-switched.png | After pressing the button: the same 23 / 11 / 5 / 1 / 4 / 3 as the sample. |
+| 08-messy-no-status-column.png | A file with no Status column: it stops and says what was found and what to do. |
+| 09-messy-empty-file.png | An empty file: "The file is empty", nothing checked or sent. |
+| 10-big-100000-rows.png | 100,000 rows: all accounted for. |
+| 11-phone-check.png, 12-phone-send.png | Check and Send on a phone-sized window (390 px). |
