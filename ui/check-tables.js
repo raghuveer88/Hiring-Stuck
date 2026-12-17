@@ -114,10 +114,13 @@
 
   function uniqueSorted(rows) { return Array.from(new Set(rows)).sort(function (a, b) { return a - b; }); }
 
-  // The same person, as the engine matches them: by email, or with no email by name.
+  // The same person, as the engine matches them: by email (plus the name when one
+  // email has different names: they are different people), or with no email by name.
   function personKey(record) {
     var email = normalize.normalizeEmail(record.email);
-    return email ? 'email:' + email : 'name:' + normalize.normalizeKey(record.name);
+    var name = normalize.normalizeKey(record.name);
+    if (!email) return 'name:' + name;
+    return 'email:' + email + (record.flags.indexOf('same-email-different-names') >= 0 ? '\u0001' + name : '');
   }
 
   // One group per person, in order of their first row, each with their applications.

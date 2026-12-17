@@ -17,7 +17,8 @@
   var DATE_FLAGS = {
     'missing': 'date-missing',
     'unreadable': 'date-unreadable',
-    'day-first-only': 'date-day-first-only'
+    'day-first-only': 'date-day-first-only',
+    'month-first-only': 'date-month-first-only'
   };
 
   function addFlag(record, flag) {
@@ -101,6 +102,7 @@
     if (entry.dateProblem === 'missing') return dateCheck('missing', reasons.dateMissing());
     if (entry.dateProblem === 'unreadable') return dateCheck('unreadable', reasons.dateUnreadable(record.statusDateText));
     if (entry.dateProblem === 'day-first-only') return dateCheck('day-first-only', reasons.dateDayFirst(record.statusDateText));
+    if (entry.dateProblem === 'month-first-only') return dateCheck('month-first-only', reasons.dateMonthFirst(record.statusDateText));
     if (entry.dateProblem) return dateCheck('unreadable', reasons.dateUnreadable(record.statusDateText));
     if (record.statusDate && record.statusDate > asOf) {
       return { flag: 'date-in-future', reason: reasons.dateInFuture(dates.formatShort(asOf)), aboutDate: true };

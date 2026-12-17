@@ -48,6 +48,12 @@
     return normalizeKey(value).replace(/[^a-z0-9]/g, '');
   }
 
+  // Words people type for "nobody", such as "N/A", "-", "None", "Unassigned" or "TBD".
+  var NOBODY = ['n/a', 'na', 'none', '-', '--', '---', '?', 'unassigned', 'notassigned', 'nomanager', 'tbd', 'tba', 'tbc', 'null', 'nil', 'unknown'];
+  function meansNobody(value) {
+    return NOBODY.indexOf(normalizeKey(value).replace(/[\s.]/g, '')) >= 0;
+  }
+
   // An assessment score as a number, or null when blank or not a number.
   // Accepts "85", " 85.0 ", "85%" and "85 %". "N/A", "pending" and "-" give null.
   function parseScore(value) {
@@ -61,6 +67,7 @@
     normalizeKey: normalizeKey,
     normalizeEmail: normalizeEmail,
     normalizeHeader: normalizeHeader,
+    meansNobody: meansNobody,
     parseScore: parseScore
   };
 });

@@ -28,17 +28,47 @@
   var DAY_MONTH_NAME = /^(\d{1,2})[\s\-]+([a-z]+)\.?[\s\-,]+(\d{2}|\d{4})$/;
   var MONTH_NAME_DAY = /^([a-z]+)\.?[\s\-]+(\d{1,2}),?[\s\-]+(\d{2}|\d{4})$/;
   var ISO_TEXT = /^(\d{4})-(\d{2})-(\d{2})$/;
+  // 'Thu 12 Nov 2026', the tool's own style, and 'Thursday, November 12, 2026'.
+  var LEADING_WEEKDAY = /^(?:mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(?:day|sday|nesday|rsday|urday)?\.?,?\s+/;
+  // An Excel day number that reached a CSV as text: 2000 to 2099 only, so a
+  // score or a phone number is never taken for a date.
+  var EXCEL_NUMBER = /^(\d{5})(?:\.\d+)?$/;
+  var EXCEL_FIRST = 36526;
+  var EXCEL_LAST = 73050;
 
   // ---- Reading a date someone typed ----
 
   // parseDate('11/12/2026', 'monthFirst') -> { date: '2026-11-12' }
-  // or { problem: 'missing' | 'unreadable' | 'day-first-only' }.
+  // or { problem: 'missing' | 'unreadable' | 'day-first-only' | 'month-first-only' }.
   function parseDate(text, order) {
     var shown = normalize.cleanDisplay(text);
     if (shown === '') return { problem: 'missing' };
-    var datePart = dropTime(normalize.normalizeKey(shown));
+    var datePart = datePartOf(shown);
     if (datePart === null) return { problem: 'unreadable' };
+    var serial = EXCEL_NUMBER.exec(datePart);
+    if (serial && +serial[1] >= EXCEL_FIRST && +serial[1] <= EXCEL_LAST) return { date: excelSerialToIso(+serial[1], false) };
     return readDatePart(datePart, order === 'dayFirst' ? 'dayFirst' : 'monthFirst');
+  }
+
+  function datePartOf(shown) {
+    var part = dropTime(normalize.normalizeKey(shown));
+    return part === null ? null : part.replace(LEADING_WEEKDAY, '');
+  }
+
+  // Which order a written date can only be read in: 'dayFirst' for 25/11/2026,
+  // 'monthFirst' for 11/25/2026, null for 10/11/2026 (either) and for dates
+  // with a month name or the year first, which are always clear.
+  function onlyOrder(text) {
+    var shown = normalize.cleanDisplay(text);
+    var part = shown === '' ? null : datePartOf(shown);
+    var m = part === null ? null : NUMERIC.exec(part);
+    if (!m) return null;
+    var first = +m[1];
+    var second = +m[3];
+    var year = fullYear(m[4]);
+    if (first > 12 && isRealDate(year, second, first)) return 'dayFirst';
+    if (second > 12 && isRealDate(year, first, second)) return 'monthFirst';
+    return null;
   }
 
   // Takes the written date and ignores any time after it. Time zones are never
@@ -63,12 +93,14 @@
     return { problem: 'unreadable' };
   }
 
-  // 11/12/2026 is 12 November month first. 25/11/2026 only works day first,
-  // which is its own problem so the tool can suggest changing the setting.
+  // 11/12/2026 is 12 November month first. 25/11/2026 only works day first
+  // (and 11/25/2026 only month first), which is its own problem so the tool
+  // can suggest changing the date order.
   function readNumeric(first, second, year, order) {
-    if (order === 'dayFirst') return dateOrUnreadable(year, second, first);
-    if (isRealDate(year, first, second)) return { date: toIso(year, first, second) };
-    if (isRealDate(year, second, first)) return { problem: 'day-first-only' };
+    var month = order === 'dayFirst' ? second : first;
+    var day = order === 'dayFirst' ? first : second;
+    if (isRealDate(year, month, day)) return { date: toIso(year, month, day) };
+    if (isRealDate(year, day, month)) return { problem: order === 'dayFirst' ? 'month-first-only' : 'day-first-only' };
     return { problem: 'unreadable' };
   }
 
@@ -239,6 +271,7 @@
 
   return {
     parseDate: parseDate,
+    onlyOrder: onlyOrder,
     daysBetween: daysBetween,
     countDays: countDays,
     addDays: addDays,

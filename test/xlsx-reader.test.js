@@ -240,7 +240,7 @@ test('the reading files work as plain browser scripts, in index.html order', () 
   const page = vm.createContext({ TextDecoder, Uint8Array, ArrayBuffer });
   page.window = page;
   for (const file of ['vendor/xlsx.full.min.js', 'settings.js', 'src/normalize.js', 'src/messages.js',
-    'src/dates.js', 'src/csv.js', 'src/xlsx-reader.js', 'src/columns.js']) {
+    'src/messages-fatal.js', 'src/dates.js', 'src/csv.js', 'src/xlsx-reader.js', 'src/columns.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), page, { filename: file });
   }
   const tool = page.StuckTool;

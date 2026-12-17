@@ -13,6 +13,7 @@ test('the sample header', () => {
     found: { name: 0, email: 1, job: 2, manager: 3, status: 4, statusDate: 5, score: 6 },
     headers: SAMPLE_HEADER,
     ignored: [],
+    repeated: [],
     fatal: null
   });
 });
@@ -52,11 +53,12 @@ test('headers are shown cleaned, but not otherwise changed', () => {
   assert.deepEqual(result.found, { name: 0, email: 1, statusDate: 2, status: 3 });
 });
 
-test('two columns matching one field: the first wins and the other is ignored', () => {
-  const result = mapColumns(['Name', 'Status', 'Candidate Name', 'Email', 'Stage'], settings);
+test('two columns matching one field: the first wins, and the second is reported as repeated, not unused', () => {
+  const result = mapColumns(['Name', 'Status', 'Candidate Name', 'Email', 'Stage', 'Status Date'], settings);
   assert.equal(result.found.name, 0);
   assert.equal(result.found.status, 1);
-  assert.deepEqual(result.ignored, ['Candidate Name', 'Stage']);
+  assert.deepEqual(result.ignored, []);
+  assert.deepEqual(result.repeated, [{ field: 'name', header: 'Candidate Name' }, { field: 'status', header: 'Stage' }]);
   assert.equal(result.fatal, null);
 });
 
@@ -98,7 +100,15 @@ test('email only, with no name column, is fine', () => {
 });
 
 test('name only, with no email column, is fine', () => {
-  assert.equal(mapColumns(['Candidate Name', 'Status'], settings).fatal, null);
+  assert.equal(mapColumns(['Candidate Name', 'Status', 'Status Date'], settings).fatal, null);
+});
+
+test('no Status Date column: the file is refused, because nobody\'s wait can be counted (DEFINITION decision 13)', () => {
+  const fatal = mapColumns(['Candidate Name', 'Email', 'Status', 'Hiring Manager'], settings).fatal;
+  assert.deepEqual(fatal, messages.fatal.noStatusDateColumn(['Candidate Name', 'Email', 'Status', 'Hiring Manager'], settings.columns.statusDate));
+  assert.match(fatal.problem, /no Status Date column/);
+  // Status and the name or email come first: they are the bigger problem.
+  assert.match(mapColumns(['Candidate Name'], settings).fatal.problem, /no Status column/);
 });
 
 test('column names added in settings are used', () => {

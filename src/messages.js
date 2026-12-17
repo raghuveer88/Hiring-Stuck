@@ -1,10 +1,18 @@
 // Every sentence the office manager sees about problems in a file lives here,
 // so the wording stays plain, consistent and easy to change.
 // Shared file: change it only in the main folder (see PLAN.md).
+// The page-only wording (saving, backups, copying) is in src/messages-ui.js,
+// which adds itself as messages.ui; a file that can't be used at all is worded
+// in src/messages-fatal.js (messages.fatal and messages.FATAL_INTRO).
 (function (root, factory) {
   var api = factory();
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else { var ns = root.StuckTool = root.StuckTool || {}; for (var k in api) ns[k] = api[k]; }
+  if (typeof module !== 'undefined' && module.exports) {
+    api.messages.ui = require('./messages-ui.js').ui;
+    var files = require('./messages-fatal.js');
+    api.messages.FATAL_INTRO = files.FATAL_INTRO;
+    api.messages.fatal = files.fatal;
+    module.exports = api;
+  } else { var ns = root.StuckTool = root.StuckTool || {}; for (var k in api) ns[k] = api[k]; }
 })(this, function () {
   'use strict';
 
@@ -18,14 +26,30 @@
       '; the other ' + rest + ' ' + (rest === 1 ? 'is' : 'are') + ' closed or not stuck yet. ';
   }
 
+  // Past 30 rows the list stops at 25: "Rows 2, 3, ... 40 and 18,724 more". The spreadsheet has them all.
+  var ROWS_SHOWN = 25;
   function listRows(rows) {
     var sorted = rows.slice().sort(function (a, b) { return a - b; });
+    if (sorted.length > ROWS_SHOWN + 5) {
+      return 'Rows ' + sorted.slice(0, ROWS_SHOWN).join(', ') + ' and ' + (sorted.length - ROWS_SHOWN).toLocaleString('en-US') + ' more';
+    }
     return (sorted.length === 1 ? 'Row ' : 'Rows ') + joinAnd(sorted.map(String));
   }
 
-  function joinAnd(items) {
+  // The first few items, then "and 990 more".
+  function joinSome(items, shown) {
+    if (items.length <= shown + 2) return joinAnd(items);
+    return items.slice(0, shown).join(', ') + ' and ' + (items.length - shown).toLocaleString('en-US') + ' more';
+  }
+
+  // joinAnd(['a', 'b', 'c']) -> "a, b and c"; joinAnd(['a', 'b'], 'or') -> "a or b"
+  function joinAnd(items, word) {
     if (items.length <= 1) return items.join('');
-    return items.slice(0, -1).join(', ') + ' and ' + items[items.length - 1];
+    return items.slice(0, -1).join(', ') + ' ' + (word || 'and') + ' ' + items[items.length - 1];
+  }
+
+  function upperFirst(text) {
+    return text.charAt(0).toUpperCase() + text.slice(1);
   }
 
   // count(1, 'candidate') -> "1 candidate"; count(2, 'candidate') -> "2 candidates"
@@ -38,94 +62,22 @@
     return n === 1 ? one : many;
   }
 
-  var FATAL_INTRO = {
-    title: "This file can't be used yet",
-    subtitle: 'Nothing has been checked or sent. Fix the file and try again.'
-  };
-
-  // Each returns { problem, detail, whatToDo[] }. The screens add FATAL_INTRO above it.
-  var fatal = {
-    notSpreadsheet: function (fileName) {
-      return {
-        problem: "This isn't a CSV or Excel file",
-        detail: '"' + fileName + '" is not a file the tool can read. It reads .csv, .xlsx and .xls files.',
-        whatToDo: ['Export again from Discovered and choose CSV or Excel.', 'Drop the new file here.']
-      };
-    },
-    unreadable: function (fileName) {
-      return {
-        problem: "The file couldn't be opened",
-        detail: '"' + fileName + '" looks damaged or is protected with a password.',
-        whatToDo: ['Export again from Discovered.', 'If it opens in Excel, save it as CSV and drop that file here.']
-      };
-    },
-    empty: function (fileName) {
-      return {
-        problem: 'The file is empty',
-        detail: '"' + fileName + '" has nothing in it, not even column names.',
-        whatToDo: ['Export again from Discovered. Make sure the date range includes last week.']
-      };
-    },
-    headersOnly: function (fileName) {
-      return {
-        problem: 'The file has column names but no candidates',
-        detail: '"' + fileName + '" has a header row and nothing under it.',
-        whatToDo: ['Check the date range and filters in Discovered, then export again.']
-      };
-    },
-    noStatusColumn: function (columnsFound, namesLookedFor) {
-      return {
-        problem: 'The file has no Status column',
-        detail: "Without each candidate's status, the tool can't tell who is stuck.",
-        columnsFound: columnsFound,
-        namesLookedFor: namesLookedFor,
-        whatToDo: [
-          'Export again from Discovered, with the Status column included.',
-          'If your export names it differently, add that name under Settings, Advanced, Column names.'
-        ]
-      };
-    },
-    noNameOrEmail: function (columnsFound, namesLookedFor) {
-      return {
-        problem: 'The file has neither a name nor an email column',
-        detail: "Without a name or an email, the tool can't tell candidates apart.",
-        columnsFound: columnsFound,
-        namesLookedFor: namesLookedFor,
-        whatToDo: [
-          'Export again from Discovered, with the candidate name or email included.',
-          'If your export names them differently, add those names under Settings, Advanced, Column names.'
-        ]
-      };
-    },
-    // For an error the tool did not expect (CLAUDE.md rule 8). The technical
-    // details go to the console for whoever set the tool up, never on screen.
-    unexpected: function (fileName) {
-      return {
-        problem: 'Something went wrong while checking the file',
-        detail: 'The tool hit a problem it didn\'t expect with "' + fileName + '" and stopped, so nothing is half done.',
-        whatToDo: [
-          'Try the file again.',
-          'If it happens again, send the file to whoever set up this tool.'
-        ]
-      };
-    }
-  };
-
   // A row set aside: an exact copy, or the record not kept from two for the same job.
-  // item: { row, reason: 'exact-copy' | 'older-record', keptRow, keptBy: 'newer' | 'further' | 'row' }.
+  // item: { row, reason: 'exact-copy' | 'older-record', keptRow, keptBy: 'newer' | 'further' | 'reapplied' | 'row' }.
   // The reason code is older than the "further along" rule, so the words come from keptBy.
   var duplicate = {
     // "exact copy of row 5", "earlier stage, row 25 kept"
     what: function (item) {
       if (item.reason === 'exact-copy') return 'exact copy of row ' + item.keptRow;
-      var how = { newer: 'older record', further: 'earlier stage', row: 'same date and stage' }[item.keptBy] || 'other record';
+      var how = { newer: 'older record', further: 'earlier stage', reapplied: 'closed before applying again',
+        row: 'same date and stage' }[item.keptBy] || 'other record';
       return how + ', row ' + item.keptRow + ' kept';
     },
     // On the kept row: "Row 24 is a record of this one at an earlier stage, not counted"
     keptNote: function (item) {
       if (item.reason === 'exact-copy') return 'Row ' + item.row + ' is an exact copy of this row';
       var how = { newer: 'an older record of this one', further: 'a record of this one at an earlier stage',
-        row: 'a record of this one with the same date and stage' }[item.keptBy] || 'another record of this one';
+        reapplied: 'an earlier, closed record of this one', row: 'a record of this one with the same date and stage' }[item.keptBy] || 'another record of this one';
       return 'Row ' + item.row + ' is ' + how + ', not counted';
     },
     // "1 exact copy, 2 records for the same job"
@@ -145,10 +97,11 @@
   var checkReason = {
     noNameOrEmail: function () { return 'no name or email'; },
     noStatus: function () { return 'no status'; },
-    unknownStatus: function (status) { return 'new status "' + status + '"'; },
+    unknownStatus: function () { return 'status not recognized'; },
     dateMissing: function () { return 'status date missing'; },
     dateUnreadable: function (text) { return 'status date "' + text + '" can\'t be read'; },
     dateDayFirst: function (text) { return 'date "' + text + '" only makes sense day first'; },
+    dateMonthFirst: function (text) { return 'date "' + text + '" only makes sense month first'; },
     dateInFuture: function (asOfLabel) { return 'status date is after ' + asOfLabel; },
     rowUnreadable: function () { return 'the tool couldn\'t read this row'; }
   };
@@ -183,11 +136,55 @@
         text: pick(rows.length, 'That candidate is', 'Those candidates are') + ' under "Needs a check". ' + listRows(rows) + '.'
       };
     },
+    // hint: { order: 'dayFirst' | 'monthFirst', example, count } when the file plainly uses the other order.
+    dateOrder: function (hint) {
+      var way = hint.order === 'dayFirst' ? 'day first' : 'month first';
+      var read = hint.order === 'dayFirst' ? 'month first' : 'day first';
+      return {
+        headline: 'This file seems to write dates ' + way + '.',
+        text: 'For example "' + hint.example + '" can only be ' + way + ', and no date in it can only be ' + read + '. ' +
+          'The dates were read ' + read + ', so ' + count(hint.count, 'date is', 'dates are') + ' under "Needs a check" and other days may be counted wrong. ' +
+          'Change the date order to ' + upperFirst(way) + ' and check the file again.'
+      };
+    },
+    monthFirstDates: function (rows) {
+      return {
+        headline: count(rows.length, 'date') + ' only ' + pick(rows.length, 'makes', 'make') + ' sense month first.',
+        text: 'The tool reads dates day first, as chosen, so ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' +
+          'If the file writes dates month first, change the date order to Month first. ' + listRows(rows) + '.'
+      };
+    },
+    // bothKept: [{ name, job, rows, why: 'noEmail' | 'noDate' | 'unknownStatus' }]
+    bothKept: function (bothKept) {
+      var WHY = { noEmail: 'no email, so they may be two people', noDate: 'a status date is missing', unknownStatus: 'a status the tool doesn\'t know' };
+      var n = bothKept.length;
+      var described = bothKept.map(function (p) {
+        return p.name + ', ' + p.job + ' (rows ' + joinAnd(p.rows.map(String)) + ': ' + (WHY[p.why] || WHY.unknownStatus) + ')';
+      });
+      return {
+        headline: (n === 1 ? 'One candidate has' : n.toLocaleString('en-US') + ' candidates have') + ' two records for the same job, and both are on the lists.',
+        text: 'The tool couldn\'t tell which one to keep: ' + joinSome(described, 10) + '. Please check ' + pick(n, 'it', 'them') + ' in Discovered.'
+      };
+    },
+    // words: what the file said, such as ["N/A", "Unassigned"]
+    managerMeansNobody: function (rows, words) {
+      return {
+        headline: count(rows.length, 'row') + ' ' + pick(rows.length, 'says', 'say') + ' ' + joinAnd(words.map(function (w) { return '"' + w + '"'; }), 'or') + ' for the hiring manager.',
+        text: 'The tool took that to mean no manager, the same as a blank cell. ' + listRows(rows) + '.'
+      };
+    },
+    // header: the second column's name as written, such as "Status"
+    repeatedColumn: function (header) {
+      return {
+        headline: 'The file has two "' + header + '" columns.',
+        text: 'The tool used the first one and ignored the second.'
+      };
+    },
     dayFirstDates: function (rows) {
       return {
         headline: count(rows.length, 'date') + ' only make' + (rows.length === 1 ? 's' : '') + ' sense day first.',
         text: 'For example 25/11/2026. The tool reads dates month first, so ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' +
-          'If your export writes dates day first, change Date order under Settings, Advanced. ' + listRows(rows) + '.'
+          'If the file writes dates day first, change the date order to Day first. ' + listRows(rows) + '.'
       };
     },
     futureDates: function (rows, asOfLabel) {
@@ -207,10 +204,10 @@
       };
     },
     conflicts: function (pairs) {
-      // pairs: [{ name, job, rows: [kept, other...], keptBy: 'newer' | 'further' | 'row' }]
+      // pairs: [{ name, job, rows: [kept, other...], keptBy: 'newer' | 'further' | 'reapplied' | 'row' }]
       // keptBy says what decided it, so the sentence is true for every pair.
-      var KEPT = { newer: 'newer record', further: 'record further along', row: 'later row' };
-      var WHY = { newer: '', further: '', row: ', because the date and stage are the same' };
+      var KEPT = { newer: 'newer record', further: 'record further along', reapplied: 'newer, open record', row: 'later row' };
+      var WHY = { newer: '', further: '', reapplied: ', because the other one had already closed', row: ', because the date and stage are the same' };
       function keptBy(p) { return KEPT[p.keptBy] ? p.keptBy : 'newer'; }
       function rowsText(p) { return 'rows ' + joinAnd(p.rows.slice().sort(function (a, b) { return a - b; }).map(String)); }
       var n = pairs.length;
@@ -220,6 +217,7 @@
         var why = keptBy(p) === 'row' ? ', same date and stage' : '';
         return p.name + ', ' + p.job + ' (' + rowsText(p) + (allSame ? '' : ': the ' + KEPT[keptBy(p)] + why) + ')';
       });
+      described = [joinSome(described, 10)];
       var lead = allSame
         ? 'The ' + KEPT[first] + ' was kept for ' + (n === 1 ? 'it' : 'each') + WHY[first] + ': '
         : 'One record was kept for each: ';
@@ -246,13 +244,13 @@
     sameEmailDifferentNames: function (email, names, rows) {
       return {
         headline: 'One email address has different names: ' + joinAnd(names) + '.',
-        text: 'They were treated as one person (' + email + '). Please check them in Discovered. ' + listRows(rows) + '.'
+        text: 'They were kept as different people (' + email + '), as a family can share an address. Please check them in Discovered. ' + listRows(rows) + '.'
       };
     },
     noEmail: function (rows) {
       return {
         headline: count(rows.length, 'candidate') + (rows.length === 1 ? ' has' : ' have') + ' no email address.',
-        text: 'They were matched by name and job instead. ' + listRows(rows) + '.'
+        text: 'Without an email the tool can\'t tell two people with the same name apart, so only exact copies were set aside. ' + listRows(rows) + '.'
       };
     },
     noNameOrEmailRow: function (rows) {
@@ -297,7 +295,7 @@
     },
     veryOld: function (n, days) {
       return {
-        headline: count(n, 'candidate') + (n === 1 ? ' has' : ' have') + ' been stuck for more than ' + days + ' days.',
+        headline: count(n, 'candidate') + (n === 1 ? ' has' : ' have') + ' waited more than ' + days + ' days since the status last changed.',
         text: 'They are at the end of each email, under "consider closing these".'
       };
     },
@@ -318,61 +316,10 @@
       ' no hiring manager in Discovered, so these candidates come to you. Please assign ' + (one ? 'one.' : 'them one.');
   }
 
-  // Problems only the page itself can have (saving settings, backups, copying).
-  var ui = {
-    storageUnavailable: function () {
-      return 'Settings can\'t be saved on this computer, because the browser is blocking it. ' +
-        'Your changes work for now, but will be gone when you close the page. Use "Download a backup" to keep them.';
-    },
-    storageFailed: function () {
-      return 'Your settings couldn\'t be saved just now. Please try again, or use "Download a backup" to keep them.';
-    },
-    storageUnreadable: function () {
-      return 'Your saved settings couldn\'t be read, so the standard settings are being used for now. ' +
-        'If you have a backup, load it in Settings. Otherwise, set your changes again and save them.';
-    },
-    emailLooksWrong: function (text) {
-      return '"' + text + '" doesn\'t look like an email address. Check it and try again.';
-    },
-    backupUnreadable: function (fileName) {
-      return '"' + fileName + '" isn\'t a settings backup from this tool, so nothing was changed. ' +
-        'Choose the file you saved with "Download a backup".';
-    },
-    settingsProblems: function () {
-      return 'These settings weren\'t saved yet. Please fix:';
-    },
-    copyBlocked: function () {
-      return 'The browser didn\'t let the tool copy the email. It is selected for you: press Ctrl+C to copy it, then paste it into your email.';
-    },
-    sendLocked: function () {
-      return 'Sending is locked because the totals don\'t add up. Nothing goes out while a candidate might be missing.';
-    },
-    spreadsheetMissing: function () {
-      return 'The spreadsheet couldn\'t be made, because part of the tool is missing (vendor/xlsx.full.min.js). The emails still work. Please tell whoever set up this tool.';
-    },
-    // Shown beside every save, and behind the "How saving works" link.
-    savedHere: function () {
-      return 'Saved in this browser on this computer.';
-    },
-    backupDownloading: function () {
-      return 'The backup is downloading. Keep it somewhere safe, such as your Documents folder. To use it later, choose "Load from a file".';
-    },
-    savingExplained: function () {
-      return [
-        'Your changes stay saved after you close the page or the browser.',
-        'They are lost if you clear your browsing history, use a private window, or switch to another browser or computer.',
-        'To be safe, keep a backup: in Settings, choose "Download a backup".'
-      ];
-    },
-    backupSuggested: function () {
-      return 'Tip: download a backup of your settings, so you can get them back if this browser is ever cleared.';
-    }
-  };
-
   return {
     messages: {
-      FATAL_INTRO: FATAL_INTRO, fatal: fatal, checkReason: checkReason, note: note, duplicate: duplicate,
-      noManagerEmailIntro: noManagerEmailIntro, ui: ui,
+      checkReason: checkReason, note: note, duplicate: duplicate,
+      noManagerEmailIntro: noManagerEmailIntro,
       listRows: listRows, joinAnd: joinAnd, count: count
     }
   };

@@ -149,7 +149,8 @@ test('needs a check: an unknown status', () => {
   assert.equal(record.group, 'needsCheck');
   assert.equal(record.stage, null);
   assert.deepEqual(record.flags, ['status-unknown']);
-  assert.equal(record.checkReason, 'new status "Phone Screen"');
+  // The status itself is shown just before, so the reason stays short and free of the tool's own words.
+  assert.equal(record.checkReason, 'status not recognized');
   assert.equal(record.days, 10);
 });
 

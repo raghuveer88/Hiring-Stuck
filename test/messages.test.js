@@ -67,7 +67,7 @@ test('the no-manager note still reads well when no job title is given', () => {
 test('needs-check reasons are short and lowercase, ready to show mid-line', () => {
   const reasons = [
     checkReason.noNameOrEmail(), checkReason.noStatus(), checkReason.unknownStatus('Background Check'),
-    checkReason.dateMissing(), checkReason.dateUnreadable('N/A'), checkReason.dateDayFirst('25/11/2026'),
+    checkReason.dateMissing(), checkReason.dateUnreadable('N/A'), checkReason.dateDayFirst('25/11/2026'), checkReason.dateMonthFirst('11/25/2026'),
     checkReason.dateInFuture('Mon 30 Nov'), checkReason.rowUnreadable()
   ];
   reasons.forEach(reason => {
@@ -76,7 +76,8 @@ test('needs-check reasons are short and lowercase, ready to show mid-line', () =
     assert.ok(reason.length < 60, 'short enough for one line: ' + reason);
   });
   assert.equal(checkReason.dateMissing(), 'status date missing');   // the mockup's wording
-  assert.equal(checkReason.unknownStatus('Background Check'), 'new status "Background Check"');
+  // It also goes in the managers' emails, so no word of the tool's own ("new status") is used.
+  assert.equal(checkReason.unknownStatus('Background Check'), 'status not recognized');
 });
 
 test('every fatal problem says what happened and what to do, in plain words', () => {

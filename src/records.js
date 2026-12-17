@@ -55,19 +55,25 @@
       flags: [], alsoApplied: [], veryOld: false
     };
     if (!record.email && record.name) addFlag(record, 'no-email');
+    // "N/A" or "Unassigned" as the manager means no manager: the row comes to her.
+    var managerWord = normalize.meansNobody(text.manager) ? text.manager : '';
+    if (managerWord) { record.manager = ''; addFlag(record, 'manager-means-nobody'); }
     return {
+      managerWord: managerWord,
       row: row,
       cells: cells,
       record: record,
       dateProblem: parsed.date ? null : (parsed.problem || 'unreadable'),
+      onlyOrder: dates.onlyOrder(text.statusDate),
       personKey: personKeyOf(record),
       jobKey: normalize.normalizeKey(record.job),
       emailIndex: found.email
     };
   }
 
-  // The same person: the same email. With no email, the same name and job,
-  // so a row with no email never matches a row that has one.
+  // The same person: the same email (flagSharedEmails adds the name when one email
+  // has different names). With no email, the same name and job, so a row with no
+  // email never matches a row that has one, and is only compared to report it.
   function personKeyOf(record) {
     var email = normalize.normalizeEmail(record.email);
     if (email) return 'email:' + email;
@@ -86,7 +92,7 @@
     return keys.join('\u0001');
   }
 
-  // keptBy (two records for one job only): what decided it, 'newer' | 'further' | 'row'.
+  // keptBy (two records for one job only): what decided it, 'newer' | 'further' | 'reapplied' | 'row'.
   function setAsideItem(entry, reason, keptRow, keptBy) {
     var r = entry.record;
     var item = { row: entry.row, reason: reason, keptRow: keptRow,
@@ -122,7 +128,8 @@
     return groups;
   }
 
-  // One email with different names is treated as one person, and flagged.
+  // One email with different names is two (or more) people: a family can share
+  // an address. Each name gets its own person key, and every row is flagged.
   // Returns [{ email, names, rows }] for the note, names in row order.
   function flagSharedEmails(entries) {
     var found = [];
@@ -131,7 +138,10 @@
         var names = distinctBy(group, function (e) { return normalize.normalizeKey(e.record.name); })
           .map(function (e) { return e.record.name; });
         if (names.length < 2) return;
-        group.forEach(function (e) { addFlag(e.record, 'same-email-different-names'); });
+        group.forEach(function (e) {
+          addFlag(e.record, 'same-email-different-names');
+          e.personKey = e.personKey + '\u0001' + normalize.normalizeKey(e.record.name);
+        });
         found.push({ email: group[0].record.email, names: names, rows: group.map(function (e) { return e.row; }) });
       });
     return found;
@@ -156,6 +166,13 @@
     var rankB = b.record.stage ? options.stageRank[b.record.stage] : undefined;
     var stageKnown = rankA !== undefined && rankB !== undefined;
     var byStage = stageKnown ? Math.sign(rankA - rankB) : 0;
+    // A Hired or Rejected record older than an open one: the candidate applied
+    // again after that application closed, so the open record is the live one.
+    if (options.keep === 'furtherAlong' && stageKnown && byDate) {
+      var closedA = !!(options.closedStages || {})[a.record.stage];
+      var closedB = !!(options.closedStages || {})[b.record.stage];
+      if (closedA !== closedB && (closedA ? byDate < 0 : byDate > 0)) return { sign: byDate, by: 'reapplied' };
+    }
     var order = options.keep === 'furtherAlong' ? ['stage', 'date'] : ['date', 'stage'];
     for (var i = 0; i < order.length; i++) {
       if (order[i] === 'date' && byDate) return { sign: byDate, by: 'newer' };
@@ -187,37 +204,57 @@
   }
 
   // The flag on a kept record says what decided it: the newer date, the stage
-  // further along, or (same date and stage) the later row.
-  var KEPT_FLAG = { newer: 'kept-newer-record', further: 'kept-further-record', row: 'kept-later-row' };
+  // further along, a new application after a closed one, or (same date and stage) the later row.
+  var KEPT_FLAG = { newer: 'kept-newer-record', further: 'kept-further-record', reapplied: 'kept-reapplied', row: 'kept-later-row' };
+
+  function isDated(entry, asOf) { return !!entry.record.statusDate && entry.record.statusDate <= asOf; }
+
+  // Why two or more records for one job were all kept: 'noEmail' (nothing shows
+  // they are one person), 'noDate' or 'unknownStatus' (nothing to compare).
+  function whyBothKept(group, asOf) {
+    if (group[0].personKey.indexOf('name:') === 0) return 'noEmail';
+    return group.some(function (e) { return !isDated(e, asOf); }) ? 'noDate' : 'unknownStatus';
+  }
 
   // Two or more records for the same person and job. The dated ones are settled
-  // by settings.matching.conflictKeep; records without a usable date are always kept.
-  // options: { keep, stageRank, asOf }. Returns { kept, setAside, pairs } with kept in row order.
+  // by settings.matching.conflictKeep. Records without a usable date, and rows with
+  // no email (they may be two people with one name), are always kept and reported.
+  // options: { keep, stageRank, closedStages, asOf }.
+  // Returns { kept, setAside, pairs, bothKept } with kept in row order.
   function settleConflicts(entries, options) {
     var setAsideRows = new Set();
     var setAside = [];
     var pairs = [];
+    var bothKept = [];
     groupBy(entries, function (e) { return e.personKey === null ? null : e.personKey + '\u0002' + e.jobKey; })
       .forEach(function (group) {
         if (group.length < 2) return;
-        var dated = group.filter(function (e) { return e.record.statusDate && e.record.statusDate <= options.asOf; });
-        if (dated.length < 2) return;
-        var choice = pickKept(dated, options);
-        if (!choice) return;
-        choice.losers.forEach(function (loser) {
-          addFlag(choice.best.record, KEPT_FLAG[loser.by]);
-          setAsideRows.add(loser.entry.row);
-          setAside.push(setAsideItem(loser.entry, 'older-record', choice.best.row, loser.by));
-        });
-        pairs.push({ name: choice.best.record.name, job: choice.best.record.job,
-          rows: [choice.best.row].concat(choice.losers.map(function (l) { return l.entry.row; })),
-          keptBy: choice.losers[0].by });
+        var noEmail = group[0].personKey.indexOf('name:') === 0;
+        var dated = group.filter(function (e) { return isDated(e, options.asOf); });
+        var choice = !noEmail && dated.length >= 2 ? pickKept(dated, options) : null;
+        if (choice) {
+          choice.losers.forEach(function (loser) {
+            addFlag(choice.best.record, KEPT_FLAG[loser.by]);
+            setAsideRows.add(loser.entry.row);
+            setAside.push(setAsideItem(loser.entry, 'older-record', choice.best.row, loser.by));
+          });
+          pairs.push({ name: choice.best.record.name, job: choice.best.record.job,
+            rows: [choice.best.row].concat(choice.losers.map(function (l) { return l.entry.row; })),
+            keptBy: choice.losers[0].by });
+        }
+        var left = group.filter(function (e) { return !setAsideRows.has(e.row); });
+        if (left.length < 2) return;
+        left.forEach(function (e) { addFlag(e.record, 'kept-both-records'); });
+        bothKept.push({ name: left[0].record.name, job: left[0].record.job,
+          rows: left.map(function (e) { return e.row; }), why: whyBothKept(left, options.asOf) });
       });
     pairs.sort(function (a, b) { return a.rows[0] - b.rows[0]; });
+    bothKept.sort(function (a, b) { return a.rows[0] - b.rows[0]; });
     return {
       kept: entries.filter(function (e) { return !setAsideRows.has(e.row); }),
       setAside: setAside,
-      pairs: pairs
+      pairs: pairs,
+      bothKept: bothKept
     };
   }
 

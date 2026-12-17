@@ -135,12 +135,12 @@
       "records": [
         { "row": 2, "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-25", "days": 5 },
         { "row": 3, "group": "stuck", "stage": "offerOut", "statusDate": "2026-11-03", "days": 27, "why": "03/11/2026 day first is 3 Nov" },
-        { "row": 4, "group": "needsCheck", "flags": ["date-unreadable"], "checkReason": { "fn": "dateUnreadable", "args": ["11/25/2026"] }, "why": "only makes sense month first, read day first: unreadable (PLAN 4.1)" },
+        { "row": 4, "group": "needsCheck", "flags": ["date-month-first-only"], "checkReason": { "fn": "dateMonthFirst", "args": ["11/25/2026"] }, "why": "only makes sense month first, read day first: its own problem, so she can be told" },
         { "row": 5, "group": "comingUp", "stage": "assessmentDone", "statusDate": "2026-11-28", "days": 2, "stuckFrom": "2026-12-01" },
         { "row": 6, "group": "stuck", "stage": "interviewBooked", "statusDate": "2026-11-20", "days": 10 }
       ],
-      "notes": [ { "kind": "unreadableDates", "args": [[4]], "compare": "both" } ],
-      "absent": ["dayFirstDates"]
+      "notes": [ { "kind": "monthFirstDates", "args": [[4]], "compare": "both" } ],
+      "absent": ["dayFirstDates", "unreadableDates", "dateOrder"]
     },
     {
       "name": "exact copies, including copies that differ only in spaces and capitals", "file": "exact-copies.csv", "rowsRead": 5,
@@ -232,14 +232,14 @@
       "name": "the same email with different names", "file": "same-email-different-names.csv", "rowsRead": 3,
       "totals": { "stuck": 1, "comingUp": 2, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 0, "blank": 0 },
       "records": [
-        { "row": 2, "name": "Maria Gomez", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-25", "days": 5, "flags": ["same-email-different-names"], "alsoApplied": ["Customer Service Rep"] },
+        { "row": 2, "name": "Maria Gomez", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-25", "days": 5, "flags": ["same-email-different-names"], "alsoApplied": [] },
         { "row": 3, "name": "Rob Hunt", "group": "comingUp", "stage": "new", "statusDate": "2026-11-24", "days": 6, "stuckFrom": "2026-12-02" },
-        { "row": 4, "name": "Maria Gomes", "group": "comingUp", "stage": "assessmentDone", "statusDate": "2026-11-29", "days": 1, "stuckFrom": "2026-12-02", "flags": ["same-email-different-names"], "alsoApplied": ["Office Assistant"] }
+        { "row": 4, "name": "Maria Gomes", "group": "comingUp", "stage": "assessmentDone", "statusDate": "2026-11-29", "days": 1, "stuckFrom": "2026-12-02", "flags": ["same-email-different-names"], "alsoApplied": [], "why": "different names on one email are two people, so their jobs are not linked" }
       ],
       "notes": [
-        { "kind": "sameEmailDifferentNames", "args": ["maria.g@example.com", ["Maria Gomez", "Maria Gomes"], [2, 4]], "compare": "both", "why": "names in row order" },
-        { "kind": "alsoApplied", "args": [1], "compare": "both", "why": "treated as one person, so it is one person on two jobs" }
-      ]
+        { "kind": "sameEmailDifferentNames", "args": ["maria.g@example.com", ["Maria Gomez", "Maria Gomes"], [2, 4]], "compare": "both", "why": "names in row order" }
+      ],
+      "absent": ["alsoApplied", "conflicts"]
     },
     {
       "name": "no email: matched by name and job, never merged with a row that has an email", "file": "no-email.csv", "rowsRead": 5,
@@ -348,25 +348,25 @@
     },
     {
       "name": "look-alike text that must match", "file": "lookalikes-match.csv", "rowsRead": 8,
-      "totals": { "stuck": 2, "comingUp": 3, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 3, "blank": 0 },
+      "totals": { "stuck": 3, "comingUp": 3, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 2, "blank": 0 },
       "records": [
         { "row": 2, "name": "Rhea Stone", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-24", "days": 6, "flags": ["has-exact-copy"] },
         { "row": 4, "name": "Theo Ulm", "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "flags": ["has-exact-copy"] },
-        { "row": 7, "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05", "flags": ["no-email", "kept-further-record"] },
+        { "row": 6, "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-22", "days": 8, "flags": ["no-email", "kept-both-records"], "why": "no email: they may be two people, so both are kept and reported" },
+        { "row": 7, "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05", "flags": ["no-email", "kept-both-records"] },
         { "row": 8, "name": "Kai Lopez", "group": "stuck", "stage": "assessmentDone", "statusDate": "2026-11-20", "days": 10, "alsoApplied": ["Plumber"] },
         { "row": 9, "name": "Kai Lopez", "group": "comingUp", "stage": "new", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "alsoApplied": ["Office Assistant"], "why": "' Kai.Lopez@Example.COM ' is the same email as row 8" }
       ],
       "setAside": [
         { "row": 3, "reason": "exact-copy", "keptRow": 2, "why": "a non-breaking space inside the name" },
-        { "row": 5, "reason": "exact-copy", "keptRow": 4, "why": "a zero-width space inside the name" },
-        { "row": 6, "reason": "older-record", "keptRow": 7, "why": "O’Brien and O'Brien, no email: same name and job, row 7 is further along" }
+        { "row": 5, "reason": "exact-copy", "keptRow": 4, "why": "a zero-width space inside the name" }
       ],
       "notes": [
         { "kind": "exactCopy", "args": [3, 2, "Rhea Stone", "Office Assistant"], "compare": "both" },
         { "kind": "exactCopy", "args": [5, 4, "Theo Ulm", "Plumber"], "compare": "both" },
-        { "kind": "conflicts", "args": [[{ "name": "Sean O'Brien", "job": "Plumber", "rows": [7, 6], "keptBy": "further" }]], "compare": "both" },
+        { "kind": "bothKept", "args": [[{ "name": "Sean O’Brien", "job": "Plumber", "rows": [6, 7], "why": "noEmail" }]], "compare": "both", "why": "O’Brien and O'Brien still match each other: they are reported as one pair" },
         { "kind": "alsoApplied", "args": [1], "compare": "both" },
-        { "kind": "noEmail", "kindOnly": true, "why": "whether the set-aside row 6 is listed is not fixed" }
+        { "kind": "noEmail", "args": [[6, 7]], "compare": "both" }
       ]
     },
     {

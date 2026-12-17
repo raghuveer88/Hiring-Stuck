@@ -86,7 +86,7 @@ test('the six totals and their sub-lines', () => {
 test('the sub-lines change with the file', () => {
   const subs = (r) => checkView.totals(r, settings).map((t) => t.sub);
   assert.equal(subs(runMessy('bad-dates.csv', settings))[2], 'see below');
-  assert.equal(subs(runMessy('unknown-status.csv', settings))[2], 'new status "Background Check"');
+  assert.equal(subs(runMessy('unknown-status.csv', settings))[2], 'status not recognized');
   assert.equal(subs(runMessy('exact-copies.csv', settings))[5], '2 exact copies');
   assert.equal(subs(runMessy('conflicts.csv', settings))[5], '4 records for the same job');
   assert.deepEqual(subs(runMessy('two-jobs.csv', settings)).filter((s, i) => i === 2 || i === 5), ['none', 'none']);

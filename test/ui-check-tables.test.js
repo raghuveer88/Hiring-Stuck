@@ -62,13 +62,21 @@ test('two-jobs.csv: Mia Nolan and Ned Oakes, closed applications included', () =
   assert.match(html, /Closed · rejected or withdrawn/);
 });
 
-test('people are matched by email first, whatever the name says', () => {
-  const r = runRowsWith([
+test('people are matched by email, ignoring capitals and spaces; different names on one email are two people', () => {
+  const same = runRowsWith([
     ['Sam Lee', 'SAM@example.com', 'Plumber', 'Mike Torres', 'New candidate', '2026-11-28'],
-    ['Samuel Lee', 'sam@example.com ', 'Electrician', 'Mike Torres', 'New candidate', '2026-11-28']
+    ['sam  lee', 'sam@example.com ', 'Electrician', 'Mike Torres', 'New candidate', '2026-11-28']
   ], settings);
-  const people = card(contextFor(r), 'alsoApplied');
-  assert.deepEqual(people.items.map((p) => p.records.map((x) => x.row)), [[2, 3]]);
+  assert.deepEqual(card(contextFor(same), 'alsoApplied').items.map((p) => p.records.map((x) => x.row)), [[2, 3]]);
+  const two = runRowsWith([
+    ['Sam Lee', 'family@example.com', 'Plumber', 'Mike Torres', 'New candidate', '2026-11-28'],
+    ['Alex Lee', 'family@example.com', 'Electrician', 'Mike Torres', 'New candidate', '2026-11-28'],
+    ['Sam Lee', 'family@example.com', 'HVAC Technician', 'Mike Torres', 'New candidate', '2026-11-28'],
+    ['Alex Lee', 'family@example.com', 'Plumber', 'Mike Torres', 'New candidate', '2026-11-27']
+  ], settings);
+  const people = card(contextFor(two), 'alsoApplied');
+  assert.deepEqual(people.items.map((p) => [p.name, p.records.map((x) => x.row)]), [['Sam Lee', [2, 4]], ['Alex Lee', [3, 5]]]);
+  assert.ok(card(contextFor(two), 'sameEmailDifferentNames'));
 });
 
 // ---------- Two records for the same job ----------

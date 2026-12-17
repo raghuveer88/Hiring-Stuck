@@ -38,8 +38,8 @@
     if (!Array.isArray(table) || table.length === 0) return fatalResult(options, messages.fatal.empty(fileName));
 
     var mapping = columns.mapColumns(table[0], settings);
-    var columnInfo = { found: mapping.found, headers: mapping.headers, ignored: mapping.ignored };
-    if (mapping.fatal) return fatalResult(options, mapping.fatal, columnInfo);
+    var columnInfo = { found: mapping.found, headers: mapping.headers, ignored: mapping.ignored, repeated: mapping.repeated };
+    if (mapping.fatal) return fatalResult(options, lowerHeadersFatal(table, settings) || mapping.fatal, columnInfo);
     var read = records.readRows(table, mapping.found, settings);
     if (!read.entries.length) return fatalResult(options, messages.fatal.headersOnly(fileName), columnInfo, read.blankRows.length);
 
@@ -48,7 +48,7 @@
     var copies = records.setAsideExactCopies(read.entries);
     var shared = records.flagSharedEmails(copies.kept);
     var settled = records.settleConflicts(copies.kept,
-      { keep: settings.matching.conflictKeep, stageRank: book.stageRank, asOf: asOf });
+      { keep: settings.matching.conflictKeep, stageRank: book.stageRank, closedStages: closedStagesOf(book), asOf: asOf });
     var people = records.linkApplications(settled.kept, settings.matching.showAlsoApplied);
     settled.kept.forEach(function (entry) {
       if (!entry.failed) safely(entry, function () { classify.judgeGroup(entry, asOf, book); });
@@ -66,6 +66,7 @@
       columns: columnInfo, fatal: null,
       records: kept, setAside: setAside, totals: check.totals, lists: lists,
       notes: [], unknownStatuses: findUnknownStatuses(kept),
+      bothKept: settled.bothKept, dateOrderHint: findDateOrderHint(read.entries, settings),
       unknownManagers: lists.filter(function (l) { return !l.isNoManager && l.noEmailYet; })
         .map(function (l) { return l.manager; })
     };
@@ -74,6 +75,33 @@
       shared: shared, people: people, accounted: check.accounted
     });
     return result;
+  }
+
+  // A title line above the column names: if a row a little lower has the
+  // columns the tool needs, she is told to delete the lines above it.
+  function lowerHeadersFatal(table, settings) {
+    for (var i = 1; i < Math.min(table.length, 10); i++) {
+      if (!columns.mapColumns(table[i], settings).fatal) return messages.fatal.headersLower(i + 1);
+    }
+    return null;
+  }
+
+  function closedStagesOf(book) {
+    var closed = {};
+    Object.keys(book.stageByKey).forEach(function (key) { if (book.stageByKey[key].closed === true) closed[key] = true; });
+    return closed;
+  }
+
+  // The file plainly uses the other date order: some dates can only be read
+  // that way, and none only the chosen way. She is told; nothing is switched.
+  // -> { order, example, count } or null (DEFINITION decision 12).
+  function findDateOrderHint(entries, settings) {
+    var chosen = settings.dateOrder === 'dayFirst' ? 'dayFirst' : 'monthFirst';
+    var other = chosen === 'dayFirst' ? 'monthFirst' : 'dayFirst';
+    var theirs = entries.filter(function (e) { return e.onlyOrder === other; });
+    var mine = entries.some(function (e) { return e.onlyOrder === chosen; });
+    if (mine || !theirs.length) return null;
+    return { order: other, example: theirs[0].record.statusDateText, count: theirs.length };
   }
 
   // Judging a row must never lose it: if it fails, the row goes to "Needs a check".
@@ -96,9 +124,9 @@
     return {
       asOf: options.asOf, fileName: options.fileName || '',
       rowsRead: Math.max(table.length - 1, 0), blankLinesSkipped: blankLines || 0, newestDate: null,
-      columns: columnInfo || { found: {}, headers: [], ignored: [] },
+      columns: columnInfo || { found: {}, headers: [], ignored: [], repeated: [] },
       fatal: fatal, records: [], setAside: [], totals: zeroTotals(),
-      lists: [], notes: [], unknownStatuses: [], unknownManagers: []
+      lists: [], notes: [], unknownStatuses: [], unknownManagers: [], bothKept: [], dateOrderHint: null
     };
   }
 
@@ -262,10 +290,13 @@
       if (rows.length) add(kind, rows, word(rows));
     }
 
+    if (result.dateOrderHint) add('dateOrder', [], n.dateOrder(result.dateOrderHint));
     addNoManagerNote(add, kept, result.lists);
+    addManagerWordNote(add, ctx.entries);
     addForFlag('missingDates', 'date-missing', 'needsCheck', n.missingDates);
     addForFlag('unreadableDates', 'date-unreadable', 'needsCheck', n.unreadableDates);
     addForFlag('dayFirstDates', 'date-day-first-only', 'needsCheck', n.dayFirstDates);
+    addForFlag('monthFirstDates', 'date-month-first-only', 'needsCheck', n.monthFirstDates);
     addForFlag('futureDates', 'date-in-future', 'needsCheck', function (rows) { return n.futureDates(rows, asOfLabel); });
     addScoreNotes(add, ctx.entries, ctx.book, settings);
     if (ctx.pairs.length) {
@@ -274,6 +305,7 @@
       }));
       add('conflicts', pairRows, n.conflicts(ctx.pairs));
     }
+    if (result.bothKept.length) add('bothKept', [].concat.apply([], result.bothKept.map(function (p) { return p.rows; })), n.bothKept(result.bothKept));
     addCopyNotes(add, ctx.copies, kept);
     if (ctx.people) add('alsoApplied', rowsOf(kept.filter(function (r) { return r.alsoApplied.length; })), n.alsoApplied(ctx.people));
     ctx.shared.forEach(function (s) {
@@ -284,6 +316,7 @@
     result.unknownStatuses.forEach(function (u) { add('unknownStatus', u.rows.slice(), n.unknownStatus(u.status, u.rows)); });
     addForFlag('noStatus', 'status-missing', null, n.noStatus);
     if (result.unknownManagers.length) add('unknownManager', [], n.unknownManager(result.unknownManagers));
+    result.columns.repeated.forEach(function (r) { add('repeatedColumn', [], n.repeatedColumn(r.header)); });
     if (result.columns.ignored.length) add('ignoredColumns', [], n.ignoredColumns(result.columns.ignored));
     if (result.blankLinesSkipped) add('blankLines', [], n.blankLines(result.blankLinesSkipped));
     addOldFileNote(add, result, settings, asOfLabel);
@@ -304,6 +337,18 @@
     var own = lists.filter(function (l) { return l.isNoManager; })[0];
     var counts = own ? own.counts : { stuck: 0, comingUp: 0, needsCheck: 0 };
     add('noManager', rowsOf(without), messages.note.noManager(jobs.sort(byText), without.length, counts));
+  }
+
+  // "2 rows say "N/A" or "Unassigned" for the hiring manager."
+  function addManagerWordNote(add, entries) {
+    var withWord = entries.filter(function (e) { return e.managerWord; });
+    if (!withWord.length) return;
+    var words = [];
+    withWord.forEach(function (e) {
+      var key = normalize.normalizeKey(e.managerWord);
+      if (!words.some(function (w) { return normalize.normalizeKey(w) === key; })) words.push(e.managerWord);
+    });
+    add('managerMeansNobody', rowsOf(withWord.map(function (e) { return e.record; })), messages.note.managerMeansNobody(rowsOf(withWord.map(function (e) { return e.record; })), words));
   }
 
   // "5 of the 8 candidates in Send Assessment already have a score", per status.

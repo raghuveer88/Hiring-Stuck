@@ -11,6 +11,7 @@ const {
   parseDate, daysBetween, countDays, addDays, addCountedDays,
   excelSerialToIso, todayIso, formatShort, formatLong, formatDayMonth
 } = require('../src/dates.js');
+const dates = require('../src/dates.js');
 
 const ok = date => ({ date });
 const problem = name => ({ problem: name });
@@ -67,8 +68,35 @@ test('month names in any capitals', () => {
 test('a date that only makes sense day first', () => {
   assert.deepEqual(parseDate('25/11/2026', 'monthFirst'), problem('day-first-only'));
   assert.deepEqual(parseDate('25/11/2026', 'dayFirst'), ok('2026-11-25'));
-  // With day first, the reverse case has no problem of its own (PLAN 4.1).
-  assert.deepEqual(parseDate('11/25/2026', 'dayFirst'), problem('unreadable'));
+  // With day first, the reverse case is its own problem too, so the tool can say so.
+  assert.deepEqual(parseDate('11/25/2026', 'dayFirst'), problem('month-first-only'));
+  assert.deepEqual(parseDate('25/13/2026', 'dayFirst'), problem('unreadable'));
+});
+
+test('onlyOrder: which order a written date can only be read in', () => {
+  assert.equal(dates.onlyOrder('25/11/2026'), 'dayFirst');
+  assert.equal(dates.onlyOrder('25-11-2026 09:00'), 'dayFirst');
+  assert.equal(dates.onlyOrder('11/25/2026'), 'monthFirst');
+  assert.equal(dates.onlyOrder('10-11-2026'), null, 'either way');
+  assert.equal(dates.onlyOrder('12/12/2026'), null);
+  assert.equal(dates.onlyOrder('31/02/2026'), null, 'no real date either way');
+  for (const clear of ['2026-11-25', '25 Nov 2026', 'Nov 25, 2026', '', '46351']) assert.equal(dates.onlyOrder(clear), null, clear);
+});
+
+test('the tool\'s own style with a weekday, and a spelled-out weekday, are read', () => {
+  assert.deepEqual(parseDate('Thu 12 Nov 2026'), ok('2026-11-12'));
+  assert.deepEqual(parseDate('Thursday, November 12, 2026'), ok('2026-11-12'));
+  assert.deepEqual(parseDate('Sat. 14 Nov 2026'), ok('2026-11-14'));
+  assert.deepEqual(parseDate('Thu 11/12/2026', 'monthFirst'), ok('2026-11-12'));
+  assert.deepEqual(parseDate('Mon 12 Smarch 2026'), problem('unreadable'));
+});
+
+test('an Excel day number that reached a CSV as text is read, only for 2000 to 2099', () => {
+  assert.deepEqual(parseDate('46338'), ok('2026-11-12'));
+  assert.deepEqual(parseDate('46338.75'), ok('2026-11-12'));
+  assert.deepEqual(parseDate('36526'), ok('2000-01-01'));
+  assert.deepEqual(parseDate('73050'), ok('2099-12-31'));
+  for (const text of ['12345', '85', '5550123', '73051']) assert.deepEqual(parseDate(text), problem('unreadable'), text);
 });
 
 test('impossible dates are unreadable', () => {
