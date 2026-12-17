@@ -86,11 +86,14 @@
     return keys.join('\u0001');
   }
 
-  function setAsideItem(entry, reason, keptRow) {
+  // keptBy (two records for one job only): what decided it, 'newer' | 'further' | 'row'.
+  function setAsideItem(entry, reason, keptRow, keptBy) {
     var r = entry.record;
-    return { row: entry.row, reason: reason, keptRow: keptRow,
+    var item = { row: entry.row, reason: reason, keptRow: keptRow,
       name: r.name, job: r.job, status: r.status, statusDateText: r.statusDateText,
       email: r.email, phone: r.phone, manager: r.manager, score: r.score };
+    if (keptBy) item.keptBy = keptBy;
+    return item;
   }
 
   // The first of each set of exact copies is kept; the others are set aside.
@@ -204,7 +207,7 @@
         choice.losers.forEach(function (loser) {
           addFlag(choice.best.record, KEPT_FLAG[loser.by]);
           setAsideRows.add(loser.entry.row);
-          setAside.push(setAsideItem(loser.entry, 'older-record', choice.best.row));
+          setAside.push(setAsideItem(loser.entry, 'older-record', choice.best.row, loser.by));
         });
         pairs.push({ name: choice.best.record.name, job: choice.best.record.job,
           rows: [choice.best.row].concat(choice.losers.map(function (l) { return l.entry.row; })),

@@ -52,7 +52,7 @@ What was done about each finding:
 | 8e | The header shows "Sample Home Services" before setup. | cosmetic | **Kept.** It is the company name in the settings file until she sets hers. The setup card asks for it. |
 | 8f | The email says "Longest wait first" but is grouped by next action. | cosmetic | **Kept.** It is true within each group. The email stays as in the approved mockup (the user's decision). |
 | 8g | The side menu in Settings doesn't follow scrolling. "Download a backup" shows no confirmation. The broken-file screen lists other cases she doesn't need. | cosmetic | **Kept** for now. |
-| 8h | Settings offers "the one further along" while Check says "The newer record was kept". | cosmetic | **Kept.** Both are true: the setting chooses the rule, the standard rule is the newer record, and the note names the rule that decided. |
+| 8h | Settings offers "the one further along" while Check says "The newer record was kept". | cosmetic | **Kept.** Both are true: the setting chooses the rule, the standard rule is the newer record, and the note names the rule that decided. Later the user made "further along" the standard rule (PLAN.md 8.6). |
 | – | One test profile lost saved data after the old test tool killed the browser ("checksum mismatch"). | – | The old tool killed the browser without letting it close. The fixed tool closes it properly. Restart tests with the fixed tool kept everything, in Chrome and Edge. A manual close-and-reopen on her own browser is on the user's checklist. |
 | – | The agent's downloads went into the real Downloads folder. | – | Moved out. `tools/browse.js` now saves downloads in its own output folder. |
 

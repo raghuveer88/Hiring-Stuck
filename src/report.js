@@ -67,7 +67,7 @@
     var rows = [
       ['Stuck', t.stuck], ['Coming up this week', t.comingUp], ['Needs a check', t.needsCheck],
       ['Fine for now', t.fine], ['Closed (hired or rejected)', t.closed],
-      ['Duplicate (exact copies and older records)', t.setAside], ['Blank lines skipped', t.blank]
+      ['Duplicate (exact copies, and second records for the same job)', t.setAside], ['Blank lines skipped', t.blank]
     ].map(function (r) { return { cells: r }; });
     rows.push({ cells: ['Rows read', result.rowsRead], className: 'total' });
     return '<h2>Totals</h2>' + table(['Group', 'Rows'], rows, [1]);
@@ -105,9 +105,11 @@
       table(['Row', 'Candidate', 'Job', 'Manager', 'Status', 'Status date', 'Why'], rows, [0]);
   }
 
+  function upperFirst(text) { return text.charAt(0).toUpperCase() + text.slice(1); }
+
   function setAsideSection(result) {
     var rows = (result.setAside || []).map(function (s) {
-      var what = s.reason === 'exact-copy' ? 'Exact copy of row ' + s.keptRow : 'Older record; row ' + s.keptRow + ' was kept';
+      var what = upperFirst(messages.duplicate.what(s));
       return { cells: [s.row, s.name, s.job, s.status, s.statusDateText, what] };
     });
     if (!rows.length) return '<h2>Duplicates</h2><p class="sub">None.</p>';

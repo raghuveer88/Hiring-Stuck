@@ -72,14 +72,9 @@
 
   // ---------- the six totals ----------
 
-  // "1 exact copy, 2 older records"
+  // "1 exact copy, 2 records for the same job"
   function duplicateText(result) {
-    var copies = result.setAside.filter(function (s) { return s.reason === 'exact-copy'; }).length;
-    var older = result.setAside.length - copies;
-    var parts = [];
-    if (copies) parts.push(count(copies, 'exact copy', 'exact copies'));
-    if (older) parts.push(count(older, 'older record'));
-    return parts.length ? parts.join(', ') : 'none';
+    return messages.duplicate.summary(result.setAside) || 'none';
   }
 
   // The shared reason when every "Needs a check" row has the same one.

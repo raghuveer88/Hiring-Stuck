@@ -39,7 +39,7 @@ test('one card per manager with the counts and addresses', () => {
   const cards = sendView.cards(sample(), withEmails, {}, 0);
   assert.deepEqual(cards.map((c) => [c.title, c.address, c.chips.map((x) => x.text), c.showing]), [
     ['Dana Wu', 'dana.wu@example.com', ['12 stuck', '5 coming up', '2 need a check'], true],
-    ['Mike Torres', 'mike.torres@example.com', ['4 stuck', '4 coming up', '2 need a check'], false],
+    ['Mike Torres', 'mike.torres@example.com', ['5 stuck', '4 coming up', '2 need a check'], false],
     ['No manager', 'To you: office@example.com', ['6 stuck', '2 coming up', '1 needs a check'], false]
   ]);
 });

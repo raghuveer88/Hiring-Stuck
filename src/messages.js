@@ -111,6 +111,34 @@
     }
   };
 
+  // A row set aside: an exact copy, or the record not kept from two for the same job.
+  // item: { row, reason: 'exact-copy' | 'older-record', keptRow, keptBy: 'newer' | 'further' | 'row' }.
+  // The reason code is older than the "further along" rule, so the words come from keptBy.
+  var duplicate = {
+    // "exact copy of row 5", "earlier stage, row 25 kept"
+    what: function (item) {
+      if (item.reason === 'exact-copy') return 'exact copy of row ' + item.keptRow;
+      var how = { newer: 'older record', further: 'earlier stage', row: 'same date and stage' }[item.keptBy] || 'other record';
+      return how + ', row ' + item.keptRow + ' kept';
+    },
+    // On the kept row: "Row 24 is a record of this one at an earlier stage, not counted"
+    keptNote: function (item) {
+      if (item.reason === 'exact-copy') return 'Row ' + item.row + ' is an exact copy of this row';
+      var how = { newer: 'an older record of this one', further: 'a record of this one at an earlier stage',
+        row: 'a record of this one with the same date and stage' }[item.keptBy] || 'another record of this one';
+      return 'Row ' + item.row + ' is ' + how + ', not counted';
+    },
+    // "1 exact copy, 2 records for the same job"
+    summary: function (setAside) {
+      var copies = setAside.filter(function (s) { return s.reason === 'exact-copy'; }).length;
+      var others = setAside.length - copies;
+      var parts = [];
+      if (copies) parts.push(count(copies, 'exact copy', 'exact copies'));
+      if (others) parts.push(count(others, 'record') + ' for the same job');
+      return parts.join(', ');
+    }
+  };
+
   // Short reasons for "Needs a check", shown mid-line after the status,
   // e.g. "Interview Requested · status date missing". Written in lowercase on
   // purpose, so no code has to change their capitals.
@@ -343,7 +371,7 @@
 
   return {
     messages: {
-      FATAL_INTRO: FATAL_INTRO, fatal: fatal, checkReason: checkReason, note: note,
+      FATAL_INTRO: FATAL_INTRO, fatal: fatal, checkReason: checkReason, note: note, duplicate: duplicate,
       noManagerEmailIntro: noManagerEmailIntro, ui: ui,
       listRows: listRows, joinAnd: joinAnd, count: count
     }

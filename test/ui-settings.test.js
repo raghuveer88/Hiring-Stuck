@@ -230,7 +230,8 @@ test('Advanced: matching is a plain sentence, and "further along" points to the 
   includesAll(html, ['Rows with the same email address are the same person, and rows with no email are matched by name and job.',
     'The one further along the hiring stages, in their order on the Settings screen']);
   assert.doesNotMatch(html, /<select id="match"/, 'the menu with one choice is gone');
-  assert.match(html, /id="c-new" type="radio" name="conflict" data-bind="matching.conflictKeep" data-kind="raw" value="newer" checked/);
+  assert.match(html, /id="c-far" type="radio" name="conflict" data-bind="matching.conflictKeep" data-kind="raw" value="furtherAlong" checked/);
+  assert.ok(html.indexOf('id="c-far"') < html.indexOf('id="c-new"'), 'the standard choice comes first');
 });
 
 test('Advanced: the score rule names the stages it uses, by their names on the tiles', () => {

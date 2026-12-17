@@ -1,19 +1,20 @@
 {
-  "about": "Hand-checked answer for samples/discovered-sample.csv counted up to Mon 30 Nov 2026 with settings.js defaults. Worked out row by row from DEFINITION.md, and identical to docs/mockups (Check and Send screens). Row numbers are spreadsheet lines: the header is line 1. Do not regenerate this file from the code; it is the independent check.",
+  "about": "Hand-checked answer for samples/discovered-sample.csv counted up to Mon 30 Nov 2026 with settings.js defaults. Worked out row by row from DEFINITION.md, and identical to docs/mockups (Check and Send screens) except for two records for the same job: the mockups keep the newer record, and DEFINITION.md decision 11 now keeps the one further along (rows 6 and 25), so Mike Torres has 5 stuck, not 4. Row numbers are spreadsheet lines: the header is line 1. Do not regenerate this file from the code; it is the independent check.",
   "file": "samples/discovered-sample.csv",
   "asOf": "2026-11-30",
   "rowsRead": 47,
-  "totals": { "stuck": 22, "comingUp": 11, "needsCheck": 5, "fine": 2, "closed": 4, "setAside": 3, "blank": 0, "balanced": true },
+  "totals": { "stuck": 23, "comingUp": 11, "needsCheck": 5, "fine": 1, "closed": 4, "setAside": 3, "blank": 0, "balanced": true },
   "setAside": [
-    { "row": 6,  "reason": "older-record", "keptRow": 48 },
-    { "row": 25, "reason": "older-record", "keptRow": 24 },
-    { "row": 47, "reason": "exact-copy",   "keptRow": 5 }
+    { "row": 24, "reason": "older-record", "keptRow": 25 },
+    { "row": 47, "reason": "exact-copy",   "keptRow": 5 },
+    { "row": 48, "reason": "older-record", "keptRow": 6 }
   ],
   "records": [
     { "row": 2,  "name": "Kai Lopez",    "manager": "Dana Wu",     "stage": "interviewBooked", "group": "stuck",      "days": 20 },
     { "row": 3,  "name": "Lena Lee",     "manager": "Mike Torres", "group": "needsCheck", "flags": ["date-missing"] },
     { "row": 4,  "name": "Carla Nguyen", "manager": "Mike Torres", "group": "needsCheck", "flags": ["date-missing"] },
     { "row": 5,  "name": "Hana Lee",     "manager": "Mike Torres", "stage": "assessmentSent",  "group": "stuck",      "days": 18 },
+    { "row": 6,  "name": "Rosa Lopez",   "manager": "Mike Torres", "stage": "interviewBooked", "group": "stuck",      "days": 13 },
     { "row": 7,  "name": "Rosa Lopez",   "manager": "Mike Torres", "stage": "assessmentDone",  "group": "stuck",      "days": 18 },
     { "row": 8,  "name": "Rosa Smith",   "manager": "",            "stage": "offerOut",        "group": "comingUp",   "days": 1,  "stuckFrom": "2026-12-07" },
     { "row": 9,  "name": "Nia Brown",    "manager": "Dana Wu",     "stage": "assessmentDone",  "group": "stuck",      "days": 18, "flags": ["status-not-updated"] },
@@ -31,7 +32,7 @@
     { "row": 21, "name": "Lena Lee",     "manager": "",            "stage": "interviewBooked", "group": "stuck",      "days": 10 },
     { "row": 22, "name": "Ben Kim",      "manager": "",            "stage": "new",             "group": "stuck",      "days": 12 },
     { "row": 23, "name": "Marco Reyes",  "manager": "Dana Wu",     "stage": "new",             "group": "comingUp",   "days": 2,  "stuckFrom": "2026-12-06" },
-    { "row": 24, "name": "Tara Reyes",   "manager": "Mike Torres", "stage": "new",             "group": "fine",       "days": 0,  "stuckFrom": "2026-12-08" },
+    { "row": 25, "name": "Tara Reyes",   "manager": "Mike Torres", "stage": "offerOut",        "group": "comingUp",   "days": 6,  "stuckFrom": "2026-12-02" },
     { "row": 26, "name": "Lena Lee",     "manager": "Mike Torres", "stage": "interviewAsked",  "group": "stuck",      "days": 15 },
     { "row": 27, "name": "Pia Kim",      "manager": "Mike Torres", "stage": "assessmentDone",  "group": "comingUp",   "days": 2,  "stuckFrom": "2026-12-01" },
     { "row": 28, "name": "Pia Lopez",    "manager": "",            "stage": "interviewBooked", "group": "fine",       "days": 0,  "stuckFrom": "2026-12-08" },
@@ -52,15 +53,14 @@
     { "row": 43, "name": "Sam Santos",   "manager": "Dana Wu",     "stage": "interviewBooked", "group": "stuck",      "days": 16 },
     { "row": 44, "name": "Ana Kim",      "manager": "Dana Wu",     "stage": "assessmentDone",  "group": "stuck",      "days": 19, "flags": ["status-not-updated"] },
     { "row": 45, "name": "Eli Kim",      "manager": "",            "group": "needsCheck", "flags": ["date-missing"] },
-    { "row": 46, "name": "Quinn Santos", "manager": "Dana Wu",     "group": "needsCheck", "flags": ["date-missing", "status-not-updated"] },
-    { "row": 48, "name": "Rosa Lopez",   "manager": "Mike Torres", "stage": "new",             "group": "comingUp",   "days": 2,  "stuckFrom": "2026-12-06" }
+    { "row": 46, "name": "Quinn Santos", "manager": "Dana Wu",     "group": "needsCheck", "flags": ["date-missing", "status-not-updated"] }
   ],
   "alsoApplied": {
     "3":  ["Electrician", "Plumber"],
     "21": ["HVAC Technician", "Plumber"],
     "26": ["HVAC Technician", "Electrician"],
     "7":  ["Plumber"],
-    "48": ["HVAC Technician"],
+    "6":  ["HVAC Technician"],
     "20": ["Electrician"],
     "35": ["Customer Service Rep"],
     "12": ["Electrician"],
@@ -86,13 +86,14 @@
     {
       "manager": "Mike Torres",
       "isNoManager": false,
-      "counts": { "stuck": 4, "comingUp": 4, "needsCheck": 2 },
+      "counts": { "stuck": 5, "comingUp": 4, "needsCheck": 2 },
       "actNowOrder": [
         { "action": "Call or text, and resend the booking link", "rows": [13, 26] },
         { "action": "Check the assessment was sent, then nudge the candidate", "rows": [5] },
-        { "action": "Call to set up an interview", "rows": [7] }
+        { "action": "Call to set up an interview", "rows": [7] },
+        { "action": "Record the interview result: offer or reject", "rows": [6] }
       ],
-      "comingUpOrder": [27, 19, 30, 48],
+      "comingUpOrder": [27, 25, 19, 30],
       "needsCheckOrder": [3, 4]
     },
     {

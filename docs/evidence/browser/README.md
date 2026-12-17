@@ -2,7 +2,7 @@
 
 Every screenshot here was taken by `tools/browse.js`, which drives headless Chrome or Edge with `index.html` opened straight from disk (`file://`), the way the office manager opens it. There was no server and no network. Each run reported "No errors from the page."
 
-## `round-1/`: the tool as it is now (after revision round 1, commit 98eda4b)
+## `round-1/`: the tool as it is now (after revision round 1, and the further-along rule of PLAN.md 8.6)
 
 Taken in Chrome on 16 Dec 2026, 1280 px wide unless marked as phone. The sample was exported on 30 Nov, so the page first warns that the file looks old.
 
@@ -12,9 +12,9 @@ Taken in Chrome on 16 Dec 2026, 1280 px wide unless marked as phone. The sample 
 | 02-ready-for-the-file.png | After setup: her company's name is in the header. |
 | 03-check-old-file-warning.png | The sample counted to today: 35 stuck, with the old-export warning at the top of Check. |
 | 04-check-change-date.png | "Change date" opened. The box starts at the latest status change, 30 Nov, and says so. |
-| 05-check-sample.png | The whole Check screen at 30 Nov: 22 / 11 / 5 / 2 / 4 / 3, all 47 rows accounted for. |
+| 05-check-sample.png | The whole Check screen at 30 Nov: 23 / 11 / 5 / 1 / 4 / 3, all 47 rows accounted for. |
 | 06-check-emails-saved.png | "Who gets which list" after typing and saving the two managers' emails. |
-| 07-check-candidates-stuck.png | The Stuck total opens the 22 people in the Candidates table. |
+| 07-check-candidates-stuck.png | The Stuck total opens the 23 people in the Candidates table. |
 | 08-send-dana.png | Send: Dana's email, with To, Subject, the three ways to send, and the preview. |
 | 09-settings.png | Settings: her details, managers, the Hiring stages tiles, and emails. |
 | 10-advanced.png | Advanced: column names, dates, matching, special rules. |
@@ -23,6 +23,7 @@ Taken in Chrome on 16 Dec 2026, 1280 px wide unless marked as phone. The sample 
 | 13-error-no-status-column.png | A file with no Status column: what was found, what was looked for, what to do. |
 | 14-phone-check.png | The Excel copy of the sample on a phone-sized window (360 px): same totals. |
 | 15-phone-send.png | Send on the phone-sized window. |
+| 16-check-two-records.png | The card for two records of the same job: the one further along is kept, with why, next to the one set aside. |
 | edge-05, edge-08, edge-09 | The Check, Send and Settings screens again, in Edge. |
 
 In the full-page shots (05, 08, 09, 10, 13), the bar that stays at the bottom of the window shows partway down the page. That is how a full-page capture draws it. In the browser it stays at the bottom of the screen.

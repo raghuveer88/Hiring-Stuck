@@ -36,7 +36,7 @@ test('the five people with more than one job get one block each, in order of the
   assert.equal(people.shape, 'people');
   assert.deepEqual(people.items.map((p) => [p.name, p.records.map((r) => r.row)]), [
     ['Lena Lee', [3, 21, 26]],
-    ['Rosa Lopez', [7, 48]],
+    ['Rosa Lopez', [6, 7]],
     ['Eli Kim', [12, 45]],
     ['Pia Lee', [20, 35]],
     ['Ivan Santos', [30, 42]]
@@ -77,22 +77,22 @@ test('each pair stays together, the kept record first, with why it was kept', ()
   const ctx = sample();
   const pairs = card(ctx, 'conflicts');
   assert.equal(pairs.shape, 'pairs');
-  assert.deepEqual(pairs.items.map((s) => [s.keptRow, s.others.map((o) => o.row)]), [[24, [25]], [48, [6]]]);
-  assert.deepEqual(pairs.items.map((s) => s.why), ['Row 24 was kept because its status date is newer.', 'Row 48 was kept because its status date is newer.']);
+  assert.deepEqual(pairs.items.map((s) => [s.keptRow, s.others.map((o) => o.row)]), [[6, [48]], [25, [24]]]);
+  assert.deepEqual(pairs.items.map((s) => s.why), ['Row 6 was kept because it is further along.', 'Row 25 was kept because it is further along.']);
   const html = T.cardHtml(pairs, ctx, {});
-  assert.match(html, /Tara Reyes<\/span><span class="t-group-sub">HVAC Technician<\/span><span class="t-group-why">Row 24 was kept because its status date is newer\.<\/span>/);
-  assert.match(html, /<td class="num">24<\/td><td>New candidate<\/td><td class="nowrap">Mon 30 Nov 2026<\/td><td><span class="badge badge-kept">Kept<\/span>/);
-  assert.match(html, /<td class="num">25<\/td><td>Offer Sent<\/td><td class="nowrap">Tue 24 Nov 2026<\/td><td><span class="badge badge-aside">Duplicate<\/span>/);
-  assert.match(html, /<td class="num">48<\/td>[\s\S]*<td class="num">6<\/td><td>Interview Scheduled<\/td><td class="nowrap">Tue 17 Nov 2026<\/td>/);
+  assert.match(html, /Tara Reyes<\/span><span class="t-group-sub">HVAC Technician<\/span><span class="t-group-why">Row 25 was kept because it is further along\.<\/span>/);
+  assert.match(html, /<td class="num">25<\/td><td>Offer Sent<\/td><td class="nowrap">Tue 24 Nov 2026<\/td><td><span class="badge badge-kept">Kept<\/span>/);
+  assert.match(html, /<td class="num">24<\/td><td>New candidate<\/td><td class="nowrap">Mon 30 Nov 2026<\/td><td><span class="badge badge-aside">Duplicate<\/span>/);
+  assert.match(html, /<td class="num">6<\/td><td>Interview Scheduled<\/td><td class="nowrap">Tue 17 Nov 2026<\/td>[\s\S]*<td class="num">48<\/td>/);
   assert.match(html, /<th scope="col" class="num">Row<\/th><th scope="col">Status<\/th><th scope="col" class="nowrap">Status date<\/th><th scope="col">Result<\/th><\/tr>/);
 });
 
 test('conflicts.csv: the reason for each pair is the one that decided it', () => {
   const pairs = card(messy('conflicts.csv'), 'conflicts');
   assert.deepEqual(pairs.items.map((s) => [s.keptRow, s.others.map((o) => o.row), s.why]), [
-    [3, [2], 'Row 3 was kept because its status date is newer.'],
+    [3, [2], 'Row 3 was kept because it is further along.'],
     [4, [5], 'Row 4 was kept because it is further along.'],
-    [6, [7], 'Row 6 was kept because its status date is newer.'],
+    [6, [7], 'Row 6 was kept because it is further along.'],
     [10, [9], 'Row 10 was kept because it is the later row: the status date and stage are the same.']
   ]);
 });
@@ -213,7 +213,7 @@ test('every row of the sample is in the table, and the counts match the totals',
   const ctx = sample();
   assert.equal(ctx.items.length, 47);
   assert.deepEqual(ctx.items.map((e) => e.row), Array.from({ length: 47 }, (_, i) => i + 2));
-  assert.deepEqual(T.candidateCounts(ctx.items), { all: 47, stuck: 22, comingUp: 11, needsCheck: 5, fine: 2, closed: 4, setAside: 3 });
+  assert.deepEqual(T.candidateCounts(ctx.items), { all: 47, stuck: 23, comingUp: 11, needsCheck: 5, fine: 1, closed: 4, setAside: 3 });
 });
 
 test('the counts match the totals on every messy file that reads', () => {
@@ -229,15 +229,15 @@ test('the counts match the totals on every messy file that reads', () => {
 
 test('each filter keeps only its rows', () => {
   const ctx = sample();
-  assert.deepEqual(T.filterCandidates(ctx.items, 'setAside', '').map((e) => e.row), [6, 25, 47]);
-  assert.deepEqual(T.filterCandidates(ctx.items, 'fine', '').map((e) => e.row), [24, 28]);
-  assert.equal(T.filterCandidates(ctx.items, 'stuck', '').length, 22);
+  assert.deepEqual(T.filterCandidates(ctx.items, 'setAside', '').map((e) => e.row), [24, 47, 48]);
+  assert.deepEqual(T.filterCandidates(ctx.items, 'fine', '').map((e) => e.row), [28]);
+  assert.equal(T.filterCandidates(ctx.items, 'stuck', '').length, 23);
   assert.equal(T.filterCandidates(ctx.items, 'all', '').length, 47);
   const html = checkView.candidatesHtml(ctx, { filter: 'setAside' });
   assert.match(html, /aria-pressed="true" data-action="check-filter" data-filter="setAside" data-from="chip">Duplicate<span class="filter-count">3<\/span>/);
   assert.match(html, /aria-pressed="false" data-action="check-filter" data-filter="all" data-from="chip">All<span class="filter-count">47<\/span>/);
   assert.match(html, /Showing 1–3 of 3 rows under Duplicate\./);
-  assert.match(html, /<td class="num">6<\/td><td><div class="person-name">Rosa Lopez<\/div><div class="person-email">rosa\.lopez@<wbr>example\.com<\/div><\/td><td>Plumber<\/td><td>Mike Torres<\/td><td>Interview Scheduled<\/td><td class="nowrap">Tue 17 Nov 2026<\/td><td><span class="badge badge-aside">Duplicate · older record, row 48 kept<\/span><\/td><td>Nothing: row 48 is counted instead<\/td>/);
+  assert.match(html, /<td class="num">48<\/td><td><div class="person-name">Rosa Lopez<\/div><div class="person-email">rosa\.lopez@<wbr>example\.com<\/div><\/td><td>Plumber<\/td><td>Mike Torres<\/td><td>New candidate<\/td><td class="nowrap">Sat 28 Nov 2026<\/td><td><span class="badge badge-aside">Duplicate · earlier stage, row 6 kept<\/span><\/td><td>Nothing: row 6 is counted instead<\/td>/);
 });
 
 test('the Candidates table has the eight columns and says what to do next', () => {
@@ -247,7 +247,7 @@ test('the Candidates table has the eight columns and says what to do next', () =
   const next = (row) => T.nextAction(ctx.items.find((e) => e.row === row));
   assert.equal(next(9), 'Update the status and call: score is in, status says Send Assessment');
   assert.equal(next(3), 'Check this row in Discovered');
-  assert.equal(next(24), 'Nothing yet');
+  assert.equal(next(28), 'Nothing yet');
   assert.equal(next(11), 'Nothing to do');
   assert.equal(next(47), 'Nothing: row 5 is counted instead');
   const unknown = contextFor(runMessy('unknown-status.csv', settings));

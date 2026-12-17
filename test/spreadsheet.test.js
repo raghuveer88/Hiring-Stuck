@@ -31,18 +31,18 @@ test('each line says what happened and on whose list it is', () => {
   assert.equal(lineFor(rows, 3)[COL.also], 'Electrician, Plumber');
   assert.deepEqual(lineFor(rows, 8).slice(COL.what, COL.list + 1), ['Coming up this week', 'No manager (your own list)']);
   assert.deepEqual(lineFor(rows, 11).slice(COL.what, COL.list + 1), ['Closed', 'Not on a list']);
-  assert.deepEqual(lineFor(rows, 24).slice(COL.what, COL.list + 1), ['Fine for now', 'Not on a list']);
-  assert.equal(lineFor(rows, 24)[COL.action], '', 'no action for a candidate who is fine');
+  assert.deepEqual(lineFor(rows, 28).slice(COL.what, COL.list + 1), ['Fine for now', 'Not on a list']);
+  assert.equal(lineFor(rows, 28)[COL.action], '', 'no action for a candidate who is fine');
 });
 
 test('set-aside rows are listed, and the kept row points back to them', () => {
   const { rows } = buildSpreadsheet(fresh());
   assert.equal(lineFor(rows, 47)[COL.what], 'Duplicate: exact copy of row 5');
   assert.equal(lineFor(rows, 47)[COL.name], 'Hana Lee');
-  assert.equal(lineFor(rows, 6)[COL.what], 'Duplicate: older record, row 48 kept');
-  assert.equal(lineFor(rows, 25)[COL.what], 'Duplicate: older record, row 24 kept');
+  assert.equal(lineFor(rows, 48)[COL.what], 'Duplicate: earlier stage, row 6 kept');
+  assert.equal(lineFor(rows, 24)[COL.what], 'Duplicate: earlier stage, row 25 kept');
   assert.equal(lineFor(rows, 5)[COL.notes], 'Row 47 is an exact copy of this row');
-  assert.equal(lineFor(rows, 48)[COL.notes], 'Row 6 is an older record of this one, not counted');
+  assert.equal(lineFor(rows, 6)[COL.notes], 'Row 48 is a record of this one at an earlier stage, not counted');
 });
 
 test('a duplicate line keeps the email, manager and score from the file', () => {
@@ -50,7 +50,7 @@ test('a duplicate line keeps the email, manager and score from the file', () => 
   assert.deepEqual(lineFor(rows, 47).slice(1, 9), ['Hana Lee', 'hana.lee@example.com', '', 'HVAC Technician', 'Mike Torres',
     'Send Assessment', '12 Nov 2026', '']);
   assert.equal(lineFor(rows, 47)[COL.list], 'Not on a list');
-  assert.equal(lineFor(rows, 25)[8], '85', 'the score of an older record stays');
+  assert.equal(lineFor(rows, 24)[8], '85', 'the score of a set-aside record stays');
 });
 
 test('a needs-a-check line says what the Check screen says', () => {

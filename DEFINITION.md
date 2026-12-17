@@ -52,7 +52,7 @@ Every candidate lands in exactly one group:
 | Needs a check | The tool cannot judge it (see decision 8) | Manager's email, "Needs a check" |
 | Closed | Hired or rejected | Counted on the Check screen |
 
-Exact copies and the older side of conflicting records are set aside and reported. They are counted, never dropped.
+Exact copies and the record not kept from two records for the same job are set aside and reported. They are counted, never dropped.
 
 ## Decisions
 
@@ -69,7 +69,7 @@ Exact copies and the older side of conflicting records are set aside and reporte
 11. **People are matched by email address.**
     - With no email, the tool matches by name plus job, and flags the row.
     - Exact copies of a row are merged and reported.
-    - Two records for the same person and job: the newer status date wins (if equal, the one further along). Both are shown so she can check them.
+    - Two records for the same person and job: the one further along the hiring stages wins (if equal, the newer status date). A second record at an earlier stage is most often the candidate applying again, while the record further along shows how far the hiring got. Both are shown so she can check them.
     - The same person on different jobs: every application is kept, with "also applied for".
     - The same email with different names: treated as one person, and flagged.
 12. **Dates are read month-first**, because this is a US company: 11/12/2026 is 12 November. Dates like 2026-11-12 and 12 Nov 2026 are always clear. A date that only makes sense day-first goes to "Needs a check" with a suggestion to change the setting.

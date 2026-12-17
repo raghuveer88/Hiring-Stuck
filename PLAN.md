@@ -199,7 +199,7 @@ ManagerList = {
 - **Same person:** the same `normalizeEmail`. With no email, the same `normalizeKey` of the name and of the job, flagged `no-email`.
 - **Same job:** the same `normalizeKey` of the job title.
 - **Conflict:** the same person with the same job.
-  - Keep the newer status date. On a tie, keep the one further along, in the order of `settings.stages`. If still tied, keep the later row.
+  - Keep the one further along, in the order of `settings.stages`. On a tie, keep the newer status date. If still tied, keep the later row. (`matching.conflictKeep: 'newer'` puts the date first. Changed in 8.6.)
   - If either record has no readable date, keep both. They are not set aside, and the undated one goes to "Needs a check".
 - **Score rule:** a status whose stage is in `rules.scoreStatuses` and a score (`parseScore` is not null; `N/A` or `pending` is not a score): treat it as `assessmentDone`, flag it `status-not-updated`, and use `rules.scoreReason` and `rules.scoreAction`.
 - **Status:** matched to `settings.statuses` by name or alias, with `normalizeKey`.
@@ -284,9 +284,9 @@ ManagerList = {
 ## 6. Tests
 
 - **Golden:** `test/expected/sample-2026-11-30.json`, the hand-checked answer.
-  - Totals: 22 stuck, 11 coming up, 5 need a check, 2 fine, 4 closed, 3 set aside. That makes 47.
-  - Per manager: Dana Wu 12 / 5 / 2, Mike Torres 4 / 4 / 2, No manager 6 / 2 / 1.
-  - It also fixes every record's group, days and stuck-from date, the order inside each email, and the notes that must appear. It matches the mockup screens.
+  - Totals: 23 stuck, 11 coming up, 5 need a check, 1 fine, 4 closed, 3 set aside. That makes 47.
+  - Per manager: Dana Wu 12 / 5 / 2, Mike Torres 5 / 4 / 2, No manager 6 / 2 / 1.
+  - It also fixes every record's group, days and stuck-from date, the order inside each email, and the notes that must appear. It matches the mockup screens, except for the two records for the same job (see 8.6): the mockups show 22 stuck and Mike 4 / 4 / 2.
 - **Messy files** (`fixtures/messy/`). Each one must not crash, must balance its totals, and must show the expected plain-English note:
   - missing manager or status date
   - mixed date formats
@@ -324,7 +324,7 @@ Approved by the user on 16 Dec 2026, after their own review of the working tool.
 - a better look (the mockups are a starting point, not a limit)
 - an end-to-end test as a first-time user
 
-The engine's answers do not change. The sample still gives 22 / 11 / 5 / 2 / 4 / 3 and the emails read the same. DEFINITION.md does not change: decision 17 already makes stages, limits and wording settings, and decision 11 already makes stage order mean "further along".
+The engine's answers do not change. The sample still gives 22 / 11 / 5 / 2 / 4 / 3 and the emails read the same. DEFINITION.md does not change: decision 17 already makes stages, limits and wording settings, and decision 11 already makes stage order mean "further along". (Later, in 8.6, the user changed decision 11, and with it the sample's answer.)
 
 ### 8.1 Settings version 2 (replaces the stage and status shape in 4.2)
 
@@ -402,3 +402,12 @@ After the second first-time-user test:
 - **`addStage(settings, { label, limitDays, after })`** puts the new stage after the stage chosen in "Put it after", or above the first closed stage when none is given.
 - **Each `setAside` entry also carries `email`, `phone`, `manager` and `score`**, so the spreadsheet's duplicate lines keep every value from the file. Only new fields were added; nothing that used the old ones changes.
 - **A needs-a-check line in the spreadsheet** says "Check this row in Discovered", or "Pick a stage for this status on the Check screen" for a new status, the same as the Check screen.
+
+### 8.6 Two records for the same job: the one further along is kept
+
+The user changed decision 11 of DEFINITION.md on 2026-12-16, after using the tool: of two records for the same person and job, the one further along the hiring stages is kept; on the same stage, the newer status date. A newer record at an earlier stage is most often the candidate applying again.
+
+- `settings.matching.conflictKeep` is now `'furtherAlong'`. `'newer'` stays as the other choice in Advanced. Saved settings hold only what she changed, so anyone who never chose here gets the new rule.
+- The sample's answer changes from 22 / 11 / 5 / 2 / 4 / 3 to 23 / 11 / 5 / 1 / 4 / 3. Rows 6 and 25 are kept, rows 48 and 24 set aside. Rosa Lopez (row 6, Interview Scheduled on 17 Nov) is stuck on Mike's list, and Tara Reyes (row 25, Offer Sent on 24 Nov) is coming up. The hand-checked answer was edited by hand to match.
+- Each `setAside` entry for two records also carries `keptBy` (`'newer'`, `'further'` or `'row'`). The reason code stays `'older-record'`, but the words come from `keptBy` (`messages.duplicate`), so a set-aside record that is newer is never called "older": "Duplicate · earlier stage, row 6 kept".
+- When the stage decides first and one of the two has a status the tool doesn't know, both records are kept, as on any tie the tool can't judge. Under the "newer" rule the date still decided first.

@@ -79,24 +79,49 @@ test('exact copies: every cell counts, so a different score is not a copy', () =
   assert.equal(r.setAside[0].reason, 'older-record'); // a conflict instead, settled on the later row
 });
 
-test('conflicts: the newer status date wins', () => {
-  const r = sortOut([
-    ['Tara Reyes', 'tara@example.com', 'HVAC Technician', 'Mike Torres', 'New candidate', '30 Nov 2026', ''],
-    ['Tara Reyes', 'tara@example.com', 'HVAC Technician', 'Mike Torres', 'Offer Sent', '24 Nov 2026', '']
-  ]);
+const NEWER = mergeSettings(defaults, { matching: { conflictKeep: 'newer' } });
+const TARA = [
+  ['Tara Reyes', 'tara@example.com', 'HVAC Technician', 'Mike Torres', 'New candidate', '30 Nov 2026', ''],
+  ['Tara Reyes', 'tara@example.com', 'HVAC Technician', 'Mike Torres', 'Offer Sent', '24 Nov 2026', '']
+];
+
+test('conflicts: the record further along wins, even when it is older (DEFINITION decision 11)', () => {
+  assert.equal(defaults.matching.conflictKeep, 'furtherAlong');
+  const r = sortOut(TARA);
+  assert.deepEqual(r.kept.map(k => k.row), [3]);
+  assert.deepEqual(r.setAside.map(s => [s.row, s.reason, s.keptRow, s.keptBy]), [[2, 'older-record', 3, 'further']]);
+  assert.deepEqual(r.byRow[3].flags, ['kept-further-record']);
+  assert.deepEqual(r.pairs, [{ name: 'Tara Reyes', job: 'HVAC Technician', rows: [3, 2], keptBy: 'further' }]);
+});
+
+test('conflicts: with the "newer" setting, the newer status date wins', () => {
+  const r = sortOut(TARA, NEWER);
   assert.deepEqual(r.kept.map(k => k.row), [2]);
-  assert.deepEqual(r.setAside.map(s => [s.row, s.reason, s.keptRow]), [[3, 'older-record', 2]]);
+  assert.deepEqual(r.setAside.map(s => [s.row, s.reason, s.keptRow, s.keptBy]), [[3, 'older-record', 2, 'newer']]);
   assert.deepEqual(r.byRow[2].flags, ['kept-newer-record']);
   assert.deepEqual(r.pairs, [{ name: 'Tara Reyes', job: 'HVAC Technician', rows: [2, 3], keptBy: 'newer' }]);
 });
 
-test('conflicts: on the same date, the record further along wins', () => {
+test('conflicts: on the same date, the record further along wins, with either setting', () => {
   const r = sortOut([
     ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'Offer Sent', '2026-11-20', ''],
     ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'Interview Scheduled', '2026-11-20', '']
   ]);
   assert.deepEqual(r.kept.map(k => k.row), [2]);
   assert.deepEqual(r.byRow[2].flags, ['kept-further-record']);
+  assert.deepEqual(sortOut([
+    ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'Offer Sent', '2026-11-20', ''],
+    ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'Interview Scheduled', '2026-11-20', '']
+  ], NEWER).kept.map(k => k.row), [2]);
+});
+
+test('conflicts: at the same stage, the newer status date wins', () => {
+  const r = sortOut([
+    ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'Offer Sent', '2026-11-10', ''],
+    ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'Offer Made', '2026-11-20', '']
+  ]);
+  assert.deepEqual(r.kept.map(k => k.row), [3]);
+  assert.equal(r.setAside[0].keptBy, 'newer');
 });
 
 test('conflicts: on the same date and stage, the later row wins', () => {
@@ -107,16 +132,15 @@ test('conflicts: on the same date and stage, the later row wins', () => {
   assert.equal(r.pairs[0].keptBy, 'row');
 });
 
-test('conflicts: "further along" setting puts the stage before the date', () => {
-  const settings = mergeSettings(defaults, { matching: { conflictKeep: 'furtherAlong' } });
+test('conflicts: the "newer" setting puts the date before the stage', () => {
   const rows = [
     ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'Offer Sent', '2026-11-10', ''],
     ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'New candidate', '2026-11-20', '']
   ];
-  assert.deepEqual(sortOut(rows).kept.map(k => k.row), [3]);
-  const r = sortOut(rows, settings);
+  const r = sortOut(rows);
   assert.deepEqual(r.kept.map(k => k.row), [2]);
   assert.deepEqual(r.byRow[2].flags, ['kept-further-record']);
+  assert.deepEqual(sortOut(rows, NEWER).kept.map(k => k.row), [3]);
 });
 
 test('conflicts: when one record has no usable date, both are kept and nothing is set aside', () => {
@@ -134,12 +158,16 @@ test('conflicts: equal dates with an unknown status are both kept', () => {
   assert.deepEqual(r.setAside, []);
 });
 
-test('conflicts: an unknown status loses on date like any other', () => {
-  const r = sortOut([ANA, ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'Phone Screen', '2026-11-10', '']]);
-  assert.deepEqual(r.kept.map(k => k.row), [2]);
+test('conflicts: with an unknown status the stage can\'t be compared, so both are kept', () => {
+  const rows = [ANA, ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'Phone Screen', '2026-11-10', '']];
+  const r = sortOut(rows);
+  assert.deepEqual(r.kept.map(k => k.row), [2, 3]);
+  assert.deepEqual(r.setAside, []);
+  // With the "newer" setting the date decides first, so the unknown status loses on date like any other.
+  assert.deepEqual(sortOut(rows, NEWER).kept.map(k => k.row), [2]);
 });
 
-test('conflicts: three records for one job keep only the newest', () => {
+test('conflicts: three records for one job keep only the one furthest along', () => {
   const r = sortOut([
     ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'New candidate', '2026-11-01', ''],
     ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'Offer Sent', '2026-11-20', ''],
@@ -147,7 +175,7 @@ test('conflicts: three records for one job keep only the newest', () => {
   ]);
   assert.deepEqual(r.kept.map(k => k.row), [3]);
   assert.deepEqual(r.setAside.map(s => [s.row, s.keptRow]), [[2, 3], [4, 3]]);
-  assert.deepEqual(r.pairs, [{ name: 'Ana Kim', job: 'Plumber', rows: [3, 2, 4], keptBy: 'newer' }]);
+  assert.deepEqual(r.pairs, [{ name: 'Ana Kim', job: 'Plumber', rows: [3, 2, 4], keptBy: 'further' }]);
 });
 
 test('two jobs: both kept, each listing the other under "also applied for"', () => {
@@ -164,15 +192,15 @@ test('two jobs: both kept, each listing the other under "also applied for"', () 
 });
 
 test('two jobs: "also applied for" lists only kept applications', () => {
-  // Rosa's older Plumber record is set aside; the HVAC one lists Plumber once.
+  // Rosa's Plumber record at an earlier stage is set aside; the HVAC one lists Plumber once.
   const r = sortOut([
     ['Rosa Lopez', 'rosa@example.com', 'Plumber', 'Mike Torres', 'Interview Scheduled', '2026-11-17', '85'],
     ['Rosa Lopez', 'rosa@example.com', 'HVAC Technician', 'Mike Torres', 'Assessment Completed', '12 Nov 2026', ''],
     ['Rosa Lopez', 'rosa@example.com', 'Plumber', 'Mike Torres', 'New candidate', '2026-11-28', '']
   ]);
-  assert.deepEqual(r.kept.map(k => k.row), [3, 4]);
+  assert.deepEqual(r.kept.map(k => k.row), [2, 3]);
+  assert.deepEqual(r.byRow[2].alsoApplied, ['HVAC Technician']);
   assert.deepEqual(r.byRow[3].alsoApplied, ['Plumber']);
-  assert.deepEqual(r.byRow[4].alsoApplied, ['HVAC Technician']);
 });
 
 test('two jobs: the setting can turn "also applied for" off', () => {
@@ -220,8 +248,8 @@ test('the same email with different names on one job is a conflict (DEFINITION d
     ['Sam Lee', 'family@example.com', 'Plumber', 'Dana Wu', 'Offer Sent', '2026-11-20', ''],
     ['Alex Lee', 'family@example.com', 'Plumber', 'Dana Wu', 'New candidate', '2026-11-25', '']
   ]);
-  assert.deepEqual(r.kept.map(k => k.row), [3]);
-  assert.deepEqual(r.setAside.map(s => [s.row, s.reason, s.name]), [[2, 'older-record', 'Sam Lee']]);
+  assert.deepEqual(r.kept.map(k => k.row), [2]);
+  assert.deepEqual(r.setAside.map(s => [s.row, s.reason, s.name]), [[3, 'older-record', 'Alex Lee']]);
   assert.deepEqual(r.shared[0].names, ['Sam Lee', 'Alex Lee']); // still reported
 });
 

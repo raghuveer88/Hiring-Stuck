@@ -129,6 +129,30 @@
       "veryOld": false
     },
     {
+      "row": 6,
+      "name": "Rosa Lopez",
+      "email": "rosa.lopez@example.com",
+      "job": "Plumber",
+      "manager": "Mike Torres",
+      "status": "Interview Scheduled",
+      "statusDateText": "2026-11-17",
+      "statusDate": "2026-11-17",
+      "score": 85,
+      "stage": "interviewBooked",
+      "group": "stuck",
+      "days": 13,
+      "stuckFrom": "2026-11-25",
+      "reason": "Interview has probably happened, but no result is recorded",
+      "action": "Record the interview result: offer or reject",
+      "flags": [
+        "kept-further-record"
+      ],
+      "alsoApplied": [
+        "HVAC Technician"
+      ],
+      "veryOld": false
+    },
+    {
       "row": 7,
       "name": "Rosa Lopez",
       "email": "rosa.lopez@example.com",
@@ -485,23 +509,23 @@
       "veryOld": false
     },
     {
-      "row": 24,
+      "row": 25,
       "name": "Tara Reyes",
       "email": "tara.reyes@example.com",
       "job": "HVAC Technician",
       "manager": "Mike Torres",
-      "status": "New candidate",
-      "statusDateText": "30 Nov 2026",
-      "statusDate": "2026-11-30",
+      "status": "Offer Sent",
+      "statusDateText": "24 Nov 2026",
+      "statusDate": "2026-11-24",
       "score": 85,
-      "stage": "new",
-      "group": "fine",
-      "days": 0,
-      "stuckFrom": "2026-12-08",
-      "reason": "Nobody has reviewed this application",
-      "action": "Review: send the assessment or reject",
+      "stage": "offerOut",
+      "group": "comingUp",
+      "days": 6,
+      "stuckFrom": "2026-12-02",
+      "reason": "No answer to the offer",
+      "action": "Follow up on the offer",
       "flags": [
-        "kept-newer-record"
+        "kept-further-record"
       ],
       "alsoApplied": [],
       "veryOld": false
@@ -947,58 +971,22 @@
       "alsoApplied": [],
       "veryOld": false,
       "checkReason": "status date missing"
-    },
-    {
-      "row": 48,
-      "name": "Rosa Lopez",
-      "email": "rosa.lopez@example.com",
-      "job": "Plumber",
-      "manager": "Mike Torres",
-      "status": "New candidate",
-      "statusDateText": "2026-11-28",
-      "statusDate": "2026-11-28",
-      "score": null,
-      "stage": "new",
-      "group": "comingUp",
-      "days": 2,
-      "stuckFrom": "2026-12-06",
-      "reason": "Nobody has reviewed this application",
-      "action": "Review: send the assessment or reject",
-      "flags": [
-        "kept-newer-record"
-      ],
-      "alsoApplied": [
-        "HVAC Technician"
-      ],
-      "veryOld": false
     }
   ],
   "setAside": [
     {
-      "row": 6,
+      "row": 24,
       "reason": "older-record",
-      "keptRow": 48,
-      "name": "Rosa Lopez",
-      "job": "Plumber",
-      "status": "Interview Scheduled",
-      "statusDateText": "2026-11-17",
-      "email": "rosa.lopez@example.com",
-      "phone": "",
-      "manager": "Mike Torres",
-      "score": 85
-    },
-    {
-      "row": 25,
-      "reason": "older-record",
-      "keptRow": 24,
+      "keptRow": 25,
       "name": "Tara Reyes",
       "job": "HVAC Technician",
-      "status": "Offer Sent",
-      "statusDateText": "24 Nov 2026",
+      "status": "New candidate",
+      "statusDateText": "30 Nov 2026",
       "email": "tara.reyes@example.com",
       "phone": "",
       "manager": "Mike Torres",
-      "score": 85
+      "score": 85,
+      "keptBy": "further"
     },
     {
       "row": 47,
@@ -1012,13 +1000,27 @@
       "phone": "",
       "manager": "Mike Torres",
       "score": null
+    },
+    {
+      "row": 48,
+      "reason": "older-record",
+      "keptRow": 6,
+      "name": "Rosa Lopez",
+      "job": "Plumber",
+      "status": "New candidate",
+      "statusDateText": "2026-11-28",
+      "email": "rosa.lopez@example.com",
+      "phone": "",
+      "manager": "Mike Torres",
+      "score": null,
+      "keptBy": "further"
     }
   ],
   "totals": {
-    "stuck": 22,
+    "stuck": 23,
     "comingUp": 11,
     "needsCheck": 5,
-    "fine": 2,
+    "fine": 1,
     "closed": 4,
     "setAside": 3,
     "blank": 0,
@@ -1095,7 +1097,7 @@
       "noEmailYet": true,
       "jobsWithoutManager": [],
       "counts": {
-        "stuck": 4,
+        "stuck": 5,
         "comingUp": 4,
         "needsCheck": 2
       },
@@ -1118,13 +1120,19 @@
           "rows": [
             7
           ]
+        },
+        {
+          "action": "Record the interview result: offer or reject",
+          "rows": [
+            6
+          ]
         }
       ],
       "comingUp": [
         27,
+        25,
         19,
-        30,
-        48
+        30
       ],
       "needsCheck": [
         3,
@@ -1228,13 +1236,13 @@
     {
       "kind": "conflicts",
       "rows": [
-        24,
-        25,
         6,
-        48
+        48,
+        25,
+        24
       ],
       "headline": "Two candidates have two different records for the same job.",
-      "text": "The newer record was kept for each: Tara Reyes, HVAC Technician (rows 24 and 25) and Rosa Lopez, Plumber (rows 6 and 48). Please check them in Discovered."
+      "text": "The record further along was kept for each: Rosa Lopez, Plumber (rows 6 and 48) and Tara Reyes, HVAC Technician (rows 24 and 25). Please check them in Discovered."
     },
     {
       "kind": "exactCopy",
@@ -1249,6 +1257,7 @@
       "kind": "alsoApplied",
       "rows": [
         3,
+        6,
         7,
         12,
         20,
@@ -1257,8 +1266,7 @@
         30,
         35,
         42,
-        45,
-        48
+        45
       ],
       "headline": "5 people applied for more than one job.",
       "text": "Every application is kept, and each line on their lists says \"also applied\" with the other jobs."

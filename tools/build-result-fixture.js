@@ -69,7 +69,8 @@ function buildRecord(exp, fields) {
   if (exp.stuckFrom && exp.stuckFrom !== record.stuckFrom) throw new Error('stuckFrom disagrees on row ' + exp.row);
   if (record.group === 'closed') { record.reason = ''; record.action = ''; }
   if (record.group === 'needsCheck') record.checkReason = messages.checkReason.dateMissing();
-  if (exp.row === 24 || exp.row === 48) record.flags.push('kept-newer-record');
+  // Decision 11: the record further along the stages is kept (rows 25 and 6).
+  if (exp.row === 25 || exp.row === 6) record.flags.push('kept-further-record');
   if (exp.row === 5) record.flags.push('has-exact-copy');
   return record;
 }
@@ -77,8 +78,10 @@ function buildRecord(exp, fields) {
 // The same fields as setAsideItem in src/records.js. The sample has no phone column.
 function setAsideFor(s, fields) {
   const [name, email, job, manager, status, statusDateText, scoreText] = fields;
-  return Object.assign({}, s, { name, job, status, statusDateText, email, phone: '', manager,
+  const item = Object.assign({}, s, { name, job, status, statusDateText, email, phone: '', manager,
     score: scoreText === '' ? null : Number(scoreText) });
+  if (s.reason === 'older-record') item.keptBy = 'further';
+  return item;
 }
 
 function main() {
@@ -107,9 +110,9 @@ function main() {
       n.noManager(['Electrician'], 10, { stuck: 6, comingUp: 2, needsCheck: 1 })),
     Object.assign({ kind: 'missingDates', rows: [3, 4, 20, 45, 46] }, n.missingDates([3, 4, 20, 45, 46])),
     Object.assign({ kind: 'scoreButNotDone', rows: [9, 16, 40, 44, 46] }, n.scoreButNotDone([9, 16, 40, 44, 46], 8, 'Send Assessment')),
-    Object.assign({ kind: 'conflicts', rows: [24, 25, 6, 48] }, n.conflicts([
-      { name: 'Tara Reyes', job: 'HVAC Technician', rows: [24, 25], keptBy: 'newer' },
-      { name: 'Rosa Lopez', job: 'Plumber', rows: [6, 48], keptBy: 'newer' }])),
+    Object.assign({ kind: 'conflicts', rows: [6, 48, 25, 24] }, n.conflicts([
+      { name: 'Rosa Lopez', job: 'Plumber', rows: [6, 48], keptBy: 'further' },
+      { name: 'Tara Reyes', job: 'HVAC Technician', rows: [25, 24], keptBy: 'further' }])),
     Object.assign({ kind: 'exactCopy', rows: [47, 5] }, n.exactCopy(47, 5, 'Hana Lee', 'HVAC Technician')),
     Object.assign({ kind: 'alsoApplied', rows: Object.keys(expected.alsoApplied).map(Number).sort((a, b) => a - b) }, n.alsoApplied(5)),
     Object.assign({ kind: 'unknownManager', rows: [] }, n.unknownManager(['Dana Wu', 'Mike Torres']))

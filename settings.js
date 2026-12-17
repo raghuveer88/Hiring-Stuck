@@ -88,8 +88,9 @@
 
     // 4. Matching people and records.
     matching: {
-      // When one person has two records for the same job: 'newer' status date wins, or 'furtherAlong'.
-      conflictKeep: 'newer',
+      // When one person has two records for the same job: 'furtherAlong' (the stage further along
+      // wins, then the newer status date), or 'newer' (the newer status date wins, then the stage).
+      conflictKeep: 'furtherAlong',
       showAlsoApplied: true
     },
 

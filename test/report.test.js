@@ -32,8 +32,8 @@ test('it shows the totals and that every row is accounted for', () => {
   const html = buildReport(fresh(), defaultSettings);
   assert.ok(html.includes('All 47 rows are accounted for.'));
   const rows = rowTexts(html);
-  ['Stuck|22', 'Coming up this week|11', 'Needs a check|5', 'Fine for now|2', 'Closed (hired or rejected)|4',
-    'Duplicate (exact copies and older records)|3', 'Blank lines skipped|0', 'Rows read|47'].forEach((r) => {
+  ['Stuck|23', 'Coming up this week|11', 'Needs a check|5', 'Fine for now|1', 'Closed (hired or rejected)|4',
+    'Duplicate (exact copies, and second records for the same job)|3', 'Blank lines skipped|0', 'Rows read|47'].forEach((r) => {
     assert.ok(rows.includes(r), 'missing totals row ' + r);
   });
 });
@@ -41,7 +41,7 @@ test('it shows the totals and that every row is accounted for', () => {
 test('it shows each list with its counts', () => {
   const rows = rowTexts(buildReport(fresh(), defaultSettings));
   assert.ok(rows.includes('Dana Wu|No email address yet|12|5|2'));
-  assert.ok(rows.includes('Mike Torres|No email address yet|4|4|2'));
+  assert.ok(rows.includes('Mike Torres|No email address yet|5|4|2'));
   assert.ok(rows.includes('No manager (your own list)|office@example.com|6|2|1'));
 });
 
@@ -65,16 +65,16 @@ test('every needs-check row and every set-aside row is listed', () => {
   assert.ok(rows.includes('45|Eli Kim|Electrician|No manager|Offer Sent||status date missing'));
   const checkRows = rows.filter((r) => /\|status date missing$/.test(r)).map((r) => Number(r.split('|')[0]));
   assert.deepEqual(checkRows, result.records.filter((r) => r.group === 'needsCheck').map((r) => r.row));
-  assert.ok(rows.includes('6|Rosa Lopez|Plumber|' + result.setAside.find((s) => s.row === 6).status + '|' +
-    result.setAside.find((s) => s.row === 6).statusDateText + '|Older record; row 48 was kept'));
-  assert.ok(rows.some((r) => r.startsWith('25|Tara Reyes|') && r.endsWith('|Older record; row 24 was kept')));
+  assert.ok(rows.includes('48|Rosa Lopez|Plumber|' + result.setAside.find((s) => s.row === 48).status + '|' +
+    result.setAside.find((s) => s.row === 48).statusDateText + '|Earlier stage, row 6 kept'));
+  assert.ok(rows.some((r) => r.startsWith('24|Tara Reyes|') && r.endsWith('|Earlier stage, row 25 kept')));
   assert.ok(rows.some((r) => r.startsWith('47|Hana Lee|HVAC Technician|') && r.endsWith('|Exact copy of row 5')));
 });
 
 test('totals that do not add up are shown as a warning', () => {
   const result = fresh();
   result.totals.balanced = false;
-  result.totals.stuck = 21;
+  result.totals.stuck = 22;
   const html = buildReport(result, defaultSettings);
   assert.ok(html.includes("The totals don&#39;t add up: 47 rows were read but 46 are accounted for."));
   assert.ok(html.includes('class="box bad"'));

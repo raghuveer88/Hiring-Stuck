@@ -81,10 +81,10 @@ test('cli: the sample prints the summary and saves every file', () => {
     const s = out.stdout;
     ['Read 47 rows from discovered-sample.csv.', 'Days counted up to Mon 30 Nov 2026.', 'All 47 rows accounted for.',
       'Dana Wu (no email address yet): 12 stuck, 5 coming up, 2 need a check',
-      'Mike Torres (no email address yet): 4 stuck, 4 coming up, 2 need a check',
+      'Mike Torres (no email address yet): 5 stuck, 4 coming up, 2 need a check',
       'No manager (sent to you, office@example.com): 6 stuck, 2 coming up, 1 needs a check']
       .forEach(text => assert.ok(s.includes(text), 'prints "' + text + '":\n' + s));
-    [/Stuck\s+22/, /Coming up\s+11/, /Needs a check\s+5/, /Fine for now\s+2/, /Closed\s+4/, /Duplicate\s+3\s+1 exact copy, 2 older records/]
+    [/Stuck\s+23/, /Coming up\s+11/, /Needs a check\s+5/, /Fine for now\s+1/, /Closed\s+4/, /Duplicate\s+3\s+1 exact copy, 2 records for the same job/]
       .forEach(re => assert.match(s, re));
     golden.notesMustInclude.forEach(h => assert.ok(s.includes(h), 'prints the note "' + h + '"'));
     assertNoTechnicalText(out);

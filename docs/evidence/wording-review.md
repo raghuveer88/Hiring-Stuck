@@ -56,9 +56,23 @@ The second agent's findings (F1 to F11 in [first-time-user-test.md](first-time-u
 | Spreadsheet, Next action of a needs-a-check row | The stage's action, such as "Call or text, and resend the booking link" | Check this row in Discovered (or "Pick a stage for this status on the Check screen") | The same words as the Check screen. |
 | Command line, totals | on managers' lists · stuck within 7 days | on this week's lists · stuck in the next 7 days | It matches the Check screen. |
 
+## Changed when "further along" became the standard rule
+
+The user changed decision 11 (see PLAN.md 8.6). A record set aside can now be the newer one, so "older record" was no longer always true. The words now say what decided it.
+
+| Where | Before | After | Why |
+| --- | --- | --- | --- |
+| Check, Candidates table, Duplicate badge | Duplicate · older record, row 48 kept | Duplicate · earlier stage, row 6 kept (or "older record" or "same date and stage", whichever decided it) | Row 48 is the newer record. |
+| Check, Duplicate total | 1 exact copy, 2 older records | 1 exact copy, 2 records for the same job | Same. |
+| Spreadsheet, What happened | Duplicate: older record, row 48 kept | Duplicate: earlier stage, row 6 kept | Same. |
+| Spreadsheet, notes on a kept row | Row 6 is an older record of this one, not counted | Row 48 is a record of this one at an earlier stage, not counted | Same. |
+| Report | Duplicate (exact copies and older records) · Older record; row 48 was kept | Duplicate (exact copies, and second records for the same job) · Earlier stage, row 6 kept | Same. |
+| Command line | Duplicate 3: 1 exact copy, 2 older records | Duplicate 3: 1 exact copy, 2 records for the same job | Same. |
+| Advanced, Matching | The newer record first, "further along" second | "The one further along the hiring stages…" first, and chosen | It is the standard now. |
+
 ## Read and kept as they are
 
 - **Upload, Send and the error screen.** These were rewritten by their session and read well: short sentences that say what happens next.
 - **The managers' email.** It stays as in the approved mockup. Its opening says "Longest wait first", and that holds within each group. The email doesn't give the reason a candidate is stuck. That was the user's decision, and it is a known gap against DEFINITION.md's "Done means".
 - **"Hi Maria Lopez," in her own email.** It uses her full name, because the standard name "Office Manager" has no first name to use.
-- **Two-records note.** It says "The newer record was kept", while Advanced offers "the one further along". Both are true: the setting chooses the rule, the standard rule is the newer record, and the note always names the rule that decided each pair.
+- **Two-records note.** It says "The newer record was kept", while Advanced offers "the one further along". Both are true: the setting chooses the rule, the standard rule is the newer record, and the note always names the rule that decided each pair. (Later the user made "further along" the standard, so the note now says "The record further along was kept".)

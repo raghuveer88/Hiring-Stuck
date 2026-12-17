@@ -71,11 +71,7 @@
   }
 
   function keptNotes(record, setAsideFor) {
-    return (setAsideFor[record.row] || []).map(function (s) {
-      return s.reason === 'exact-copy'
-        ? 'Row ' + s.row + ' is an exact copy of this row'
-        : 'Row ' + s.row + ' is an older record of this one, not counted';
-    }).join('; ');
+    return (setAsideFor[record.row] || []).map(words.messages.duplicate.keptNote).join('; ');
   }
 
   function recordLine(record, owners, setAsideFor) {
@@ -91,9 +87,7 @@
   }
 
   function setAsideLine(entry) {
-    var what = entry.reason === 'exact-copy'
-      ? 'Duplicate: exact copy of row ' + entry.keptRow
-      : 'Duplicate: older record, row ' + entry.keptRow + ' kept';
+    var what = 'Duplicate: ' + words.messages.duplicate.what(entry);
     return [
       text(entry.row), text(entry.name), text(entry.email), text(entry.phone), text(entry.job), text(entry.manager),
       text(entry.status), text(entry.statusDateText), text(entry.score),

@@ -57,7 +57,7 @@ test('while she changes the date, the box starts at the file\'s latest change if
 test('when the totals do not add up, a problem box says so and the bar says sending is locked', () => {
   const r = runSample(settings);
   r.totals.balanced = false;
-  r.totals.stuck = 21;
+  r.totals.stuck = 22;
   assert.deepEqual(checkView.balance(r), {
     ok: false,
     text: "The totals don't add up: 47 rows were read but 46 are accounted for.",
@@ -74,12 +74,12 @@ test('when the totals do not add up, a problem box says so and the bar says send
 test('the six totals and their sub-lines', () => {
   const list = checkView.totals(runSample(settings), settings).map((t) => [t.label, t.count, t.sub, t.filter]);
   assert.deepEqual(list, [
-    ['Stuck', 22, "on this week's lists", 'stuck'],
+    ['Stuck', 23, "on this week's lists", 'stuck'],
     ['Coming up', 11, 'stuck in the next 7 days', 'comingUp'],
     ['Needs a check', 5, 'status date missing', 'needsCheck'],
-    ['Fine for now', 2, 'not stuck yet, not emailed', 'fine'],
+    ['Fine for now', 1, 'not stuck yet, not emailed', 'fine'],
     ['Closed', 4, 'hired or rejected', 'closed'],
-    ['Duplicate', 3, '1 exact copy, 2 older records', 'setAside']
+    ['Duplicate', 3, '1 exact copy, 2 records for the same job', 'setAside']
   ]);
 });
 
@@ -88,7 +88,7 @@ test('the sub-lines change with the file', () => {
   assert.equal(subs(runMessy('bad-dates.csv', settings))[2], 'see below');
   assert.equal(subs(runMessy('unknown-status.csv', settings))[2], 'new status "Background Check"');
   assert.equal(subs(runMessy('exact-copies.csv', settings))[5], '2 exact copies');
-  assert.equal(subs(runMessy('conflicts.csv', settings))[5], '4 older records');
+  assert.equal(subs(runMessy('conflicts.csv', settings))[5], '4 records for the same job');
   assert.deepEqual(subs(runMessy('two-jobs.csv', settings)).filter((s, i) => i === 2 || i === 5), ['none', 'none']);
   const oneDay = withSettings({ rules: Object.assign({}, settings.rules, { lookAheadDays: 1 }) });
   assert.equal(checkView.totals(runSample(oneDay), oneDay)[1].sub, 'stuck by tomorrow');
@@ -113,7 +113,7 @@ test('every list is shown, with what is on it and its email', () => {
   const people = checkView.whoGetsWhat(runSample(settings));
   assert.deepEqual(people.map((p) => [p.manager, p.isYou, p.email, p.chips.map((c) => c.text)]), [
     ['Dana Wu', false, '', ['12 stuck', '5 coming up', '2 need a check']],
-    ['Mike Torres', false, '', ['4 stuck', '4 coming up', '2 need a check']],
+    ['Mike Torres', false, '', ['5 stuck', '4 coming up', '2 need a check']],
     ['', true, 'office@example.com', ['6 stuck', '2 coming up', '1 needs a check']]
   ]);
   assert.equal(checkView.whyLine(people[2]), 'These Electrician candidates have no hiring manager in the file, so they come to you.');

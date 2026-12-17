@@ -49,7 +49,12 @@ test('result words: every kept record and set-aside row of the sample gets a bad
   const fine = r.records.filter(x => x.group === 'fine').map(x => uiLayout.resultInfo(x, engine));
   assert.ok(fine.length && fine.every(f => f.kind === 'fine'));
   const aside = r.setAside.map(s => uiLayout.setAsideInfo(s).text).sort();
-  assert.deepEqual(aside, ['Duplicate · exact copy of row 5', 'Duplicate · older record, row 24 kept', 'Duplicate · older record, row 48 kept']);
+  assert.deepEqual(aside, ['Duplicate · earlier stage, row 25 kept', 'Duplicate · earlier stage, row 6 kept', 'Duplicate · exact copy of row 5']);
+  // The words follow what decided it, so a set-aside record is never called "older" when it is newer.
+  const item = { row: 9, reason: 'older-record', keptRow: 4 };
+  assert.equal(uiLayout.setAsideInfo(Object.assign({ keptBy: 'newer' }, item)).text, 'Duplicate · older record, row 4 kept');
+  assert.equal(uiLayout.setAsideInfo(Object.assign({ keptBy: 'row' }, item)).text, 'Duplicate · same date and stage, row 4 kept');
+  assert.equal(uiLayout.setAsideInfo(item).text, 'Duplicate · other record, row 4 kept');
   assert.equal(uiLayout.resultBadge({ kind: 'stuck', text: 'A <b>' }), '<span class="badge badge-stuck">A &lt;b&gt;</span>');
 });
 

@@ -127,13 +127,7 @@ function printFatal(engine, fatal) {
 }
 
 function setAsideDetail(engine, result) {
-  const count = engine.messages.count;
-  const copies = result.setAside.filter(s => s.reason === 'exact-copy').length;
-  const older = result.setAside.length - copies;
-  const parts = [];
-  if (copies) parts.push(count(copies, 'exact copy', 'exact copies'));
-  if (older) parts.push(count(older, 'older record'));
-  return parts.join(', ');
+  return engine.messages.duplicate.summary(result.setAside);
 }
 
 function printTotals(engine, result, settings) {

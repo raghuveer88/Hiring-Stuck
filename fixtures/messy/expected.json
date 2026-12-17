@@ -175,12 +175,12 @@
       "absent": ["exactCopy"]
     },
     {
-      "name": "same person and job twice: newer wins, both shown", "file": "conflicts.csv", "rowsRead": 9,
+      "name": "same person and job twice: the one further along wins, both shown", "file": "conflicts.csv", "rowsRead": 9,
       "totals": { "stuck": 2, "comingUp": 3, "needsCheck": 0, "fine": 0, "closed": 0, "setAside": 4, "blank": 0 },
       "records": [
-        { "row": 3,  "name": "Finn Gray", "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "flags": ["kept-newer-record"] },
+        { "row": 3,  "name": "Finn Gray", "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "flags": ["kept-further-record"] },
         { "row": 4,  "name": "Gwen Hale", "group": "stuck", "stage": "assessmentDone", "statusDate": "2026-11-25", "days": 5, "flags": ["kept-further-record"], "why": "same date as row 5: Assessment Completed is further along than Send Assessment" },
-        { "row": 6,  "name": "Hal Ives",  "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05", "flags": ["kept-newer-record"], "why": "the newer record comes first in the file" },
+        { "row": 6,  "name": "Hal Ives",  "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05", "flags": ["kept-further-record"], "why": "Offer Sent is further along than Interview Scheduled, and it comes first in the file" },
         { "row": 8,  "name": "Ida Jung",  "group": "stuck", "stage": "new", "statusDate": "2026-11-21", "days": 9 },
         { "row": 10, "name": "Jo King",   "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-23", "days": 7, "stuckFrom": "2026-12-01", "flags": ["kept-later-row"], "why": "same date and status as row 9 (only the score differs): the later row is kept. Exactly 7 days is not over the limit" }
       ],
@@ -192,10 +192,10 @@
       ],
       "notes": [
         { "kind": "conflicts", "args": [[
-          { "name": "Finn Gray", "job": "Plumber", "rows": [3, 2], "keptBy": "newer" },
+          { "name": "Finn Gray", "job": "Plumber", "rows": [3, 2], "keptBy": "further" },
           { "name": "Gwen Hale", "job": "Plumber", "rows": [4, 5], "keptBy": "further" },
-          { "name": "Hal Ives", "job": "HVAC Technician", "rows": [6, 7], "keptBy": "newer" },
-          { "name": "Jo King", "job": "HVAC Technician", "rows": [10, 9], "keptBy": "row" }]], "compare": "both", "why": "each pair names what decided it: Gwen Hale by stage (same date), Jo King by row (same date and stage)" }
+          { "name": "Hal Ives", "job": "HVAC Technician", "rows": [6, 7], "keptBy": "further" },
+          { "name": "Jo King", "job": "HVAC Technician", "rows": [10, 9], "keptBy": "row" }]], "compare": "both", "why": "each pair names what decided it: Finn Gray, Gwen Hale and Hal Ives by stage, Jo King by row (same date and stage)" }
       ],
       "absent": ["exactCopy", "exactCopies"]
     },
@@ -352,19 +352,19 @@
       "records": [
         { "row": 2, "name": "Rhea Stone", "group": "stuck", "stage": "interviewAsked", "statusDate": "2026-11-24", "days": 6, "flags": ["has-exact-copy"] },
         { "row": 4, "name": "Theo Ulm", "group": "comingUp", "stage": "offerOut", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "flags": ["has-exact-copy"] },
-        { "row": 7, "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05", "flags": ["no-email", "kept-newer-record"] },
+        { "row": 7, "group": "comingUp", "stage": "interviewBooked", "statusDate": "2026-11-27", "days": 3, "stuckFrom": "2026-12-05", "flags": ["no-email", "kept-further-record"] },
         { "row": 8, "name": "Kai Lopez", "group": "stuck", "stage": "assessmentDone", "statusDate": "2026-11-20", "days": 10, "alsoApplied": ["Plumber"] },
         { "row": 9, "name": "Kai Lopez", "group": "comingUp", "stage": "new", "statusDate": "2026-11-26", "days": 4, "stuckFrom": "2026-12-04", "alsoApplied": ["Office Assistant"], "why": "' Kai.Lopez@Example.COM ' is the same email as row 8" }
       ],
       "setAside": [
         { "row": 3, "reason": "exact-copy", "keptRow": 2, "why": "a non-breaking space inside the name" },
         { "row": 5, "reason": "exact-copy", "keptRow": 4, "why": "a zero-width space inside the name" },
-        { "row": 6, "reason": "older-record", "keptRow": 7, "why": "O’Brien and O'Brien, no email: same name and job, row 7 is newer" }
+        { "row": 6, "reason": "older-record", "keptRow": 7, "why": "O’Brien and O'Brien, no email: same name and job, row 7 is further along" }
       ],
       "notes": [
         { "kind": "exactCopy", "args": [3, 2, "Rhea Stone", "Office Assistant"], "compare": "both" },
         { "kind": "exactCopy", "args": [5, 4, "Theo Ulm", "Plumber"], "compare": "both" },
-        { "kind": "conflicts", "args": [[{ "name": "Sean O'Brien", "job": "Plumber", "rows": [7, 6], "keptBy": "newer" }]], "compare": "both" },
+        { "kind": "conflicts", "args": [[{ "name": "Sean O'Brien", "job": "Plumber", "rows": [7, 6], "keptBy": "further" }]], "compare": "both" },
         { "kind": "alsoApplied", "args": [1], "compare": "both" },
         { "kind": "noEmail", "kindOnly": true, "why": "whether the set-aside row 6 is listed is not fixed" }
       ]

@@ -24,7 +24,8 @@ const result = run({ fileName: 'discovered-sample.csv', table: readSample(), asO
 const byRow = Object.fromEntries(result.records.map(r => [r.row, r]));
 
 // Flags about matching rows; the golden file lists only the flags about how a row was judged.
-const MATCHING_FLAGS = { 5: ['has-exact-copy'], 24: ['kept-newer-record'], 48: ['kept-newer-record'] };
+// Decision 11: of two records for one job, the one further along is kept (rows 6 and 25).
+const MATCHING_FLAGS = { 5: ['has-exact-copy'], 6: ['kept-further-record'], 25: ['kept-further-record'] };
 
 function rows(records) { return records.map(r => r.row); }
 
@@ -92,5 +93,5 @@ test('sample: the notes that must appear', () => {
 });
 
 test('sample: the conflicts note lists each pair of rows, lowest first', () => {
-  assert.deepEqual(result.notes.find(n => n.kind === 'conflicts').rows, [24, 25, 6, 48]);
+  assert.deepEqual(result.notes.find(n => n.kind === 'conflicts').rows, [6, 48, 24, 25]);
 });

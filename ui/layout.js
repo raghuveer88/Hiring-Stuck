@@ -99,11 +99,9 @@
     return { kind: g.kind, label: g.label, text: text };
   }
 
-  // The same for a row set aside: an exact copy, or the older of two records.
+  // The same for a row set aside: an exact copy, or the record not kept from two for one job.
   function setAsideInfo(item) {
-    var text = item.reason === 'exact-copy'
-      ? 'Duplicate · exact copy of row ' + item.keptRow
-      : 'Duplicate · older record, row ' + item.keptRow + ' kept';
+    var text = 'Duplicate · ' + messages.duplicate.what(item);
     return { kind: GROUPS.setAside.kind, label: GROUPS.setAside.label, text: text };
   }
 

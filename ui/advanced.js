@@ -61,8 +61,8 @@
     return section('mp-t', '2. Matching people and records',
       'Rows with the same email address are the same person, and rows with no email are matched by name and job.',
       '<fieldset class="plain"><legend class="field-label">When one person has two records for the same job, keep</legend>' +
-      radio('conflict', 'matching.conflictKeep', 'newer', s.matching.conflictKeep, 'c-new', 'The one whose status changed most recently') +
       radio('conflict', 'matching.conflictKeep', 'furtherAlong', s.matching.conflictKeep, 'c-far', 'The one further along the hiring stages, in their order on the Settings screen') +
+      radio('conflict', 'matching.conflictKeep', 'newer', s.matching.conflictKeep, 'c-new', 'The one whose status changed most recently') +
       '<p class="field-hint no-margin">The Check screen always shows both records.</p></fieldset>' +
       sv.checkbox('matching.showAlsoApplied', s.matching.showAlsoApplied, 'also', 'Say "also applied" with the other jobs when someone applied for more than one'));
   }
