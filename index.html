@@ -11,7 +11,7 @@
 <body>
   <!-- SCREENS: the "screens" worktree owns everything between here and the engine scripts. -->
   <div id="app">
-    <noscript>This page needs JavaScript turned on to work.</noscript>
+    <noscript>This page needs JavaScript turned on to work. Please turn it on in your browser settings, then open the page again.</noscript>
   </div>
 
   <!-- ENGINE (shared, main folder only). Order matters: each file may use the ones above it. -->
@@ -33,6 +33,19 @@
   <script src="src/report.js"></script>
 
   <!-- UI (owned by the "screens" worktree, which may add ui/*.js lines here). -->
+  <!-- PREVIEW MODE: remove the next two lines at merge (PLAN 4.4). -->
+  <script src="fixtures/result-sample.js"></script>
+  <script src="ui/preview.js"></script>
+  <script src="ui/html.js"></script>
+  <script src="ui/store.js"></script>
+  <script src="ui/upload.js"></script>
+  <script src="ui/check.js"></script>
+  <script src="ui/clipboard.js"></script>
+  <script src="ui/send.js"></script>
+  <script src="ui/send-actions.js"></script>
+  <script src="ui/settings.js"></script>
+  <script src="ui/advanced.js"></script>
+  <script src="ui/settings-actions.js"></script>
   <script src="ui/app.js"></script>
 </body>
 </html>
