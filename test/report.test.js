@@ -33,7 +33,7 @@ test('it shows the totals and that every row is accounted for', () => {
   assert.ok(html.includes('All 47 rows are accounted for.'));
   const rows = rowTexts(html);
   ['Stuck|22', 'Coming up this week|11', 'Needs a check|5', 'Fine for now|2', 'Closed (hired or rejected)|4',
-    'Set aside (copies and older records)|3', 'Blank lines skipped|0', 'Rows read|47'].forEach((r) => {
+    'Duplicate (exact copies and older records)|3', 'Blank lines skipped|0', 'Rows read|47'].forEach((r) => {
     assert.ok(rows.includes(r), 'missing totals row ' + r);
   });
 });

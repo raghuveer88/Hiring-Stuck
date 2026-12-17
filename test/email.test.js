@@ -125,6 +125,9 @@ test('the No manager list goes to the office manager and names the Electrician j
   ]);
   assert.match(email.text, /\nAct now · 6\n/);
   assert.match(email.html, />The Electrician job has no hiring manager in Discovered/);
+  assert.doesNotMatch(email.text + email.html, /Reply to/, 'her own list does not ask her to reply to herself');
+  const dana = buildEmail(result.lists.find((l) => l.manager === 'Dana Wu'), result, defaultSettings);
+  assert.match(dana.text, /\n\nQuestions about this list\? Reply to Office Manager\.$/);
 });
 
 // The candidate names under each heading, read back from the text email.

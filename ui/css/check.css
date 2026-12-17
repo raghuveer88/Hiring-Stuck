@@ -193,6 +193,7 @@ details.know-card[open] { box-shadow: var(--shadow-md); }
   .search-box { max-width: none; flex-basis: 100%; }
   .action-bar { gap: 8px; padding: 10px 12px; }
   .action-bar-note { flex-basis: 100%; font-size: 13px; line-height: 1.4; }
+  .action-bar-note.is-quiet { display: none; }
   .action-bar .btn { padding: 0 14px; }
   .action-bar .btn-primary { flex: 1 1 auto; }
 }
@@ -201,3 +202,4 @@ details.know-card[open] { box-shadow: var(--shadow-md); }
 .check-date { margin-top: 16px; }
 .check-date .date-line { background: var(--surface); border: 1px solid var(--line); }
 .notice-actions { margin-top: 10px; }
+.file-fact .link { white-space: nowrap; }

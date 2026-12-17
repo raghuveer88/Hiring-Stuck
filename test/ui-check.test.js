@@ -42,10 +42,11 @@ test('the head has a Change date link; an old file gets a warning at the top wit
   assert.equal(old.split('old export').length - 1, 1, 'the warning is shown once, not again under Things to know');
 });
 
-test('while she changes the date, the date box shows the date counted to, with Cancel and Use this date', () => {
+test('while she changes the date, the box starts at the file\'s latest change if the file looks old, else at the date counted to', () => {
   const html = screen({ result: runSample(settings, '2026-12-16'), editingDate: true });
   const head = html.slice(0, html.indexOf('totals-wrap'));
-  assert.match(head, /<div class="check-date"><div class="date-line">[^]*<input type="date" id="as-of-input" class="input date-input" value="2026-12-16" required>/);
+  assert.match(head, /<div class="check-date"><div class="date-line">[^]*<input type="date" id="as-of-input" class="input date-input" value="2026-11-30" required>/);
+  assert.match(screen({ result: runSample(settings, '2026-12-02'), editingDate: true }), /id="as-of-input" class="input date-input" value="2026-12-02"/);
   assert.match(head, /data-action="date-cancel">Cancel<\/button>[^]*data-action="date-use">Use this date<\/button>/);
   assert.doesNotMatch(head, /data-action="date-edit"/);
   assert.doesNotMatch(head, /old export/);
@@ -119,7 +120,7 @@ test('every list is shown, with what is on it and its email', () => {
 
 test('missing emails are highlighted, and the No manager list says it comes to you', () => {
   const html = screen();
-  assert.match(html, /<h2 id="who-title">[^]*Who gets which list<\/h2><p class="card-sub">Each person below gets one email with their own list\. 2 email addresses are missing\. Add them and save, and they are remembered next time\.<\/p>/);
+  assert.match(html, /<h2 id="who-title">[^]*Who gets which list<\/h2><p class="card-sub">Each person below gets one email with their own list\. 2 managers&#39; emails are missing\. Add them and save, and they are remembered next time\.<\/p>/);
   assert.match(html, /<li class="who-row who-row-missing"><div class="who-main"><div class="who-name">Dana Wu<\/div><div class="chips who-chips"><span class="chip chip-stuck">12 stuck<\/span>/);
   assert.match(html, /<label for="list-email-0" class="field-label">Email<span class="visually-hidden"> for Dana Wu<\/span><\/label>/);
   assert.match(html, /<input id="list-email-0" type="email" class="input who-input who-input-missing" placeholder="name@company.com"[^>]*data-list-email="Dana Wu" value="" aria-describedby="list-email-0-missing">/);
@@ -136,7 +137,7 @@ test('a known email is filled in with a tick; the sub-line counts what is still 
   let html = screen({ result: runSample(known), settings: known });
   assert.match(html, /<input id="list-email-0" type="email" class="input who-input"[^>]*data-list-email="Dana Wu" value="dana@example\.com">/);
   assert.match(html, /<span class="who-tick">[^]*?Saved address<\/span>/);
-  assert.match(html, /1 email address is missing\. Add it and save, and it is remembered next time\./);
+  assert.match(html, /1 manager&#39;s email is missing\. Add it and save, and it is remembered next time\./);
   const all = withSettings({ managers: [{ name: 'Dana Wu', aliases: [], email: 'dana@example.com' }, { name: 'Mike Torres', aliases: [], email: 'mike@example.com' }] });
   html = screen({ result: runSample(all), settings: all });
   assert.match(html, /Each person below gets one email with their own list\. Every email address is filled in\./);
@@ -213,8 +214,8 @@ test('the screen comes in order: head, totals, lists, things to know, candidates
   const order = ['<h1>', 'class="totals"', 'id="who-title"', 'id="know-title"', 'id="cand-title"', 'class="action-bar"'].map((s) => html.indexOf(s));
   assert.ok(order.every((at) => at >= 0), 'every part is there');
   assert.deepEqual(order.slice().sort((a, b) => a - b), order);
-  assert.match(html, /<div class="action-bar"><span class="action-bar-note">Nothing is sent yet\. Next you&#39;ll see each manager&#39;s email and send it yourself\.<\/span>/);
-  assert.match(html, /data-action="start-over">Start over<\/button><button type="button" class="btn btn-primary" data-action="go" data-screen="send">Next: the emails<svg/);
+  assert.match(html, /<div class="action-bar"><span class="action-bar-note is-quiet">Nothing is sent yet\. Next you&#39;ll see each manager&#39;s email and send it yourself\.<\/span>/);
+  assert.match(html, /data-action="start-over">Start over<\/button><button type="button" class="btn btn-primary" data-action="check-next">Next: the emails<svg/);
 });
 
 test('the old words are gone from the screen: no "Set aside", no "Fix first", no "Show the emails"', () => {
@@ -245,4 +246,25 @@ test('text from the file is escaped on the whole screen', () => {
   assert.match(html, /data-list-email="&lt;img src=x onerror=alert\(1\)&gt;" value="&lt;img src=x onerror=alert\(1\)&gt;"/);
   assert.match(html, /data-new-status="&lt;img src=x onerror=alert\(1\)&gt;"/);
   assert.match(html, /data-list-email="Mike &quot;Q&quot; Torres"/);
+});
+
+test('a new status card says what to do when no stage fits, and links to Settings', () => {
+  const html = screen({ result: runMessy('unknown-status.csv', settings), table: null });
+  assert.match(html, /If no stage fits, add a new one in Settings, under Hiring stages, and put this status name on it\. <button type="button" class="link" data-action="go" data-screen="settings">Open Settings<\/button>/);
+  assert.doesNotMatch(screen(), /If no stage fits/);
+});
+
+test('a typed address that is not saved yet says so under its box', () => {
+  assert.equal(checkView.missingHint(''), 'No email yet');
+  assert.equal(checkView.missingHint('  '), 'No email yet');
+  assert.equal(checkView.missingHint('dana@acme.com'), 'Not saved yet. Save emails or Next will save it.');
+  const html = screen({ view: { typed: { emails: { 'Dana Wu': 'dana@acme.com' } } } });
+  assert.match(html, /value="dana@acme\.com"[^]*?<div class="who-missing" id="list-email-0-missing">[^]*?Not saved yet\. Save emails or Next will save it\.<\/div>/);
+});
+
+test('when her own email is not set, the sub-line says so too', () => {
+  const people = [{ manager: 'Dana Wu', isYou: false, email: 'dana@acme.com' }, { manager: '', isYou: true, email: '' }];
+  assert.equal(checkView.whoSub(people), 'Each person below gets one email with their own list. Your own email isn\'t set yet: add it in Settings.');
+  people[0].email = '';
+  assert.equal(checkView.whoSub(people), 'Each person below gets one email with their own list. 1 manager\'s email is missing. Add it and save, and it is remembered next time. Your own email isn\'t set yet: add it in Settings.');
 });

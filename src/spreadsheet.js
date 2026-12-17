@@ -68,7 +68,7 @@
     return (setAsideFor[record.row] || []).map(function (s) {
       return s.reason === 'exact-copy'
         ? 'Row ' + s.row + ' is an exact copy of this row'
-        : 'Row ' + s.row + ' is an older record, set aside';
+        : 'Row ' + s.row + ' is an older record of this one, not counted';
     }).join('; ');
   }
 
@@ -86,8 +86,8 @@
 
   function setAsideLine(entry) {
     var what = entry.reason === 'exact-copy'
-      ? 'Set aside: exact copy of row ' + entry.keptRow
-      : 'Set aside: older record, row ' + entry.keptRow + ' kept';
+      ? 'Duplicate: exact copy of row ' + entry.keptRow
+      : 'Duplicate: older record, row ' + entry.keptRow + ' kept';
     return [
       text(entry.row), text(entry.name), '', '', text(entry.job), '', text(entry.status), text(entry.statusDateText), '',
       what, 'Not on a list', '', '', '', '', '', ''

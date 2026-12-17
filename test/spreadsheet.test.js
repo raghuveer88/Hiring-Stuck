@@ -37,12 +37,12 @@ test('each line says what happened and on whose list it is', () => {
 
 test('set-aside rows are listed, and the kept row points back to them', () => {
   const { rows } = buildSpreadsheet(fresh());
-  assert.equal(lineFor(rows, 47)[COL.what], 'Set aside: exact copy of row 5');
+  assert.equal(lineFor(rows, 47)[COL.what], 'Duplicate: exact copy of row 5');
   assert.equal(lineFor(rows, 47)[COL.name], 'Hana Lee');
-  assert.equal(lineFor(rows, 6)[COL.what], 'Set aside: older record, row 48 kept');
-  assert.equal(lineFor(rows, 25)[COL.what], 'Set aside: older record, row 24 kept');
+  assert.equal(lineFor(rows, 6)[COL.what], 'Duplicate: older record, row 48 kept');
+  assert.equal(lineFor(rows, 25)[COL.what], 'Duplicate: older record, row 24 kept');
   assert.equal(lineFor(rows, 5)[COL.notes], 'Row 47 is an exact copy of this row');
-  assert.equal(lineFor(rows, 48)[COL.notes], 'Row 6 is an older record, set aside');
+  assert.equal(lineFor(rows, 48)[COL.notes], 'Row 6 is an older record of this one, not counted');
 });
 
 test('every group adds up to the totals', () => {
@@ -55,7 +55,7 @@ test('every group adds up to the totals', () => {
   assert.equal(countOf('Needs a check'), result.totals.needsCheck);
   assert.equal(countOf('Fine for now'), result.totals.fine);
   assert.equal(countOf('Closed'), result.totals.closed);
-  assert.equal(countOf('Set aside'), result.totals.setAside);
+  assert.equal(countOf('Duplicate'), result.totals.setAside);
 });
 
 test('dates stay exactly as written, as text', () => {
@@ -106,7 +106,7 @@ test('blank lines keep their place, and a row nobody placed is still listed', ()
   assert.deepEqual(rows.slice(2).map((l) => [l[0], l[COL.what]]), [
     ['2', 'Closed'],
     ['3', 'Blank line, skipped'],
-    ['4', 'Set aside: exact copy of row 2'],
+    ['4', 'Duplicate: exact copy of row 2'],
     ['5', 'Not accounted for: please check this row in the file']
   ]);
   assert.equal(readBack(xlsx).table.length, rows.length);

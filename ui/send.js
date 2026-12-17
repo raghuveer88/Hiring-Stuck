@@ -149,9 +149,9 @@
         : 'Copied. Paste it into the email that just opened with Ctrl+V.';
     }
     if (kind === 'copied') return 'Copied. Paste it into a new email with Ctrl+V.';
-    if (kind === 'draft') return 'The draft was saved to your downloads. Open it in Outlook, look it over, and press Send.';
-    if (kind === 'spreadsheet') return 'The spreadsheet was saved to your downloads. Open it in Excel to see every row.';
-    return 'The report was saved to your downloads. Open it and print it from there.';
+    if (kind === 'draft') return 'The draft is downloading. Open it from your downloads in Outlook, look it over, and press Send.';
+    if (kind === 'spreadsheet') return 'The spreadsheet is downloading. Open it from your downloads in Excel to see every row.';
+    return 'The report is downloading. Open it from your downloads and print it from there.';
   }
 
   // "Dana Wu - stuck candidates 2026-11-30.eml", safe as a file name.
@@ -203,7 +203,7 @@
       '<div class="record-item"><button type="button" class="record-link" data-action="download-spreadsheet">' + icon('download', 18, '#2D5BD7') +
       'Download spreadsheet (all ' + rowsRead + ' rows)</button><div class="record-help">Every row and what happened to it.</div></div>' +
       '<div class="record-item"><button type="button" class="record-link" data-action="print-report">' + icon('print', 18, '#2D5BD7') +
-      'Print report</button><div class="record-help">The totals and every problem found.</div></div>' +
+      'Download report to print</button><div class="record-help">The totals and every problem found, as a page to print.</div></div>' +
       '<div id="record-status">' + statusFor(status, 'record') + '</div></section>';
   }
 
@@ -276,7 +276,15 @@
   function headHtml(r, dates) {
     return '<div class="send-intro"><h1>Send each manager their list</h1>' +
       '<p class="lead">Nothing is sent for you. Open each email, look it over, and press send in your own email app.</p>' +
-      '<p class="send-date">' + icon('calendar', 18, '#3D4350') + 'Days counted up to <strong>' + esc(dates.formatLong(r.asOf)) + '</strong></p></div>';
+      '<p class="send-date">' + icon('calendar', 18, '#3D4350') + 'Days counted up to <strong>' + esc(dates.formatLong(r.asOf)) + '</strong></p>' + oldFileHtml(r) + '</div>';
+  }
+
+  // A file that looks old is said again here, because the day counts go out in every email.
+  function oldFileHtml(r) {
+    var old = (r.notes || []).filter(function (n) { return n.kind === 'oldFile'; })[0];
+    if (!old) return '';
+    return htmlLib.uiHtml.notice('warn', '<strong>' + esc(old.headline) + '</strong> ' + esc(old.text) +
+      ' <button type="button" class="link" data-action="go" data-screen="check">Change the date on the Check screen</button>', 'status');
   }
 
   // s: { result, settings, dates, sent, showing, email (built for the showing list), status, toView, backupTip }

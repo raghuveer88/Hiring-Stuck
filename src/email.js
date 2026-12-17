@@ -198,7 +198,7 @@
       });
       blocks.push(block);
     });
-    blocks.push(closing);
+    if (closing) blocks.push(closing);
     return blocks.join('\n\n');
   }
 
@@ -230,7 +230,7 @@
     }).join('');
     return '<div style="' + STYLE.wrap + '">' + paragraphs +
       sections.map(renderHtmlSection).join('') +
-      '<p style="' + STYLE.closing + '">' + escapeHtml(closing) + '</p></div>';
+      (closing ? '<p style="' + STYLE.closing + '">' + escapeHtml(closing) + '</p>' : '') + '</div>';
   }
 
   function buildEmail(list, result, settings) {
@@ -238,7 +238,8 @@
     var emailSettings = settings.email || {};
     var sections = buildSections(list, settings);
     var opening = openingParagraphs(list, settings, values);
-    var closing = fillTemplate(emailSettings.closing, values);
+    // Her own list (No manager) has no closing: it would ask her to reply to herself.
+    var closing = list.isNoManager ? '' : fillTemplate(emailSettings.closing, values);
     return {
       to: list.email || '',
       subject: fillTemplate(emailSettings.subject, values),

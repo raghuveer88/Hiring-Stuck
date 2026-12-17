@@ -104,7 +104,7 @@ test('every email box is checked before saving, and a good one is tidied', () =>
 });
 
 test('the saved-settings line says where the settings come from, in plain words', () => {
-  assert.equal(settingsView.savedStatusText(false), 'Using the <strong>standard settings</strong> from the settings file. Nothing changed yet.');
+  assert.equal(settingsView.savedStatusText(false), 'Using the <strong>standard settings</strong>. You haven\'t saved any changes yet.');
   assert.match(settingsView.savedStatusText(true), /your changes<\/strong>, saved in this browser/);
   assert.doesNotMatch(settingsView.savedStatusText(false) + settingsView.savedStatusText(true), /settings\.js/);
 });

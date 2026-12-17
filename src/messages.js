@@ -9,6 +9,15 @@
   'use strict';
 
   // "Rows 3, 4 and 20" / "Row 3"
+  function onYourList(listed, totalRows, parts) {
+    if (!listed) return '';
+    var counts = ': ' + parts.join(', ') + '. ';
+    if (listed === totalRows) return (totalRows === 1 ? 'It is' : totalRows === 2 ? 'Both are' : 'All ' + totalRows + ' are') + ' on your own list' + counts;
+    var rest = totalRows - listed;
+    return listed + ' of them ' + (listed === 1 ? 'is' : 'are') + ' on your own list' + counts.slice(0, -2) +
+      '; the other ' + rest + ' ' + (rest === 1 ? 'is' : 'are') + ' closed or not stuck yet. ';
+  }
+
   function listRows(rows) {
     var sorted = rows.slice().sort(function (a, b) { return a - b; });
     return (sorted.length === 1 ? 'Row ' : 'Rows ') + joinAnd(sorted.map(String));
@@ -118,6 +127,7 @@
 
   // Notes for the "Things to know" list on the Check screen. Each returns { headline, text }.
   var note = {
+    // "All 10 are on your own list: ...", or "9 of them are ...; the other 1 is closed or not stuck yet."
     noManager: function (jobs, totalRows, onListCounts) {
       var listed = onListCounts.stuck + onListCounts.comingUp + onListCounts.needsCheck;
       var parts = [];
@@ -130,8 +140,7 @@
         : 'Assign them a hiring manager in Discovered.';
       return {
         headline: count(totalRows, (jobs.length ? jobText + ' ' : '') + 'candidate') + (totalRows === 1 ? ' has' : ' have') + ' no hiring manager.',
-        text: (listed ? listed + ' of them ' + (listed === 1 ? 'is' : 'are') + ' on your own list: ' + parts.join(', ') + '. ' : '') +
-          assign
+        text: onYourList(listed, totalRows, parts) + assign
       };
     },
     missingDates: function (rows) {
@@ -166,7 +175,7 @@
           : rows.length + ' of the ' + count(totalInStatus, 'candidate')) +
           ' in ' + statusName + ' already ' + pick(rows.length, 'has', 'have') + ' a score.',
         text: pick(rows.length, 'It was treated as a finished assessment', 'They were treated as finished assessments') +
-          ' and marked "status not updated". ' + listRows(rows) + '.'
+          ', and the manager is asked to update the status in Discovered. ' + listRows(rows) + '.'
       };
     },
     conflicts: function (pairs) {
@@ -203,7 +212,7 @@
     alsoApplied: function (people) {
       return {
         headline: count(people, 'person', 'people') + ' applied for more than one job.',
-        text: 'Every application is kept, with "also applied for" on their lists.'
+        text: 'Every application is kept, and each line on their lists says "also applied" with the other jobs.'
       };
     },
     sameEmailDifferentNames: function (email, names, rows) {

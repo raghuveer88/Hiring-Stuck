@@ -79,12 +79,12 @@ test('cli: the sample prints the summary and saves every file', () => {
     const out = runCli([SAMPLE, '--as-of', '2026-11-30', '--out', outDir]);
     assert.equal(out.code, 0, out.all);
     const s = out.stdout;
-    ['Read 47 rows from discovered-sample.csv.', 'Counting days up to Mon 30 Nov 2026.', 'All 47 rows accounted for.',
+    ['Read 47 rows from discovered-sample.csv.', 'Days counted up to Mon 30 Nov 2026.', 'All 47 rows accounted for.',
       'Dana Wu (no email address yet): 12 stuck, 5 coming up, 2 need a check',
       'Mike Torres (no email address yet): 4 stuck, 4 coming up, 2 need a check',
       'No manager (sent to you, office@example.com): 6 stuck, 2 coming up, 1 needs a check']
       .forEach(text => assert.ok(s.includes(text), 'prints "' + text + '":\n' + s));
-    [/Stuck\s+22/, /Coming up\s+11/, /Needs a check\s+5/, /Fine for now\s+2/, /Closed\s+4/, /Set aside\s+3\s+1 copy, 2 older records/]
+    [/Stuck\s+22/, /Coming up\s+11/, /Needs a check\s+5/, /Fine for now\s+2/, /Closed\s+4/, /Duplicate\s+3\s+1 exact copy, 2 older records/]
       .forEach(re => assert.match(s, re));
     golden.notesMustInclude.forEach(h => assert.ok(s.includes(h), 'prints the note "' + h + '"'));
     assertNoTechnicalText(out);

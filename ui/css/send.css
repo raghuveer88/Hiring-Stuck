@@ -118,3 +118,6 @@
   .email-frame { padding: 12px 10px 16px; }
   .email-body { padding: 0; }
 }
+
+/* The old-file reminder under the date */
+.send-intro .notice { margin-top: 14px; }

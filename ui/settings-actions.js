@@ -334,7 +334,7 @@
     }
 
     function reset() {
-      var sure = ctx.root.confirm('Go back to the standard settings in the settings file? The changes saved on this computer will be removed. ' +
+      var sure = ctx.root.confirm('Go back to the standard settings? The changes saved in this browser will be removed. ' +
         'Download a backup first if you might want them again.');
       if (sure) useSettings(copy(ns.defaultSettings), {});
     }

@@ -121,7 +121,7 @@
     if (unnamed) problems.push('Every stage needs a name.');
     Object.keys(NEEDED_CLOSED).forEach(function (key) {
       var stage = stageByKey[key];
-      if (!stage) problems.push('The ' + NEEDED_CLOSED[key] + ' stage is needed. Put it back with "Reset to the file" or load a backup.');
+      if (!stage) problems.push('The ' + NEEDED_CLOSED[key] + ' stage is needed. Put it back with "Go back to the standard settings" or load a backup.');
       else if (!stage.closed) problems.push('The stage "' + stage.label + '" must stay closed, so those candidates are never listed as stuck.');
     });
     var rules = settings.rules || {};

@@ -70,7 +70,7 @@
   function savedStatusText(hasOverrides) {
     return hasOverrides
       ? 'Using <strong>your changes</strong>, saved in this browser, and the standard settings for everything else.'
-      : 'Using the <strong>standard settings</strong> from the settings file. Nothing changed yet.';
+      : 'Using the <strong>standard settings</strong>. You haven\'t saved any changes yet.';
   }
 
   // ---------- inputs ----------
@@ -282,7 +282,7 @@
       '<div class="saved-bar"><span>' + savedStatusText(v.hasOverrides) + '</span><span class="saved-bar-links">' +
       '<button type="button" class="link" data-action="backup-download">Download a backup</button>' +
       '<button type="button" class="link" data-action="backup-load">Load from a file</button>' +
-      '<button type="button" class="link" data-action="settings-reset">Reset to the file</button>' +
+      '<button type="button" class="link" data-action="settings-reset">Go back to the standard settings</button>' +
       '<input type="file" id="backup-input" class="visually-hidden" tabindex="-1" accept=".json,application/json"></span>' +
       (v.backupProblem ? '<div class="field-problem" role="alert">' + esc(v.backupProblem) + '</div>' : '') + '</div>' +
       '<div class="settings-layout">' + sideNav(v.active) +

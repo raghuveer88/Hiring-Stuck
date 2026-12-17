@@ -20,6 +20,7 @@
 //   { "do": "text", "selector": "main" }              print what the page shows
 //   { "do": "eval", "js": "localStorage.length" }     print the value of some JavaScript
 //   { "do": "viewport", "width": 360, "height": 800 }, { "do": "reload" }, { "do": "wait", "ms": 300 }
+// Files the page downloads are saved in <out>/downloads.
 // A developer tool only: it talks to the browser on 127.0.0.1. The page itself never uses the network.
 'use strict';
 
@@ -227,6 +228,10 @@ async function main() {
     });
     await cdp.ready;
     await Promise.all(['Page.enable', 'Runtime.enable', 'DOM.enable', 'Log.enable'].map(m => cdp.send(m)));
+    // Downloads go into the --out folder, never the person's own Downloads.
+    const downloads = path.resolve(args.out, 'downloads');
+    fs.mkdirSync(downloads, { recursive: true });
+    await cdp.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads });
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: Number(args.width), height: Number(args.height), deviceScaleFactor: 1, mobile: false });
     for (const step of steps) {
       log('> ' + JSON.stringify(step));

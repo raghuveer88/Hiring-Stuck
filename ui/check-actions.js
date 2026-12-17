@@ -123,7 +123,8 @@
     }
 
     // Typed emails are checked first: one that looks wrong shows its sentence and nothing is saved.
-    function saveEmails() {
+    // -> true when they were saved (or saving was blocked, which the card then says).
+    function storeEmails() {
       var view = state.checkView;
       var typed = readAll('data-list-email');
       var outcome = ctx.saveFixes({ emails: typed, stages: {} });
@@ -134,19 +135,38 @@
         view.emailsProblem = '';
         ctx.render();
         focusOn('[data-list-email][aria-invalid="true"]');
-        return;
+        return false;
       }
       view.problems.emails = {};
       view.emailsSaved = outcome.ok;
       view.emailsProblem = outcome.ok ? '' : outcome.problem;
-      if (outcome.ok) view.typed.emails = {};
+      view.typed.emails = {};
       ctx.rerun();
-      focusOn('[data-action="check-save-emails"]');
+      return outcome.ok;
+    }
+
+    function saveEmails() {
+      if (storeEmails()) focusOn('[data-action="check-save-emails"]');
+    }
+
+    // Next: addresses typed but not saved yet are saved on the way, so none is lost.
+    // One that looks wrong, or a save the browser blocked, keeps her here to see why.
+    function next() {
+      var typed = state.checkView.typed.emails;
+      if (Object.keys(typed).length && !storeEmails()) return;
+      ctx.goTo('send');
     }
 
     function saveStages() {
       var view = state.checkView;
       var stages = readAll('data-new-status');
+      if (!Object.keys(stages).some(function (status) { return stages[status]; })) {
+        view.stagesSaved = false;
+        view.stagesProblem = 'Pick a stage first, then save.';
+        ctx.render();
+        focusOn('[data-new-status]');
+        return;
+      }
       var outcome = ctx.saveFixes({ emails: {}, stages: stages });
       view.typed.stages = stages;
       view.stagesSaved = outcome.ok;
@@ -161,7 +181,11 @@
       draw: draw,
       onInput: function (el, event) {
         if (el.id === 'cand-search') return search(el, event);
-        if (el.hasAttribute('data-list-email')) state.checkView.typed.emails[el.getAttribute('data-list-email')] = el.value;
+        if (!el.hasAttribute('data-list-email')) return;
+        state.checkView.typed.emails[el.getAttribute('data-list-email')] = el.value;
+        // The hint under the box follows what she types, without a redraw that would move the caret.
+        var hint = document.getElementById(el.id + '-missing');
+        if (hint && hint.lastChild) hint.lastChild.nodeValue = ns.checkView.missingHint(el.value);
       },
       onChange: function (el) {
         if (el.hasAttribute('data-new-status')) state.checkView.typed.stages[el.getAttribute('data-new-status')] = el.value;
@@ -188,6 +212,7 @@
         'check-clear-search': clearSearch,
         'check-note-more': showMoreRows,
         'check-save-emails': saveEmails,
+        'check-next': next,
         'check-save-stages': saveStages
       }
     };

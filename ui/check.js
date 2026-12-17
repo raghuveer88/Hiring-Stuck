@@ -57,8 +57,9 @@
   // The date picker while she changes the date; otherwise the old-file warning, if the file looks old.
   // It sits at the top because an old file makes nearly every candidate look stuck.
   function dateHtml(c) {
-    if (c.editingDate) return '<div class="check-date">' + uploadView.dateLine({ editing: true, asOf: c.result.asOf }) + '</div>';
     var old = c.result.notes.filter(function (n) { return n.kind === 'oldFile'; })[0];
+    // For an old file the box starts at its latest change, the most likely day it was exported.
+    if (c.editingDate) return '<div class="check-date">' + uploadView.dateLine({ editing: true, asOf: old ? c.result.newestDate : c.result.asOf }) + '</div>';
     if (!old) return '';
     return notice('warn', '<strong>' + esc(old.headline) + '</strong> ' + esc(old.text) +
       '<div class="notice-actions"><button type="button" class="btn btn-small" data-action="date-edit">' + icon('calendar', 16, 'currentColor', 2) + 'Change date</button></div>', 'status');
@@ -141,16 +142,23 @@
 
   function whoSub(people) {
     var missing = people.filter(function (p) { return !p.isYou && !p.email; }).length;
+    var youMissing = people.some(function (p) { return p.isYou && !p.email; });
     var lead = 'Each person below gets one email with their own list.';
-    if (!missing) return lead + ' Every email address is filled in.';
+    var yours = youMissing ? ' Your own email isn\'t set yet: add it in Settings.' : '';
+    if (!missing) return lead + (youMissing ? yours : ' Every email address is filled in.');
     var one = missing === 1;
-    return lead + ' ' + (one ? '1 email address is' : missing + ' email addresses are') + ' missing. Add ' + (one ? 'it' : 'them') +
-      ' and save, and ' + (one ? 'it is' : 'they are') + ' remembered next time.';
+    return lead + ' ' + (one ? '1 manager\'s email is' : missing + ' managers\' emails are') + ' missing. Add ' + (one ? 'it' : 'them') +
+      ' and save, and ' + (one ? 'it is' : 'they are') + ' remembered next time.' + yours;
   }
 
   function chipsHtml(chips) {
     if (!chips.length) return '<span class="chip chip-plain">Nothing on their list</span>';
     return chips.map(function (ch) { return '<span class="chip chip-' + ch.kind + '">' + esc(ch.text) + '</span>'; }).join('<span class="chip-dot" aria-hidden="true">·</span>');
+  }
+
+  // Under a box with no saved address: missing, or typed and waiting to be saved.
+  function missingHint(value) {
+    return String(value || '').trim() ? 'Not saved yet. Save emails or Next will save it.' : 'No email yet';
   }
 
   // typed: what she typed (kept across redraws); problems: { name: sentence }.
@@ -169,7 +177,7 @@
       ' data-list-email="' + esc(who.manager) + '" value="' + esc(value) + '"' + (problem ? ' aria-invalid="true"' : '') + described + '>' +
       (known ? '<span class="who-tick">' + icon('tickCircle', 18, 'currentColor', 2) + '<span class="visually-hidden">Saved address</span></span>' : '') + '</div>' +
       (problem ? '<div class="field-problem" id="' + hintId + '">' + esc(problem) + '</div>'
-        : (who.email ? '' : '<div class="who-missing" id="' + hintId + '">' + icon('warning', 16, 'currentColor', 2) + 'No email yet</div>')) + '</div>';
+        : (who.email ? '' : '<div class="who-missing" id="' + hintId + '">' + icon('warning', 16, 'currentColor', 2) + esc(missingHint(value)) + '</div>')) + '</div>';
   }
 
   function whoRowHtml(who, view) {
@@ -231,7 +239,9 @@
         : 'Pick the stage each one belongs to, then save. They are remembered next time.')
       : 'Every status in this file has a stage now.') + '</p></div>';
     var chosen = (view.typed && view.typed.stages) || {};
-    var pickers = data.statuses.length ? '<div class="status-grid">' + data.statuses.map(function (s, i) { return statusPicker(s, i, data.stages, chosen[s.status]); }).join('') + '</div>' : '';
+    var pickers = data.statuses.length ? '<div class="status-grid">' + data.statuses.map(function (s, i) { return statusPicker(s, i, data.stages, chosen[s.status]); }).join('') + '</div>' +
+      '<p class="card-sub">If no stage fits, add a new one in Settings, under Hiring stages, and put this status name on it. ' +
+      '<button type="button" class="link" data-action="go" data-screen="settings">Open Settings</button></p>' : '';
     var foot = '<div class="card-foot"><div class="card-foot-note">' + savedOrProblem(view.stagesSaved, view.stagesProblem) + '</div>' +
       (data.statuses.length ? '<button type="button" class="btn btn-strong" data-action="check-save-stages">Save stages</button>' : '') + '</div>';
     return '<section aria-labelledby="new-status-title" class="card card-warn stack-16 status-card">' + head + pickers + foot + '</section>';
@@ -301,9 +311,9 @@
 
   function actionBarHtml(result) {
     var note = result.totals.balanced ? 'Nothing is sent yet. Next you\'ll see each manager\'s email and send it yourself.' : messages.ui.sendLocked();
-    return '<div class="action-bar"><span class="action-bar-note">' + esc(note) + '</span>' +
+    return '<div class="action-bar"><span class="action-bar-note' + (result.totals.balanced ? ' is-quiet' : '') + '">' + esc(note) + '</span>' +
       '<button type="button" class="btn" data-action="start-over">Start over</button>' +
-      '<button type="button" class="btn btn-primary" data-action="go" data-screen="send">Next: the emails' + icon('next', 18, '#FFFFFF', 2) + '</button></div>';
+      '<button type="button" class="btn btn-primary" data-action="check-next">Next: the emails' + icon('next', 18, '#FFFFFF', 2) + '</button></div>';
   }
 
   // c: { result, settings, dates, asOfIsToday, editingDate, view, backupTip, table, prepared }
@@ -324,7 +334,7 @@
 
   return {
     checkView: {
-      accountedFor: accountedFor, balance: balance, totals: totals, whoGetsWhat: whoGetsWhat, whyLine: whyLine, whoSub: whoSub,
+      accountedFor: accountedFor, balance: balance, totals: totals, whoGetsWhat: whoGetsWhat, whyLine: whyLine, whoSub: whoSub, missingHint: missingHint,
       newStatuses: newStatuses, candidatesHtml: candidatesHtml, checkScreen: checkScreen
     }
   };

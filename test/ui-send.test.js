@@ -222,9 +222,9 @@ test('what each button says when it is done', () => {
   assert.equal(sendView.doneText('copied-open', dana), 'Copied. Paste it into the email that just opened with Ctrl+V.');
   assert.equal(sendView.doneText('copied-open', noAddress), 'Copied. Paste it into the email that just opened with Ctrl+V, and add the address.');
   assert.equal(sendView.doneText('copied', dana), 'Copied. Paste it into a new email with Ctrl+V.');
-  assert.equal(sendView.doneText('draft', dana), 'The draft was saved to your downloads. Open it in Outlook, look it over, and press Send.');
-  assert.equal(sendView.doneText('spreadsheet'), 'The spreadsheet was saved to your downloads. Open it in Excel to see every row.');
-  assert.equal(sendView.doneText('report'), 'The report was saved to your downloads. Open it and print it from there.');
+  assert.equal(sendView.doneText('draft', dana), 'The draft is downloading. Open it from your downloads in Outlook, look it over, and press Send.');
+  assert.equal(sendView.doneText('spreadsheet'), 'The spreadsheet is downloading. Open it from your downloads in Excel to see every row.');
+  assert.equal(sendView.doneText('report'), 'The report is downloading. Open it from your downloads and print it from there.');
 });
 
 test('a message shows where it belongs: under the email buttons, or in Keep a record', () => {
@@ -260,7 +260,7 @@ test('Keep a record: the two links, each explained in a few words', () => {
   const html = screen(withEmails, 0);
   assert.match(html, /<h2 id="record-title" class="record-title">Keep a record<\/h2>/);
   assert.match(html, /data-action="download-spreadsheet">[\s\S]*?Download spreadsheet \(all 47 rows\)<\/button><div class="record-help">Every row and what happened to it\.<\/div>/);
-  assert.match(html, /data-action="print-report">[\s\S]*?Print report<\/button><div class="record-help">The totals and every problem found\.<\/div>/);
+  assert.match(html, /data-action="print-report">[\s\S]*?Download report to print<\/button><div class="record-help">The totals and every problem found, as a page to print\.<\/div>/);
 });
 
 test('Send is locked with a plain message when the totals do not add up', () => {
@@ -307,4 +307,11 @@ test('names, typed text and messages are escaped everywhere', () => {
   assert.match(html, /Bad &lt;i&gt;one&lt;\/i&gt;/);
   assert.match(html, /&lt;img src=x&gt;/);
   assert.doesNotMatch(html, /<b>Dana|<script>|<i>one|<img src=x>/);
+});
+
+test('an old file is said again on Send, with a way back to change the date; a recent one is not', () => {
+  const old = screen(withEmails, 0, { result: runSample(withEmails, '2026-12-16') });
+  const head = old.slice(0, old.indexOf('send-layout'));
+  assert.match(head, /<div class="notice notice-warn" role="status">[^]*This file may be an old export\.[^]*data-action="go" data-screen="check">Change the date on the Check screen<\/button>/);
+  assert.doesNotMatch(screen(withEmails, 0), /old export/);
 });

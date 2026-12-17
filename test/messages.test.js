@@ -19,7 +19,10 @@ test('helpers: rows, lists and counts read naturally', () => {
 test('notes match the Check screen mockup for the sample', () => {
   const noManager = note.noManager(['Electrician'], 10, { stuck: 6, comingUp: 2, needsCheck: 1 });
   assert.equal(noManager.headline, '10 Electrician candidates have no hiring manager.');
-  assert.equal(noManager.text, '9 of them are on your own list: 6 stuck, 2 coming up, 1 needing a check. Assign a manager to the Electrician job in Discovered.');
+  assert.equal(noManager.text, '9 of them are on your own list: 6 stuck, 2 coming up, 1 needing a check; the other 1 is closed or not stuck yet. Assign a manager to the Electrician job in Discovered.');
+  assert.equal(note.noManager(['Electrician'], 10, { stuck: 9, comingUp: 0, needsCheck: 1 }).text,
+    'All 10 are on your own list: 9 stuck, 1 needing a check. Assign a manager to the Electrician job in Discovered.');
+  assert.equal(note.noManager(['Plumber'], 2, { stuck: 1, comingUp: 1, needsCheck: 0 }).text.slice(0, 42), 'Both are on your own list: 1 stuck, 1 comi');
 
   const missing = note.missingDates([46, 3, 4, 20, 45]);
   assert.equal(missing.headline, '5 candidates have no status date.');
@@ -27,6 +30,7 @@ test('notes match the Check screen mockup for the sample', () => {
 
   const score = note.scoreButNotDone([9, 16, 40, 44, 46], 8, 'Send Assessment');
   assert.equal(score.headline, '5 of the 8 candidates in Send Assessment already have a score.');
+  assert.equal(score.text, 'They were treated as finished assessments, and the manager is asked to update the status in Discovered. Rows 9, 16, 40, 44 and 46.');
 
   const conflicts = note.conflicts([
     { name: 'Tara Reyes', job: 'HVAC Technician', rows: [24, 25], keptBy: 'newer' },

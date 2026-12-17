@@ -131,7 +131,7 @@ function setAsideDetail(engine, result) {
   const copies = result.setAside.filter(s => s.reason === 'exact-copy').length;
   const older = result.setAside.length - copies;
   const parts = [];
-  if (copies) parts.push(count(copies, 'copy', 'copies'));
+  if (copies) parts.push(count(copies, 'exact copy', 'exact copies'));
   if (older) parts.push(count(older, 'older record'));
   return parts.join(', ');
 }
@@ -142,9 +142,9 @@ function printTotals(engine, result, settings) {
     ['Stuck', t.stuck, 'on managers\' lists'],
     ['Coming up', t.comingUp, 'stuck within ' + settings.rules.lookAheadDays + ' days'],
     ['Needs a check', t.needsCheck, 'on managers\' lists'],
-    ['Fine for now', t.fine, 'counted only'],
+    ['Fine for now', t.fine, 'not stuck yet, not emailed'],
     ['Closed', t.closed, 'hired or rejected'],
-    ['Set aside', t.setAside, setAsideDetail(engine, result)]
+    ['Duplicate', t.setAside, setAsideDetail(engine, result)]
   ];
   if (t.blank) rows.push(['Blank lines', t.blank, 'skipped']);
   rows.forEach(r => line('  ' + r[0].padEnd(15) + String(r[1]).padStart(6) + (r[2] && r[1] ? '   ' + r[2] : '')));
@@ -164,7 +164,7 @@ function printSummary(engine, result, settings, asOfWasGiven) {
   line('Stuck candidates');
   line();
   line('Read ' + engine.messages.count(result.rowsRead, 'row') + ' from ' + result.fileName + '.');
-  line('Counting days up to ' + engine.formatLong(result.asOf) + (asOfWasGiven ? '' : ' (today)') + '.');
+  line('Days counted up to ' + engine.formatLong(result.asOf) + (asOfWasGiven ? '' : ' (today)') + '.');
   const t = result.totals;
   const accounted = t.stuck + t.comingUp + t.needsCheck + t.fine + t.closed + t.setAside + t.blank;
   if (t.balanced) line('All ' + result.rowsRead + ' rows accounted for.');

@@ -64,7 +64,7 @@
       radio('conflict', 'matching.conflictKeep', 'newer', s.matching.conflictKeep, 'c-new', 'The one whose status changed most recently') +
       radio('conflict', 'matching.conflictKeep', 'furtherAlong', s.matching.conflictKeep, 'c-far', 'The one further along the hiring stages, in their order on the Settings screen') +
       '<p class="field-hint no-margin">The Check screen always shows both records.</p></fieldset>' +
-      sv.checkbox('matching.showAlsoApplied', s.matching.showAlsoApplied, 'also', 'Say "also applied for" when someone applied for more than one job'));
+      sv.checkbox('matching.showAlsoApplied', s.matching.showAlsoApplied, 'also', 'Say "also applied" with the other jobs when someone applied for more than one'));
   }
 
   function rulesSection(s) {
