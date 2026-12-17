@@ -260,7 +260,9 @@ ManagerList = {
 - Send is locked unless `totals.balanced`.
 - Design changes from the mockup need the user's approval first.
 - Problems only the page has (saving settings, backups, a bad email address, copying, Send locked) use `messages.ui`. Only the preview-mode notice may live in `ui/preview.js`, because it is deleted at merge.
-- Until the merge, the UI script block may load `fixtures/result-sample.js` for preview mode. That line and `ui/preview.js` are removed at merge.
+- Until the merge, the UI script block may load `fixtures/result-sample.js` for preview mode. That line and `ui/preview.js` are removed at merge. (Done at the screens merge: the page and the UI tests now use the real engine. The UI tests run the real sample through `fixtures/run-sample.js`.)
+- Screen wording (headings, buttons, confirm questions, "Blank line, skipped") stays in `ui/*.js`, beside the markup it belongs to, matching the mockups. Anything that reports a problem comes from `messages.ui`. Damaged saved settings use `messages.ui.storageUnreadable`. A saved-settings problem (blocked or damaged) is also shown on the Upload screen, using the existing warning box. Before, it only showed inside Settings, which she may never open (rule 8).
+- Notes about a single row use single-row wording ("so it is under", "1 of the 2 candidates … already has"). `test/messages.test.js` checks it.
 
 ### 4.5 Command line (`messy-and-cli`)
 

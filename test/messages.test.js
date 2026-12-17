@@ -112,11 +112,25 @@ test('the No manager email names the jobs, A to Z, in plain words', () => {
 
 test('page problems are plain sentences that say what she can do', () => {
   const ui = messages.ui;
-  const all = [ui.storageUnavailable(), ui.storageFailed(), ui.emailLooksWrong('dana@'), ui.backupUnreadable('notes.txt'),
+  const all = [ui.storageUnavailable(), ui.storageFailed(), ui.storageUnreadable(), ui.emailLooksWrong('dana@'), ui.backupUnreadable('notes.txt'),
     ui.settingsProblems(), ui.copyBlocked(), ui.sendLocked(), ui.noEmailYet(), ui.spreadsheetMissing()];
   all.forEach(text => {
     assert.match(text, /^[A-Z"]/);
     assert.doesNotMatch(text, /undefined|null|localStorage|exception|error/i);
   });
   assert.match(ui.emailLooksWrong('dana@'), /"dana@"/);
+});
+
+test('notes about one row use one-row wording', () => {
+  const n = messages.note;
+  const one = [n.unreadableDates([5]), n.dayFirstDates([5]), n.futureDates([3], 'Mon 30 Nov'), n.scoreButNotDone([5], 2, 'Background Check'),
+    n.scoreButNotDone([5], 1, 'Send Assessment'), n.exactCopies(1), n.noNameOrEmailRow([4]), n.unknownStatus('Background Check', [2]),
+    n.ignoredColumns(['Phone']), n.blankLines(1), n.totalsDontAddUp(5, 1)];
+  one.forEach(note => {
+    const all = note.headline + ' ' + note.text;
+    assert.doesNotMatch(all, /these are|Those candidates|in them|They were|They are|They had|1 are|1 of the 1\b|other rows/, all);
+  });
+  assert.equal(n.scoreButNotDone([5], 2, 'Background Check').headline, '1 of the 2 candidates in Background Check already has a score.');
+  assert.equal(n.scoreButNotDone([5, 6], 2, 'Send Assessment').headline, 'Both candidates in Send Assessment already have a score.');
+  assert.equal(n.scoreButNotDone([9, 16, 40, 44, 46], 8, 'Send Assessment').headline, '5 of the 8 candidates in Send Assessment already have a score.');
 });

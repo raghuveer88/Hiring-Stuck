@@ -24,6 +24,11 @@
     return n + ' ' + (n === 1 ? singular : (plural || singular + 's'));
   }
 
+  // pick(1, 'it is', 'these are') -> 'it is'. For sentences that change with one item.
+  function pick(n, one, many) {
+    return n === 1 ? one : many;
+  }
+
   var FATAL_INTRO = {
     title: "This file can't be used yet",
     subtitle: 'Nothing has been checked or sent. Fix the file and try again.'
@@ -138,26 +143,30 @@
     unreadableDates: function (rows) {
       return {
         headline: count(rows.length, 'status date') + " couldn't be read.",
-        text: 'Those candidates are under "Needs a check". ' + listRows(rows) + '.'
+        text: pick(rows.length, 'That candidate is', 'Those candidates are') + ' under "Needs a check". ' + listRows(rows) + '.'
       };
     },
     dayFirstDates: function (rows) {
       return {
         headline: count(rows.length, 'date') + ' only make' + (rows.length === 1 ? 's' : '') + ' sense day first.',
-        text: 'For example 25/11/2026. The tool reads dates month first, so these are under "Needs a check". ' +
+        text: 'For example 25/11/2026. The tool reads dates month first, so ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' +
           'If your export writes dates day first, change Date order under Settings, Advanced. ' + listRows(rows) + '.'
       };
     },
     futureDates: function (rows, asOfLabel) {
       return {
         headline: count(rows.length, 'status date') + ' ' + (rows.length === 1 ? 'is' : 'are') + ' after ' + asOfLabel + '.',
-        text: 'A status can\'t change in the future, so these are under "Needs a check". ' + listRows(rows) + '.'
+        text: 'A status can\'t change in the future, so ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' + listRows(rows) + '.'
       };
     },
     scoreButNotDone: function (rows, totalInStatus, statusName) {
       return {
-        headline: rows.length + ' of the ' + totalInStatus + ' candidates in ' + statusName + ' already have a score.',
-        text: 'They were treated as finished assessments and marked "status not updated". ' + listRows(rows) + '.'
+        headline: (rows.length === totalInStatus
+          ? pick(rows.length, 'The 1 candidate', rows.length === 2 ? 'Both candidates' : 'All ' + rows.length + ' candidates')
+          : rows.length + ' of the ' + count(totalInStatus, 'candidate')) +
+          ' in ' + statusName + ' already ' + pick(rows.length, 'has', 'have') + ' a score.',
+        text: pick(rows.length, 'It was treated as a finished assessment', 'They were treated as finished assessments') +
+          ' and marked "status not updated". ' + listRows(rows) + '.'
       };
     },
     conflicts: function (pairs) {
@@ -189,7 +198,7 @@
       };
     },
     exactCopies: function (n) {
-      return { headline: count(n, 'row') + ' ' + (n === 1 ? 'is an exact copy' : 'are exact copies') + ' of other rows.', text: 'Each was counted once.' };
+      return { headline: count(n, 'row') + ' ' + pick(n, 'is an exact copy of another row.', 'are exact copies of other rows.'), text: pick(n, 'It was', 'Each was') + ' counted once.' };
     },
     alsoApplied: function (people) {
       return {
@@ -212,13 +221,13 @@
     noNameOrEmailRow: function (rows) {
       return {
         headline: count(rows.length, 'row') + (rows.length === 1 ? ' has' : ' have') + ' neither a name nor an email.',
-        text: 'They are under "Needs a check" so nothing is lost. ' + listRows(rows) + '.'
+        text: pick(rows.length, 'It is', 'They are') + ' under "Needs a check" so nothing is lost. ' + listRows(rows) + '.'
       };
     },
     unknownStatus: function (status, rows) {
       return {
         headline: 'The status "' + status + '" is new to the tool.',
-        text: 'Pick its stage under "Fix first" and it will be remembered. Until then these are under "Needs a check". ' + listRows(rows) + '.'
+        text: 'Pick its stage under "Fix first" and it will be remembered. Until then ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' + listRows(rows) + '.'
       };
     },
     noStatus: function (rows) {
@@ -236,11 +245,11 @@
     ignoredColumns: function (headers) {
       return {
         headline: 'The tool ignored ' + count(headers.length, 'column') + ' it doesn\'t use: ' + joinAnd(headers) + '.',
-        text: 'Nothing in them changes who is stuck.'
+        text: 'Nothing in ' + pick(headers.length, 'it', 'them') + ' changes who is stuck.'
       };
     },
     blankLines: function (n) {
-      return { headline: count(n, 'blank line') + ' ' + (n === 1 ? 'was' : 'were') + ' skipped.', text: 'They had nothing in them.' };
+      return { headline: count(n, 'blank line') + ' ' + (n === 1 ? 'was' : 'were') + ' skipped.', text: pick(n, 'It had nothing in it.', 'They had nothing in them.') };
     },
     oldFile: function (newestLabel, asOfLabel, days) {
       return {
@@ -256,7 +265,7 @@
     },
     totalsDontAddUp: function (rowsRead, accounted) {
       return {
-        headline: 'The totals don\'t add up: ' + rowsRead + ' rows were read but ' + accounted + ' are accounted for.',
+        headline: 'The totals don\'t add up: ' + rowsRead + ' rows were read but ' + accounted + ' ' + pick(accounted, 'is', 'are') + ' accounted for.',
         text: 'Sending is locked so nothing goes out with a candidate missing. Please send the file to whoever set up this tool.'
       };
     }
@@ -279,6 +288,10 @@
     },
     storageFailed: function () {
       return 'Your settings couldn\'t be saved just now. Please try again, or use "Download a backup" to keep them.';
+    },
+    storageUnreadable: function () {
+      return 'Your saved settings couldn\'t be read, so the standard settings are being used for now. ' +
+        'If you have a backup, load it in Settings. Otherwise, set your changes again and save them.';
     },
     emailLooksWrong: function (text) {
       return '"' + text + '" doesn\'t look like an email address. Check it and try again.';

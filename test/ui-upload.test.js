@@ -4,15 +4,9 @@ const assert = require('node:assert/strict');
 
 const { uploadView } = require('../ui/upload.js');
 const { uiHtml } = require('../ui/html.js');
-const { uiPreview } = require('../ui/preview.js');
-const fixtures = require('../fixtures/result-sample.js');
-const normalize = require('../src/normalize.js');
+const { runSample, runMessy } = require('../fixtures/run-sample.js');
 const { messages } = require('../src/messages.js');
 const defaultSettings = require('../settings.js');
-
-function previewEngine() {
-  return uiPreview.makeEngine(Object.assign({ fixtures: fixtures }, normalize));
-}
 
 test('esc makes file text safe to put in the page', () => {
   assert.equal(uiHtml.esc('<b>"O\'Brien" & co</b>'), '&lt;b&gt;&quot;O&#39;Brien&quot; &amp; co&lt;/b&gt;');
@@ -71,7 +65,7 @@ test('while reading, the drop zone shows the row count message instead of the bu
 });
 
 test('error screen for a file with no Status column matches the mockup', () => {
-  const fatal = fixtures.fatalSample.fatal;
+  const fatal = runMessy('no-status-column.csv', defaultSettings).fatal;
   const html = uploadView.errorScreen({ fatal: fatal, fileName: 'export-14-dec.csv' });
   for (const text of [
     "This file can&#39;t be used yet",
@@ -79,7 +73,7 @@ test('error screen for a file with no Status column matches the mockup', () => {
     'The file has no Status column',
     'Without each candidate&#39;s status, the tool can&#39;t tell who is stuck.',
     'Columns found in export-14-dec.csv',
-    'Candidate Name, Email, Job Title, Hiring Manager, Status Date, Assessment Score',
+    'Candidate Name, Email, Job Title, Hiring Manager, Status Date',
     'Names the tool looked for',
     'Status, Stage, Current Status',
     '<li>Export again from Discovered, with the Status column included.</li>',
@@ -102,34 +96,33 @@ test('an unexpected problem shows plain words, never error details', () => {
   assert.doesNotMatch(html, /Error:|TypeError|\bat \S+:\d+|undefined|null/);
 });
 
-test('preview: any file shows the sample, a *nostatus* file shows the Status column problem', () => {
-  const engine = previewEngine();
-  const settings = defaultSettings;
-  const read = engine.readFile('anything.csv');
-  assert.equal(read.fatal, null);
-  assert.equal(read.table.length - 1, 47);
-  const result = engine.run({ fileName: 'anything.csv', table: read.table, asOf: '2026-12-16', settings: settings });
+test('the page path: the real sample reads and checks as the Check screen expects', () => {
+  const result = runSample(defaultSettings);
+  assert.equal(result.fatal, null);
   assert.equal(result.rowsRead, 47);
   assert.equal(result.totals.balanced, true);
   assert.equal(result.lists[0].actNow[0].records[0], result.records.find((r) => r.row === result.lists[0].actNow[0].records[0].row));
-  const fatal = engine.run({ fileName: 'export-NoStatus.csv', table: [], asOf: '2026-12-16', settings: settings });
-  assert.equal(fatal.fatal.problem, 'The file has no Status column');
 });
 
-test('preview: saved manager emails reach the lists, as a re-run would', () => {
-  const engine = previewEngine();
+test('the page path: a file with no Status column gives the plain problem', () => {
+  const result = runMessy('no-status-column.csv', defaultSettings);
+  assert.equal(result.fatal.problem, 'The file has no Status column');
+});
+
+test('the page path: saved manager emails reach the lists on a re-run', () => {
   const settings = Object.assign({}, defaultSettings, { managers: [{ name: 'Dana Wu', aliases: [], email: 'dana.wu@example.com' }] });
-  const result = engine.run({ fileName: 'a.csv', table: [], asOf: '2026-11-30', settings: settings });
+  const result = runSample(settings);
   const dana = result.lists.find((l) => l.manager === 'Dana Wu');
   assert.equal(dana.email, 'dana.wu@example.com');
   assert.equal(dana.noEmailYet, false);
   assert.deepEqual(result.unknownManagers, ['Mike Torres']);
 });
 
-test('preview date stand-ins use UTC maths', () => {
-  const engine = previewEngine();
-  assert.equal(engine.formatLong('2026-12-16'), 'Wed 16 Dec 2026');
-  assert.equal(engine.formatShort('2026-11-30'), 'Mon 30 Nov');
-  assert.equal(engine.formatDayMonth('2026-11-29'), '29 Nov');
-  assert.match(engine.todayIso(), /^\d{4}-\d{2}-\d{2}$/);
+test('a saved-settings problem is shown on the Upload screen, and nothing extra shows without one', () => {
+  const base = { asOf: '2026-12-16', asOfLabel: 'Wed 16 Dec 2026', isToday: true };
+  const problem = messages.ui.storageUnreadable();
+  const withProblem = uploadView.uploadScreen(Object.assign({ settingsProblem: problem }, base));
+  assert.match(withProblem, /role="alert"/);
+  assert.ok(withProblem.includes(problem.replace(/'/g, '&#39;')));
+  assert.doesNotMatch(uploadView.uploadScreen(base), /role="alert"/);
 });

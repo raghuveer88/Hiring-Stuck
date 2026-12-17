@@ -58,7 +58,7 @@
       return { overrides: parsed, problem: '' };
     } catch (error) {
       logDetail('reading saved settings', error);
-      return { overrides: {}, problem: messages.ui.storageFailed() };
+      return { overrides: {}, problem: messages.ui.storageUnreadable() };
     }
   }
 

@@ -71,7 +71,7 @@ test('damaged saved settings are not used, and she is told', () => {
   const storage = fakeStorage({ 'stuckTool.settings.v1': '{not json' });
   const loaded = quietly(() => uiStore.load(storage));
   assert.deepEqual(loaded.overrides, {});
-  assert.ok(loaded.problem.length > 0);
+  assert.equal(loaded.problem, messages.ui.storageUnreadable());
 });
 
 test('email check: blank is fine, a wrong address says so, a good one is cleaned', () => {

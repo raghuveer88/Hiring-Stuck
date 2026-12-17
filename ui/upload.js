@@ -49,10 +49,6 @@
     return '<header class="topbar"><div class="topbar-inner">' + brand + right + '</div></header>';
   }
 
-  function previewBanner(text) {
-    return text ? '<div class="preview-banner" role="note">' + esc(text) + '</div>' : '';
-  }
-
   // "Counting days up to Wed 16 Dec 2026 (today)", or a date box while she changes it.
   function dateLine(d) {
     if (d.editing) {
@@ -78,6 +74,7 @@
     return '<main class="page page-narrow">' +
       '<h1>Find this week\'s stuck candidates</h1>' +
       '<p class="lead">Drop the export from Discovered. You\'ll see the results and fix anything flagged before any email goes out.</p>' +
+      settingsNotice(u.settingsProblem) +
       '<section aria-label="Upload" class="card card-roomy stack-20">' + zone + dateLine(u) +
       '<div class="privacy">' + icon('lock', 18, '#5B6170') + 'Your file is read on this computer. Nothing is uploaded.</div></section>' +
       '<div class="how-grid">' +
@@ -85,6 +82,11 @@
       howStep('2. Check', 'See the totals and fix anything flagged.') +
       howStep('3. Send', 'Copy each manager\'s list into an email and send it.') +
       '</div></main>';
+  }
+
+  // Saved settings that are blocked or damaged: she must see it before she relies on them.
+  function settingsNotice(text) {
+    return text ? '<div class="save-problems notice-gap" role="alert">' + esc(text) + '</div>' : '';
   }
 
   function howStep(title, text) {
@@ -117,5 +119,5 @@
       '</section>' + alsoStops + '</main>';
   }
 
-  return { uploadView: { header: header, previewBanner: previewBanner, uploadScreen: uploadScreen, errorScreen: errorScreen, dateLine: dateLine } };
+  return { uploadView: { header: header, uploadScreen: uploadScreen, errorScreen: errorScreen, dateLine: dateLine } };
 });

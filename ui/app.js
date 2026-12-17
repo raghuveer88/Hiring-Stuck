@@ -9,14 +9,7 @@
   var messages = ns.messages;
   var app = document.getElementById('app');
 
-  // PREVIEW MODE: until the engine is merged in, use the stand-ins in ui/preview.js.
-  // At merge, delete this function's first line, ui/preview.js and the fixture script tag.
-  function pickEngine() {
-    if (typeof ns.run !== 'function' && ns.uiPreview) return ns.uiPreview.makeEngine(ns);
-    return ns;
-  }
-
-  var engine = pickEngine();
+  var engine = ns;
   var storage = openStorage();
   var saved = ns.uiStore.load(storage);
   var state = {
@@ -69,7 +62,7 @@
   function render(options) {
     if (SCREENS[state.screen].needsResult && !state.result) state.screen = 'upload';
     var screen = SCREENS[state.screen];
-    app.innerHTML = drawHeader(screen) + ns.uploadView.previewBanner(engine.isPreview ? engine.notice : '') + screen.draw();
+    app.innerHTML = drawHeader(screen) + screen.draw();
     if (options && options.newScreen) {
       root.scrollTo(0, 0);
       var heading = app.querySelector('h1');
@@ -89,7 +82,8 @@
       asOfLabel: engine.formatLong(state.asOf),
       isToday: state.asOf === engine.todayIso(),
       editing: state.editingDate,
-      busyText: state.busyText
+      busyText: state.busyText,
+      settingsProblem: state.storageProblem
     });
   }
 

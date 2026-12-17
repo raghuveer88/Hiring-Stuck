@@ -4,21 +4,18 @@ const assert = require('node:assert/strict');
 
 const { sendView } = require('../ui/send.js');
 const { uiClipboard } = require('../ui/clipboard.js');
-const { uiPreview } = require('../ui/preview.js');
-const fixtures = require('../fixtures/result-sample.js');
-const normalize = require('../src/normalize.js');
+const { engine, runSample } = require('../fixtures/run-sample.js');
 const { messages } = require('../src/messages.js');
 const { mergeSettings } = require('../src/settings-tools.js');
 const defaults = require('../settings.js');
 
-const engine = uiPreview.makeEngine(Object.assign({ fixtures: fixtures }, normalize));
 const withEmails = mergeSettings(defaults, { managers: [
   { name: 'Dana Wu', aliases: [], email: 'dana.wu@example.com' },
   { name: 'Mike Torres', aliases: [], email: 'mike.torres@example.com' }
 ] });
 
 function sample(settings) {
-  return engine.run({ fileName: 'export-30-nov.csv', table: [], asOf: '2026-11-30', settings: settings || withEmails });
+  return runSample(settings || withEmails);
 }
 
 function quietly(fn) {

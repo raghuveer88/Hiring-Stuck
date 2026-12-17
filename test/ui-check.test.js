@@ -3,16 +3,12 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { checkView } = require('../ui/check.js');
-const { uiPreview } = require('../ui/preview.js');
-const fixtures = require('../fixtures/result-sample.js');
-const normalize = require('../src/normalize.js');
+const { engine: dates, runSample } = require('../fixtures/run-sample.js');
 const settings = require('../settings.js');
 
-// The date stand-ins (UTC only) until src/dates.js is merged in.
-const dates = uiPreview.makeEngine(Object.assign({ fixtures: fixtures }, normalize));
-
+// The real sample, read and checked by the real engine, as the page does.
 function sample() {
-  return dates.run({ fileName: 'export-30-nov.csv', table: [], asOf: '2026-11-30', settings: settings });
+  return runSample(settings);
 }
 
 test('the six tiles match the mockup', () => {
