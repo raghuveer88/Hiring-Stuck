@@ -1,40 +1,35 @@
-// The Advanced settings screen, for whoever sets the tool up: company, statuses and
-// stages, column names, date order, matching, special rules, no-manager routing.
-// Pure functions: settings in, HTML out.
+// The Advanced settings screen, for whoever sets the tool up: reading the file,
+// matching people and records, special rules, candidates with no hiring manager,
+// and what is always on. Pure functions: settings in, HTML out.
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = factory(require('./html.js'), require('./settings.js'));
+    module.exports = factory(require('./html.js'), require('./settings.js'), require('../src/settings-tools.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, ns);
+    var api = factory(ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (htmlLib, settingsLib) {
+})(this, function (htmlLib, settingsLib, tools) {
   'use strict';
 
   var esc = htmlLib.uiHtml.esc;
   var sv = settingsLib.settingsView;
 
   var FIELDS = [
-    { key: 'status', label: 'Status', needed: '<span class="chip chip-stuck">Required</span>' },
-    { key: 'name', label: 'Candidate name', needed: 'A name or an email' },
-    { key: 'email', label: 'Email', needed: 'A name or an email' },
-    { key: 'statusDate', label: 'Status date', needed: 'Needed to count days' },
+    { key: 'status', label: 'Status', needed: '<span class="badge badge-stuck">Required</span>' },
+    { key: 'name', label: 'Candidate name', needed: 'A name or an email is required' },
+    { key: 'email', label: 'Email', needed: 'A name or an email is required' },
+    { key: 'statusDate', label: 'Status date', needed: 'Needed to count the days' },
     { key: 'manager', label: 'Hiring manager', needed: 'Optional' },
     { key: 'job', label: 'Job title', needed: 'Optional' },
     { key: 'score', label: 'Assessment score', needed: 'Optional' },
     { key: 'phone', label: 'Phone', needed: 'Optional' }
   ];
 
-  function radio(name, path, value, current, id, label) {
+  // label is HTML (already escaped). redraw: the screen is drawn again after a change.
+  function radio(name, path, value, current, id, label, redraw) {
     return '<div class="opt"><input id="' + id + '" type="radio" name="' + name + '" data-bind="' + path + '" data-kind="raw" value="' + esc(value) + '"' +
-      (current === value ? ' checked' : '') + '><label for="' + id + '">' + label + '</label></div>';
-  }
-
-  function select(path, options, current, label, attrs) {
-    return '<select class="f" data-bind="' + esc(path) + '" data-kind="raw" aria-label="' + esc(label) + '"' + (attrs || '') + '>' +
-      options.map(function (o) { return '<option value="' + esc(o.value) + '"' + (o.value === current ? ' selected' : '') + '>' + esc(o.label) + '</option>'; }).join('') +
-      '</select>';
+      (current === value ? ' checked' : '') + (redraw ? ' data-redraw' : '') + '><label for="' + id + '">' + label + '</label></div>';
   }
 
   function section(id, title, note, body) {
@@ -42,139 +37,101 @@
       (note ? '<p class="sub sub-tight">' + note + '</p>' : '') + '</div>' + body + '</section>';
   }
 
-  function companySection(s) {
-    function field(id, label, path, type) {
-      return '<div class="field"><label for="' + id + '" class="field-label">' + label + '</label>' + sv.input(path, 'text', sv.getPath(s, path), { id: id, type: type }) + '</div>';
-    }
-    return section('co-t', '1. Company', 'The office manager gets the "No manager" list and is named in every email.',
-      '<div class="grid-3">' + field('co-name', 'Company name', 'company.name') + field('om-name', 'Office manager\'s name', 'company.officeManagerName') +
-      field('om-email', 'Office manager\'s email', 'company.officeManagerEmail', 'email') + '</div>');
-  }
-
-  function statusRow(s, st, i) {
-    var stageOptions = s.stages.map(function (g) { return { value: g.key, label: g.label }; });
-    var k = sv.stageIndex(s, st.stage);
-    var closed = sv.isClosedStage(s, st.stage);
-    var who = st.name || 'this status';
-    var nameCell = st.isNew
-      ? sv.input('statuses.' + i + '.name', 'text', st.name, { label: 'Status name in the export', placeholder: 'Status as in the export' })
-      : '<div class="status-name">' + esc(st.name) + '</div>';
-    var spellings = closed && !(st.aliases || []).length && !st.isNew
-      ? '<span class="muted small-13">No other spellings</span>'
-      : sv.input('statuses.' + i + '.aliases', 'list', st.aliases, { label: 'Other spellings for ' + who, placeholder: 'None', cls: 'f-normal' });
-    var stage = select('statuses.' + i + '.stage', stageOptions, st.stage, 'Stage for ' + who, ' data-redraw');
-    if (closed) {
-      return '<tr><th scope="row" class="strong top">' + nameCell + spellings + '</th><td class="top">' + stage + '</td>' +
-        '<td class="top"><span class="muted">Never</span></td><td class="top"><span class="muted">Nothing: closed candidates are never on a list</span></td></tr>';
-    }
-    var limit = k >= 0
-      ? '<div class="days">' + sv.input('stages.' + k + '.limitDays', 'limit', s.stages[k].limitDays, { label: 'Day limit for ' + who, min: 0, cls: 'f-days-sm' }) + '<span>days</span></div>'
-      : '';
-    return '<tr><th scope="row" class="strong top">' + nameCell + spellings + '</th>' +
-      '<td class="top pad-34">' + stage + '</td><td class="top pad-34">' + limit + '</td>' +
-      '<td class="top"><div class="told">' +
-      '<label class="told-label">Reason' + sv.input('statuses.' + i + '.reason', 'text', st.reason, {}) + '</label>' +
-      '<label class="told-label">Next action' + sv.input('statuses.' + i + '.action', 'text', st.action, {}) + '</label>' +
-      '</div></td></tr>';
-  }
-
-  function statusesSection(s) {
-    return section('st-t', '2. Statuses and stages',
-      'Every status this company uses, the stage it belongs to, and what managers are told. Names are matched ignoring capitals and extra spaces.',
-      '<div class="rows-wrap rows-wrap-0"><table class="t"><thead><tr><th scope="col" style="width:24%">Status in the export, and other spellings</th>' +
-      '<th scope="col" style="width:21%">Stage</th><th scope="col" style="width:10%">Stuck when over</th><th scope="col" style="width:45%">What the manager is told</th></tr></thead>' +
-      '<tbody>' + s.statuses.map(function (st, i) { return statusRow(s, st, i); }).join('') + '</tbody></table></div>' +
-      '<div class="add-row"><button type="button" class="btn btn-add-0" data-action="add-status">Add a status</button>' +
-      '<span class="muted small">A new status found in a file can also be added from the Check screen.</span></div>' +
-      '<div class="ink2 small"><strong>Checked before saving:</strong> every open stage has a day limit · each name and spelling is used once · at least one status is Hired and one is Rejected.</div>');
+  function stageLabel(s, key) {
+    for (var i = 0; i < s.stages.length; i++) if (s.stages[i].key === key) return s.stages[i].label;
+    return key;
   }
 
   function readingSection(s) {
     var rows = FIELDS.map(function (f) {
-      return '<tr><th scope="row" class="strong">' + f.label + '</th><td>' + f.needed + '</td><td>' +
-        sv.input('columns.' + f.key, 'list', s.columns[f.key], { label: 'Names for ' + f.label }) + '</td></tr>';
+      return '<div class="col-row"><div class="col-field"><span class="strong">' + f.label + '</span><span class="col-needed">' + f.needed + '</span></div>' +
+        sv.input('columns.' + f.key, 'list', s.columns[f.key], { label: 'Column names for ' + f.label }) + '</div>';
     }).join('');
-    return section('rf-t', '3. Reading the file',
-      'The tool finds each column by its name, so the order of columns never matters. Capitals, spaces and punctuation are ignored.',
-      '<table class="t"><thead><tr><th scope="col" style="width:20%">Field</th><th scope="col" style="width:22%">Needed?</th>' +
-      '<th scope="col" style="width:58%">Column names the tool accepts</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<div class="muted small">Any other column is ignored and named on the Check screen.</div>' +
-      '<fieldset class="plain"><legend class="field-label">Date order, for dates like 11/12/2026</legend>' +
-      radio('dates', 'dateOrder', 'monthFirst', s.dateOrder, 'd-us', '<strong>Month first</strong>: 11/12/2026 is 12 November (usual in the US)') +
-      radio('dates', 'dateOrder', 'dayFirst', s.dateOrder, 'd-eu', '<strong>Day first</strong>: 11/12/2026 is 11 December') +
-      '<div class="muted small">Dates like 2026-11-12 and 12 Nov 2026 are always read correctly.</div></fieldset>');
+    return section('rf-t', '1. Reading the file',
+      'The tool finds each column by its name, so the columns can be in any order.',
+      '<div class="col-list"><div class="col-row col-head" aria-hidden="true"><span>What the tool reads</span><span>Column names it accepts</span></div>' + rows + '</div>' +
+      '<p class="field-hint no-margin">Separate the names with commas. Capitals, spaces and punctuation don\'t matter. The Check screen names any column the tool ignores.</p>' +
+      '<fieldset class="plain"><legend class="field-label">How to read a date like 11/12/2026</legend>' +
+      radio('dates', 'dateOrder', 'monthFirst', s.dateOrder, 'd-us', '<strong>Month first</strong>: 12 November, as usual in the US') +
+      radio('dates', 'dateOrder', 'dayFirst', s.dateOrder, 'd-eu', '<strong>Day first</strong>: 11 December') +
+      '<p class="field-hint no-margin">Dates like 2026-11-12 or 12 Nov 2026 are always read correctly.</p></fieldset>');
   }
 
-  // The "same person" rule is fixed (PLAN 4.2), so the menu has its one choice and saves nothing.
   function matchingSection(s) {
-    return section('mp-t', '4. Matching people and records', '',
-      '<div class="grid-2"><div class="field"><label for="match" class="field-label">Treat rows as the same person when they share</label>' +
-      '<select id="match" class="f"><option>The same email address (name and job if there\'s no email)</option></select>' +
-      '<div class="muted small">Exact copies of a row are always merged and reported.</div></div>' +
-      '<fieldset class="plain"><legend class="field-label">When one person has two records for the same job</legend>' +
-      radio('conflict', 'matching.conflictKeep', 'newer', s.matching.conflictKeep, 'c-new', 'Keep the record with the newer status date') +
-      radio('conflict', 'matching.conflictKeep', 'furtherAlong', s.matching.conflictKeep, 'c-far', 'Keep the record that is further along') +
-      '<div class="muted small">Both records are always shown on the Check screen.</div></fieldset></div>' +
-      sv.checkbox('matching.showAlsoApplied', s.matching.showAlsoApplied, 'also', 'Show "also applied for" when someone applied for more than one job'));
+    return section('mp-t', '2. Matching people and records',
+      'Rows with the same email address are the same person, and rows with no email are matched by name and job.',
+      '<fieldset class="plain"><legend class="field-label">When one person has two records for the same job, keep</legend>' +
+      radio('conflict', 'matching.conflictKeep', 'newer', s.matching.conflictKeep, 'c-new', 'The one whose status changed most recently') +
+      radio('conflict', 'matching.conflictKeep', 'furtherAlong', s.matching.conflictKeep, 'c-far', 'The one further along the hiring stages, in their order on the Settings screen') +
+      '<p class="field-hint no-margin">The Check screen always shows both records.</p></fieldset>' +
+      sv.checkbox('matching.showAlsoApplied', s.matching.showAlsoApplied, 'also', 'Say "also applied for" when someone applied for more than one job'));
   }
 
   function rulesSection(s) {
     var r = s.rules;
-    return section('sr-t', '5. Special rules', '',
+    var from = (r.scoreStatuses || []).map(function (key) { return '"' + esc(stageLabel(s, key)) + '"'; }).join(' or ') || 'an earlier stage';
+    return section('sr-t', '3. Special rules', '',
       '<div class="rule-box">' + sv.checkbox('rules.scoreMeansDone', r.scoreMeansDone, 'score',
-        '<strong>A score means the assessment is done.</strong> A candidate with a score but an earlier status is treated as "Assessment done" and flagged.') +
-      '<div class="grid-2"><div class="field"><label for="s-reason" class="field-label">Reason shown</label>' + sv.input('rules.scoreReason', 'text', r.scoreReason, { id: 's-reason' }) + '</div>' +
+        '<strong>A score means the assessment is done.</strong> A candidate with a score whose stage is still ' + from +
+        ' is treated as "' + esc(stageLabel(s, tools.SCORE_TARGET)) + '", with this wording:') +
+      '<div class="grid-2"><div class="field"><label for="s-reason" class="field-label">Reason</label>' + sv.input('rules.scoreReason', 'text', r.scoreReason, { id: 's-reason' }) + '</div>' +
       '<div class="field"><label for="s-action" class="field-label">Next action</label>' + sv.input('rules.scoreAction', 'text', r.scoreAction, { id: 's-action' }) + '</div></div></div>' +
-      '<div class="grid-3 gap-24"><div class="field"><label for="close" class="field-label">Consider closing after</label>' +
-      '<div class="days">' + sv.input('rules.considerClosingAfterDays', 'number', r.considerClosingAfterDays, { id: 'close', min: 1, cls: 'f-days' }) + '<span>days stuck</span></div>' +
-      '<div class="muted small">Listed in their own section at the end of the email.</div></div>' +
-      '<fieldset class="plain gap-8"><legend class="field-label">Count days as</legend>' +
-      radio('days', 'rules.countDays', 'calendar', r.countDays, 'cal', 'Calendar days, weekends included') +
-      radio('days', 'rules.countDays', 'working', r.countDays, 'work', 'Working days only') + '</fieldset>' +
-      '<div class="field"><label for="oldfile" class="field-label">Old-file note</label>' +
-      '<div class="days">' + sv.input('rules.oldFileNoteDays', 'number', r.oldFileNoteDays, { id: 'oldfile', min: 1, cls: 'f-days' }) + '<span>days</span></div>' +
-      '<div class="muted small">Shown when the newest date in the file is this far before the date counted to.</div></div></div>');
+      '<label class="inline-sentence" for="oldfile"><span><strong>Warn me when the file looks old:</strong> when nothing in it changed in the last</span>' +
+      sv.input('rules.oldFileNoteDays', 'number', r.oldFileNoteDays, { id: 'oldfile', min: 1, cls: 'f-days' }) + '<span>days.</span></label>');
+  }
+
+  // The jobs for "a chosen person for each job": those with no manager in the loaded
+  // file (records), plus any already given a person, A to Z. sendTo '' means the office manager.
+  function jobRowsFor(settings, records) {
+    var perJob = settings.noManager.perJob || {};
+    var jobs = Object.keys(perJob);
+    (records || []).forEach(function (r) { if (!r.manager && r.job && jobs.indexOf(r.job) < 0) jobs.push(r.job); });
+    return jobs.sort().map(function (job) { return { job: job, sendTo: perJob[job] || '' }; });
   }
 
   // jobRows: [{ job, sendTo, isNew }]; sendTo '' means the office manager.
   function noManagerSection(s, jobRows) {
-    var people = [{ value: '', label: 'The office manager' }].concat((s.managers || []).filter(function (m) { return m.name; }).map(function (m) { return { value: m.name, label: m.name }; }));
+    var perJob = s.noManager.sendTo === 'perJob';
+    var people = [{ value: '', label: 'Me (the office manager)' }].concat((s.managers || []).filter(function (m) { return m.name; }).map(function (m) { return { value: m.name, label: m.name }; }));
     var rows = jobRows.map(function (row, i) {
       var job = row.isNew
-        ? '<input class="f" type="text" data-job-name="' + i + '" aria-label="Job title" placeholder="Job title as in the export" value="' + esc(row.job) + '">'
-        : esc(row.job);
-      return '<tr><th scope="row" class="medium">' + job + '</th><td><select class="f" data-job-send="' + i + '" aria-label="Send ' + esc(row.job || 'these') + ' candidates to">' +
+        ? '<input class="f" type="text" data-job-name="' + i + '" aria-label="Job title" placeholder="Job title as in your file" value="' + esc(row.job) + '">'
+        : '<span class="medium">' + esc(row.job) + '</span>';
+      return '<div class="job-row">' + job + '<select class="f" data-job-send="' + i + '" aria-label="Send ' + esc(row.job || 'these') + ' candidates to">' +
         people.map(function (p) { return '<option value="' + esc(p.value) + '"' + (p.value === row.sendTo ? ' selected' : '') + '>' + esc(p.label) + '</option>'; }).join('') +
-        '</select></td></tr>';
+        '</select></div>';
     }).join('');
-    return section('nm-t', '6. Candidates with no hiring manager', 'They are never dropped. This decides whose list they go on.',
+    var jobs = !perJob ? '' : '<div class="job-list">' + (rows || '<p class="field-hint no-margin">No jobs without a manager yet. Upload a file, or add a job.</p>') + '</div>' +
+      '<div><button type="button" class="btn btn-small" data-action="add-job">Add a job</button></div>';
+    return section('nm-t', '4. Candidates with no hiring manager', 'They are never dropped. Choose whose list they go on.',
       '<fieldset class="plain"><legend class="field-label">Send them to</legend>' +
-      radio('nomgr', 'noManager.sendTo', 'officeManager', s.noManager.sendTo, 'nm-om', 'The office manager') +
-      radio('nomgr', 'noManager.sendTo', 'perJob', s.noManager.sendTo, 'nm-job', 'A chosen person for each job, and the office manager for any job not listed') + '</fieldset>' +
-      (rows ? '<table class="t t-narrow"><thead><tr><th scope="col" style="width:45%">Job</th><th scope="col" style="width:55%">Send to</th></tr></thead><tbody>' + rows + '</tbody></table>' : '') +
-      '<div class="muted small">Used only with the second choice. <button type="button" class="link link-inline" data-action="add-job">Add a job</button></div>');
+      radio('nomgr', 'noManager.sendTo', 'officeManager', s.noManager.sendTo, 'nm-om', 'Me (the office manager): ' + esc(s.company.officeManagerEmail), true) +
+      radio('nomgr', 'noManager.sendTo', 'perJob', s.noManager.sendTo, 'nm-job', 'A chosen person for each job. Jobs not listed come to me.', true) + '</fieldset>' + jobs);
   }
 
-  // v: { draft, jobRows, problems, problemIntro, saved, storageProblem }
+  function alwaysOn() {
+    return '<section aria-labelledby="ao-t" class="always-on"><h2 id="ao-t">5. Always on</h2>' +
+      '<p class="sub sub-tight ink2">These keep candidates from going missing, so no setting can turn them off.</p><ul>' +
+      '<li>Every row is counted. If the totals don\'t add up, Send is locked.</li>' +
+      '<li>A status the tool doesn\'t know, or a missing, unreadable or impossible date, always goes to "Needs a check".</li>' +
+      '<li>Exact copies of a row are always merged and reported.</li>' +
+      '<li>A file needs a Status column, and a name or an email column.</li></ul></section>';
+  }
+
+  // v: { draft, jobRows, problems, problemIntro, saved, dirty, storageProblem }
   function advancedScreen(v) {
     var s = v.draft;
     return '<main class="page page-advanced stack-20">' +
       '<div><div class="crumbs"><button type="button" class="link link-muted" data-action="go" data-screen="settings">Settings</button> / Advanced</div>' +
       '<h1 class="h1-tight">Advanced settings</h1>' +
-      '<p class="muted no-margin">For whoever sets the tool up for a company. These decide how the file is read and how each candidate is judged. Usually set once.</p></div>' +
+      '<p class="muted no-margin">For whoever sets up the tool. These decide how the file is read and how each candidate is judged. Usually set once.</p></div>' +
       '<div class="amber-bar"><span><strong>Changes here affect every run.</strong> Download a backup before you change anything.</span>' +
       '<button type="button" class="link link-amber" data-action="backup-download">Download a backup</button></div>' +
-      companySection(s) + statusesSection(s) + readingSection(s) + matchingSection(s) + rulesSection(s) + noManagerSection(s, v.jobRows || []) +
-      '<section aria-labelledby="ao-t" class="always-on"><h2 id="ao-t">Always on</h2>' +
-      '<p class="sub sub-tight ink2">These protect against candidates going missing, so no setting can turn them off.</p><ul>' +
-      '<li>Every row is counted. If the totals don\'t add up, Send is locked.</li>' +
-      '<li>Unknown statuses, and missing, unreadable or impossible dates, always go to "Needs a check".</li>' +
-      '<li>Exact copies of a row are always merged and reported.</li>' +
-      '<li>A file needs a Status column, and a name or an email column.</li></ul></section>' +
+      readingSection(s) + matchingSection(s) + rulesSection(s) + noManagerSection(s, v.jobRows || []) + alwaysOn() +
       sv.saveArea(v, '<button type="button" class="btn" data-action="advanced-cancel">Cancel</button>' +
         '<button type="button" class="btn btn-primary" data-action="settings-save">Save changes</button>') +
       '</main>';
   }
 
-  return { advancedView: { advancedScreen: advancedScreen, FIELDS: FIELDS } };
+  return { advancedView: { advancedScreen: advancedScreen, jobRowsFor: jobRowsFor, FIELDS: FIELDS } };
 });
