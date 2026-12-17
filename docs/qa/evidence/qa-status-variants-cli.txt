@@ -1,0 +1,41 @@
+Stuck candidates
+
+Read 16 rows from status-variants.csv.
+Days counted up to Mon 30 Nov 2026.
+All 16 rows accounted for.
+
+  Stuck               5   on this week's lists
+  Coming up           0
+  Needs a check       6   on this week's lists
+  Fine for now        0
+  Closed              5   hired or rejected
+  Duplicate           0
+
+Lists
+  Dana Wu (no email address yet): 5 stuck, 0 coming up, 6 need a check
+
+Things to know
+  - The status "Phone Screen" is new to the tool.
+    Pick its stage under "New statuses in this file", and it will be remembered. Until then it is under "Needs a check". Row 6.
+  - The status "Ofer Sent" is new to the tool.
+    Pick its stage under "New statuses in this file", and it will be remembered. Until then it is under "Needs a check". Row 10.
+  - The status "Offer-Sent" is new to the tool.
+    Pick its stage under "New statuses in this file", and it will be remembered. Until then it is under "Needs a check". Row 11.
+  - The status "Archived" is new to the tool.
+    Pick its stage under "New statuses in this file", and it will be remembered. Until then it is under "Needs a check". Row 14.
+  - The status "On Hold" is new to the tool.
+    Pick its stage under "New statuses in this file", and it will be remembered. Until then it is under "Needs a check". Row 15.
+  - 1 candidate has no status.
+    They are under "Needs a check". Row 7.
+  - 1 manager in this file has no email address yet: Dana Wu.
+    Their lists are ready. Add the address under "Who gets which list" on the Check screen, and it will be saved for next time.
+  - This file may be an old export.
+    Its latest status change is Tue 10 Nov, 20 days before Mon 30 Nov. If you exported it on an earlier day, change the date to that day, so the days are counted right.
+
+Saved in out\qa\cli\status-variants.csv\2026-11-30:
+  dana-wu.eml
+  dana-wu.txt
+  all-rows.xlsx
+  report.html
+
+Open each .eml file to get a draft in your email app. Check it, then send it.

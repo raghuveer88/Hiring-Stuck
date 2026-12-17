@@ -1,0 +1,10 @@
+[
+ {"do":"open"},
+ {"do":"file","path":"samples/discovered-sample.csv"},
+ {"do":"waitFor","text":"Here's what"},
+ {"do":"eval","js":"document.querySelector('[data-action=go]').click(); 1"},
+ {"do":"wait","ms":400},
+ {"do":"text","selector":"main","max":500},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('header button, header [aria-current], header li, header span')).map(b=>b.tagName+':'+b.innerText.replace(/\\s+/g,' ')).join(' || ')"},
+ {"do":"shot","name":"back-to-upload"}
+]

@@ -1,0 +1,12 @@
+[
+ {"do":"focusEmulation"},
+ {"do":"open"},
+ {"do":"tabWalk","times":12},
+ {"do":"eval","js":"(e=>e.tagName+' \"'+e.innerText.trim()+'\" focus-visible='+e.matches(':focus-visible')+' outline-style='+getComputedStyle(e).outlineStyle+' box-shadow='+getComputedStyle(e).boxShadow)(document.activeElement)"},
+ {"do":"shot","name":"focus-on-button"},
+ {"do":"click","text":"Skip for now"},
+ {"do":"eval","js":"'after Skip for now, focus is on: ' + document.activeElement.tagName"},
+ {"do":"tabWalk","times":3},
+ {"do":"eval","js":"(e=>e.tagName+' \"'+e.innerText.trim()+'\" focus-visible='+e.matches(':focus-visible')+' outline-style='+getComputedStyle(e).outlineStyle+' box-shadow='+getComputedStyle(e).boxShadow)(document.activeElement)"},
+ {"do":"shot","name":"focus-on-choose-file"}
+]

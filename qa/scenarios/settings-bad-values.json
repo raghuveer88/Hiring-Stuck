@@ -1,0 +1,13 @@
+[
+ {"do":"open"},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"},
+ {"do":"wait","ms":400},
+ {"do":"eval","js":"window.setVal=(el,v)=>{el.focus();Object.getOwnPropertyDescriptor(el.tagName==='SELECT'?HTMLSelectElement.prototype:HTMLInputElement.prototype,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));el.blur();}; const n=document.querySelectorAll('input[type=number]'); setVal(n[0],''); setVal(n[1],'-3'); setVal(n[2],'1.5'); setVal(n[3],'abc'); setVal(n[4],'99999'); n.length"},
+ {"do":"eval","js":"const t=Array.from(document.querySelectorAll('input[type=text]')).filter(i=>/Name of stage/.test((i.labels[0]||{}).innerText||i.getAttribute('aria-label')||'')); t.map(i=>i.value).join(',')"},
+ {"do":"eval","js":"const t=Array.from(document.querySelectorAll('input[type=text]')).filter(i=>/stage/i.test(i.getAttribute('aria-label')||'') && !/status/i.test(i.getAttribute('aria-label')||'')); t.length + ' ' + t.map(i=>i.getAttribute('aria-label')).join('|')"},
+ {"do":"click","text":"Save changes"},
+ {"do":"wait","ms":500},
+ {"do":"shot","name":"settings-bad-values","full":true},
+ {"do":"eval","js":"document.querySelector('main').innerText.slice(0,1500)"},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('[role=alert], .error, .field-error, [aria-invalid=true]')).map(e=>e.tagName+'#'+e.id+' '+(e.innerText||e.value||'').slice(0,100)).join(' || ')"}
+]

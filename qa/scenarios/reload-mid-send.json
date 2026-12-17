@@ -1,0 +1,15 @@
+[
+ {"do":"open"},
+ {"do":"file","path":"samples/discovered-sample.csv"},
+ {"do":"waitFor","text":"Here's what"},
+ {"do":"click","text":"Next: the emails"},
+ {"do":"wait","ms":400},
+ {"do":"eval","js":"document.querySelector('#sent-0').click(); document.querySelector('#sent-1').click(); 1"},
+ {"do":"wait","ms":300},
+ {"do":"eval","js":"(document.querySelector('main').innerText.match(/\\d of \\d lists sent/)||['?'])[0]"},
+ {"do":"eval","js":"window.onbeforeunload === null && !('__hasBeforeUnload' in window) ? 'no beforeunload handler set via property' : 'handler present'"},
+ {"do":"reload"},
+ {"do":"wait","ms":500},
+ {"do":"eval","js":"'after reload: ' + document.querySelector('main').innerText.slice(0,120).replace(/\\n+/g,' | ')"},
+ {"do":"dialogs"}
+]

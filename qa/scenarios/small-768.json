@@ -1,0 +1,21 @@
+[
+ {"do":"open"},
+ {"do":"eval","js":"'upload: scrollWidth=' + document.documentElement.scrollWidth + ' innerWidth=' + innerWidth"},
+ {"do":"shot","name":"w768-1-upload","full":true},
+ {"do":"click","text":"Change date"},
+ {"do":"type","selector":"#as-of-input","value":"2026-11-30"},
+ {"do":"click","text":"Use this date"},
+ {"do":"file","path":"samples/discovered-sample.csv"},
+ {"do":"waitFor","text":"Here's what"},
+ {"do":"eval","js":"'check: scrollWidth=' + document.documentElement.scrollWidth + ' innerWidth=' + innerWidth + ' | wide elements: ' + Array.from(document.querySelectorAll('main *')).filter(e=>e.getBoundingClientRect().right > innerWidth + 1 && !e.closest('.table-wrap, [class*=scroll]')).slice(0,5).map(e=>e.tagName+'.'+e.className).join(', ')"},
+ {"do":"shot","name":"w768-2-check","full":false},
+ {"do":"shot","name":"w768-2-check-full","full":true},
+ {"do":"click","text":"Next: the emails"},
+ {"do":"wait","ms":400},
+ {"do":"eval","js":"'send: scrollWidth=' + document.documentElement.scrollWidth + ' innerWidth=' + innerWidth"},
+ {"do":"shot","name":"w768-3-send","full":true},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"},
+ {"do":"wait","ms":400},
+ {"do":"eval","js":"'settings: scrollWidth=' + document.documentElement.scrollWidth + ' innerWidth=' + innerWidth"},
+ {"do":"shot","name":"w768-4-settings"}
+]

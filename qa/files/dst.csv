@@ -1,0 +1,5 @@
+Candidate Name,Email,Job Title,Hiring Manager,Status,Status Date,Assessment Score
+T01 Before DST end,t01.before.dst.end@example.com,Office Assistant,Dana Wu,Interview Requested,2026-10-30,
+T02 Day of DST end,t02.day.of.dst.end@example.com,Office Assistant,Dana Wu,Interview Requested,2026-11-01,
+T03 Before DST start,t03.before.dst.start@example.com,Office Assistant,Dana Wu,Interview Requested,2027-03-12,
+T04 Offer before DST,t04.offer.before.dst@example.com,Office Assistant,Dana Wu,Offer Sent,2026-10-28,

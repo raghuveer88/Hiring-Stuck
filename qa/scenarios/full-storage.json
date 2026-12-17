@@ -1,0 +1,15 @@
+[
+ {"do":"fullStorage"},
+ {"do":"open"},
+ {"do":"type","selector":"#setup-name","value":"Priya Shah"},
+ {"do":"click","text":"Save"},
+ {"do":"wait","ms":300},
+ {"do":"text","selector":"main","max":500},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"},
+ {"do":"wait","ms":300},
+ {"do":"type","selector":"#co-name","value":"Acme Home Services"},
+ {"do":"click","text":"Save changes"},
+ {"do":"wait","ms":400},
+ {"do":"eval","js":"(document.querySelector('main').innerText.match(/Using[^\\n]*/)||[''])[0] + ' | alerts: ' + Array.from(document.querySelectorAll('[role=alert],[role=status]')).map(e=>e.innerText.replace(/\\s+/g,' ')).filter(Boolean).join(' / ')"},
+ {"do":"shot","name":"full-storage-save"}
+]

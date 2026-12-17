@@ -1,0 +1,9 @@
+[
+ {"do":"open"},
+ {"do":"click","text":"Change date"},
+ {"do":"type","selector":"#as-of-input","value":"2099-01-01"},
+ {"do":"click","text":"Use this date"},
+ {"do":"file","path":"samples/discovered-sample.csv"},
+ {"do":"waitFor","text":"Here's what"},
+ {"do":"eval","js":"(document.body.innerText.match(/Days counted up to[^\\n]*/)||[''])[0] + ' | ' + Array.from(document.querySelectorAll('[data-action=check-filter]')).slice(0,6).map(b=>b.innerText.split('\\n').slice(0,2).join(' ')).join(', ') + ' | ' + (document.body.innerText.match(/This file may be[^\\n]*/)||[''])[0]"}
+]

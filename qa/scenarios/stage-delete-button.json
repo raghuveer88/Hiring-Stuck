@@ -1,0 +1,11 @@
+[
+ {"do":"open"},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"},
+ {"do":"wait","ms":300},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('button')).filter(b=>b.innerText.trim()==='Delete').map((b,i)=>'stage '+(i+1)+': disabled='+b.disabled+' aria-disabled='+b.getAttribute('aria-disabled')+' title='+JSON.stringify(b.title)+' opacity='+getComputedStyle(b).opacity+' cursor='+getComputedStyle(b).cursor).join(' | ')"},
+ {"do":"eval","js":"(()=>{const b=Array.from(document.querySelectorAll('button')).filter(b=>b.innerText.trim()==='Delete')[4]; b.scrollIntoView({block:'center'}); return 1})()"},
+ {"do":"realClick","text":"Delete"},
+ {"do":"wait","ms":300},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('[role=alert],[aria-live]')).map(e=>e.innerText.trim()).filter(Boolean).join(' / ') || 'no message shown'"},
+ {"do":"eval","js":"(document.body.innerText.match(/Move or remove[^\\n]*/)||['tooltip text not shown on the page'])[0]"}
+]

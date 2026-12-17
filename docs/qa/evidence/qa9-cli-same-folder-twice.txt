@@ -1,0 +1,32 @@
+$ node bin/stuck.js samples/discovered-sample.csv --as-of 2026-11-30 --out out/qa/rerun/twice
+Saved in out\qa\rerun\twice\2026-11-30:
+  dana-wu.eml
+  dana-wu.txt
+  mike-torres.eml
+  mike-torres.txt
+  no-manager.eml
+  no-manager.txt
+  all-rows.xlsx
+  report.html
+
+Open each .eml file to get a draft in your email app. Check it, then send it.
+
+$ node bin/stuck.js qa/files/reapplied.csv --as-of 2026-11-30 --out out/qa/rerun/twice
+Saved in out\qa\rerun\twice\2026-11-30:
+  mike-torres.eml
+  mike-torres.txt
+  all-rows.xlsx
+  report.html
+
+Open each .eml file to get a draft in your email app. Check it, then send it.
+
+$ ls out/qa/rerun/twice/2026-11-30
+ 
+00:28:10 all-rows.xlsx
+00:28:09 dana-wu.eml
+00:28:09 dana-wu.txt
+00:28:10 mike-torres.eml
+00:28:10 mike-torres.txt
+00:28:09 no-manager.eml
+00:28:09 no-manager.txt
+00:28:10 report.html

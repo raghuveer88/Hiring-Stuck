@@ -1,0 +1,12 @@
+[
+ {"do":"open"},
+ {"do":"click","text":"Change date"},
+ {"do":"type","selector":"#as-of-input","value":"2099-01-01"},
+ {"do":"click","text":"Use this date"},
+ {"do":"file","path":"samples/discovered-sample.csv"},
+ {"do":"waitFor","text":"Here's what"},
+ {"do":"eval","js":"(t=>t.slice(t.indexOf('Things to know'), t.indexOf('Things to know')+2500).replace(/\\n+/g,' | '))(document.querySelector('main').innerText)"},
+ {"do":"click","text":"Next: the emails"},
+ {"do":"wait","ms":400},
+ {"do":"eval","js":"document.querySelector('main').innerText.slice(0,700).replace(/\\n+/g,' | ')"}
+]

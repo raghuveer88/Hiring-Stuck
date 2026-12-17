@@ -1,0 +1,19 @@
+$ --as-of 2026-13-45
+"2026-13-45" isn't a date the tool can use. Write it as year-month-day, for example 2026-11-30.
+Run "node bin/stuck.js --help" to see how to use it.
+
+$ --as-of 30/11/2026
+"30/11/2026" isn't a date the tool can use. Write it as year-month-day, for example 2026-11-30.
+Run "node bin/stuck.js --help" to see how to use it.
+
+$ --colour
+The tool doesn't know the option "--colour".
+Run "node bin/stuck.js --help" to see how to use it.
+
+$ (no file)
+Say which file to check, for example: node bin/stuck.js export.csv
+Run "node bin/stuck.js --help" to see how to use it.
+
+$ missing.csv
+The tool couldn't find the file "missing.csv". Check the name and the folder.
+Run "node bin/stuck.js --help" to see how to use it.

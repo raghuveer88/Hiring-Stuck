@@ -1,0 +1,30 @@
+Stuck candidates
+
+Read 200000 rows from big-200k.csv.
+Days counted up to Mon 30 Nov 2026.
+All 200000 rows accounted for.
+
+  Stuck          135975   on this week's lists
+  Coming up       12805   stuck in the next 7 days
+  Needs a check       0
+  Fine for now     1402   not stuck yet, not emailed
+  Closed          49818   hired or rejected
+  Duplicate           0
+
+Lists
+  Dana Wu (no email address yet): 54388 stuck, 5131 coming up, 0 need a check
+  Mike Torres (no email address yet): 54215 stuck, 5053 coming up, 0 need a check
+  No manager (sent to you, office@example.com): 27372 stuck, 2621 coming up, 0 need a check
+
+Things to know
+  - 40348 Electrician candidates have no hiring manager.
+    29993 of them are on your own list: 27372 stuck, 2621 coming up; the other 10355 are closed or not stuck yet. Assign a manager to the Electrician job in Discovered.
+  - 18749 of the 25095 candidates in Send Assessment already have a score.
+    They were treated as finished assessments, and the manager is asked to update the status in Discovered. Rows 7, 13, 27, 44, 45, 53, 57, 68, 93, 100, 111, 112, 115, 120, 130, 134, 147, 153, 156, 158, 187, 188, 191, 195, 218, 237, 248, 267, 308, 320, 344, 365, 390, 395, 401, 402, 403, 410, 429, 430, 441, 450, 451, 452, 460, 505, 514, 522, 523, 535, 543, 576, 580, 585, 596, 600, 610, 631, 639, 649, 659, 661, 667, 677, 683, 711, 716, 718, 725, 733, 746, 757, 779, 780, 784, 785, 786, 815, 819, 820, 823, 825, 839, 855, 860, 882, 884, 890, 896, 925, 937, 940, 953, 958, 964, 968, 972, 989, 1011, 1013, 1016, 1032, 1035, 1044, 1060, 1067, 1084, 1085, 1096, 1108, 1134, 1137, 1161, 1171, 1196, 1200, 1203, 1229, 1240, 1244, 1253, 1265, 1266, 1288, 1311, 1313, 1327, 1335, 1376, 1378, 1390, 1393, 1418, 1431, 1439, 1443, 1446, 1475, 1482, 1484, 1501, 1503, 1515, 1516, 1523, 1524, 1536, 1546, 1548, 1562, 1564, 1568, 1576, 1581, 1624, 1637, 1653, 1668, 1687, 1691, 1699, 1720, 1723, 1724, 1729, 1733, 1744, 1750, 1760, 1763, 1765, 1779, 1784, 1788, 1801, 1807, 1835, 1837, 1845, 1850, 1853, 1864, 1868, 1884, 1885, 1899, 1910, 1956, 1960, 1964, 1971, 1979, 1988, 1997, 2003, 2020, 2024, 2027, 2068, 2070, 2080, 2086, 2105, 2110, 2117, 2134, 2140, 2147, 2156, 2201, 2205, 2207, 2222, 2237, 2240, 2249, 2275, 2285, 2287, 2295, 2311, 2315, 2341, 2345, 2377, 2381, 2389, 2392, 2395, 2398, 2400, 2407, 2437, 2445, 2458, 2466, 2493, 2501, 2503, 2521, 2522, 2526, 2549, 2552, 2554, 2574, 2583, 2610, 2611, 2612, 2614, 2621, 2636, 2642, 2663, 2681, 2683, 2697, 2723, 2725, 2738, 2743, 2763, 2773, 2805, 2807, 2815, 2816, 2840, 2845, 2853, 2855, 2864, 2866, 2878, 2887, 2888, 2894, 2902, 2911, 2928, 2965, 2980, 3003, 3020, 3034, 3047, 3072, 3094, 3095, 3141, 3145, 3155, 3157, 3160, 3176, 3179, 3185, 3196, 3204, 3213, 3226, 3237, 3240, 3264, 3265, 3268, 3303, 3305, 3308, 3309, 3310, 3315, 3324, 3333, 3336, 3347, 3362, 3365, 3371, 3378, 3379, 3394, 3412, 3428, 3435, 3445, 3453, 3457, 3467, 3483, 3488, 3500, 3504, 3506, 3514, 3519, 3521, 3532, 3533, 3537, 3543, 35... [about 135,000 characters of row numbers cut here] ...
+ 199586, 199595, 199599, 199610, 199632, 199635, 199649, 199677, 199689, 199693, 199697, 199721, 199736, 199751, 199781, 199793, 199806, 199833, 199862, 199864, 199875, 199897, 199903, 199908, 199926, 199929, 199933, 199944 and 199993.
+  - 2 managers in this file have no email address yet: Dana Wu and Mike Torres.
+    Their lists are ready. Add the address under "Who gets which list" on the Check screen, and it will be saved for next time.
+  - 36800 candidates have been stuck for more than 45 days.
+    They are at the end of each email, under "consider closing these".
+
+The results couldn't be saved in "out\qa\cli-big-200k\2026-11-30". Check that the folder can be written to, then try again.

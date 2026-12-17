@@ -1,0 +1,18 @@
+[
+ {"do":"spy"},
+ {"do":"open"},
+ {"do":"eval","js":"document.title"},
+ {"do":"file","path":"qa/files/people-odd.csv"},
+ {"do":"waitFor","text":"Here's what"},
+ {"do":"eval","js":"document.title"},
+ {"do":"click","text":"Next: the emails"},
+ {"do":"wait","ms":400},
+ {"do":"eval","js":"document.title + ' | imgs with onerror: ' + document.querySelectorAll('img[onerror]').length + ' | scripts: ' + document.scripts.length"},
+ {"do":"shot","name":"odd-people-send","full":true},
+ {"do":"eval","js":"Array.from(document.querySelectorAll('[data-action=show-list]')).map(b=>b.innerText.replace(/\\s+/g,' ')).join(' || ')"},
+ {"do":"click","text":"Download spreadsheet"},
+ {"do":"wait","ms":800},
+ {"do":"click","text":"Download report to print"},
+ {"do":"wait","ms":800},
+ {"do":"eval","js":"document.title"}
+]

@@ -1,0 +1,24 @@
+=== sheet "All rows" (23 rows x 17 cols)
+Counted up to Mon 30 Nov 2026 | File: people-dupes.csv |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+Row | Candidate | Email | Phone | Job | Hiring manager | Status | Status date (as in the file) | Score | What happened | On whose list | Days waiting | Stuck from | Reason | Next action | Also applied for | Notes
+2 | Kai Lopez | kai.lopez@example.com |  | Plumber | Mike Torres | Offer Sent | 2026-11-10 |  | Stuck | Mike Torres | 20 | Wed 18 Nov 2026 | No answer to the offer | Follow up on the offer |  | Row 3 is an exact copy of this row
+3 | Kai Lopez | Kai.Lopez@Example.com |  | Plumber | Mike Torres | Offer Sent | 2026-11-10 |  | Duplicate: exact copy of row 2 | Not on a list |  |  |  |  |  | 
+4 | Ana Kim | ana.kim@example.com |  | Plumber | Mike Torres | Offer Sent | 2026-11-10 |  | Stuck | Mike Torres | 20 | Wed 18 Nov 2026 | No answer to the offer | Follow up on the offer |  | Row 5 is an exact copy of this row
+5 | Ana Kim | ana.kim@example.com |  | Plumber | Mike Torres | Offer Sent | 2026-11-10 |  | Duplicate: exact copy of row 4 | Not on a list |  |  |  |  |  | 
+6 | Maria Garcia | garcia.family@example.com |  | Plumber | Mike Torres | Interview Scheduled | 2026-11-10 |  | Stuck | Mike Torres | 20 | Wed 18 Nov 2026 | Interview has probably happened, but no result is recorded | Record the interview result: offer or reject |  | Row 7 is a record of this one at an earlier stage, not counted
+7 | Luis Garcia | garcia.family@example.com |  | Plumber | Mike Torres | New candidate | 2026-11-25 |  | Duplicate: earlier stage, row 6 kept | Not on a list |  |  |  |  |  | 
+8 | John Smith |  |  | Plumber | Mike Torres | Offer Sent | 2026-11-10 |  | Stuck | Mike Torres | 20 | Wed 18 Nov 2026 | No answer to the offer | Follow up on the offer |  | Row 9 is a record of this one at an earlier stage, not counted
+9 | John Smith |  |  | Plumber | Mike Torres | New candidate | 2026-11-27 |  | Duplicate: earlier stage, row 8 kept | Not on a list |  |  |  |  |  | 
+10 | Bo Chen | bo@example.com |  | Plumber | Mike Torres | Interview Scheduled | 2026-11-05 |  | Duplicate: older record, row 11 kept | Not on a list |  |  |  |  |  | 
+11 | Bo Chen | bo@example.com |  | Plumber | Mike Torres | Interview Scheduled | 2026-11-28 |  | Coming up this week | Mike Torres | 2 | Sun 6 Dec 2026 | Interview has probably happened, but no result is recorded | Record the interview result: offer or reject |  | Row 10 is an older record of this one, not counted
+12 | Cy Doe | cy@example.com |  | Plumber | Mike Torres | Rejected | 2026-11-28 |  | Closed | Not on a list |  |  |  |  |  | Row 13 is a record of this one at an earlier stage, not counted
+13 | Cy Doe | cy@example.com |  | Plumber | Mike Torres | Offer Sent | 2026-11-05 |  | Duplicate: earlier stage, row 12 kept | Not on a list |  |  |  |  |  | 
+14 | Di Fox | di@example.com |  | plumber | Mike Torres | Offer Sent | 2026-11-05 |  | Stuck | Mike Torres | 25 | Fri 13 Nov 2026 | No answer to the offer | Follow up on the offer |  | Row 15 is a record of this one at an earlier stage, not counted
+15 | Di Fox | di@example.com |  | Plumber | Mike Torres | New candidate | 2026-11-28 |  | Duplicate: earlier stage, row 14 kept | Not on a list |  |  |  |  |  | 
+16 | Ed Ray | ed@example.com |  | Plumber | Mike Torres | Offer Sent | 2026-11-05 |  | Stuck | Mike Torres | 25 | Fri 13 Nov 2026 | No answer to the offer | Follow up on the offer |  | Row 17 is an exact copy of this row; Row 18 is an exact copy of this row
+17 | Ed Ray | ed@example.com |  | Plumber | Mike Torres | Offer Sent | 2026-11-05 |  | Duplicate: exact copy of row 16 | Not on a list |  |  |  |  |  | 
+18 | Ed Ray | ed@example.com |  | Plumber | Mike Torres | Offer Sent | 2026-11-05 |  | Duplicate: exact copy of row 16 | Not on a list |  |  |  |  |  | 
+19 | Fi Lu | fi@example.com |  | Plumber | Mike Torres | Phone Screen | 2026-11-28 |  | Needs a check: new status "Phone Screen" | Mike Torres | 2 |  |  | Pick a stage for this status on the Check screen |  | 
+20 | Fi Lu | fi@example.com |  | Plumber | Mike Torres | Offer Sent | 2026-11-05 |  | Stuck | Mike Torres | 25 | Fri 13 Nov 2026 | No answer to the offer | Follow up on the offer |  | 
+21 | Gu Po | gu@example.com |  | Plumber | Mike Torres | Offer Sent |  |  | Needs a check: status date missing | Mike Torres |  |  |  | Check this row in Discovered |  | 
+22 | Gu Po | gu@example.com |  | Plumber | Mike Torres | New candidate | 2026-11-05 |  | Stuck | Mike Torres | 25 | Fri 13 Nov 2026 | Nobody has reviewed this application | Review: send the assessment or reject |  | 
