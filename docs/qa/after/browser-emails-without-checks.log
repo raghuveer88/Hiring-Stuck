@@ -1,0 +1,34 @@
+> {"do":"open"}
+> {"do":"click","text":"Skip for now"}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"}
+1
+> {"do":"wait","ms":300}
+> {"do":"file","selector":"#backup-input","path":"qa/settings/no-check-no-coming-no-skip.json"}
+> {"do":"wait","ms":500}
+> {"do":"click","text":"Back to the steps"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"qa/files/manager-nothing-to-report.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"eval","js":"(t=>t.slice(t.indexOf('Totals'), t.indexOf('Things to know')).replace(/\\n+/g,' | '))(document.querySelector('main').innerText)"}
+"Totals | Choose a total to see its rows in the Candidates table below. | Stuck | 1 | on this week's lists | Coming up | 0 | stuck in the next 7 days | Needs a check | 0 | none | Fine for now | 1 | not stuck yet, not emailed | Closed | 2 | hired or rejected | Duplicate | 0 | none | Who gets which list | Each person below gets one email with their own list. 1 manager's email is missing. Add it and save, and it is remembered next time. | Dana Wu | Nothing on their list | Email | for Dana Wu | Saved address | Lee Park | Nothing on their list | Email | for Lee Park | No email yet | Mike Torres | 1 stuck | Email | for Mike Torres | Saved address | Save emails | "
+> {"do":"open"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"eval","js":"(t=>t.slice(t.indexOf('Totals'), t.indexOf('Things to know')).replace(/\\n+/g,' | '))(document.querySelector('main').innerText)"}
+"Totals | Choose a total to see its rows in the Candidates table below. | Stuck | 23 | on this week's lists | Coming up | 11 | stuck in the next 7 days | Needs a check | 5 | status date missing | Fine for now | 1 | not stuck yet, not emailed | Closed | 4 | hired or rejected | Duplicate | 3 | 1 exact copy, 2 records for the same job | Who gets which list | Each person below gets one email with their own list. Every email address is filled in. | Dana Wu | 12 stuck | · | 2 need a check | Email | for Dana Wu | Saved address | Mike Torres | 5 stuck | · | 2 need a check | Email | for Mike Torres | Saved address | You (priya@acmehome.test) | 6 stuck | · | 1 needs a check | These Electrician candidates have no hiring manager in the file, so they come to you. | Change your email in Settings | Save emails | "
+> {"do":"click","text":"Next: the emails"}
+> {"do":"wait","ms":400}
+> {"do":"shot","name":"no-check-send","full":true}
+saved <repo>\docs\qa\after\shots-emails-without-checks\no-check-send.png
+> {"do":"eval","js":"(t=>t.slice(0, 900).replace(/\\n+/g,' | ') + ' ... PREVIEW END: ' + t.slice(-300).replace(/\\n+/g,' | '))(document.querySelector('main').innerText)"}
+"Send each manager their list | Nothing is sent for you. Open each email, look it over, and press send in your own email app. | Days counted up to | Mon 30 Nov 2026 | 0 of 3 lists sent | Dana Wu | Showing | dana.wu@acmehome.test | 12 stuck | 2 need a check | Mark as sent | Mike Torres | mike.torres@acmehome.test | 5 stuck | 2 need a check | Mark as sent | No manager | To you: priya@acmehome.test | 6 stuck | 1 needs a check | Mark as sent | Keep a record | Download spreadsheet (all 47 rows) | Every row and what happened to it. | Download report to print | The totals and every problem found, as a page to print. | To | dana.wu@acmehome.testChange | Dana's email | Subject | Candidates waiting on a next step (as of Mon 30 Nov) | Copy and open email | Copies the list and opens a new email in your email app. Paste it with Ctrl+V. | Copy email | Copies the list, to paste into any email. | Download draft | A file Outlook opens as a draft, ready to send. | PREVI ... PREVIEW END: eeds a check · 2 | The tool couldn't judge these. Check them in Discovered. | Pia Lee | Customer Service Rep · Interview Requested · also applied: Electrician | status date missing | Quinn Santos | Office Assistant · Send Assessment · score 85 | status date missing | Questions about this list? Reply to Priya Shah."
+
+No network requests.
+
+The page reported problems:
+browser: Blocked attempt to show a 'beforeunload' confirmation panel for a frame that never had a user gesture since its load. https://www.chromestatus.com/feature/5082396709879808 (file:///<repo>/index.html)

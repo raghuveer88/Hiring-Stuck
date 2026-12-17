@@ -1,0 +1,24 @@
+> {"do":"open"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"eval","js":"document.querySelector('label[for=list-email-0]') ? document.querySelector('label[for=list-email-0]').innerText : Array.from(document.querySelectorAll('[id^=list-email]')).map(e=>e.id+' '+(e.getAttribute('aria-label')||'')).join(' | ')"}
+"Email\nfor Dana Wu"
+> {"do":"type","selector":"#list-email-0","value":"mike.torres@acmehome.test"}
+> {"do":"type","selector":"#list-email-1","value":"mike.torres@acmehome.test"}
+> {"do":"click","text":"Save emails"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(t=>t.slice(t.indexOf('Who gets'), t.indexOf('Things to know')).replace(/\\n+/g,' | '))(document.querySelector('main').innerText)"}
+"Who gets which list | Each person below gets one email with their own list. Your own email isn't set yet: add it in Settings. | Dana Wu | 12 stuck | · | 5 coming up | · | 2 need a check | Email | for Dana Wu | Saved address | Mike Torres | 5 stuck | · | 4 coming up | · | 2 need a check | Email | for Mike Torres | Saved address | You | 6 stuck | · | 2 coming up | · | 1 needs a check | These Electrician candidates have no hiring manager in the file, so they come to you. | No email yet | Add your email in Settings | Saved in this browser on this computer. | How saving works | Save emails | Tip: download a backup of your settings, so you can get them back if this browser is ever cleared. | Download a backup | Not now | "
+> {"do":"shot","name":"same-email-two-managers"}
+saved <repo>\out\qa\rerun\sameemail\same-email-two-managers.png
+> {"do":"click","text":"Next: the emails"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"document.querySelector('main').innerText.slice(0,600).replace(/\\n+/g,' | ')"}
+"Send each manager their list | Nothing is sent for you. Open each email, look it over, and press send in your own email app. | Days counted up to | Mon 30 Nov 2026 | 0 of 3 lists sent | Dana Wu | Showing | mike.torres@acmehome.test | 12 stuck | 5 coming up | 2 need a check | Mark as sent | Mike Torres | mike.torres@acmehome.test | 5 stuck | 4 coming up | 2 need a check | Mark as sent | No manager | Your email isn't set yet | 6 stuck | 2 coming up | 1 needs a check | Mark as sent | Keep a record | Download spreadsheet (all 47 rows) | Every row and what happened to it. | Download report to print | The totals and every problem found, as a page to p"
+
+No network requests.
+
+No errors from the page.

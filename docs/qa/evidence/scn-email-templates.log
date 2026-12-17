@@ -1,0 +1,33 @@
+> {"do":"spy"}
+> {"do":"open"}
+> {"do":"click","text":"Skip for now"}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"}
+1
+> {"do":"wait","ms":300}
+> {"do":"type","selector":"#subject","value":"Stuck & waiting #1: 100% {as_of_date} + {unknown_thing} ?x=1"}
+> {"do":"type","selector":"#opening","value":"Hi {manager_first_name} {manager_last_name}, here is the list for {company_name}."}
+> {"do":"type","selector":"#closing","value":""}
+> {"do":"click","text":"Save changes"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(document.querySelector('main').innerText.match(/Using[^\\n]*/)||[''])[0] + ' | alerts: ' + Array.from(document.querySelectorAll('[role=alert]')).map(e=>e.innerText.replace(/\\s+/g,' ')).filter(Boolean).join(' / ')"}
+"Using your changes, saved in this browser, and the standard settings for everything else. | alerts: "
+> {"do":"click","text":"Back to the steps"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"type","selector":"#list-email-0","value":"dana.wu@acmehome.test"}
+> {"do":"click","text":"Save emails"}
+> {"do":"click","text":"Next: the emails"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(t=>t.slice(t.indexOf('Subject'), t.indexOf('Subject')+120) + ' ... PREVIEW: ' + t.slice(t.indexOf('PREVIEW'), t.indexOf('PREVIEW')+200) + ' ... END: ' + t.slice(-150))(document.querySelector('main').innerText)"}
+"Subject\nStuck & waiting #1: 100% Thu 17 Dec + {unknown_thing} ?x=1\nCopy and open email\n\nCopies the list and opens a new  ... PREVIEW: PREVIEW\n\nHi Dana {manager_last_name}, here is the list for Sample Home Services.\n\nAct now · 17\nRecord the interview result: offer or reject\nKai Lopez\nOffice Assistant · Interview Scheduled\nsince 10 No ... END: p · Interview Requested · also applied: Electrician\nstatus date missing\nQuinn Santos\nOffice Assistant · Send Assessment · score 85\nstatus date missing"
+> {"do":"click","text":"Copy and open email"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"window.__qa.anchors.join(' || ')"}
+"mailto:dana.wu@acmehome.test?subject=Stuck%20%26%20waiting%20%231%3A%20100%25%20Thu%2017%20Dec%20%2B%20%7Bunknown_thing%7D%20%3Fx%3D1"
+> {"do":"click","text":"Download draft"}
+DOWNLOAD begins: Dana Wu - stuck candidates 2026-12-17.eml
+> {"do":"wait","ms":600}
+
+No network requests.
+
+No errors from the page.

@@ -1,0 +1,38 @@
+> {"do":"fullStorage"}
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Priya Shah"}
+> {"do":"click","text":"Save"}
+> {"do":"wait","ms":300}
+> {"do":"text","selector":"main","max":500}
+Find this week's stuck candidates
+
+Drop the export from Discovered. You'll see the results and fix anything flagged before any email goes out.
+
+Your settings couldn't be saved just now. Please try again, or use "Download a backup" to keep them.
+Drop this week's Discovered export here
+CSV or Excel file
+Choose a file
+Days are counted up to today, Thu 17 Dec 2026.
+Change date
+Dates in my file are written
+Month first 11/25/2026
+Day first 25/11/2026
+The tool remembers your choice.
+Your file is read o
+> {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"}
+1
+> {"do":"wait","ms":300}
+> {"do":"type","selector":"#co-name","value":"Acme Home Services"}
+> {"do":"click","text":"Save changes"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(document.querySelector('main').innerText.match(/Using[^\\n]*/)||[''])[0] + ' | alerts: ' + Array.from(document.querySelectorAll('[role=alert],[role=status]')).map(e=>e.innerText.replace(/\\s+/g,' ')).filter(Boolean).join(' / ')"}
+"Using your changes until this page is closed. They aren't saved in this browser. | alerts: Your settings couldn't be saved just now. Please try again, or use \"Download a backup\" to keep them."
+> {"do":"shot","name":"full-storage-save"}
+saved <repo>\docs\qa\after\shots-full-storage\full-storage-save.png
+
+No network requests.
+
+The page reported problems:
+console error: Stuck candidates: problem saving settings QuotaExceededError: Quota exceeded
+console error: Stuck candidates: problem saving page preferences QuotaExceededError: Quota exceeded
+console error: Stuck candidates: problem saving settings QuotaExceededError: Quota exceeded

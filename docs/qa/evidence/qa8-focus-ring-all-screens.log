@@ -1,0 +1,110 @@
+> {"do":"focusEmulation"}
+> {"do":"open"}
+> {"do":"click","text":"Skip for now"}
+> {"do":"eval","js":"(()=>{const b=Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings'); b.focus(); const s=getComputedStyle(b); return 'Settings button: focus-visible='+b.matches(':focus-visible')+' outline-style='+s.outlineStyle+' box-shadow='+s.boxShadow+' border
+"Settings button: focus-visible=true outline-style=none box-shadow=none border=rgb(211, 216, 225)"
+> {"do":"shot","name":"settings-button-focused"}
+saved <repo>\out\qa\rerun\focus2\settings-button-focused.png
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"eval","js":"(()=>{document.body.focus(); return 1})()"}
+1
+> {"do":"tabWalk","times":45}
+  tab 1: "BUTTON \"Change date\""
+  tab 2: "BUTTON \"Stuck 23 on this week's lists\""
+  tab 3: "BUTTON \"Coming up 11 stuck in the next 7 days\""
+  tab 4: "BUTTON \"Needs a check 5 status date missing\""
+  tab 5: "BUTTON \"Fine for now 1 not stuck yet, not emailed\""
+  tab 6: "BUTTON \"Closed 4 hired or rejected\""
+  tab 7: "BUTTON \"Duplicate 3 1 exact copy, 2 records for the same j\""
+  tab 8: "INPUT#list-email-0 \"\""
+  tab 9: "INPUT#list-email-1 \"\""
+  tab 10: "BUTTON \"Add your email in Settings\""
+  tab 11: "BUTTON \"Save emails\""
+  tab 12: "SUMMARY \"10 Electrician candidates have no hiring manager. \""
+  tab 13: "SUMMARY \"5 candidates have no status date. They're under \"N\""
+  tab 14: "SUMMARY \"5 of the 8 candidates in Send Assessment already h\""
+  tab 15: "SUMMARY \"Two candidates have two different records for the \""
+  tab 16: "SUMMARY \"Row 47 is an exact copy of row 5 (Hana Lee, HVAC T\""
+  tab 17: "SUMMARY \"5 people applied for more than one job. Every appl\""
+  tab 18: "BUTTON \"All 47\""
+  tab 19: "BUTTON \"Stuck 23\""
+  tab 20: "BUTTON \"Coming up 11\""
+  tab 21: "BUTTON \"Needs a check 5\""
+  tab 22: "BUTTON \"Fine for now 1\""
+  tab 23: "BUTTON \"Closed 4\""
+  tab 24: "BUTTON \"Duplicate 3\""
+  tab 25: "INPUT#cand-search \"\""
+  tab 26: "BUTTON \"Start over\""
+  tab 27: "BUTTON \"Next: the emails\""
+  tab 28: "BODY"
+  tab 29: "BUTTON \"Upload (done, go back)\""
+  tab 30: "BUTTON \"Settings\" [NO FOCUS RING]"
+  tab 31: "BUTTON \"Change date\""
+  tab 32: "BUTTON \"Stuck 23 on this week's lists\""
+  tab 33: "BUTTON \"Coming up 11 stuck in the next 7 days\""
+  tab 34: "BUTTON \"Needs a check 5 status date missing\""
+  tab 35: "BUTTON \"Fine for now 1 not stuck yet, not emailed\""
+  tab 36: "BUTTON \"Closed 4 hired or rejected\""
+  tab 37: "BUTTON \"Duplicate 3 1 exact copy, 2 records for the same j\""
+  tab 38: "INPUT#list-email-0 \"\""
+  tab 39: "INPUT#list-email-1 \"\""
+  tab 40: "BUTTON \"Add your email in Settings\""
+  tab 41: "BUTTON \"Save emails\""
+  tab 42: "SUMMARY \"10 Electrician candidates have no hiring manager. \""
+  tab 43: "SUMMARY \"5 candidates have no status date. They're under \"N\""
+  tab 44: "SUMMARY \"5 of the 8 candidates in Send Assessment already h\""
+  tab 45: "SUMMARY \"Two candidates have two different records for the \""
+> {"do":"click","text":"Next: the emails"}
+> {"do":"wait","ms":400}
+> {"do":"tabWalk","times":20}
+  tab 1: "BUTTON \"Dana Wu\""
+  tab 2: "INPUT#sent-0 \"on\""
+  tab 3: "BUTTON \"Mike Torres\""
+  tab 4: "INPUT#sent-1 \"on\""
+  tab 5: "BUTTON \"No manager\""
+  tab 6: "INPUT#sent-2 \"on\""
+  tab 7: "BUTTON \"Download spreadsheet (all 47 rows)\""
+  tab 8: "BUTTON \"Download report to print\""
+  tab 9: "INPUT#to-email \"\""
+  tab 10: "BUTTON \"Save\""
+  tab 11: "BUTTON \"Copy and open email\""
+  tab 12: "BUTTON \"Copy email\""
+  tab 13: "BUTTON \"Download draft\""
+  tab 14: "BUTTON \"Upload (done, go back)\""
+  tab 15: "BUTTON \"Check (done, go back)\""
+  tab 16: "BUTTON \"Settings\" [NO FOCUS RING]"
+  tab 17: "BUTTON \"Dana Wu\""
+  tab 18: "INPUT#sent-0 \"on\""
+  tab 19: "BUTTON \"Mike Torres\""
+  tab 20: "INPUT#sent-1 \"on\""
+> {"do":"click","text":"Settings"}
+> {"do":"wait","ms":400}
+> {"do":"tabWalk","times":20}
+  tab 1: "BUTTON \"Download a backup\""
+  tab 2: "BUTTON \"Load from a file\""
+  tab 3: "BUTTON \"Go back to the standard settings\""
+  tab 4: "SUMMARY \"How saving works\""
+  tab 5: "BUTTON \"Your details\""
+  tab 6: "BUTTON \"Managers\""
+  tab 7: "BUTTON \"Hiring stages\""
+  tab 8: "BUTTON \"Emails\""
+  tab 9: "BUTTON \"Advanced (for setup)\""
+  tab 10: "INPUT#co-name \"Sample Home Services\""
+  tab 11: "INPUT#om-name \"Office Manager\""
+  tab 12: "INPUT#om-email \"office@example.com\""
+  tab 13: "BUTTON \"Add a manager\""
+  tab 14: "INPUT \"New application\""
+  tab 15: "INPUT \"7\""
+  tab 16: "BUTTON \"Move New application down\""
+  tab 17: "BUTTON \"Delete\" [NO FOCUS RING]"
+  tab 18: "BUTTON \"×\""
+  tab 19: "BUTTON \"×\""
+  tab 20: "BUTTON \"×\""
+
+No network requests.
+
+No errors from the page.

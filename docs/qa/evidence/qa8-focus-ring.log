@@ -1,0 +1,34 @@
+> {"do":"focusEmulation"}
+> {"do":"open"}
+> {"do":"tabWalk","times":12}
+  tab 1: "BUTTON \"Settings\" [NO FOCUS RING]"
+  tab 2: "INPUT#setup-name \"\""
+  tab 3: "INPUT#setup-email \"\""
+  tab 4: "INPUT#setup-company \"\""
+  tab 5: "BUTTON \"Skip for now\" [NO FOCUS RING]"
+  tab 6: "BUTTON \"Save\""
+  tab 7: "BUTTON \"Choose a file\""
+  tab 8: "BUTTON \"Change date\""
+  tab 9: "BODY"
+  tab 10: "BUTTON \"Settings\" [NO FOCUS RING]"
+  tab 11: "INPUT#setup-name \"\""
+  tab 12: "INPUT#setup-email \"\""
+> {"do":"eval","js":"(e=>e.tagName+' \"'+e.innerText.trim()+'\" focus-visible='+e.matches(':focus-visible')+' outline-style='+getComputedStyle(e).outlineStyle+' box-shadow='+getComputedStyle(e).boxShadow)(document.activeElement)"}
+"INPUT \"\" focus-visible=true outline-style=none box-shadow=rgba(45, 91, 215, 0.173) 0px 0px 0px 1.72752px"
+> {"do":"shot","name":"focus-on-button"}
+saved <repo>\out\qa\rerun\focus\focus-on-button.png
+> {"do":"click","text":"Skip for now"}
+> {"do":"eval","js":"'after Skip for now, focus is on: ' + document.activeElement.tagName"}
+"after Skip for now, focus is on: BODY"
+> {"do":"tabWalk","times":3}
+  tab 1: "BUTTON \"Settings\" [NO FOCUS RING]"
+  tab 2: "BUTTON \"Choose a file\""
+  tab 3: "BUTTON \"Change date\""
+> {"do":"eval","js":"(e=>e.tagName+' \"'+e.innerText.trim()+'\" focus-visible='+e.matches(':focus-visible')+' outline-style='+getComputedStyle(e).outlineStyle+' box-shadow='+getComputedStyle(e).boxShadow)(document.activeElement)"}
+"BUTTON \"Change date\" focus-visible=true outline-style=none box-shadow=rgba(45, 91, 215, 0.3) 0px 0px 0px 3px"
+> {"do":"shot","name":"focus-on-choose-file"}
+saved <repo>\out\qa\rerun\focus\focus-on-choose-file.png
+
+No network requests.
+
+No errors from the page.

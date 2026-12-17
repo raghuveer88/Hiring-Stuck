@@ -1,0 +1,35 @@
+> {"do":"open"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"eval","js":"document.querySelector('[data-action=go]').click(); 1"}
+1
+> {"do":"wait","ms":400}
+> {"do":"text","selector":"main","max":500}
+Find this week's stuck candidates
+
+Drop the export from Discovered. You'll see the results and fix anything flagged before any email goes out.
+
+Set up once
+
+Each manager's email is signed with your name, and candidates with no hiring manager come to your email.
+
+Your name
+Your email
+Company name
+You can change these later in Settings.
+Skip for now
+Save
+Drop this week's Discovered export here
+CSV or Excel file
+Choose a file
+Days are counted up to today, Thu 17 Dec 2026.
+Change date
+Your file is r
+> {"do":"eval","js":"Array.from(document.querySelectorAll('header button, header [aria-current], header li, header span')).map(b=>b.tagName+':'+b.innerText.replace(/\\s+/g,' ')).join(' || ')"}
+"LI:1 Upload || SPAN:1 Upload || SPAN:1 || SPAN:Upload || LI:2 Check || SPAN:2 Check || SPAN:2 || SPAN:Check || LI:3 Send || SPAN:3 Send || SPAN:3 || SPAN:Send || BUTTON:Settings"
+> {"do":"shot","name":"back-to-upload"}
+saved <repo>\out\qa\rerun\back-to-upload\back-to-upload.png
+
+No network requests.
+
+No errors from the page.

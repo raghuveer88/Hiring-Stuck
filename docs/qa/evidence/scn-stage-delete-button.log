@@ -1,0 +1,18 @@
+> {"do":"open"}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"}
+1
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('button')).filter(b=>b.innerText.trim()==='Delete').map((b,i)=>'stage '+(i+1)+': disabled='+b.disabled+' aria-disabled='+b.getAttribute('aria-disabled')+' title='+JSON.stringify(b.title)+' opacity='+getComputedStyle(b).opacity+' cursor='+getCom
+"stage 1: disabled=false aria-disabled=true title=\"Move or remove its status names first.\" opacity=1 cursor=help | stage 2: disabled=false aria-disabled=true title=\"The score rule uses this stage, so it can't be deleted while that rule is on. You can turn the rule off in Advanced, under Special rules.\" opacity=1 cursor=help | stage 3: disabled=false aria-disabled=true title=\"The score rule uses this stage, so it can't be deleted while that rule is on. You can turn the rule off in Advanced, under Special rules.\" opacity=1 cursor=help | stage 4: disabled=false aria-disabled=true title=\"Move or remove its status names first.\" opacity=1 cursor=help | stage 5: disabled=false aria-disabled=true title=\"Move or remove its status names first.\" opacity=1 cursor=help | stage 6: disabled=false aria-disabled=true title=\"Move or remove its status names first.\" opacity=1 cursor=help | stage 7: disabled=false aria-disabled=null title=\"\" opacity=1 cursor=pointer"
+> {"do":"eval","js":"(()=>{const b=Array.from(document.querySelectorAll('button')).filter(b=>b.innerText.trim()==='Delete')[4]; b.scrollIntoView({block:'center'}); return 1})()"}
+1
+> {"do":"realClick","text":"Delete"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('[role=alert],[aria-live]')).map(e=>e.innerText.trim()).filter(Boolean).join(' / ') || 'no message shown'"}
+"Move or remove its status names first."
+> {"do":"eval","js":"(document.body.innerText.match(/Move or remove[^\\n]*/)||['tooltip text not shown on the page'])[0]"}
+"Move or remove its status names first."
+
+No network requests.
+
+No errors from the page.

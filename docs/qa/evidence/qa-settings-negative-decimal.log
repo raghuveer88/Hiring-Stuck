@@ -1,0 +1,28 @@
+> {"do":"open"}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"}
+1
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"window.setVal=(el,v)=>{el.focus();Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,v);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));el.blur();}; const n=document.querySelectorAll('input[type=
+"min=0 step="
+> {"do":"click","text":"Save changes"}
+> {"do":"wait","ms":500}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('[role=alert], [aria-live]')).map(e=>(e.innerText||'').slice(0,600)).filter(Boolean).join(' || ')"}
+""
+> {"do":"eval","js":"JSON.parse(localStorage.getItem('stuckTool.settings.v1')||'{}').stages"}
+[{"key":"new","label":"New application","limitDays":7,"closed":false,"reason":"Nobody has reviewed this application","action":"Review: send the assessment or reject"},{"key":"assessmentSent","label":"Assessment sent","limitDays":7,"closed":false,"reason":"Assessment not done after a week","action":"Check the assessment was sent, then nudge the candidate"},{"key":"assessmentDone","label":"Assessment done","limitDays":2,"closed":false,"reason":"Finished the assessment, nobody has followed up","action":"Call to set up an interview"},{"key":"interviewAsked","label":"Interview invited","limitDays":2,"closed":false,"reason":"Invited to interview but has not booked","action":"Call or text, and resend the booking link"},{"key":"interviewBooked","label":"Interview booked","limitDays":7,"closed":false,"reason":"Interview has probably happened, but no result is recorded","action":"Record the interview result: offer or reject"},{"key":"offerOut","label":"Offer out","limitDays":0,"closed":false,"reason":"No answer to the offer","action":"Follow up on the offer"},{"key":"onHold","label":"On hold","limitDays":30,"closed":false,"reason":"On hold for over a month","action":"Check whether it is still on hold"},{"key":"hired","label":"Hired","limitDays":null,"closed":true,"reason":"","action":""},{"key":"rejected","label":"Rejected or withdrawn","limitDays":null,"closed":true,"reason":"","action":""}]
+> {"do":"eval","js":"Array.from(document.querySelectorAll('input[type=number]')).slice(0,7).map(x=>x.value).join(',')"}
+"7,7,2,2,7,0,30"
+> {"do":"click","text":"Back to the steps"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('[data-action=check-filter]')).slice(0,6).map(b=>b.innerText.split('\\n').slice(0,2).join(' ')).join(', ')"}
+"Stuck 25, Coming up 9, Needs a check 5, Fine for now 1, Closed 4, Duplicate 3"
+> {"do":"eval","js":"Array.from(document.querySelectorAll('table tbody tr')).filter(tr=>/Send Assessment|Assessment Completed/.test(tr.innerText)).slice(0,8).map(tr=>tr.innerText.replace(/\\s+/g,' ').slice(0,160)).join(' || ')"}
+"5 Hana Lee hana.lee@example.com HVAC Technician Mike Torres Send Assessment Thu 12 Nov 2026 Stuck · 18 days Check the assessment was sent, then nudge the candid || 7 Rosa Lopez rosa.lopez@example.com HVAC Technician Mike Torres Assessment Completed Thu 12 Nov 2026 Stuck · 18 days Call to set up an interview || 9 Nia Brown nia.brown@example.com Office Assistant Dana Wu Send Assessment Thu 12 Nov 2026 Stuck · 18 days Update the status and call: score is in, status says  || 10 Hana Smith hana.smith@example.com Electrician None Assessment Completed Sat 21 Nov 2026 Stuck · 9 days Call to set up an interview || 14 Carla Patel carla.patel@example.com Office Assistant Dana Wu Assessment Completed Sat 28 Nov 2026 Coming up · stuck from Tue 1 Dec Call to set up an intervie || 15 Omar Patel omar.patel@example.com Office Assistant Dana Wu Assessment Completed Thu 19 Nov 2026 Stuck · 11 days Call to set up an interview || 16 Tara Smith tara.smith@example.com Office Assistant Dana Wu Send Assessment Sun 29 Nov 2026 Coming up · stuck from Wed 2 Dec Update the status and call: score || 18 Eli Garcia eli.garcia@example.com Electrician None Assessment Completed Sun 22 Nov 2026 Stuck · 8 days Call to set up an interview"
+
+No network requests.
+
+No errors from the page.

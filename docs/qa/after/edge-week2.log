@@ -1,0 +1,173 @@
+> {"do":"clock","at":"2026-12-07T15:00:00Z"}
+> {"do":"open"}
+> {"do":"eval","js":"(document.body.innerText.match(/Days are counted up to[^\\n]*/)||[''])[0] + ' | setup card shown: ' + document.body.innerText.includes('Set up once')"}
+"Days are counted up to today, Mon 7 Dec 2026. | setup card shown: true"
+> {"do":"file","path":"qa/files/week2-export.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"shot","name":"week2-check","full":true}
+saved <repo>\docs\qa\after\edge-shots-week2\week2-check.png
+> {"do":"text","selector":"main","max":2600}
+Here's what the file shows
+49 rows read from week2-export.csv
+Days counted up to Mon 7 Dec 2026 (today)
+Change date
+All 49 rows accounted for
+Totals
+
+Choose a total to see its rows in the Candidates table below.
+
+Stuck
+34
+on this week's lists
+Coming up
+3
+stuck in the next 7 days
+Needs a check
+4
+status date missing
+Fine for now
+0
+not stuck yet, not emailed
+Closed
+5
+hired or rejected
+Duplicate
+3
+1 exact copy, 2 records for the same job
+Who gets which list
+
+Each person below gets one email with their own list. 3 managers' emails are missing. Add them and save, and they are remembered next time.
+
+Dana Wu
+16 stuck
+·
+1 coming up
+·
+2 need a check
+Email
+for Dana Wu
+No email yet
+Lee Park
+8 stuck
+·
+1 coming up
+·
+1 needs a check
+Email
+for Lee Park
+No email yet
+Mike Torres
+10 stuck
+·
+1 coming up
+·
+1 needs a check
+Email
+for Mike Torres
+No email yet
+Save emails
+Things to know
+
+What the tool noticed in this file, and what it did about it. Open a card to see its rows.
+
+4 candidates have no status date. They're under "Needs a check" on their manager's list. Rows 4, 20, 45 and 46.
+Show 4 rows
+5 of the 8 candidates in Send Assessment already have a score. They were treated as finished assessments, and the manager is asked to update the status in Discovered. Rows 9, 16, 40, 44 and 46.
+Show 5 rows
+Two candidates have two different records for the same job. The record further along was kept for each: Rosa Lopez, Plumber (rows 6 and 48) and Tara Reyes, HVAC Technician (rows 24 and 25). Please check them in Discovered.
+Show 4 rows
+Row 47 is an exact copy of row 5 (Hana Lee, HVAC Technician). It was counted once.
+Show 2 rows
+5 people applied for more than one job. Every application is kept, and each line on their lists says "also applied" with the other jobs.
+Show 11 rows
+Candidates
+
+Every row of the file, and where it went.
+
+All
+49
+Stuck
+34
+Coming up
+3
+Needs a check
+4
+Fine for now
+0
+Closed
+5
+Duplicate
+3
+Search by name, email, job or hiring manager
+Showing 1–49 of 49 rows.
+Every row of the file
+Row	Candidate	Job	Hiring manager	Status in the file	Status date	Result	Next action
+2	
+Kai Lopez
+kai.lopez@example.com
+	Office Assistant	Dana Wu	Offer Sent	Wed 2 Dec 2026	Coming up · stuck from Thu 10 Dec	Follow up on the offer
+3	
+Lena Lee
+lena.lee@example.com
+	HVAC Technician	Mike Torres	Interview Requested	Thu 3 Dec 2026	Stuck · 4 days	Call or text, and resend the booking link
+4	
+Carla Nguyen
+carla.nguyen@example.com
+	HVAC Technician	Mike Torres	Interview Scheduled	None	Needs a check · status date missing	Check this row in Discovered
+5	
+Hana Lee
+hana.lee@example.com
+	HVAC Technician	Mike
+> {"do":"type","selector":"#list-email-0","value":"lee.park@acmehome.test"}
+> {"do":"click","text":"Save emails"}
+> {"do":"wait","ms":300}
+> {"do":"click","text":"Next: the emails"}
+> {"do":"wait","ms":300}
+> {"do":"text","selector":"main","max":900}
+Send each manager their list
+
+Nothing is sent for you. Open each email, look it over, and press send in your own email app.
+
+Days counted up to
+Mon 7 Dec 2026
+
+0 of 3 lists sent
+Dana Wu
+Showing
+lee.park@acmehome.test
+16 stuck
+1 coming up
+2 need a check
+Mark as sent
+Lee Park
+No email yet
+8 stuck
+1 coming up
+1 needs a check
+Mark as sent
+Mike Torres
+No email yet
+10 stuck
+1 coming up
+1 needs a check
+Mark as sent
+Keep a record
+Download spreadsheet (all 49 rows)
+Every row and what happened to it.
+Download report to print
+The totals and every problem found, as a page to print.
+To
+lee.park@acmehome.testChange
+Dana's email
+Tip: download a backup of your settings, so you can get them back if this browser is ever cleared.
+Download a backup
+Not now
+Subject
+Candidates waiting on a next step (as of Mon 7 Dec)
+Copy and open email
+
+Copies the list and opens a new email in your email app. Paste it with C
+
+No network requests.
+
+No errors from the page.

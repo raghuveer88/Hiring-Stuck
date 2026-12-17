@@ -1,0 +1,45 @@
+> {"do":"open"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2099-01-01"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"text","selector":"main","max":700}
+Here's what the file shows
+47 rows read from discovered-sample.csv
+Days counted up to Thu 1 Jan 2099 (a date you picked)
+Change date
+All 47 rows accounted for
+Is Thu 1 Jan 2099 the date you meant? It is 26,330 days after the latest status change in the file, Mon 30 Nov 2026, so nearly everyone looks stuck.
+Change date
+Totals
+
+Choose a total to see its rows in the Candidates table below.
+
+Stuck
+35
+on this week's lists
+Coming up
+0
+stuck in the next 7 days
+Needs a check
+5
+status date missing
+Fine for now
+0
+not stuck yet, not emailed
+Closed
+4
+hired or rejected
+Duplicate
+3
+1 exact copy, 2 records for the same job
+Who gets which list
+
+Each person below gets one email with their own list. 2 manager
+> {"do":"shot","name":"date-2099-check"}
+saved <repo>\docs\qa\after\shots-date-2099\date-2099-check.png
+
+No network requests.
+
+No errors from the page.

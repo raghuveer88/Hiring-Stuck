@@ -1,0 +1,19 @@
+> {"do":"clock","at":"2026-12-17T05:59:45Z"}
+> {"do":"open"}
+> {"do":"eval","js":"new Date().toString().slice(0,24) + ' | ' + (document.body.innerText.match(/Days are counted up to[^\\n]*/)||[''])[0]"}
+"Wed Dec 16 2026 23:59:45 | Days are counted up to today, Wed 16 Dec 2026."
+> {"do":"wait","ms":20000}
+> {"do":"eval","js":"new Date().toString().slice(0,24) + ' | ' + (document.body.innerText.match(/Days are counted up to[^\\n]*/)||[''])[0]"}
+"Thu Dec 17 2026 00:00:05 | Days are counted up to today, Wed 16 Dec 2026."
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"eval","js":"new Date().toString().slice(0,24) + ' | ' + (document.body.innerText.match(/Days counted up to[^\\n]*/)||[''])[0] + ' | ' + (document.body.innerText.match(/This file may be an old export[^\\n]*/)||[''])[0]"}
+"Thu Dec 17 2026 00:00:06 | Days counted up to Wed 16 Dec 2026 (a date you picked) | "
+> {"do":"click","text":"Next: the emails"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(document.body.innerText.match(/Subject\\n[^\\n]*/)||[''])[0]"}
+"Subject\nCandidates waiting on a next step (as of Wed 16 Dec)"
+
+No network requests.
+
+No errors from the page.

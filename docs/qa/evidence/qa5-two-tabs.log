@@ -1,0 +1,48 @@
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Priya Shah"}
+> {"do":"type","selector":"#setup-email","value":"priya@acmehome.test"}
+> {"do":"click","text":"Save"}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"}
+1
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"'TAB A is on Settings: ' + document.querySelector('#om-name').value"}
+"TAB A is on Settings: Priya Shah"
+> {"do":"targets"}
+targets: ["E751544AE55EBD2D9CC8E8050DC2B637 Stuck%20Project/.worktrees/qa/index.html | Stuck candidates"]
+> {"do":"newTab"}
+new tab 60477A62FC9C7D268B57B61A291D1C00
+> {"do":"targets"}
+targets: ["60477A62FC9C7D268B57B61A291D1C00 Stuck%20Project/.worktrees/qa/index.html | Stuck candidates","E751544AE55EBD2D9CC8E8050DC2B637 Stuck%20Project/.worktrees/qa/index.html | Stuck candidates"]
+> {"do":"switchTo","index":0}
+switched to file:///<repo>/index.html
+> {"do":"eval","js":"'now in: ' + document.querySelector('main').innerText.slice(0,40)"}
+"now in: Find this week's stuck candidates\n\nDrop "
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"type","selector":"#list-email-0","value":"dana.wu@acmehome.test"}
+> {"do":"type","selector":"#list-email-1","value":"mike.torres@acmehome.test"}
+> {"do":"click","text":"Save emails"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"'TAB B saved emails. storage managers: ' + JSON.stringify(JSON.parse(localStorage.getItem('stuckTool.settings.v1')).managers)"}
+"TAB B saved emails. storage managers: [{\"name\":\"Dana Wu\",\"aliases\":[],\"email\":\"dana.wu@acmehome.test\"},{\"name\":\"Mike Torres\",\"aliases\":[],\"email\":\"mike.torres@acmehome.test\"}]"
+> {"do":"switchTo","index":1}
+switched to file:///<repo>/index.html
+> {"do":"eval","js":"'now in: ' + document.querySelector('main').innerText.slice(0,40)"}
+"now in: Settings\n\nChanges are saved on this comp"
+> {"do":"type","selector":"#co-name","value":"Acme Home Services"}
+> {"do":"click","text":"Save changes"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"'TAB A saved company. storage: ' + localStorage.getItem('stuckTool.settings.v1')"}
+"TAB A saved company. storage: {\"company\":{\"name\":\"Acme Home Services\",\"officeManagerName\":\"Priya Shah\",\"officeManagerEmail\":\"priya@acmehome.test\"}}"
+> {"do":"switchTo","index":0}
+switched to file:///<repo>/index.html
+> {"do":"reload"}
+> {"do":"wait","ms":600}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"eval","js":"document.querySelector('main').innerText.slice(document.querySelector('main').innerText.indexOf('Who gets'), document.querySelector('main').innerText.indexOf('Things to know')).replace(/\\n+/g,' | ')"}
+"Who gets which list | Each person below gets one email with their own list. 2 managers' emails are missing. Add them and save, and they are remembered next time. | Dana Wu | 17 stuck | · | 2 need a check | Email | for Dana Wu | No email yet | Mike Torres | 9 stuck | · | 2 need a check | Email | for Mike Torres | No email yet | You (priya@acmehome.test) | 9 stuck | · | 1 needs a check | These Electrician candidates have no hiring manager in the file, so they come to you. | Change your email in Settings | Save emails | "
+
+No network requests.
+
+No errors from the page.

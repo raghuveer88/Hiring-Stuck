@@ -1,0 +1,13 @@
+> {"do":"open"}
+> {"do":"click","text":"Skip for now"}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"}
+1
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"['co-name','om-name','om-email'].map(id=>{const e=document.getElementById(id); return id+': value='+JSON.stringify(e.value)+' placeholder='+JSON.stringify(e.placeholder)}).join(' | ')"}
+"co-name: value=\"Sample Home Services\" placeholder=\"\" | om-name: value=\"Office Manager\" placeholder=\"\" | om-email: value=\"office@example.com\" placeholder=\"\""
+> {"do":"shot","name":"skip-setup-your-details"}
+saved <repo>\out\qa\rerun\skipdefaults\skip-setup-your-details.png
+
+No network requests.
+
+No errors from the page.

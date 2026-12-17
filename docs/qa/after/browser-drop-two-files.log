@@ -1,0 +1,57 @@
+> {"do":"open"}
+> {"do":"dropFile","paths":["samples/discovered-sample.csv","qa/files/week2-export.csv"]}
+> {"do":"wait","ms":800}
+> {"do":"text","selector":"main","max":500}
+Here's what the file shows
+47 rows read from discovered-sample.csv
+Days counted up to Thu 17 Dec 2026 (today)
+Change date
+All 47 rows accounted for
+Drop one file at a time. Only discovered-sample.csv was read.
+This file may be an old export. Its latest status change is Mon 30 Nov, 17 days before Thu 17 Dec. If you exported it on an earlier day, change the date to that day, so the days are counted right.
+Change date
+Totals
+
+Choose a total to see its rows in the Candidates table below.
+
+Stuck
+35
+o
+> {"do":"open"}
+DIALOG beforeunload: 
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"dropFile","selector":"main","path":"qa/files/week2-export.csv"}
+> {"do":"wait","ms":800}
+> {"do":"text","selector":"main","max":200}
+Here's what the file shows
+47 rows read from discovered-sample.csv
+Days counted up to Thu 17 Dec 2026 (today)
+Change date
+All 47 rows accounted for
+This file may be an old export. Its latest status ch
+> {"do":"open"}
+DIALOG beforeunload: 
+> {"do":"dropFile","path":"qa/files/not-export.png"}
+> {"do":"wait","ms":600}
+> {"do":"text","selector":"main","max":500}
+This file can't be used yet
+
+Nothing has been checked or sent. Fix the file and try again.
+
+This isn't a CSV or Excel file
+
+"not-export.png" is not a file the tool can read. It reads .csv, .xlsx and .xls files.
+
+What to do
+1
+Export again from Discovered and choose CSV or Excel.
+2
+Drop the new file here.
+Try another file
+The tool also stops, with its own message, when
+the file is not CSV or Excel · the file is empty · it has headers but no candidates · it has neither a name nor an email column
+
+No network requests.
+
+No errors from the page.

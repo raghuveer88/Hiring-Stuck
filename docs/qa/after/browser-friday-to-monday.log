@@ -1,0 +1,87 @@
+> {"do":"clock","at":"2026-11-27T22:00:00Z"}
+> {"do":"open"}
+> {"do":"eval","js":"new Date().toString().slice(0,24) + ' | ' + (document.body.innerText.match(/Days are counted up to[^\\n]*/)||[''])[0]"}
+"Fri Nov 27 2026 16:00:00 | Days are counted up to today, Fri 27 Nov 2026."
+> {"do":"jumpClock","at":"2026-11-30T15:00:00Z"}
+> {"do":"wait","ms":1500}
+> {"do":"eval","js":"new Date().toString().slice(0,24) + ' | ' + (document.body.innerText.match(/Days are counted up to[^\\n]*/)||[''])[0]"}
+"Mon Nov 30 2026 09:00:01 | Days are counted up to today, Fri 27 Nov 2026."
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"shot","name":"friday-to-monday-check"}
+saved <repo>\docs\qa\after\shots-friday-to-monday\friday-to-monday-check.png
+> {"do":"text","selector":"main","max":1800}
+Here's what the file shows
+47 rows read from discovered-sample.csv
+Days counted up to Mon 30 Nov 2026 (today)
+Change date
+All 47 rows accounted for
+Totals
+
+Choose a total to see its rows in the Candidates table below.
+
+Stuck
+23
+on this week's lists
+Coming up
+11
+stuck in the next 7 days
+Needs a check
+5
+status date missing
+Fine for now
+1
+not stuck yet, not emailed
+Closed
+4
+hired or rejected
+Duplicate
+3
+1 exact copy, 2 records for the same job
+Who gets which list
+
+Each person below gets one email with their own list. 2 managers' emails are missing. Add them and save, and they are remembered next time. Your own email isn't set yet: add it in Settings.
+
+Dana Wu
+12 stuck
+·
+5 coming up
+·
+2 need a check
+Email
+for Dana Wu
+No email yet
+Mike Torres
+5 stuck
+·
+4 coming up
+·
+2 need a check
+Email
+for Mike Torres
+No email yet
+You
+6 stuck
+·
+2 coming up
+·
+1 needs a check
+These Electrician candidates have no hiring manager in the file, so they come to you.
+No email yet
+Add your email in Settings
+Save emails
+Things to know
+
+What the tool noticed in this file, and what it did about it. Open a card to see its rows.
+
+10 Electrician candidates have no hiring manager. 9 of them are on your own list: 6 stuck, 2 coming up, 1 needing a check; the other 1 is closed or not stuck yet. Assign a manager to the Electrician job in Discovered.
+Show 10 rows
+5 candidates have no status date. They're under "Needs a check" on their manager's list. Rows 3, 4, 20, 45 and 46.
+Show 5 rows
+5 of the 8 candidates in Send Assessment already have a score. They were treated as finished assessments, and the manager is asked to update the status in Discovered. Rows 9, 16, 40, 44 and 46.
+Show 5 rows
+Two candidates have two different records for the same job. The record further along was kept for each: Rosa Lopez, Plumber 
+
+No network requests.
+
+No errors from the page.

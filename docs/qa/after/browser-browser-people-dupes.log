@@ -1,0 +1,20 @@
+> {"do":"open"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"qa/files/people-dupes.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('[data-action=check-filter]')).slice(0,6).map(b=>b.innerText.split('\\n').slice(0,2).join(' ')).join(', ')"}
+"Stuck 8, Coming up 3, Needs a check 2, Fine for now 0, Closed 1, Duplicate 7"
+> {"do":"eval","js":"(t=>t.slice(t.indexOf('Things to know'), t.indexOf('Candidates\\n')).replace(/\\n+/g,' | '))(document.querySelector('main').innerText)"}
+"Things to know | What the tool noticed in this file, and what it did about it. Open a card to see its rows. | 1 candidate has no status date. They're under \"Needs a check\" on their manager's list. Row 21. | Show 1 row | 3 candidates have two different records for the same job. One record was kept for each: Bo Chen, Plumber (rows 10 and 11: the newer record), Cy Doe, Plumber (rows 12 and 13: the record further along) and Di Fox, plumber (rows 14 and 15: the record further along). Please check them in Discovered. | Show 6 rows | 3 candidates have two records for the same job, and both are on the lists. The tool couldn't tell which one to keep: John Smith, Plumber (rows 8 and 9: no email, so they may be two people), Fi Lu, Plumber (rows 19 and 20: a status the tool doesn't know) and Gu Po, Plumber (rows 21 and 22: a status date is missing). Please check them in Discovered. | Show 6 rows | 4 rows are exact copies of other rows. Each was counted once. | Show 7 rows | One email address has different names: Maria Garcia and Luis Garcia. They were kept as different people (garcia.family@example.com), as a family can share an address. Please check them in Discovered. Rows 6 and 7. | Show 2 rows | 2 candidates have no email address. Without an email the tool can't tell two people with the same name apart, so only exact copies were set aside. Rows 8 and 9. | Show 2 rows | The status \"Phone Screen\" is new to the tool. Pick its stage under \"New statuses in this file\", and it will be remembered. Until then it is under \"Needs a check\". Row 19. | Show 1 row | "
+> {"do":"shot","name":"check-people-dupes"}
+saved <repo>\docs\qa\after\shots-browser-people-dupes\check-people-dupes.png
+> {"do":"click","text":"Next: the emails"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(t=>t.slice(t.indexOf('PREVIEW')).replace(/\\n+/g,' | '))(document.querySelector('main').innerText)"}
+"PREVIEW | Hi Mike, these candidates have been waiting on a next step as of Mon 30 Nov. Longest wait first. | Act now · 8 | Follow up on the offer | Di Fox | plumber · Offer Sent | since 5 Nov · 25 days | Ed Ray | Plumber · Offer Sent | since 5 Nov · 25 days | Fi Lu | Plumber · Offer Sent | since 5 Nov · 25 days | Kai Lopez | Plumber · Offer Sent | since 10 Nov · 20 days | Ana Kim | Plumber · Offer Sent | since 10 Nov · 20 days | John Smith | Plumber · Offer Sent | since 10 Nov · 20 days | Review: send the assessment or reject | Gu Po | Plumber · New candidate | since 5 Nov · 25 days | Record the interview result: offer or reject | Maria Garcia | Plumber · Interview Scheduled | since 10 Nov · 20 days | Coming up this week · 3 | Not stuck yet. Each becomes stuck on the date shown if nothing changes. | Luis Garcia | Plumber · New candidate | stuck from Thu 3 Dec | John Smith | Plumber · New candidate | stuck from Sat 5 Dec | Bo Chen | Plumber · Interview Scheduled | stuck from Sun 6 Dec | Needs a check · 2 | The tool couldn't judge these. Check them in Discovered. | Fi Lu | Plumber · Phone Screen | status not recognized | Gu Po | Plumber · Offer Sent | status date missing | Questions about this list? Just reply to this email."
+
+No network requests.
+
+No errors from the page.

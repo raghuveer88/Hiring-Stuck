@@ -1,0 +1,34 @@
+> {"do":"open"}
+> {"do":"click","text":"Skip for now"}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('button')).find(b=>b.innerText.trim()==='Settings').click(); 1"}
+1
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"(()=>{const card=document.querySelector('[data-key=offerOut]').closest('li, section, article, fieldset, .stage, [class*=stage-card]') || document.querySelector('[data-key=offerOut]').parentElement.parentElement; const chips=card.querySelectorAll('[data-action=chip-remove]'); const
+"chips in card: 2"
+> {"do":"wait","ms":200}
+> {"do":"eval","js":"(()=>{const card=document.querySelector('[data-action=stage-delete][data-key=offerOut]').closest('li, section, article, fieldset, .stage, [class*=stage-card]'); const chips=card.querySelectorAll('[data-action=chip-remove]'); chips[0].click(); return 'removed second chip'})()"}
+"removed second chip"
+> {"do":"wait","ms":200}
+> {"do":"eval","js":"(()=>{const b=document.querySelector('[data-action=stage-delete][data-key=offerOut]'); const d=b.getAttribute('aria-disabled'); b.click(); return 'aria-disabled before click: ' + d})()"}
+"aria-disabled before click: null"
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('[aria-label^=\"Name of stage\"]')).map(e=>e.value).join(', ')"}
+""
+> {"do":"click","text":"Save changes"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(document.querySelector('main').innerText.match(/Using[^\\n]*/)||[''])[0] + ' | alerts: ' + Array.from(document.querySelectorAll('[role=alert]')).map(e=>e.innerText.replace(/\\s+/g,' ')).filter(Boolean).join(' / ')"}
+"Using your changes, saved in this browser, and the standard settings for everything else. | alerts: "
+> {"do":"click","text":"Back to the steps"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"eval","js":"Array.from(document.querySelectorAll('[data-action=check-filter]')).slice(0,6).map(b=>b.innerText.split('\\n').slice(0,2).join(' ')).join(', ')"}
+"Stuck 20, Coming up 9, Needs a check 10, Fine for now 2, Closed 4, Duplicate 2"
+> {"do":"eval","js":"(t=>t.slice(t.indexOf('New statuses'), t.indexOf('New statuses')+300))(document.querySelector('main').innerText)"}
+"New statuses in this file\n\nThe tool doesn't know this status yet, so its candidates are under \"Needs a check\". Pick the stage it belongs to, then save. It is remembered next time.\n\nOffer Sent (Rows 8, 25, 33, 36, 37 and 45)\nPick a stage\nNew application (New candidate, New, Applied) · 7 days\nAssessme"
+
+No network requests.
+
+No errors from the page.

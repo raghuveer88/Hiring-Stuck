@@ -1,0 +1,34 @@
+> {"do":"open"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"click","text":"Next: the emails"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"'history length: ' + history.length + ' | hash: ' + location.hash"}
+"history length: 2 | hash: "
+> {"do":"media","media":"print"}
+> {"do":"shot","name":"send-print-media","full":true}
+saved <repo>\out\qa\rerun\back-button-print-slow\send-print-media.png
+> {"do":"pdf","name":"send-screen-printed"}
+saved <repo>\out\qa\rerun\back-button-print-slow\send-screen-printed.pdf
+> {"do":"media","media":""}
+> {"do":"eval","js":"history.back(); 1"}
+1
+> {"do":"wait","ms":800}
+> {"do":"eval","js":"location.href.slice(-40) + ' | ' + document.body.innerText.slice(0,120).replace(/\\n+/g,' | ')"}
+"about:blank | "
+> {"do":"open"}
+> {"do":"cpu","rate":6}
+> {"do":"eval","js":"window.__t0 = performance.now(); 1"}
+1
+> {"do":"file","path":"qa/files/big-5k.csv","ms":100}
+> {"do":"timed","text":"Here's what","timeout":60000}
+timed: "Here's what" after 915 ms
+> {"do":"eval","js":"Math.round(performance.now() - window.__t0) + ' ms for 5k rows at 6x slower CPU'"}
+"1280 ms for 5k rows at 6x slower CPU"
+> {"do":"eval","js":"window.__t1 = performance.now(); document.querySelector('#cand-search').value='Kai'; document.querySelector('#cand-search').dispatchEvent(new Event('input',{bubbles:true})); Math.round(performance.now() - window.__t1) + ' ms to filter by search'"}
+"160 ms to filter by search"
+> {"do":"cpu","rate":1}
+
+No network requests.
+
+No errors from the page.
