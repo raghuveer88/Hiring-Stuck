@@ -30,7 +30,7 @@
     }
 
     function buildShowingEmail() {
-      return engine.buildEmail(showingList(), state.result, state.settings);
+      return engine.buildEmail(showingList(), state.result, ns.uiStore.forRun(state.settings));
     }
 
     function draw() {
@@ -171,7 +171,7 @@
 
     function downloadDraft() {
       var list = showingList();
-      ctx.download(engine.toEml(buildShowingEmail(), state.settings), view.draftFileName(list, state.result.asOf), 'message/rfc822');
+      ctx.download(engine.toEml(buildShowingEmail(), ns.uiStore.forRun(state.settings)), view.draftFileName(list, state.result.asOf), 'message/rfc822');
       setStatus({ kind: 'good', text: view.doneText('draft', list) });
     }
 
@@ -191,7 +191,7 @@
 
     // A new window to print from; if the browser blocks it, the report is saved as a file instead.
     function printReport() {
-      var html = engine.buildReport(state.result, state.settings);
+      var html = engine.buildReport(state.result, ns.uiStore.forRun(state.settings));
       var win = ctx.root.open('', '_blank');
       if (!win) {
         ctx.download(html, 'Stuck candidates report ' + state.result.asOf + '.html', 'text/html');

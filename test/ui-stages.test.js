@@ -309,7 +309,7 @@ test('Hired and Rejected: closed, never stuck, always needed, and their status n
     assert.match(tile, /^ is-closed"/);
     assert.match(tile, /<span class="stage-closed">Closed: never stuck<\/span>/);
     assert.match(tile, /<span class="badge badge-closed">Always needed<\/span>/);
-    assert.doesNotMatch(tile, /data-action="stage-delete"|data-stage-field="limitDays"|data-stage-field="reason"|What managers are told/);
+    assert.doesNotMatch(tile, /data-action="stage-delete"|data-stage-field="limitDays"|data-stage-field="reason"|Reason and next action/);
     assert.match(tile, /data-stage-field="label"/, 'they can be renamed');
     assert.match(tile, /data-action="stage-up"/, 'and moved');
   }

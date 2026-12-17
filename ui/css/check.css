@@ -196,3 +196,8 @@ details.know-card[open] { box-shadow: var(--shadow-md); }
   .action-bar .btn { padding: 0 14px; }
   .action-bar .btn-primary { flex: 1 1 auto; }
 }
+
+/* Changing the date, and the old-file warning, at the top of the screen */
+.check-date { margin-top: 16px; }
+.check-date .date-line { background: var(--surface); border: 1px solid var(--line); }
+.notice-actions { margin-top: 10px; }

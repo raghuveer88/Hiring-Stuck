@@ -227,7 +227,7 @@
     unknownStatus: function (status, rows) {
       return {
         headline: 'The status "' + status + '" is new to the tool.',
-        text: 'Pick its stage under "Fix first" and it will be remembered. Until then ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' + listRows(rows) + '.'
+        text: 'Pick its stage under "New statuses in this file" on the Check screen, and it will be remembered. Until then ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' + listRows(rows) + '.'
       };
     },
     noStatus: function (rows) {
@@ -239,7 +239,7 @@
     unknownManager: function (names) {
       return {
         headline: count(names.length, 'manager') + ' in this file ' + (names.length === 1 ? 'has' : 'have') + ' no email address yet: ' + joinAnd(names) + '.',
-        text: 'Their lists are ready. Add the address under "Fix first" and it will be saved for next time.'
+        text: 'Their lists are ready. Add the address under "Who gets which list" on the Check screen, and it will be saved for next time.'
       };
     },
     ignoredColumns: function (headers) {
@@ -255,7 +255,7 @@
       return {
         headline: 'This file may be an old export.',
         text: 'Its latest status change is ' + newestLabel + ', ' + count(days, 'day') + ' before ' + asOfLabel + '. ' +
-          'If you exported it on an earlier day, use "Change date" and pick that day, so the day counts are right.'
+          'If you exported it on an earlier day, change the date to that day, so the days are counted right.'
       };
     },
     veryOld: function (n, days) {
@@ -309,9 +309,6 @@
     },
     sendLocked: function () {
       return 'Sending is locked because the totals don\'t add up. Nothing goes out while a candidate might be missing.';
-    },
-    noEmailYet: function () {
-      return 'No email address yet. Add it on the Check screen.';
     },
     spreadsheetMissing: function () {
       return 'The spreadsheet couldn\'t be made, because part of the tool is missing (vendor/xlsx.full.min.js). The emails still work. Please tell whoever set up this tool.';

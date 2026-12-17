@@ -24,9 +24,8 @@
     storageProblem: saved.problem,
     prefs: ns.uiStore.loadPrefs(storage),
     setupView: {},
+    setupSkipped: false,
     backupTip: false,
-    fixView: {},
-    openNotes: {},
     showing: 0,
     sent: {},
     sendStatus: null,
@@ -110,13 +109,11 @@
   function handleFile(file) {
     if (!file || state.busyText) return;
     state.fileName = file.name;
-    state.fixView = {};
-    state.openNotes = {};
     state.showing = 0;
     state.sent = {};
     state.sendStatus = null;
     Object.keys(owners).forEach(function (screen) { if (owners[screen].onNewFile) owners[screen].onNewFile(); });
-    state.busyText = 'Reading ' + file.name + '...';
+    state.busyText = 'Reading ' + file.name + '…';
     render();
     nextFrame()
       .then(function () { return readBytes(file); })
@@ -124,7 +121,7 @@
         var read = engine.readFile(file.name, bytes, state.settings);
         if (read.fatal) return showFatal(read.fatal);
         state.table = read.table;
-        state.busyText = 'Reading ' + Math.max(read.table.length - 1, 0).toLocaleString('en-US') + ' rows...';
+        state.busyText = 'Reading ' + Math.max(read.table.length - 1, 0).toLocaleString('en-US') + ' rows…';
         render();
         return nextFrame().then(function () { runLoadedFile('check'); });
       })
@@ -133,7 +130,7 @@
 
   // Runs the loaded table again (new file, new date or new settings) and shows `screen`.
   function runLoadedFile(screen) {
-    var result = engine.run({ fileName: state.fileName, table: state.table, asOf: state.asOf, settings: state.settings });
+    var result = engine.run({ fileName: state.fileName, table: state.table, asOf: state.asOf, settings: ns.uiStore.forRun(state.settings) });
     state.busyText = '';
     if (result.fatal) return showFatal(result.fatal);
     state.result = result;
@@ -346,8 +343,8 @@
     rerun: function () { runLoadedFile(); },
     saveFixes: saveFixes,
     saveYourDetails: saveYourDetails,
-    skipSetup: function () { setPrefs({ setupDone: true }); },
-    needsSetup: function () { return ns.uiStore.needsSetup(state.settings, ns.defaultSettings, state.prefs); },
+    skipSetup: function () { state.setupSkipped = true; },
+    needsSetup: function () { return !state.setupSkipped && ns.uiStore.needsSetup(state.settings, state.prefs); },
     setPrefs: setPrefs
   };
   var upload = ns.uiUploadActions.install(ctx);

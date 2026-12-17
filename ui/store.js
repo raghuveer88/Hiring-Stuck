@@ -102,10 +102,25 @@
     }
   }
 
-  // The first-visit card shows until she saves her details or skips it, and only
-  // while the company details are still the ones in settings.js.
-  function needsSetup(settings, defaults, prefs) {
-    return !(prefs && prefs.setupDone) && same(settings.company, defaults.company);
+  // Addresses at example.com, .org or .net (like the sample one in settings.js) can never receive mail.
+  function isExampleAddress(email) {
+    return /(^|\.)example\.(com|org|net)$/.test(normalize.normalizeEmail(email || '').split('@').pop());
+  }
+
+  // The first-visit card shows until she saves her details, while her email is still
+  // missing or an example address. "Skip for now" hides it for that visit only (ui/app.js).
+  function needsSetup(settings, prefs) {
+    var email = settings.company.officeManagerEmail;
+    return !(prefs && prefs.setupDone) && (!email || isExampleAddress(email));
+  }
+
+  // The settings a run and its emails use: an example address of hers counts as not set
+  // yet, so nothing is addressed to it and the screens ask for her own.
+  function forRun(settings) {
+    if (!isExampleAddress(settings.company.officeManagerEmail)) return settings;
+    var next = copy(settings);
+    next.company.officeManagerEmail = '';
+    return next;
   }
 
   // details: { name, email, company } as typed -> { settings } or { problems: { email } }.
@@ -191,7 +206,7 @@
   return {
     uiStore: {
       KEY: KEY, PREFS_KEY: PREFS_KEY, diffSettings: diffSettings, combine: combine, load: load, save: save,
-      loadPrefs: loadPrefs, savePrefs: savePrefs, needsSetup: needsSetup, applyYourDetails: applyYourDetails,
+      loadPrefs: loadPrefs, savePrefs: savePrefs, needsSetup: needsSetup, isExampleAddress: isExampleAddress, forRun: forRun, applyYourDetails: applyYourDetails,
       checkEmail: checkEmail, applyFixFirst: applyFixFirst, backupText: backupText, readBackup: readBackup
     }
   };

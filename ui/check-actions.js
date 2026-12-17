@@ -41,6 +41,7 @@
         settings: state.settings,
         dates: engine,
         asOfIsToday: state.result.asOf === engine.todayIso(),
+        editingDate: state.editingDate,
         view: state.checkView,
         backupTip: state.backupTip,
         table: state.table,
@@ -169,13 +170,12 @@
       onToggle: function (el) {
         if (el.matches && el.matches('details[data-card]')) state.checkView.openCards[el.getAttribute('data-card')] = el.open;
       },
-      // Enter in an email box saves, as a form would.
+      // Enter in an email box saves, as a form would; in the date box it uses the date.
       onKeydown: function (event) {
         var el = event.target;
-        if (event.key === 'Enter' && el.hasAttribute && el.hasAttribute('data-list-email')) {
-          event.preventDefault();
-          saveEmails();
-        }
+        if (event.key !== 'Enter' || !el.hasAttribute) return;
+        if (el.hasAttribute('data-list-email')) { event.preventDefault(); saveEmails(); }
+        if (el.id === 'as-of-input') { event.preventDefault(); var use = find('[data-action="date-use"]'); if (use) use.click(); }
       },
       onNewFile: function () {
         state.checkView = freshView();

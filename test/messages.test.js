@@ -113,7 +113,7 @@ test('the No manager email names the jobs, A to Z, in plain words', () => {
 test('page problems are plain sentences that say what she can do', () => {
   const ui = messages.ui;
   const all = [ui.storageUnavailable(), ui.storageFailed(), ui.storageUnreadable(), ui.emailLooksWrong('dana@'), ui.backupUnreadable('notes.txt'),
-    ui.settingsProblems(), ui.copyBlocked(), ui.sendLocked(), ui.noEmailYet(), ui.spreadsheetMissing(),
+    ui.settingsProblems(), ui.copyBlocked(), ui.sendLocked(), ui.spreadsheetMissing(),
     ui.savedHere(), ui.backupSuggested()].concat(ui.savingExplained());
   all.forEach(text => {
     assert.match(text, /^[A-Z"]/);

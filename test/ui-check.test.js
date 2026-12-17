@@ -33,6 +33,24 @@ test('the head says what was read, the date counted to, and that every row is ac
   assert.equal(checkView.accountedFor(runSample(settings).totals), 47);
 });
 
+test('the head has a Change date link; an old file gets a warning at the top with a Change date button', () => {
+  assert.match(screen(), /Days counted up to <strong>Mon 30 Nov 2026<\/strong> \(today\)<\/span><button type="button" class="link" data-action="date-edit">Change date<\/button>/);
+  assert.doesNotMatch(screen(), /old export/);
+  const old = screen({ result: runSample(settings, '2026-12-16') });
+  const head = old.slice(0, old.indexOf('totals-wrap'));
+  assert.match(head, /<div class="notice notice-warn" role="status">[^]*<strong>This file may be an old export\.<\/strong> Its latest status change is Mon 30 Nov, 16 days before Wed 16 Dec\.[^]*data-action="date-edit">[^]*Change date<\/button>/);
+  assert.equal(old.split('old export').length - 1, 1, 'the warning is shown once, not again under Things to know');
+});
+
+test('while she changes the date, the date box shows the date counted to, with Cancel and Use this date', () => {
+  const html = screen({ result: runSample(settings, '2026-12-16'), editingDate: true });
+  const head = html.slice(0, html.indexOf('totals-wrap'));
+  assert.match(head, /<div class="check-date"><div class="date-line">[^]*<input type="date" id="as-of-input" class="input date-input" value="2026-12-16" required>/);
+  assert.match(head, /data-action="date-cancel">Cancel<\/button>[^]*data-action="date-use">Use this date<\/button>/);
+  assert.doesNotMatch(head, /data-action="date-edit"/);
+  assert.doesNotMatch(head, /old export/);
+});
+
 test('when the totals do not add up, a problem box says so and the bar says sending is locked', () => {
   const r = runSample(settings);
   r.totals.balanced = false;

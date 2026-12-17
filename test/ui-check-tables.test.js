@@ -166,11 +166,10 @@ test('bad-dates.csv: dates that could not be read are shown as written in the fi
   assert.match(future, /Sat 5 Dec 2026[^]*Needs a check · status date is after Mon 30 Nov/);
 });
 
-test('a card with no rows is just its words; the "no email yet" and totals notes are shown elsewhere', () => {
+test('the old-file, "no email yet" and totals notes are shown elsewhere on the screen, not as cards', () => {
   const ctx = messy('exact-copies.csv');
-  const old = card(ctx, 'oldFile');
-  assert.equal(old.rowCount, 0);
-  assert.match(T.cardHtml(old, ctx, {}), /^<div class="know-card"><span class="know-icon tone-plain">[^]*<strong class="know-head">This file may be an old export\.<\/strong>/);
+  assert.ok(ctx.result.notes.some((n) => n.kind === 'oldFile'));
+  assert.equal(card(ctx, 'oldFile'), undefined);
   assert.equal(card(ctx, 'unknownManager'), undefined);
   const r = runSample(settings);
   r.notes.push({ kind: 'totalsDontAddUp', headline: 'x', text: 'y', rows: [] });

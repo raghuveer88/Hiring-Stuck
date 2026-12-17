@@ -5,13 +5,13 @@
 // Owned by the check-v2 worktree (see PLAN.md, section 8).
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = factory(require('./html.js'), require('./layout.js'), require('./check-tables.js'), require('../src/messages.js'));
+    module.exports = factory(require('./html.js'), require('./layout.js'), require('./check-tables.js'), require('../src/messages.js'), require('./upload.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, ns, ns, ns);
+    var api = factory(ns, ns, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (htmlLib, layoutLib, tablesLib, messagesLib) {
+})(this, function (htmlLib, layoutLib, tablesLib, messagesLib, uploadLib) {
   'use strict';
 
   var esc = htmlLib.uiHtml.esc;
@@ -22,6 +22,7 @@
   var layout = layoutLib.uiLayout;
   var tables = tablesLib.uiCheckTables;
   var messages = messagesLib.messages;
+  var uploadView = uploadLib.uploadView;
   var count = messages.count;
 
   function fmt(n) { return Number(n).toLocaleString('en-US'); }
@@ -46,10 +47,21 @@
     var line = '<div class="file-line">' +
       '<span class="file-fact">' + icon('logo', 18, 'currentColor', 2) + '<span>' + rows + ' read from <strong>' + esc(r.fileName) + '</strong></span></span>' +
       '<span class="file-fact">' + icon('calendar', 18, 'currentColor', 2) + '<span>Days counted up to <strong>' + esc(c.dates.formatLong(r.asOf)) + '</strong> ' +
-      (c.asOfIsToday ? '(today)' : '(a date you picked)') + '</span></span>' +
+      (c.asOfIsToday ? '(today)' : '(a date you picked)') + '</span>' +
+      (c.editingDate ? '' : '<button type="button" class="link" data-action="date-edit">Change date</button>') + '</span>' +
       (bal.ok ? '<span class="balance-ok" role="status">' + icon('tickCircle', 18, 'currentColor', 2) + esc(bal.text) + '</span>' : '') + '</div>';
     var problem = bal.ok ? '' : notice('problem', '<strong>' + esc(bal.text) + '</strong> ' + esc(bal.detail), 'alert');
-    return '<div class="check-head"><h1>Here\'s what the file shows</h1>' + line + problem + '</div>';
+    return '<div class="check-head"><h1>Here\'s what the file shows</h1>' + line + dateHtml(c) + problem + '</div>';
+  }
+
+  // The date picker while she changes the date; otherwise the old-file warning, if the file looks old.
+  // It sits at the top because an old file makes nearly every candidate look stuck.
+  function dateHtml(c) {
+    if (c.editingDate) return '<div class="check-date">' + uploadView.dateLine({ editing: true, asOf: c.result.asOf }) + '</div>';
+    var old = c.result.notes.filter(function (n) { return n.kind === 'oldFile'; })[0];
+    if (!old) return '';
+    return notice('warn', '<strong>' + esc(old.headline) + '</strong> ' + esc(old.text) +
+      '<div class="notice-actions"><button type="button" class="btn btn-small" data-action="date-edit">' + icon('calendar', 16, 'currentColor', 2) + 'Change date</button></div>', 'status');
   }
 
   // ---------- the six totals ----------
@@ -294,7 +306,7 @@
       '<button type="button" class="btn btn-primary" data-action="go" data-screen="send">Next: the emails' + icon('next', 18, '#FFFFFF', 2) + '</button></div>';
   }
 
-  // c: { result, settings, dates, asOfIsToday, view, backupTip, table, prepared }
+  // c: { result, settings, dates, asOfIsToday, editingDate, view, backupTip, table, prepared }
   // view (state.checkView): filter, search, page, typed, problems, saved flags, openCards, cardLimits.
   function checkScreen(c) {
     var view = c.view || {};

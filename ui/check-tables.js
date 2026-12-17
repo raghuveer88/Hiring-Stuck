@@ -97,8 +97,8 @@
   // ---------- Things to know: what each note's card holds ----------
 
   // Shown elsewhere on the screen: missing emails under "Who gets which list",
-  // and totals that don't add up at the top.
-  var SHOWN_ELSEWHERE = { unknownManager: true, totalsDontAddUp: true };
+  // and totals that don't add up and an old file at the top.
+  var SHOWN_ELSEWHERE = { unknownManager: true, totalsDontAddUp: true, oldFile: true };
   var CARD_LOOK = {
     alsoApplied: ['users', 'info'], noManager: ['users', 'info'],
     conflicts: ['duplicate', 'aside'], exactCopy: ['duplicate', 'aside'], exactCopies: ['duplicate', 'aside'],
