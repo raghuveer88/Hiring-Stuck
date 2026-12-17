@@ -29,8 +29,8 @@ The three sessions had already rewritten their own screens to their briefs. This
 | Settings, link | Reset to the file | Go back to the standard settings | Same. |
 | Settings, reset question | Go back to the standard settings in the settings file? The changes saved on this computer will be removed. | Go back to the standard settings? The changes saved in this browser will be removed. | Same, and saving is per browser, not per computer. |
 | Settings, missing Hired stage | Put it back with "Reset to the file" or load a backup. | Put it back with "Go back to the standard settings" or load a backup. | It names the link as it now reads. |
-| Stage tiles | What managers are told | Reason and next action | The email shows the next action but not the reason. |
-| Hiring stages, intro | Each stage says when a candidate is stuck, and what the manager is told. | Each stage says when a candidate is stuck and what to do next. The next action heads the list in the manager's email; the reason is in the spreadsheet. | It says where each one appears. |
+| Stage tiles | What managers are told | Reason and next action | Both are in the email: the next action heads each group, and the reason is under it. |
+| Hiring stages, intro | Each stage says when a candidate is stuck, and what the manager is told. | Each stage says when a candidate is stuck and what to do next. In the manager's email, the next action heads the list and the reason is under it, after "Why:". | It says where each one appears. (Updated when the reason was added to the email.) |
 | Report, totals and section | Set aside (copies and older records) · Set aside | Duplicate (exact copies and older records) · Duplicates | The screens say "Duplicate". |
 | Spreadsheet, What happened | Set aside: exact copy of row 5 · Set aside: older record, row 48 kept | Duplicate: exact copy of row 5 · Duplicate: older record, row 48 kept | Same. |
 | Spreadsheet, notes on a kept row | Row 6 is an older record, set aside | Row 6 is an older record of this one, not counted | Same. |
@@ -73,6 +73,6 @@ The user changed decision 11 (see PLAN.md 8.6). A record set aside can now be th
 ## Read and kept as they are
 
 - **Upload, Send and the error screen.** These were rewritten by their session and read well: short sentences that say what happens next.
-- **The managers' email.** It stays as in the approved mockup. Its opening says "Longest wait first", and that holds within each group. The email doesn't give the reason a candidate is stuck. That was the user's decision, and it is a known gap against DEFINITION.md's "Done means".
+- **The managers' email.** It stays as in the approved mockup. Its opening says "Longest wait first", and that holds within each group. At first the email didn't give the reason a candidate is stuck, by the user's decision. Later the user asked for it: each action heading is now followed by "Why:" and the reason, so the email meets DEFINITION.md's "Done means".
 - **"Hi Maria Lopez," in her own email.** It uses her full name, because the standard name "Office Manager" has no first name to use.
 - **Two-records note.** It says "The newer record was kept", while Advanced offers "the one further along". Both are true: the setting chooses the rule, the standard rule is the newer record, and the note always names the rule that decided each pair. (Later the user made "further along" the standard, so the note now says "The record further along was kept".)

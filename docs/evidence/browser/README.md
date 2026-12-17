@@ -31,3 +31,12 @@ In the full-page shots (05, 08, 09, 10, 13), the bar that stays at the bottom of
 ## The older files in this folder
 
 `03-check-sample.png` to `07-advanced.png` and the `messy-*.png` files show the first build (commit 7cc60c5), before revision round 1. The round-1 briefs in `docs/briefs/` point to them as "how it looks today", so they are kept as they were.
+
+## `email-why/`: the managers' email says why (after the QA round)
+
+Taken in Chrome on 17 Dec 2026, with the sample counted up to 30 Nov.
+
+| File | What it shows |
+| --- | --- |
+| send-dana-why.png | Send: Dana's email preview. Under each action heading in "Act now" is a grey "Why:" line with the reason, such as "Why: Finished the assessment, nobody has followed up". |
+| dana-wu.txt | The same email as the command line writes it, with a "Why:" line under each action. |

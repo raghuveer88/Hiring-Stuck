@@ -271,7 +271,7 @@
     return '<div class="stage-part"><div class="stage-label">Reason and next action</div><div class="stage-told">' +
       wordingBox(stage, 'reason', 'Reason', 'Why the candidate is stuck, in a few words') +
       wordingBox(stage, 'action', 'Next action', 'What the manager should do') + '</div>' +
-      (blank ? '<p class="stage-hint-warn">Fill these in. The next action heads the list in each email, and the reason is in the spreadsheet.</p>' : '') + '</div>';
+      (blank ? '<p class="stage-hint-warn">Fill these in. In each manager\'s email, the next action heads the list and the reason is under it.</p>' : '') + '</div>';
   }
 
   function limitPart(stage) {
@@ -349,7 +349,7 @@
     var tiles = settings.stages.map(function (stage, i) { return stageTile(settings, stage, i, count, v); }).join('');
     return '<section id="stages" aria-labelledby="st-title" class="card stack-16">' +
       '<div><h2 id="st-title">Hiring stages</h2>' +
-      '<p class="sub sub-tight">The steps a candidate goes through, top to bottom. Each stage says when a candidate is stuck and what to do next. "Stuck after 5 days" means stuck from day 6 with no change. The next action heads the list in the manager\'s email; the reason is in the spreadsheet.</p></div>' +
+      '<p class="sub sub-tight">The steps a candidate goes through, top to bottom. Each stage says when a candidate is stuck and what to do next. "Stuck after 5 days" means stuck from day 6 with no change. In the manager\'s email, the next action heads the list and the reason is under it, after "Why:".</p></div>' +
       '<p class="stage-why">' + icon('info', 18, '#1F47B0', 2) + '<span>Keep them in the order candidates move through. If one person has two records for the same job, the tool can keep the one further along. ' +
       'Drag a stage by its handle, or use the arrows.</span></p>' +
       orphanNotice(settings) + (v.sectionNote ? actionNote(v.sectionNote) : '') +

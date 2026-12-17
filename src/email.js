@@ -22,7 +22,8 @@
     needsCheck: 'Needs a check',
     needsCheckNote: "The tool couldn't judge these. Check them in Discovered.",
     veryOld: function (days) { return 'Waiting more than ' + days + ' days: consider closing these'; },
-    hasScore: ', has a score'
+    hasScore: ', has a score',
+    why: 'Why: '
   };
 
   // Colors from the phone mockup; the very-old section has no mockup, so it is neutral grey.
@@ -34,6 +35,7 @@
     head: 'padding: 8px 12px; border-radius: 8px; font-weight: 700;',
     note: 'margin-top: 6px; font-size: 13px; color: #5B6170;',
     group: 'margin: 14px 0 0; font-size: 13px; font-weight: 600; color: #3F4552;',
+    why: 'margin: 2px 0 0; font-size: 13px; color: #5B6170;',
     row: 'padding: 10px 0; border-bottom: 1px solid #EDEFF2;',
     name: 'font-weight: 600; font-size: 15px;',
     detail: 'font-size: 13px; color: #3F4552;',
@@ -103,13 +105,15 @@
 
   // Each returns { name, text, detail, when }: the text line (Send screen layout), and the
   // html's second and third lines (phone layout).
-  function stuckLine(record, settings) {
+  // withReason: the group's candidates have different reasons, so each line gives its own.
+  function stuckLine(record, settings, withReason) {
     var also = alsoAppliedText(record, settings);
     var statusSince = record.status ? record.status + ' ' + sinceText(record) : sinceText(record);
+    var reason = withReason ? record.reason || '' : '';
     return {
       name: displayName(record),
-      text: joinParts([displayName(record), record.job, statusSince, scoreText(record), also]),
-      detail: joinParts([record.job, record.status, scoreText(record), also]),
+      text: joinParts([displayName(record), record.job, statusSince, scoreText(record), reason, also]),
+      detail: joinParts([record.job, record.status, scoreText(record), reason, also]),
       when: sinceText(record)
     };
   }
@@ -138,14 +142,22 @@
 
   // --- sections --------------------------------------------------------------
 
-  // A section is { key, title, note, groups: [{ heading, lines }] }.
+  // Every stuck candidate says why. When a group's candidates share one reason, it is
+  // said once under the group's action; otherwise each line gives its own.
+  function sharedReason(records) {
+    var first = records.length ? records[0].reason || '' : '';
+    return first && records.every(function (r) { return r.reason === first; }) ? first : '';
+  }
+
+  // A section is { key, title, note, groups: [{ heading, why, lines }] }.
   function buildSections(list, settings) {
     var emailSettings = settings.email || {};
     var sections = [];
     var actNowCount = 0;
     var actNowGroups = (list.actNow || []).map(function (g) {
       actNowCount += g.records.length;
-      return { heading: g.action, lines: g.records.map(function (r) { return stuckLine(r, settings); }) };
+      var why = sharedReason(g.records);
+      return { heading: g.action, why: why, lines: g.records.map(function (r) { return stuckLine(r, settings, !why); }) };
     });
     if (actNowCount) sections.push({ key: 'actNow', title: WORDS.actNow + DOT + actNowCount, groups: actNowGroups });
 
@@ -205,7 +217,8 @@
       if (section.note) block += '\n' + section.note;
       section.groups.forEach(function (group) {
         var lines = group.lines.map(function (l) { return l.text; }).join('\n');
-        block += group.heading ? '\n\n' + group.heading + '\n' + lines : '\n' + lines;
+        var why = group.why ? '\n' + WORDS.why + group.why : '';
+        block += group.heading ? '\n\n' + group.heading + why + '\n' + lines : '\n' + lines;
       });
       blocks.push(block);
     });
@@ -229,6 +242,7 @@
     if (section.note) html += '<div style="' + STYLE.note + '">' + escapeHtml(section.note) + '</div>';
     section.groups.forEach(function (group) {
       if (group.heading) html += '<div style="' + STYLE.group + '">' + escapeHtml(group.heading) + '</div>';
+      if (group.why) html += '<div style="' + STYLE.why + '">' + escapeHtml(WORDS.why + group.why) + '</div>';
       html += group.lines.map(function (l) { return renderHtmlLine(l, color.fg); }).join('');
     });
     return html;

@@ -17,31 +17,38 @@ function listFor(result, manager) { return result.lists.find((l) => l.manager ==
 // Typed by hand from docs/mockups/png/04-send.png, with the approved decisions:
 // full action headings, "Send Assessment since ... · score 72" for score rows, and the
 // closing built from {office_manager_name} (the mockup says "the office manager").
+// Each action heading is followed by "Why: " and the reason, so every stuck candidate
+// says why they are stuck, as the brief asks (added after the mockup, on the user's request).
 const DANA_TEXT = [
   'Hi Dana, these candidates have been waiting on a next step as of Mon 30 Nov. Longest wait first.',
   '',
   'Act now · 12',
   '',
   'Record the interview result: offer or reject',
+  'Why: Interview has probably happened, but no result is recorded',
   'Kai Lopez · Office Assistant · Interview Scheduled since 10 Nov · 20 days',
   'Sam Santos · Office Assistant · Interview Scheduled since 14 Nov · 16 days',
   'Ana Patel · Customer Service Rep · Interview Scheduled since 21 Nov · 9 days',
   '',
   'Follow up on the offer',
+  'Why: No answer to the offer',
   'Pia Patel · Customer Service Rep · Offer Sent since 11 Nov · 19 days',
   'Dev Garcia · Customer Service Rep · Offer Sent since 15 Nov · 15 days',
   'Carla Garcia · Office Assistant · Offer Sent since 18 Nov · 12 days',
   '',
   'Update the status and call: score is in, status says Send Assessment',
+  'Why: Has a score, but the status was never updated',
   'Ana Kim · Customer Service Rep · Send Assessment since 11 Nov · 19 days · score 72',
   'Nia Brown · Office Assistant · Send Assessment since 12 Nov · 18 days · score 72',
   '',
   'Call to set up an interview',
+  'Why: Finished the assessment, nobody has followed up',
   'Omar Patel · Office Assistant · Assessment Completed since 19 Nov · 11 days',
   'Ivan Santos · Office Assistant · Assessment Completed since 26 Nov · 4 days · also applied: Plumber',
   'Lena Smith · Customer Service Rep · Assessment Completed since 27 Nov · 3 days',
   '',
   'Check the assessment was sent, then nudge the candidate',
+  'Why: Assessment not done after a week',
   'Tara Lee · Office Assistant · Send Assessment since 19 Nov · 11 days',
   '',
   'Coming up this week · 5',
@@ -88,6 +95,7 @@ test("Dana's html follows the phone mockup", () => {
   const order = [
     'background: #FDEDE3; color: #7A2D08;">Act now · 12<',
     '>Record the interview result: offer or reject<',
+    'color: #5B6170;">Why: Interview has probably happened, but no result is recorded<',
     '>Kai Lopez<',
     '>Office Assistant · Interview Scheduled<',
     'color: #7A2D08;">since 10 Nov · 20 days<',
@@ -138,7 +146,7 @@ test('the No manager list goes to the office manager and names the Electrician j
 function namesByHeading(text) {
   const out = [];
   text.split('\n\n').forEach((block) => {
-    const lines = block.split('\n');
+    const lines = block.split('\n').filter((l) => !l.startsWith('Why: '));
     if (lines.length < 2 || lines[1].indexOf(' · ') === -1) return;
     out.push({ heading: lines[0], names: lines.slice(1).map((l) => l.split(' · ')[0]) });
   });
@@ -188,10 +196,29 @@ test('very old candidates go last, under "consider closing these"', () => {
   const email = buildEmail(list, smallResult(list), MOCKUP);
   const blocks = email.text.split('\n\n');
   assert.equal(blocks[1], 'Act now · 1');
-  assert.equal(blocks[2], 'Follow up on the offer\nRecent One · Plumber · Offer Sent since 20 Nov · 10 days');
+  assert.equal(blocks[2], 'Follow up on the offer\nWhy: No answer to the offer\nRecent One · Plumber · Offer Sent since 20 Nov · 10 days');
   assert.equal(blocks[3], 'Waiting more than 45 days: consider closing these · 1\nOld One · Plumber · Offer Sent since 1 Sep · 90 days');
   assert.equal(blocks[4], 'Questions about this list? Reply to Office Manager.');
   assert.match(email.html, />Waiting more than 45 days: consider closing these · 1<.*>Old One</);
+});
+
+test('when one action has candidates with different reasons, each line says its own (brief: why each is stuck)', () => {
+  const a = record({ row: 3, name: 'First One', reason: 'No answer to the offer' });
+  const b = record({ row: 4, name: 'Second One', reason: 'Offer is about to expire' });
+  const list = smallList({ actNow: [{ action: 'Follow up on the offer', records: [a, b] }] });
+  const email = buildEmail(list, smallResult(list), MOCKUP);
+  assert.equal(email.text.split('\n\n')[2], 'Follow up on the offer\n' +
+    'First One · Plumber · Offer Sent since 20 Nov · 10 days · No answer to the offer\n' +
+    'Second One · Plumber · Offer Sent since 20 Nov · 10 days · Offer is about to expire');
+  assert.doesNotMatch(email.text, /Why: /);
+  assert.match(email.html, />Plumber · Offer Sent · Offer is about to expire</);
+});
+
+test('a group whose stage has no reason set gets no empty "Why:" line', () => {
+  const list = smallList({ actNow: [{ action: 'Follow up on the offer', records: [record({ reason: '' })] }] });
+  const email = buildEmail(list, smallResult(list), MOCKUP);
+  assert.doesNotMatch(email.text, /Why:/);
+  assert.doesNotMatch(email.html, /Why:/);
 });
 
 test('the very-old heading uses the days from settings', () => {

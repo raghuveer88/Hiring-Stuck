@@ -1,0 +1,48 @@
+To: (no email address yet)
+Subject: Candidates waiting on a next step (as of Mon 30 Nov)
+
+Hi Dana, these candidates have been waiting on a next step as of Mon 30 Nov. Longest wait first.
+
+Act now · 12
+
+Record the interview result: offer or reject
+Why: Interview has probably happened, but no result is recorded
+Kai Lopez · Office Assistant · Interview Scheduled since 10 Nov · 20 days
+Sam Santos · Office Assistant · Interview Scheduled since 14 Nov · 16 days
+Ana Patel · Customer Service Rep · Interview Scheduled since 21 Nov · 9 days
+
+Follow up on the offer
+Why: No answer to the offer
+Pia Patel · Customer Service Rep · Offer Sent since 11 Nov · 19 days
+Dev Garcia · Customer Service Rep · Offer Sent since 15 Nov · 15 days
+Carla Garcia · Office Assistant · Offer Sent since 18 Nov · 12 days
+
+Update the status and call: score is in, status says Send Assessment
+Why: Has a score, but the status was never updated
+Ana Kim · Customer Service Rep · Send Assessment since 11 Nov · 19 days · score 72
+Nia Brown · Office Assistant · Send Assessment since 12 Nov · 18 days · score 72
+
+Call to set up an interview
+Why: Finished the assessment, nobody has followed up
+Omar Patel · Office Assistant · Assessment Completed since 19 Nov · 11 days
+Ivan Santos · Office Assistant · Assessment Completed since 26 Nov · 4 days · also applied: Plumber
+Lena Smith · Customer Service Rep · Assessment Completed since 27 Nov · 3 days
+
+Check the assessment was sent, then nudge the candidate
+Why: Assessment not done after a week
+Tara Lee · Office Assistant · Send Assessment since 19 Nov · 11 days
+
+Coming up this week · 5
+Not stuck yet. Each becomes stuck on the date shown if nothing changes.
+Carla Patel · Office Assistant · Assessment Completed · stuck from Tue 1 Dec
+Tara Smith · Office Assistant · Send Assessment, has a score · stuck from Wed 2 Dec
+Marco Garcia · Office Assistant · Interview Scheduled · stuck from Sun 6 Dec
+Marco Reyes · Customer Service Rep · New candidate · stuck from Sun 6 Dec
+Eli Kim · Office Assistant · Interview Scheduled · stuck from Mon 7 Dec · also applied: Electrician
+
+Needs a check · 2
+The tool couldn't judge these. Check them in Discovered.
+Pia Lee · Customer Service Rep · Interview Requested · status date missing · also applied: Electrician
+Quinn Santos · Office Assistant · Send Assessment · status date missing · score 85
+
+Questions about this list? Just reply to this email.

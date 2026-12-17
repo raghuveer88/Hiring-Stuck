@@ -392,7 +392,7 @@ Main keeps everything else, including all of `src/`, `settings.js`, `index.html`
 - **The Check screen can change the date.** An old file's warning sits at the top of Check, with Change date (it reuses `uploadView.dateLine`), and Send repeats it. For an old file the date box starts at the file's latest change.
 - **Next on Check saves typed emails** (action `check-next`), so an address typed but not saved is never lost.
 - **Her own list has no closing line**, since it would ask her to reply to herself.
-- **The managers' email still has no reason line.** The user chose the approved mockup over DEFINITION's "why each is stuck", so this is a known gap.
+- **The managers' email still has no reason line.** The user chose the approved mockup over DEFINITION's "why each is stuck", so this is a known gap. (Closed later on the user's request: see 9.2.)
 - **"Set aside" is "Duplicate"** in the report, the spreadsheet and the command line as well as on screen.
 
 After the second first-time-user test:
@@ -455,3 +455,4 @@ Screens and files (all shared: changed only in the main folder):
 - **The engine's own speed check allows 5 seconds** while the whole suite runs at once. Alone it takes about 2. The promise, 100,000 rows from file to emails in under 10 seconds, is unchanged in `test/perf.test.js`.
 - **The CLI names drafts left from an earlier run but never deletes them** (QA-8). They are her files, and an email app may still have one open.
 - **`qa/files/**` is kept byte for byte** in `.gitattributes`, like `samples/` and `fixtures/messy/`, so a fresh copy has the line endings the tester used.
+- **Managers' emails say why each candidate is stuck** (the user asked for this on 2026-12-17, closing the gap noted in 8.5). Under each action heading in "Act now" comes "Why: " and the stage's reason. If the candidates under one action have different reasons, each line gives its own instead. A stage with no reason gets no empty "Why:" line. Settings now says where the reason appears.

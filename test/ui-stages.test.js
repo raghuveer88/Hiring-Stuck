@@ -363,7 +363,7 @@ test('a new stage asks for its wording, and its tile shows what a change did wit
   const added = st.addStage(defaults, { label: 'Phone screen', limitDays: 3 });
   const html = st.stagesSection(added.settings, { tileNote: { key: 'stage1', undo: true, text: st.TEXT.removed('Phone Screen') } });
   const tile = tileOf(html, 'stage1');
-  assert.match(tile, /Fill these in\. The next action heads the list in each email, and the reason is in the spreadsheet\./);
+  assert.match(tile, /Fill these in\. In each manager's email, the next action heads the list and the reason is under it\./);
   assert.match(tile, /&quot;Phone Screen&quot; removed\. Rows with this status will go to &quot;Needs a check&quot;, so no one is lost\. <button type="button" class="link" data-action="stage-undo">Undo<\/button>/);
   assert.doesNotMatch(tileOf(html, 'new'), /Fill these in|Undo/);
 });
