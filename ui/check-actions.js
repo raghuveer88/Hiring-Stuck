@@ -46,6 +46,7 @@
         editingDate: state.editingDate,
         dateProblem: state.dateProblem,
         fileNote: state.fileNote,
+        sentSoFar: ns.sendView.sentSoFarText(state.result, state.settings, state.sent),
         view: state.checkView,
         backupTip: state.backupTip,
         storageProblem: state.storageProblem,

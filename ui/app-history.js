@@ -1,5 +1,7 @@
 // The browser's Back and Forward buttons move between the steps, and closing or
-// reloading the page asks first while some lists aren't marked as sent (QA-10).
+// reloading the page asks first while some lists aren't marked as sent and the
+// ticks couldn't be kept in this browser (QA-10, revision 2). When they are kept,
+// nothing is lost: the same file brings them back.
 // Browser only; installed by ui/app.js.
 // Shared file: change it only in the main folder (see PLAN.md).
 (function (root, factory) {
@@ -40,7 +42,7 @@
 
     // The browser shows its own "Leave this page?" words; the page can't change them.
     function onBeforeUnload(event) {
-      if (!unsentLists()) return;
+      if (!ns.sendView.shouldWarnOnLeave(unsentLists(), state.sendLogKept !== false)) return;
       event.preventDefault();
       event.returnValue = '';
     }

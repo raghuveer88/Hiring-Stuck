@@ -21,6 +21,18 @@ function sample(settings) {
   return runSample(settings || withEmails);
 }
 
+// The sending record for lists at these places in the sample: { [listKey]: { name, to, at } }.
+const { sendLog } = require('../src/send-log.js');
+function sentAt(indexes, at, settings) {
+  const r = sample(settings);
+  const sent = {};
+  indexes.forEach((i) => {
+    const l = r.lists[i];
+    sent[sendLog.listKey(l)] = { name: l.isNoManager ? 'No manager' : l.manager, to: l.email || '', at: at || '2026-11-30T10:42' };
+  });
+  return sent;
+}
+
 // The Send screen for the sample, showing list `showing`, with anything else in `extra`.
 function screen(settings, showing, extra) {
   const r = (extra && extra.result) || sample(settings);
@@ -61,10 +73,10 @@ test('the No manager card goes to her own address, or says her email is not set'
   assert.equal(cards[2].noEmail, true);
 });
 
-test('the Sent tick reads "Mark as sent", then a clear "Sent" once ticked', () => {
-  const html = screen(withEmails, 0, { sent: { 1: true } });
+test('the Sent tick reads "Mark as sent", then "Sent at 10:42" once ticked', () => {
+  const html = screen(withEmails, 0, { sent: sentAt([1]), today: '2026-11-30' });
   assert.match(html, /<div class="sent-tick"><input id="sent-0" type="checkbox" data-sent="0"><label for="sent-0">Mark as sent<\/label><\/div>/);
-  assert.match(html, /<div class="sent-tick is-sent"><input id="sent-1" type="checkbox" data-sent="1" checked><label for="sent-1">Sent<\/label><\/div>/);
+  assert.match(html, /<div class="sent-tick is-sent"><input id="sent-1" type="checkbox" data-sent="1" checked><label for="sent-1">Sent at 10:42<\/label><\/div>/);
   assert.match(html, /<div class="list-card is-sent" data-action="show-list" data-index="1">/);
   assert.match(html, /<div class="list-card is-showing" data-action="show-list" data-index="0">[\s\S]*?<span class="showing-tag">Showing<\/span>/);
 });
@@ -75,10 +87,10 @@ test('the progress line: "0 of 3 lists sent", then "1 of 3", then "All 3 lists s
   const r = sample();
   const at = (sent) => sendView.progress(sendView.cards(r, withEmails, sent, 0));
   assert.deepEqual(at({}), { done: 0, total: 3, allDone: false, percent: 0, text: '0 of 3 lists sent' });
-  assert.deepEqual(at({ 1: true }), { done: 1, total: 3, allDone: false, percent: 33, text: '1 of 3 lists sent' });
-  assert.equal(at({ 0: true, 2: true }).text, '2 of 3 lists sent');
-  assert.equal(at({ 0: true, 2: true }).percent, 67);
-  assert.deepEqual(at({ 0: true, 1: true, 2: true }), { done: 3, total: 3, allDone: true, percent: 100, text: 'All 3 lists sent' });
+  assert.deepEqual(at(sentAt([1])), { done: 1, total: 3, allDone: false, percent: 33, text: '1 of 3 lists sent' });
+  assert.equal(at(sentAt([0, 2])).text, '2 of 3 lists sent');
+  assert.equal(at(sentAt([0, 2])).percent, 67);
+  assert.deepEqual(at(sentAt([0, 1, 2])), { done: 3, total: 3, allDone: true, percent: 100, text: 'All 3 lists sent' });
 });
 
 test('the progress line with one list says "list", not "lists"', () => {
@@ -88,10 +100,10 @@ test('the progress line with one list says "list", not "lists"', () => {
 });
 
 test('the progress bar shows the share sent and tells screen readers the numbers', () => {
-  const html = screen(withEmails, 0, { sent: { 0: true, 2: true } });
+  const html = screen(withEmails, 0, { sent: sentAt([0, 2]) });
   assert.match(html, /<div class="send-progress-text">2 of 3 lists sent<\/div>/);
   assert.match(html, /role="progressbar" aria-label="Lists sent" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2"><span class="progress-fill" style="width: 67%"><\/span>/);
-  const done = screen(withEmails, 0, { sent: { 0: true, 1: true, 2: true } });
+  const done = screen(withEmails, 0, { sent: sentAt([0, 1, 2]) });
   assert.match(done, /<div class="send-progress is-done">/);
   assert.match(done, /All 3 lists sent/);
 });
@@ -322,10 +334,8 @@ test('unsentCount: the lists in an email that aren\'t ticked "Mark as sent" yet 
   const result = sample(withEmails);
   const total = result.lists.length;
   assert.equal(sendView.unsentCount(result, withEmails, {}), total);
-  assert.equal(sendView.unsentCount(result, withEmails, { 0: true }), total - 1);
-  const all = {};
-  result.lists.forEach((l, i) => { all[i] = true; });
-  assert.equal(sendView.unsentCount(result, withEmails, all), 0);
+  assert.equal(sendView.unsentCount(result, withEmails, sentAt([0])), total - 1);
+  assert.equal(sendView.unsentCount(result, withEmails, sentAt(result.lists.map((l, i) => i))), 0);
 });
 
 test('with "Coming up" left out of the emails, the cards count only what is in them (QA-6)', () => {
@@ -335,4 +345,74 @@ test('with "Coming up" left out of the emails, the cards count only what is in t
   assert.deepEqual(dana.chips.map((c) => c.text), ['12 stuck', '2 need a check']);
   assert.deepEqual(sendView.inEmail({ stuck: 1, comingUp: 4, needsCheck: 0 }, noComing), { stuck: 1, comingUp: 0, needsCheck: 0 });
   assert.deepEqual(sendView.inEmail({ stuck: 1, comingUp: 4, needsCheck: 0 }, withEmails), { stuck: 1, comingUp: 4, needsCheck: 0 });
+});
+
+// ---------- the sending record (revision 2) ----------
+
+test('the card says when: "Sent at 10:42" on the day, "Sent Mon 30 Nov, 10:42" on a later day', () => {
+  const sent = sentAt([1]);
+  assert.match(screen(withEmails, 0, { sent, today: '2026-11-30' }), /<label for="sent-1">Sent at 10:42<\/label>/);
+  assert.match(screen(withEmails, 0, { sent, today: '2026-12-01' }), /<label for="sent-1">Sent Mon 30 Nov, 10:42<\/label>/);
+  assert.match(screen(withEmails, 0, { sent }), /<label for="sent-1">Sent Mon 30 Nov 2026, 10:42<\/label>/, 'with no today, the full date');
+});
+
+test('a second "Mark as sent" sits under the send buttons, with its help line', () => {
+  const html = screen(withEmails, 0, { today: '2026-11-30' });
+  const panel = html.slice(html.indexOf('id="email-panel"'));
+  assert.ok(panel.indexOf('data-action="download-draft"') < panel.indexOf('id="sent-panel"'), 'after the buttons');
+  assert.ok(panel.indexOf('id="sent-panel"') < panel.indexOf('class="email-frame"'), 'before the preview');
+  assert.match(panel, /<div class="panel-sent"><div class="sent-tick"><input id="sent-panel" type="checkbox" data-sent="0" aria-describedby="sent-panel-help"><label for="sent-panel">Mark as sent<\/label><\/div><p class="send-help" id="sent-panel-help">Tick it once you&#39;ve pressed Send in your email app\.<\/p><\/div>/);
+});
+
+test('ticked, the panel says when and to whom, in step with the card', () => {
+  const html = screen(withEmails, 0, { sent: sentAt([0]), today: '2026-11-30' });
+  assert.match(html, /<input id="sent-0" type="checkbox" data-sent="0" checked><label for="sent-0">Sent at 10:42<\/label>/);
+  assert.match(html, /<div class="panel-sent is-sent"><div class="sent-tick is-sent"><input id="sent-panel" type="checkbox" data-sent="0" aria-describedby="sent-panel-help" checked><label for="sent-panel">Sent at 10:42 to dana\.wu@example\.com<\/label>/);
+  assert.match(html, /Kept in this browser, so it&#39;s still here if you close the page and drop the same file again\./);
+});
+
+test('the ticks follow the manager, not the place, so a re-run that reorders the lists keeps them', () => {
+  const sent = sentAt([0]);
+  const r = sample();
+  const reordered = Object.assign({}, r, { lists: r.lists.slice().reverse() });
+  const cards = sendView.cards(reordered, withEmails, sent, 0);
+  assert.deepEqual(cards.filter((c) => c.sent).map((c) => c.title), ['Dana Wu']);
+  assert.equal(sendView.unsentCount(reordered, withEmails, sent), 2);
+});
+
+test('when every list is sent, she is told to download the record now', () => {
+  const html = screen(withEmails, 0, { sent: sentAt([0, 1, 2]) });
+  assert.match(html, /<p class="send-progress-tip">Download the spreadsheet or the report now to keep a record of what went out\.<\/p>/);
+  assert.doesNotMatch(screen(withEmails, 0, { sent: sentAt([0, 1]) }), /send-progress-tip/);
+});
+
+test('another file for the same date: a yellow note names who was already sent, and when', () => {
+  const earlier = [{ fileName: 'export.csv', readAt: '2026-11-30T10:40', sent: [
+    { name: 'Dana Wu', to: 'dana.wu@example.com', at: '2026-11-30T10:42' }, { name: 'Mike Torres', to: '', at: '2026-11-30T10:45' }] }];
+  const html = screen(withEmails, 0, { earlier, today: '2026-11-30' });
+  const head = html.slice(0, html.indexOf('send-layout'));
+  assert.match(head, /<div class="notice notice-warn" role="status">[^]*<strong>Some lists were already sent for this date, from another file\.<\/strong> From &quot;export\.csv&quot; you marked Dana Wu \(10:42\) and Mike Torres \(10:45\) as sent\. Check your sent emails before sending them again\./);
+  assert.match(html, /<label for="sent-0">Mark as sent<\/label>/, 'nothing is ticked for her');
+  const one = screen(withEmails, 0, { earlier: [{ fileName: 'a.csv', readAt: '', sent: [earlier[0].sent[0]] }], today: '2026-12-01' });
+  assert.match(one, /A list was already sent for this date, from another file\.<\/strong> From &quot;a\.csv&quot; you marked Dana Wu \(Mon 30 Nov, 10:42\) as sent\. Check your sent emails before sending it again\./);
+  assert.doesNotMatch(screen(withEmails, 0, { earlier: [] }), /already sent for this date/);
+});
+
+test('when the browser can\'t keep the ticks, Send says so at the top', () => {
+  const html = screen(withEmails, 0, { sendLogProblem: messages.ui.sendLogNotSaved() });
+  assert.match(html.slice(0, html.indexOf('send-layout')), /This browser can&#39;t save the Sent ticks, so they&#39;ll be gone if you close the page\./);
+  assert.doesNotMatch(screen(withEmails, 0, {}), /can&#39;t save the Sent ticks/);
+});
+
+test('closing the page asks first only while lists are unsent and the ticks can\'t be kept', () => {
+  assert.equal(sendView.shouldWarnOnLeave(2, true), false, 'kept: nothing is lost by leaving');
+  assert.equal(sendView.shouldWarnOnLeave(2, false), true);
+  assert.equal(sendView.shouldWarnOnLeave(0, false), false);
+});
+
+test('Check says how many lists of this file are already marked as sent', () => {
+  const r = sample();
+  assert.equal(sendView.sentSoFarText(r, withEmails, {}), '');
+  assert.equal(sendView.sentSoFarText(r, withEmails, sentAt([0, 1])), 'You\'ve already marked 2 of 3 lists as sent for this file and date. The Send screen shows who\'s left.');
+  assert.equal(sendView.sentSoFarText(r, withEmails, sentAt([0, 1, 2])), 'You\'ve already marked all 3 lists as sent for this file and date.');
 });

@@ -1,19 +1,21 @@
 // Settings saved on this computer. localStorage holds only the overrides: what
 // differs from settings.js. They are combined with mergeSettings. Storage is
-// passed in, so the tests can use a fake one (or one that throws).
+// passed in, so the tests can use a fake one (or one that throws). The sending
+// record (src/send-log.js) is kept under its own key.
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = factory(require('../src/normalize.js'), require('../src/messages.js'), require('../src/settings-tools.js'));
+    module.exports = factory(require('../src/normalize.js'), require('../src/messages.js'), require('../src/settings-tools.js'), require('../src/send-log.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, ns, ns);
+    var api = factory(ns, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (normalize, messagesLib, tools) {
+})(this, function (normalize, messagesLib, tools, sendLogLib) {
   'use strict';
 
   var KEY = 'stuckTool.settings.v1';
   var PREFS_KEY = 'stuckTool.prefs.v1';
+  var SEND_KEY = 'stuckTool.sendLog.v1';
   var messages = messagesLib.messages;
 
   function copy(value) { return JSON.parse(JSON.stringify(value)); }
@@ -142,6 +144,42 @@
     }
   }
 
+  // ---------- the sending record (revision 2) ----------
+
+  // -> { log, problem }. Each tick reads it fresh, so two tabs never undo each other.
+  function loadSendLog(storage) {
+    var sendLog = sendLogLib.sendLog;
+    if (!storage) return { log: sendLog.emptyLog(), problem: messages.ui.sendLogNotSaved() };
+    var text;
+    try {
+      text = storage.getItem(SEND_KEY);
+    } catch (error) {
+      logDetail('reading the sending record', error);
+      return { log: sendLog.emptyLog(), problem: messages.ui.sendLogNotSaved() };
+    }
+    if (!text) return { log: sendLog.emptyLog(), problem: '' };
+    try {
+      var parsed = JSON.parse(text);
+      if (!sendLog.isLog(parsed)) throw new Error('the sending record is not in the expected shape');
+      return { log: parsed, problem: '' };
+    } catch (error) {
+      logDetail('reading the sending record', error);
+      return { log: sendLog.emptyLog(), problem: messages.ui.sendLogUnreadable() };
+    }
+  }
+
+  // -> { ok, problem }
+  function saveSendLog(storage, log) {
+    if (!storage) return { ok: false, problem: messages.ui.sendLogNotSaved() };
+    try {
+      storage.setItem(SEND_KEY, JSON.stringify(log));
+      return { ok: true, problem: '' };
+    } catch (error) {
+      logDetail('saving the sending record', error);
+      return { ok: false, problem: messages.ui.sendLogNotSaved() };
+    }
+  }
+
   // Older versions shipped office@example.com as her address in settings.js, and could
   // save it. Only that one address counts as not set: any other address she types,
   // example.com included, is used as typed, so Setup, Settings and Check always agree.
@@ -246,7 +284,7 @@
 
   return {
     uiStore: {
-      KEY: KEY, PREFS_KEY: PREFS_KEY, diffSettings: diffSettings, combine: combine, load: load, save: save, rebase: rebase,
+      KEY: KEY, PREFS_KEY: PREFS_KEY, SEND_KEY: SEND_KEY, loadSendLog: loadSendLog, saveSendLog: saveSendLog, diffSettings: diffSettings, combine: combine, load: load, save: save, rebase: rebase,
       loadPrefs: loadPrefs, savePrefs: savePrefs, needsSetup: needsSetup, isOldSampleAddress: isOldSampleAddress, forRun: forRun, applyYourDetails: applyYourDetails,
       checkEmail: checkEmail, applyFixFirst: applyFixFirst, backupText: backupText, readBackup: readBackup
     }

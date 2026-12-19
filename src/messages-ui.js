@@ -101,6 +101,47 @@
     },
     dateOrderSwitched: function (order) {
       return 'Dates are now read ' + (order === 'dayFirst' ? 'day first' : 'month first') + '. You can change this on the Upload screen.';
+    },
+
+    // ---------- the sending record (revision 2) ----------
+
+    // when: '10:42' (sameDay) or 'Mon 30 Nov, 10:42'.
+    sentLabel: function (when, sameDay) {
+      return when ? 'Sent ' + (sameDay ? 'at ' : '') + when : 'Sent';
+    },
+    markSentHelp: function () {
+      return 'Tick it once you\'ve pressed Send in your email app.';
+    },
+    markedSentHelp: function () {
+      return 'Kept in this browser, so it\'s still here if you close the page and drop the same file again.';
+    },
+    allSentKeepRecord: function () {
+      return 'Download the spreadsheet or the report now to keep a record of what went out.';
+    },
+    // earlier: [{ fileName, sent: ['Dana Wu (10:42)', ...] }] for another file counted up to the same date.
+    earlierSent: function (earlier, joinAnd) {
+      var names = 0;
+      var parts = earlier.map(function (e) {
+        names += e.sent.length;
+        return 'From "' + e.fileName + '" you marked ' + joinAnd(e.sent) + ' as sent.';
+      });
+      return {
+        headline: names === 1 ? 'A list was already sent for this date, from another file.' : 'Some lists were already sent for this date, from another file.',
+        text: parts.join(' ') + ' Check your sent emails before sending ' + (names === 1 ? 'it' : 'them') + ' again.'
+      };
+    },
+    // On Check, when this file already has lists marked as sent.
+    sentSoFar: function (done, total) {
+      if (!done) return '';
+      if (done === total) return 'You\'ve already marked ' + (total === 1 ? 'the list' : 'all ' + total + ' lists') + ' as sent for this file and date.';
+      return 'You\'ve already marked ' + done + ' of ' + total + ' lists as sent for this file and date. The Send screen shows who\'s left.';
+    },
+    sendLogNotSaved: function () {
+      return 'This browser can\'t save the Sent ticks, so they\'ll be gone if you close the page. ' +
+        'Before you close it, download the report or the spreadsheet to keep a record of what went out.';
+    },
+    sendLogUnreadable: function () {
+      return 'The record of lists already sent couldn\'t be read, so the ticks start empty. Check your sent emails before sending a list again.';
     }
   };
 

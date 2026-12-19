@@ -51,7 +51,7 @@
       (c.editingDate ? '' : '<button type="button" class="link" data-action="date-edit">Change date</button>') + '</span>' +
       (bal.ok ? '<span class="balance-ok" role="status">' + icon('tickCircle', 18, 'currentColor', 2) + esc(bal.text) + '</span>' : '') + '</div>';
     var problem = bal.ok ? '' : notice('problem', '<strong>' + esc(bal.text) + '</strong> ' + esc(bal.detail), 'alert');
-    return '<div class="check-head"><h1>Here\'s what the file shows</h1>' + line + fileNoteHtml(c.fileNote) + dateOrderHtml(c) + dateHtml(c) + problem + '</div>';
+    return '<div class="check-head"><h1>Here\'s what the file shows</h1>' + line + fileNoteHtml(c.fileNote) + fileNoteHtml(c.sentSoFar) + dateOrderHtml(c) + dateHtml(c) + problem + '</div>';
   }
 
   // "(today)" or "(a date you picked)". A page left open past midnight counts to
@@ -372,7 +372,7 @@
       '<button type="button" class="btn btn-primary" data-action="check-next">Next: the emails' + icon('next', 18, '#FFFFFF', 2) + '</button></div>';
   }
 
-  // c: { result, settings, dates, asOfIsToday, datePicked, editingDate, dateProblem, fileNote, view, backupTip, storageProblem, table, prepared }
+  // c: { result, settings, dates, asOfIsToday, datePicked, editingDate, dateProblem, fileNote, sentSoFar, view, backupTip, storageProblem, table, prepared }
   // view (state.checkView): filter, search, page, typed, problems, saved flags, openCards, cardLimits.
   function checkScreen(c) {
     var view = c.view || {};

@@ -48,6 +48,9 @@
         dates: engine,
         asOfIsToday: r.asOf === engine.todayIso(),
         sent: state.sent,
+        today: engine.todayIso(),
+        earlier: state.earlier,
+        sendLogProblem: state.sendLogProblem,
         showing: state.showing,
         email: list && r.totals.balanced ? buildShowingEmail() : null,
         status: state.sendStatus,
@@ -198,7 +201,7 @@
     }
 
     function makeSpreadsheet() {
-      var sheet = engine.buildSpreadsheet(state.result);
+      var sheet = engine.buildSpreadsheet(state.result, ctx.sending());
       if (!sheet || !sheet.xlsx) throw new Error('the spreadsheet builder returned no file');
       ctx.download(sheet.xlsx, view.spreadsheetFileName(state.result.asOf), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
       setStatus({ kind: 'good', where: 'record', text: view.doneText('spreadsheet') });
@@ -206,7 +209,7 @@
 
     // A new window to print from; if the browser blocks it, the report is saved as a file instead.
     function printReport() {
-      var html = engine.buildReport(state.result, ns.uiStore.forRun(state.settings));
+      var html = engine.buildReport(state.result, ns.uiStore.forRun(state.settings), ctx.sending());
       var win = ctx.root.open('', '_blank');
       if (!win) {
         ctx.download(html, 'Stuck candidates report ' + state.result.asOf + '.html', 'text/html');
@@ -220,8 +223,11 @@
       setTimeout(function () { win.print(); }, 300);
     }
 
+    // The card's tick and the one beside the buttons do the same: kept in the sending record.
     function onSentTick(el) {
-      state.sent[el.getAttribute('data-sent')] = el.checked;
+      var list = state.result.lists[Number(el.getAttribute('data-sent'))];
+      if (!list) return;
+      ctx.setSent(list, el.checked);
       ctx.render();
       var tick = document.getElementById(el.id);
       if (tick) tick.focus();

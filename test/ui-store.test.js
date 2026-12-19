@@ -220,3 +220,33 @@ test('rebase: nothing saved elsewhere means this tab\'s settings, unchanged; a v
   assert.equal(merged.rules.lookAheadDays, 5);
   assert.equal(merged.rules.oldFileNoteDays, 6);
 });
+
+// ---------- the sending record (revision 2) ----------
+
+const { sendLog } = require('../src/send-log.js');
+
+test('the sending record is saved under its own key and read back', () => {
+  const storage = fakeStorage();
+  assert.deepEqual(uiStore.loadSendLog(storage), { log: { runs: {} }, problem: '' });
+  const run = { id: 'f1|2026-11-30', fileName: 'export.csv', asOf: '2026-11-30', readAt: '2026-11-30T10:40' };
+  const log = sendLog.markSent(sendLog.emptyLog(), run, { manager: 'Dana Wu', email: 'd@x.com', isNoManager: false }, '2026-11-30T10:42');
+  assert.deepEqual(uiStore.saveSendLog(storage, log), { ok: true, problem: '' });
+  assert.ok('stuckTool.sendLog.v1' in storage.data);
+  assert.ok(!('stuckTool.settings.v1' in storage.data), 'the settings are not touched');
+  assert.deepEqual(uiStore.loadSendLog(storage), { log, problem: '' });
+});
+
+test('a sending record that can\'t be read starts empty, and she is told', () => {
+  const broken = fakeStorage({ 'stuckTool.sendLog.v1': '{not json' });
+  assert.deepEqual(quietly(() => uiStore.loadSendLog(broken)), { log: { runs: {} }, problem: messages.ui.sendLogUnreadable() });
+  const wrongShape = fakeStorage({ 'stuckTool.sendLog.v1': '{"runs":[1,2]}' });
+  assert.equal(quietly(() => uiStore.loadSendLog(wrongShape)).problem, messages.ui.sendLogUnreadable());
+});
+
+test('blocked or full storage: the ticks still work for now, and she is told they won\'t be kept', () => {
+  assert.equal(quietly(() => uiStore.loadSendLog(throwingStorage())).problem, messages.ui.sendLogNotSaved());
+  assert.deepEqual(quietly(() => uiStore.saveSendLog(throwingStorage(), sendLog.emptyLog())), { ok: false, problem: messages.ui.sendLogNotSaved() });
+  assert.equal(uiStore.loadSendLog(null).problem, messages.ui.sendLogNotSaved());
+  assert.equal(uiStore.saveSendLog(null, sendLog.emptyLog()).ok, false);
+  assert.match(messages.ui.sendLogNotSaved(), /download the report or the spreadsheet/);
+});

@@ -361,3 +361,11 @@ test('when the browser blocks saving, a known address is "in use for now, not sa
   assert.match(blocked, /<span class="visually-hidden">Address in use for now, not saved<\/span>/);
   assert.doesNotMatch(blocked, /Saved address/);
 });
+
+test('a file with lists already marked as sent says so at the top of Check (revision 2)', () => {
+  const text = 'You\'ve already marked 2 of 3 lists as sent for this file and date. The Send screen shows who\'s left.';
+  const html = screen({ sentSoFar: text });
+  const head = html.slice(0, html.indexOf('</div><section') > 0 ? html.indexOf('</div><section') : html.length);
+  assert.match(head, /<div class="notice notice-info" role="status">[^]*You&#39;ve already marked 2 of 3 lists as sent for this file and date\. The Send screen shows who&#39;s left\./);
+  assert.doesNotMatch(screen({}), /already marked/);
+});

@@ -1,17 +1,20 @@
 // The Send screen: one card per manager (counts, a Sent tick) under a progress
 // line; the email with its "To" line (an email box when the address is missing),
-// three buttons with a line of help each, and the preview; and Keep a record.
+// three buttons with a line of help each, a second Sent tick, and the preview;
+// and Keep a record. The ticks are kept in the sending record (src/send-log.js),
+// keyed by manager: sent is { [listKey]: { name, to, at } }.
 // Pure functions: data in, HTML out.
 // Owned by the send-upload-v2 worktree (see PLAN.md, Revision round 1).
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = factory(require('./html.js'), require('./layout.js'), require('../src/messages.js'));
+    module.exports = factory(require('./html.js'), require('./layout.js'), require('../src/messages.js'),
+      require('../src/send-log.js'), require('../src/dates.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, ns, ns);
+    var api = factory(ns, ns, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (htmlLib, layoutLib, messagesLib) {
+})(this, function (htmlLib, layoutLib, messagesLib, sendLogLib, dates) {
   'use strict';
 
   var esc = htmlLib.uiHtml.esc;
@@ -20,31 +23,40 @@
   var layout = layoutLib.uiLayout;
   var messages = messagesLib.messages;
   var count = messages.count;
+  var sendLog = sendLogLib.sendLog;
 
-  // ---------- which lists get an email ----------
+  // ---------- which lists get an email (the rule lives in src/send-log.js) ----------
 
-  // What the email holds: "Coming up" only when the emails include it (QA-6).
-  function inEmail(counts, settings) {
-    var c = counts || { stuck: 0, comingUp: 0, needsCheck: 0 };
-    var coming = settings && settings.email && settings.email.includeComingUp === false ? 0 : c.comingUp;
-    return { stuck: c.stuck, comingUp: coming, needsCheck: c.needsCheck };
+  var inEmail = sendLog.inEmail;
+  var sendable = sendLog.sendable;
+
+  function entryFor(list, sent) {
+    return (sent && sent[sendLog.listKey(list)]) || null;
   }
 
-  function hasSomething(list, settings) {
-    var c = inEmail(list.counts, settings);
-    return c.stuck + c.comingUp + c.needsCheck > 0;
-  }
-
-  // The lists that get an email: all of them, or only those with something in them (email.skipEmpty).
-  function sendable(result, settings) {
-    return result.lists
-      .map(function (list, index) { return { list: list, index: index }; })
-      .filter(function (x) { return !settings.email.skipEmpty || hasSomething(x.list, settings); });
-  }
-
-  // How many of those lists aren't ticked "Mark as sent" yet. sent: { index: true }
+  // How many of those lists aren't ticked "Mark as sent" yet.
   function unsentCount(result, settings, sent) {
-    return sendable(result, settings).filter(function (x) { return !(sent || {})[x.index]; }).length;
+    return sendable(result, settings).filter(function (x) { return !entryFor(x.list, sent); }).length;
+  }
+
+  // Closing the page asks first only when the ticks couldn't be kept: otherwise
+  // nothing is lost, and the same file brings them back (revision 2, QA-10).
+  function shouldWarnOnLeave(unsent, saved) {
+    return unsent > 0 && !saved;
+  }
+
+  // On Check: "You've already marked 2 of 3 lists as sent for this file and date."
+  function sentSoFarText(result, settings, sent) {
+    var all = sendable(result, settings);
+    var done = all.filter(function (x) { return entryFor(x.list, sent); }).length;
+    return messages.ui.sentSoFar(done, all.length);
+  }
+
+  // "Sent at 10:42" on the day itself, "Sent Mon 30 Nov, 10:42" on another day.
+  function sentLabel(entry, today) {
+    if (!entry.at) return messages.ui.sentLabel('', false);
+    var sameDay = entry.at.slice(0, 10) === today;
+    return messages.ui.sentLabel(today ? dates.formatSentAt(entry.at, today) : dates.formatStamp(entry.at), sameDay);
   }
 
   function firstShowing(result, settings, wanted) {
@@ -89,17 +101,20 @@
     return list.email || 'No email yet';
   }
 
-  // sent: { listIndex: true }, showing: a list index
+  // sent: { [listKey]: entry }, showing: a list index
   function cards(result, settings, sent, showing) {
     return sendable(result, settings).map(function (x) {
       var l = x.list;
+      var entry = entryFor(l, sent);
       return {
         index: x.index,
+        key: sendLog.listKey(l),
+        entry: entry,
         title: l.isNoManager ? 'No manager' : l.manager,
         address: cardAddress(l),
         noEmail: !l.email,
         chips: chips(inEmail(l.counts, settings)),
-        sent: !!(sent && sent[x.index]),
+        sent: !!entry,
         showing: x.index === showing
       };
     });
@@ -183,12 +198,17 @@
     return '<div class="send-progress' + (p.allDone ? ' is-done' : '') + '">' +
       '<div class="send-progress-text">' + (p.allDone ? icon('tickCircle', 18, '#1E6B3A', 2) : '') + esc(p.text) + '</div>' +
       '<div class="progress" role="progressbar" aria-label="Lists sent" aria-valuemin="0" aria-valuemax="' + p.total + '" aria-valuenow="' + p.done + '">' +
-      '<span class="progress-fill" style="width: ' + p.percent + '%"></span></div></div>';
+      '<span class="progress-fill" style="width: ' + p.percent + '%"></span></div>' +
+      (p.allDone ? '<p class="send-progress-tip">' + esc(messages.ui.allSentKeepRecord()) + '</p>' : '') + '</div>';
   }
 
-  function cardHtml(c) {
+  function tickLabel(entry, today) {
+    return entry ? sentLabel(entry, today) : 'Mark as sent';
+  }
+
+  function cardHtml(c, today) {
     var id = 'sent-' + c.index;
-    var tick = c.sent ? 'Sent' : 'Mark as sent';
+    var tick = tickLabel(c.entry, today);
     return '<div class="list-card' + (c.showing ? ' is-showing' : '') + (c.sent ? ' is-sent' : '') + '" data-action="show-list" data-index="' + c.index + '">' +
       '<div class="list-card-top"><button type="button" class="list-card-name" data-action="show-list" data-index="' + c.index + '"' +
       (c.showing ? ' aria-current="true"' : '') + '>' + esc(c.title) + '</button>' +
@@ -268,13 +288,33 @@
       }).join('') + '</div>';
   }
 
+  // The second Sent tick, beside the buttons, in step with the one on the card.
+  function markSentHtml(list, index, entry, today) {
+    var label = entry ? sentLabel(entry, today) + (entry.to ? ' to ' + entry.to : '') : 'Mark as sent';
+    var help = entry ? messages.ui.markedSentHelp() : messages.ui.markSentHelp();
+    return '<div class="panel-sent' + (entry ? ' is-sent' : '') + '"><div class="sent-tick' + (entry ? ' is-sent' : '') + '">' +
+      '<input id="sent-panel" type="checkbox" data-sent="' + index + '" aria-describedby="sent-panel-help"' + (entry ? ' checked' : '') + '>' +
+      '<label for="sent-panel">' + esc(label) + '</label></div>' +
+      '<p class="send-help" id="sent-panel-help">' + esc(help) + '</p></div>';
+  }
+
+  // Another file counted up to the same date already had lists marked as sent.
+  function earlierSentHtml(earlier, today) {
+    if (!earlier || !earlier.length) return '';
+    var items = earlier.map(function (e) {
+      return { fileName: e.fileName, sent: e.sent.map(function (x) { return x.name + ' (' + (today ? dates.formatSentAt(x.at, today) : dates.formatStamp(x.at)) + ')'; }) };
+    });
+    var w = messages.ui.earlierSent(items, messages.joinAnd);
+    return notice('warn', '<strong>' + esc(w.headline) + '</strong> ' + esc(w.text), 'status');
+  }
+
   function emailHtml(list, email, s) {
     var who = list.isNoManager ? 'No manager' : list.manager;
     return '<section aria-label="' + esc('Email to ' + who) + '" class="email-panel" id="email-panel" tabindex="-1">' +
       '<div class="email-head">' +
       toLineHtml(toLine(list, s.toView)) + afterSaveHtml(s.toView, s.backupTip) +
       '<div class="meta-row"><span class="meta-label">Subject</span><strong class="meta-value ink">' + esc(email.subject) + '</strong></div>' +
-      buttonsHtml(list) +
+      buttonsHtml(list) + markSentHtml(list, s.showing, entryFor(list, s.sent), s.today) +
       '<div id="send-status">' + statusFor(s.status, 'email') + '</div></div>' +
       '<div class="email-frame"><div class="email-frame-label">Preview</div>' +
       '<div class="email-body" id="email-body">' + email.html + '</div></div></section>';
@@ -287,10 +327,12 @@
       '<div class="button-row"><button type="button" class="btn" data-action="go" data-screen="check">' + icon('back', 18, '#3D4350') + 'Back to the check</button></div></section>';
   }
 
-  function headHtml(r, dates, asOfIsToday) {
+  function headHtml(r, s) {
+    var logProblem = s.sendLogProblem ? notice('warn', esc(s.sendLogProblem), 'status') : '';
     return '<div class="send-intro"><h1>Send each manager their list</h1>' +
       '<p class="lead">Nothing is sent for you. Open each email, look it over, and press send in your own email app.</p>' +
-      '<p class="send-date">' + icon('calendar', 18, '#3D4350') + 'Days counted up to <strong>' + esc(dates.formatLong(r.asOf)) + '</strong></p>' + oldFileHtml(r, asOfIsToday) + '</div>';
+      '<p class="send-date">' + icon('calendar', 18, '#3D4350') + 'Days counted up to <strong>' + esc(s.dates.formatLong(r.asOf)) + '</strong></p>' +
+      oldFileHtml(r, s.asOfIsToday) + earlierSentHtml(s.earlier, s.today) + logProblem + '</div>';
   }
 
   // A file that looks old is said again here, because the day counts go out in every email,
@@ -302,11 +344,12 @@
       ' <button type="button" class="link" data-action="go" data-screen="check">Change the date on the Check screen</button>', 'status');
   }
 
-  // s: { result, settings, dates, asOfIsToday, sent, showing, email (built for the showing list), status, toView, backupTip }
+  // s: { result, settings, dates, asOfIsToday, sent, showing, email (built for the showing list), status, toView, backupTip,
+  //      today, earlier (sendLog.earlierSameDate), sendLogProblem }
   function sendScreen(s) {
     var r = s.result;
     if (!r.totals.balanced) {
-      return '<main class="page">' + headHtml(r, s.dates, s.asOfIsToday) + '<div class="send-layout"><aside class="send-side">' + recordHtml(r.rowsRead, s.status) + '</aside>' +
+      return '<main class="page">' + headHtml(r, s) + '<div class="send-layout"><aside class="send-side">' + recordHtml(r.rowsRead, s.status) + '</aside>' +
         '<div class="send-main">' + lockedHtml() + '</div></div></main>';
     }
     var list = cards(r, s.settings, s.sent, s.showing);
@@ -314,15 +357,16 @@
     var main = s.email
       ? emailHtml(r.lists[s.showing], s.email, s)
       : htmlLib.uiHtml.emptyState('No emails this week', 'Nobody has anything to report, so there are no emails to send.');
-    return '<main class="page">' + headHtml(r, s.dates, s.asOfIsToday) + '<div class="send-layout"><aside class="send-side" aria-label="Lists to send">' +
+    return '<main class="page">' + headHtml(r, s) + '<div class="send-layout"><aside class="send-side" aria-label="Lists to send">' +
       (list.length ? progressHtml(progress(list)) : '') +
-      list.map(cardHtml).join('') + (skipped ? '<div class="send-skipped">' + esc(skipped) + '</div>' : '') +
+      list.map(function (c) { return cardHtml(c, s.today); }).join('') + (skipped ? '<div class="send-skipped">' + esc(skipped) + '</div>' : '') +
       recordHtml(r.rowsRead, s.status) + '</aside><div class="send-main">' + main + '</div></div></main>';
   }
 
   return {
     sendView: {
       cards: cards, chips: chips, inEmail: inEmail, progress: progress, skippedText: skippedText, firstShowing: firstShowing, findList: findList, unsentCount: unsentCount,
+      shouldWarnOnLeave: shouldWarnOnLeave, sentSoFarText: sentSoFarText, sentLabel: sentLabel,
       toLine: toLine, buttons: buttons, noAddressText: noAddressText, doneText: doneText, statusHtml: statusHtml,
       draftFileName: draftFileName, spreadsheetFileName: spreadsheetFileName, sendScreen: sendScreen
     }

@@ -32,7 +32,11 @@
     setupSkipped: false,
     backupTip: false,
     showing: 0,
+    // The sending record for this file and date (ui/app-sending.js): { [listKey]: { name, to, at } }.
     sent: {},
+    earlier: [],
+    sendLogProblem: '',
+    sendLogKept: true,
     sendStatus: null,
     draft: null,
     jobRows: [],
@@ -134,6 +138,7 @@
     nextFrame()
       .then(function () { return readBytes(file); })
       .then(function (bytes) {
+        sending.newFile(bytes);
         var read = engine.readFile(file.name, bytes, state.settings);
         if (read.fatal) return showFatal(read.fatal);
         state.table = read.table;
@@ -153,6 +158,7 @@
     state.busyText = '';
     if (result.fatal) return showFatal(result.fatal);
     state.result = result;
+    sending.restore();
     if (!screen || screen === state.screen) render();
     else goTo(screen);
   }
@@ -188,6 +194,8 @@
   var saving = ns.uiSaving.install({
     ns: ns, state: state, storage: storage, root: root, render: render, rerun: function () { runLoadedFile(); }
   });
+
+  var sending = ns.uiSending.install({ ns: ns, state: state, storage: storage, render: render });
 
   function download(data, fileName, type) {
     var url = URL.createObjectURL(new Blob([data], { type: type }));
@@ -254,6 +262,7 @@
   }));
   app.addEventListener('input', pass('onInput'));
   root.addEventListener('storage', guarded(saving.onOtherTabSaved));
+  root.addEventListener('storage', guarded(sending.onOtherTab));
   app.addEventListener('keydown', guarded(function (event) {
     var handler = forScreen('onKeydown');
     if (handler) handler(event);
@@ -315,7 +324,9 @@
     setDateOrder: saving.setDateOrder,
     skipSetup: function () { state.setupSkipped = true; },
     needsSetup: function () { return !state.setupSkipped && ns.uiStore.needsSetup(state.settings, state.prefs); },
-    setPrefs: saving.setPrefs
+    setPrefs: saving.setPrefs,
+    setSent: sending.setSent,
+    sending: sending.sending
   };
   var pageHistory = ns.uiHistory.install({
     ns: ns, root: root, state: state, guarded: guarded,

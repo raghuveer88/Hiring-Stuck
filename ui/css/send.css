@@ -46,6 +46,13 @@
 .sent-tick label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; min-height: 28px; }
 .sent-tick.is-sent label { color: var(--good); font-weight: 600; }
 .send-skipped { color: var(--muted); font-size: 14px; padding: 0 4px; }
+.send-progress-tip { margin: 8px 0 0; font-size: 13px; line-height: 1.45; color: var(--ink-2); }
+
+/* The second Sent tick, beside the send buttons (revision 2) */
+.panel-sent { display: flex; flex-direction: column; gap: 2px; }
+.panel-sent .sent-tick { margin-top: 0; }
+.panel-sent .sent-tick label { overflow-wrap: anywhere; }
+.panel-sent .send-help { padding-left: 32px; }
 
 /* Keep a record */
 .record-card {
