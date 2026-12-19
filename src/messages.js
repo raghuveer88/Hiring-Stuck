@@ -172,17 +172,18 @@
       };
     },
     // example: the first such date as written in the file, such as "11/25/2026".
-    monthFirstDates: function (rows, example) {
+    // mixed: the file also has dates that only fit the chosen order, so switching wouldn't help.
+    monthFirstDates: function (rows, example, mixed) {
       return {
         headline: count(rows.length, 'date') + ' only ' + pick(rows.length, 'makes', 'make') + ' sense month first.',
         text: (example ? 'For example ' + example + '. ' : '') + 'The tool reads dates day first, as chosen, so ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' +
-          'If the file writes dates month first, choose Month first where the Upload screen asks how dates are written. ' + listRows(rows) + '.'
+          (mixed ? '' : 'If the file writes dates month first, choose Month first where the Upload screen asks how dates are written. ') + listRows(rows) + '.'
       };
     },
     // bothKept: [{ name, job, rows, why: 'noEmail' | 'noDate' | 'unknownStatus', closed: [{ row, status }] }]
     // A closed record is kept but is on no list, so the note says which it is (R2-11).
     bothKept: function (bothKept) {
-      var WHY = { noEmail: 'no email, so they may be two people', noDate: 'a status date is missing', unknownStatus: 'a status the tool doesn\'t know' };
+      var WHY = { noEmail: 'no email, so they may be two people', noDate: 'a status date is missing or can\'t be read', unknownStatus: 'a status the tool doesn\'t know' };
       var n = bothKept.length;
       var described = bothKept.map(function (p) {
         var closed = (p.closed || []).map(function (c) { return '. Row ' + c.row + ' says "' + c.status + '", so it is on no list'; }).join('');
@@ -209,11 +210,11 @@
         text: 'The tool used the first one and ignored the second.'
       };
     },
-    dayFirstDates: function (rows, example) {
+    dayFirstDates: function (rows, example, mixed) {
       return {
         headline: count(rows.length, 'date') + ' only make' + (rows.length === 1 ? 's' : '') + ' sense day first.',
         text: 'For example ' + (example || '25/11/2026') + '. The tool reads dates month first, so ' + pick(rows.length, 'it is', 'these are') + ' under "Needs a check". ' +
-          'If the file writes dates day first, choose Day first where the Upload screen asks how dates are written. ' + listRows(rows) + '.'
+          (mixed ? '' : 'If the file writes dates day first, choose Day first where the Upload screen asks how dates are written. ') + listRows(rows) + '.'
       };
     },
     futureDates: function (rows, asOfLabel) {

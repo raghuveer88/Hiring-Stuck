@@ -294,8 +294,9 @@
     addManagerWordNote(add, ctx.entries);
     addForFlag('missingDates', 'date-missing', 'needsCheck', n.missingDates);
     addForFlag('unreadableDates', 'date-unreadable', 'needsCheck', n.unreadableDates);
-    addForFlag('dayFirstDates', 'date-day-first-only', 'needsCheck', n.dayFirstDates);
-    addForFlag('monthFirstDates', 'date-month-first-only', 'needsCheck', n.monthFirstDates);
+    var mixed = !!result.mixedDates;
+    addForFlag('dayFirstDates', 'date-day-first-only', 'needsCheck', function (rows, example) { return n.dayFirstDates(rows, example, mixed); });
+    addForFlag('monthFirstDates', 'date-month-first-only', 'needsCheck', function (rows, example) { return n.monthFirstDates(rows, example, mixed); });
     addForFlag('futureDates', 'date-in-future', 'needsCheck', function (rows) { return n.futureDates(rows, asOfLabel); });
     addScoreNotes(add, ctx.entries, ctx.book, settings);
     if (ctx.pairs.length) {

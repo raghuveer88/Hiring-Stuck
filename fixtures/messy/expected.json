@@ -139,7 +139,11 @@
         { "row": 5, "group": "comingUp", "stage": "assessmentDone", "statusDate": "2026-11-28", "days": 2, "stuckFrom": "2026-12-01" },
         { "row": 6, "group": "stuck", "stage": "interviewBooked", "statusDate": "2026-11-20", "days": 10 }
       ],
-      "notes": [ { "kind": "monthFirstDates", "args": [[4], "11/25/2026"], "compare": "both" } ],
+      "notes": [
+        { "kind": "mixedDates", "args": [{ "order": "dayFirst", "dayFirst": "25/11/2026", "monthFirst": "11/25/2026", "count": 1 }], "compare": "both",
+          "why": "25/11/2026 can only be day first and 11/25/2026 only month first: the file writes dates two ways (QA round 2, R2-8)" },
+        { "kind": "monthFirstDates", "args": [[4], "11/25/2026", true], "compare": "both", "why": "no advice to switch: switching wouldn't help a file written both ways" }
+      ],
       "absent": ["dayFirstDates", "unreadableDates", "dateOrder"]
     },
     {

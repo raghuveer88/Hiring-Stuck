@@ -128,6 +128,8 @@ test('R2-8: a file Excel saved again, with dates written both ways, gets a warni
   assert.equal(note.text, 'For example "17-11-2026" can only be day first, and "11/18/2026" can only be month first. ' +
     'This often happens when a file is opened in Excel and saved again. The dates are read month first, as chosen, so 17 dates are under "Needs a check" and other days may be counted wrong. ' +
     'Export the file again from Discovered, and drop it here without opening it in Excel first.');
+  const oneWay = r.notes.find((n) => n.kind === 'dayFirstDates');
+  assert.doesNotMatch(oneWay.text, /choose Day first/, 'switching would not help a file written both ways');
   const head = checkHtml(r).split('<h2')[0];
   assert.match(head, /<strong>This file writes dates two ways\.<\/strong>/);
   assert.doesNotMatch(head, /date-order-switch/);
