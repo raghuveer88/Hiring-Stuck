@@ -167,3 +167,16 @@ Written as each scenario finishes, so nothing is lost if the session stops. IDs 
 | C8 | CLI | pass | Second run into the same folder overwrites; with fewer managers it says "This folder also has drafts from an earlier run: lee-chang.eml and lee-chang.txt." |
 | C9 | CLI | pass | Using the page's own backup, the CLI's three .eml drafts are identical to the page's (headers, plain text and HTML). |
 | C10 | CLI | pass | Exit 0 on success, 2 on a usage mistake, 1 when the file can't be used or results can't be saved. |
+| P4 | Chrome | pass | `P4-P8-P16.csv`: one person, three jobs, three managers: each manager gets their line; "Also applied for" right on each. |
+| P5 | Chrome | pass | No manager and her own email missing: see M3 ("Your own email isn't set yet: add it in Settings"). |
+| P8 | Chrome | pass | An email (`mike.torres@acme-homes.test`) and "Torres, Mike" in the Hiring Manager column: each becomes its own list, name kept as written, "No email address yet". Not mangled, and visible. |
+| P10 | Chrome | partly | 300-character name and job: all 2 rows accounted for, but the Candidates table row grows to a whole screen of blank space and the other columns are pushed out of view. Cosmetic. ISSUE I19. |
+| P13 | Chrome | pass | Manager email "dana wu@x", "dana@", "dana@acme", "dana@@acme.test", two addresses with ";": each refused, ""dana@acme" doesn't look like an email address. Check it and try again." |
+| P14 | Chrome | pass | See T4. |
+| P15 | Chrome | pass | See P7: a manager named "Pat Office" or "You" gets their own list, not merged with hers. |
+| P16 | Chrome | pass | "Case.Mail@Example.COM" and "case.mail@example.com" for the same job: one person, earlier stage set aside. |
+| F33 | Chrome | pass | Two files dropped at once: "Drop one file at a time. Only one.csv was read." (Also: "All 1 rows accounted for", a small grammar slip. ISSUE I20, cosmetic.) |
+| S1 | Chrome | partly | Set-up "Save" with nothing typed: "Saved in this browser on this computer." and the card never comes back (unlike "Skip for now"); she is told later that her email isn't set. ISSUE I18 (minor). Name of only spaces is kept as spaces; the emails then have no "Reply to" line. A 285-character company with no spaces runs off the header and adds a sideways scroll bar (I19). |
+| S15 | Chrome | pass | M11 and M12 are separate browser starts on one profile a week apart: settings, emails and the record are kept. |
+| T3 | Excel 16 | pass | The tool's spreadsheet from `P11-code-like.csv` opened in real Excel: 0 formula cells on both sheets; `=HYPERLINK(…)`, `+cmd|' /C calc'!A0`, `=1+1`, `-2+3`, `@SUM(A1)` all shown as plain text. |
+| E4 | Chrome | pass | Spreadsheet against the screen: groups, days and lists agree with my recount (M-full) and with the screen's totals (E10); the "List sent" column and Lists sheet follow the ticks (but see I1). |
