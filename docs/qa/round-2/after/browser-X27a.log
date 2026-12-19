@@ -1,0 +1,31 @@
+> {"do":"fullStorage"}
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"eval","js":"(document.body.innerText.match(/[^\\n]*(Saved in this browser|aren.t saved|standard settings\\. You|Using your changes|until this page is closed|couldn.t|can.t save)[^\\n]*/g)||[\"(no message)\"]).join(\" // \")"}
+"Your settings couldn't be saved just now. Please try again, or use \"Download a backup\" to keep them."
+> {"do":"click","selector":"[data-screen=settings]"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"\"fields: \"+[\"#co-name\",\"#om-name\",\"#om-email\"].map(s=>document.querySelector(s).value).join(\" / \")"}
+"fields: Acme Home Services / Pat Office / pat@acme-homes.test"
+> {"do":"eval","js":"(()=>{const i=document.querySelector(\"#close-after\"); if(!i) return 'NO FIELD #close-after'; i.focus(); i.value=\"20\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); i.blur(); return i.value})()"}
+"20"
+> {"do":"click","selector":"[data-action=settings-save]"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(document.body.innerText.match(/(These settings weren.t saved[^]*?)(\\n\\n|$)/)||['saved?'])[0].slice(0,300)"}
+"saved?"
+> {"do":"eval","js":"(document.body.innerText.match(/[^\\n]*(Saved in this browser|aren.t saved|standard settings\\. You|Using your changes|until this page is closed|couldn.t|can.t save)[^\\n]*/g)||[\"(no message)\"]).join(\" // \")"}
+"Using your changes until this page is closed. They aren't saved in this browser. // \"Needs a check\": rows the tool couldn't judge, such as a missing date. Always included, so no candidate is left out. // Your settings couldn't be saved just now. Please try again, or use \"Download a backup\" to keep them."
+> {"do":"eval","js":"\"fields after save: \"+[\"#co-name\",\"#om-name\",\"#om-email\",\"#close-after\"].map(s=>document.querySelector(s).value).join(\" / \")"}
+"fields after save: Acme Home Services / Pat Office / pat@acme-homes.test / 20"
+> {"do":"shot","name":"after-save"}
+saved <repo>\out\r2-after\X27a-chrome\after-save.png
+
+No network requests.
+
+The page reported problems:
+console error: Stuck candidates: problem saving settings QuotaExceededError: Quota exceeded
+console error: Stuck candidates: problem saving page preferences QuotaExceededError: Quota exceeded
+console error: Stuck candidates: problem saving settings QuotaExceededError: Quota exceeded

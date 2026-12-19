@@ -1,0 +1,17 @@
+-- Stuck candidates 2026-11-30 (all rows).xlsx: Lists sheet
+  List | Email address | Stuck | Coming up | Needs a check | Sent | Sent to | What went out | Changed since
+  Dana Wu | dana.wu@acme-homes.test | 15 | 5 | 2 | Sat 19 Dec 2026, 11:31, from "discovered-sample.csv" | dana.wu@acme-homes.test | 12 stuck, 5 coming up, 2 need a check | 3 new candidates
+  Mike Torres | mike.torres@acme-homes.test | 5 | 4 | 2 | Not marked as sent |  |  | 
+  No manager (your own list) | pat@acme-homes.test | 6 | 2 | 1 | Not marked as sent |  |  | 
+  first line: Counted up to Mon 30 Nov 2026 | File: second-export-3-new-for-dana.csv | 0 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file. 1 of them has changed since it was sent. |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+  row 9: Nia Brown | Stuck | List sent: Sent Sat 19 Dec 2026, 11:31, from "discovered-sample.csv"
+  row 49: Yara Bell | Stuck | List sent: Not sent: added to the list after it was sent Sat 19 Dec 2026, 11:31, from "discovered-sample.csv"
+  row 50: Xavi Cole | Stuck | List sent: Not sent: added to the list after it was sent Sat 19 Dec 2026, 11:31, from "discovered-sample.csv"
+  row 51: Wren Diaz | Stuck | List sent: Not sent: added to the list after it was sent Sat 19 Dec 2026, 11:31, from "discovered-sample.csv"
+-- Stuck candidates report 2026-11-30.html
+  Stuck candidates report Acme Home Services · Counted up to Mon 30 Nov 2026 File: second-export-3-new-for-dana.csv · 50 rows read Print this report Every row All 50 rows are accounted for. Totals | Group | Rows
+  Lists 0 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file. 1 of them has changed since it was sent. | List | Email address | Stuck | Coming up | Needs a check | Sent
+  | Dana Wu | dana.wu@acme-homes.test | 15 | 5 | 2 | Sat 19 Dec 2026, 11:31, from "discovered-sample.csv", to dana.wu@acme-homes.test: 12 stuck, 5 coming up, 2 need a check. Changed since: 3 new candidates.
+  | Mike Torres | mike.torres@acme-homes.test | 5 | 4 | 2 | Not marked as sent
+  | No manager (your own list) | pat@acme-homes.test | 6 | 2 | 1 | Not marked as sent
+  | 45 | Eli Kim | Electrician | No manager | Offer Sent | | status date missing

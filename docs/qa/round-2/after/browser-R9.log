@@ -1,0 +1,29 @@
+> {"do":"fullStorage"}
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"wait","ms":300}
+> {"do":"shot","name":"after-setup-full"}
+saved <repo>\out\r2-after\R9-chrome\after-setup-full.png
+> {"do":"eval","js":"document.querySelector(\".app-header, header\").innerText"}
+"Stuck candidates\nAcme Home Services\n1\nUpload\n2\nCheck\n3\nSend\nSettings"
+> {"do":"click","selector":"[data-screen=settings]"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"JSON.stringify([\"#co-name\",\"#om-name\",\"#om-email\"].map(s=>document.querySelector(s).value))"}
+"[\"Acme Home Services\",\"Pat Office\",\"pat@acme-homes.test\"]"
+> {"do":"type","selector":"#om-email","value":"pat@acme-homes.test"}
+> {"do":"click","selector":"[data-action=settings-save]"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"(document.querySelector(\"main\")||{innerText:'(none)'}).innerText.slice(0,400)"}
+"Settings\n\nChanges are saved on this computer and used every time you run the tool.\n\nUsing your changes until this page is closed. They aren't saved in this browser.\nDownload a backup\nLoad from a file\nGo back to the standard settings\nHow saving works\nYour details\nManagers\nHiring stages\nEmails\nAdvanced (for setup)\nYour details\n\nUsed in the emails the tool writes for you.\n\nCompany name\nShown at the t"
+> {"do":"eval","js":"JSON.stringify([\"#co-name\",\"#om-name\",\"#om-email\"].map(s=>document.querySelector(s).value))"}
+"[\"Acme Home Services\",\"Pat Office\",\"pat@acme-homes.test\"]"
+
+No network requests.
+
+The page reported problems:
+console error: Stuck candidates: problem saving settings QuotaExceededError: Quota exceeded
+console error: Stuck candidates: problem saving page preferences QuotaExceededError: Quota exceeded
+console error: Stuck candidates: problem saving settings QuotaExceededError: Quota exceeded

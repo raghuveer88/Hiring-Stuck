@@ -1,0 +1,44 @@
+[
+ {
+  "do": "fullStorage"
+ },
+ {
+  "do": "open"
+ },
+ {
+  "do": "click",
+  "selector": "[data-screen=settings]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const i=document.querySelector(\"#close-after\"); if(!i) return 'NO FIELD #close-after'; i.focus(); i.value=\"20\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); i.blur(); return i.value})()"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=settings-save]"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "eval",
+  "js": "(document.body.innerText.match(/(These settings weren.t saved[^]*?)(\\n\\n|$)/)||['saved?'])[0].slice(0,300)"
+ },
+ {
+  "do": "eval",
+  "js": "(document.body.innerText.match(/[^\\n]*(Saved in this browser|aren.t saved|standard settings\\. You|Using your changes|until this page is closed|couldn.t|can.t save)[^\\n]*/g)||[\"(no message)\"]).join(\" // \")"
+ },
+ {
+  "do": "eval",
+  "js": "\"fields after save: \"+[\"#co-name\",\"#om-name\",\"#om-email\",\"#close-after\"].map(s=>document.querySelector(s).value).join(\" / \")+\" | managers: \"+[...document.querySelectorAll(\"[data-bind$=email]\")].map(e=>e.value).join(\",\")"
+ },
+ {
+  "do": "shot",
+  "name": "after-save"
+ }
+]

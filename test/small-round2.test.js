@@ -43,3 +43,8 @@ test('R2-18: a very long company name and long table cells wrap instead of pushi
   assert.match(styles, /\.brand > div \{ min-width: 0; \}/);
   assert.match(check, /\.t-candidates td \{ overflow-wrap: anywhere; \}/);
 });
+
+test('R2-8: the old-file warning keeps a gap between its two buttons, and they wrap on a narrow screen', () => {
+  const check = fs.readFileSync(path.join(ROOT, 'ui', 'css', 'check.css'), 'utf8');
+  assert.match(check, /\.notice-actions \{[^}]*flex-wrap: wrap;[^}]*gap: 8px;/);
+});

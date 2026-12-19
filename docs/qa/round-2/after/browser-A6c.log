@@ -1,0 +1,40 @@
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"click","selector":"[data-screen=settings]"}
+> {"do":"wait","ms":200}
+> {"do":"click","selector":"[data-screen=advanced]"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"(()=>{const i=document.querySelector(\"[data-bind=\\\"columns.name\\\"]\"); if(!i) return 'NO FIELD [data-bind=\"columns.name\"]'; i.focus(); i.value=\"Status\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); i.blur(); retu
+"Status"
+> {"do":"eval","js":"(()=>{const i=document.querySelector(\"[data-bind=\\\"columns.email\\\"]\"); if(!i) return 'NO FIELD [data-bind=\"columns.email\"]'; i.focus(); i.value=\"\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); i.blur(); return i
+""
+> {"do":"click","selector":"[data-action=settings-save]"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(document.body.innerText.match(/(These settings weren.t saved[^]*?)(\\n\\n|$)/)||['saved?'])[0].slice(0,300)"}
+"These settings weren't saved yet. Please fix:\n\"Status\" is a name for both the Status column and the Candidate name column. Each column name can be used once.\nChanges not saved yet.\nCancel\nSave changes"
+> {"do":"click","selector":"[data-screen=settings]"}
+> {"do":"wait","ms":200}
+> {"do":"click","selector":"[data-action=leave-settings]"}
+DIALOG confirm: Your changes aren't saved yet. Leave without saving them?
+> {"do":"wait","ms":300}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"wait","ms":600}
+> {"do":"eval","js":"(document.querySelector(\"main\")||{innerText:'(none)'}).innerText.slice(0,700)"}
+"Here's what the file shows\n47 rows read from discovered-sample.csv\nDays counted up to Sat 19 Dec 2026 (today)\nChange date\nAll 47 rows accounted for\nThis file may be an old export. Its latest status change is Mon 30 Nov, 19 days before Sat 19 Dec. If you exported it on an earlier day, change the date to that day, so the days are counted right.\nChange date\nTotals\n\nChoose a total to see its rows in the Candidates table below.\n\nStuck\n35\non this week's lists\nComing up\n0\nstuck in the next 7 days\nNeeds a check\n5\nstatus date missing\nFine for now\n0\nnot stuck yet, not emailed\nClosed\n4\nhired or rejected\nDuplicate\n3\n1 exact copy, 2 records for the same job\nWho gets which list\n\nEach person below gets one"
+> {"do":"click","selector":"button.link[data-action=date-edit]"}
+> {"do":"eval","js":"(()=>{const i=document.querySelector('#as-of-input'); i.value=\"2026-11-30\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); return i.value})()"}
+"2026-11-30"
+> {"do":"click","selector":"[data-action=date-use]"}
+> {"do":"wait","ms":300}
+> {"do":"click","selector":"[data-action=check-next]"}
+> {"do":"wait","ms":500}
+> {"do":"click","selector":"[data-action=download-spreadsheet]"}
+DOWNLOAD begins: Stuck candidates 2026-11-30 (all rows).xlsx
+> {"do":"wait","ms":1200}
+
+No network requests.
+
+No errors from the page.

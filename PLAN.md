@@ -433,7 +433,7 @@ The engine (the Result and its helpers):
 Settings:
 
 - The company details start blank. `email.includeNeedsCheck` is gone: "Needs a check" is always in the emails. A status "On Hold" (also "Paused") belongs to the On hold stage.
-- `checkSettings` also checks that every day count is a whole number, that no `{placeholder}` is unknown, the addresses, and one address per manager. It lists each problem once. `looksLikeSettings`, `isEmailAddress` and `FILLED_IN` are exported.
+- `checkSettings` also checks that every day count is a whole number, that no `{placeholder}` is unknown, the addresses, and one address per manager. It lists each problem once. `looksLikeSettings` (replaced by `isSettingsBackup` in section 11), `isEmailAddress` and `FILLED_IN` are exported.
 
 Screens and files (all shared: changed only in the main folder):
 
@@ -514,3 +514,63 @@ The reviewer's feedback: the "Mark as sent" ticks were lost on reload or close, 
 - **The command line has no sending record.** Its spreadsheet keeps its 17 columns plus the Lists sheet, and its report has no Sent column.
 - **The tool's own spreadsheet is recognised and explained, never read.** That is its "Counted up to" line over its exact heading, or the heading alone. The user chose this over reading it, which would hide that she picked the wrong file.
 - **The record keeps the 20 runs used most recently**, so it stays small.
+
+## 11. QA round 2: fixes from the second QA report
+
+A second QA session, with no context of the build, tested the tool in its own worktree (`qa-2`, brief `docs/briefs/qa-test-2.md`) and wrote `docs/qa/round-2/qa-report.md`: 21 issues (1 blocker, 3 major, 13 minor, 4 cosmetic) across 175 scenarios. Every issue, and what was done about it, is in `docs/qa/round-2/triage.md`. On 2026-12-19 the user made four choices: the record keeps counts and a code per candidate, never names (R2-1); a file with blank lines on top, or with the candidates on another sheet, is read, with a note (R2-12, R2-13); the report button always downloads a file (R2-7); and taking a tick off asks first (R2-5). These changed DEFINITION decisions 12, 13 and 15.
+
+### 11.1 Interfaces
+
+- **`src/send-log.js`:**
+  - `candidateId(record)`: 12 hex characters from two FNV-1a passes over the normalized email, name and job. A row with neither a name nor an email uses its row number.
+  - `emailRecords(list, settings)` and `snapshot(list, settings)`, which returns `{ counts, rows: { stuck, comingUp, needsCheck } }`. The rows hold ids of exactly what the email held; Coming up is empty when the emails leave it out. Also `hasSnapshot(entry)`.
+  - `markSent(log, run, list, at, settings)`. An entry is `{ name, to, at, counts, rows, before }`, where `before` holds up to 5 earlier sends of the same list for this run, as `{ at, to, counts }`. Entries from revision 2 (`{ name, to, at }`) still read.
+  - `listChanges(entry, list, settings)` returns `{ added, gone, moved, toChanged }`, or null when nothing changed.
+  - `listSending` items gain `changes`. `sentSummary(items, count, otherDateAsOf)` adds "for this file", "with days counted up to …" and how many lists have changed since they were sent.
+  - `prune` also keeps the whole log under 150,000 ids. The current run is never dropped.
+- **`src/send-record.js` (`sendRecord`, new):** the record's wording, shared by the report, the spreadsheet and the command line: `countsText`, `changesText`, `sentWhen`, `listColumns`, `reportCell`, `rowLookup` and `rowText`.
+- **`src/spreadsheet.js` `buildSpreadsheet(result, sending, settings)`:**
+  - The Lists sheet gains Sent, Sent to, What went out and Changed since.
+  - Its Coming up column is left out when the emails leave it out.
+  - "List sent" uses `rowText`, such as "Not sent: added to the list after it was sent …".
+- **`src/report.js`:** the Sent cell uses `reportCell`, and the Coming up column follows the email setting.
+- **`ui/send-record.js` (`sendRecordView`, new):** the tick lines on the cards and in the panel, "Changed since it was sent", and the link "Mark the list as it is now as sent" (`data-action="sent-again"`).
+- **`src/settings-tools.js`:**
+  - `isSettingsBackup(parsed)` replaces `looksLikeSettings`. `MAX_DAYS = 365`.
+  - `checkSettings` also checks that each spelling belongs to one manager, that two managers don't share a name, that Status date has a column name, and that no column name is used by two columns.
+- **`ui/store.js` `readBackup(text, fileName, defaults, current)`:** a file with only some parts goes on top of `current`.
+- **`ui/app.js`:** `state.savedSettings` is what storage last held, the base for saving with another tab open. `state.sheet` is the sheet read. Also a day check once a minute.
+- **`src/columns.js`:** `firstFilledRow(table)`, and `findHeader(table, settings)`, which returns `{ index, belowTitle }` or null.
+- **`src/records.js`:** `readRows(table, found, settings, headerIndex)`. `bothKept[]` gains `closed: [{ row, status }]`.
+- **`src/date-hints.js` (new, loaded before `engine.js`):** `findDateOrderHint` and `findNewestDate` (moved from `engine.js`), `findMixedDates` and `findOtherOrderNewest`.
+- **The Result** gains:
+  - `headerRow`, the file row the column names are on;
+  - `sheet: { name, skipped } | null`;
+  - `mixedDates: { order, dayFirst, monthFirst, count } | null`;
+  - `otherOrderNewest: { order, newest, days } | null`.
+
+  There are two new notes, `otherSheet` and `mixedDates`. The `oldFile` note takes the other order's newest date.
+- **`readFile`** returns `sheet: { name, skipped } | null`, and `run()` takes `sheet`. There is a new stop, `messages.fatal.candidatesOnSheets(names)`.
+- **`ui/check-dates.js` (`uiCheckDates`, new):** the date notices at the top of Check, moved out of `ui/check.js`.
+- **Wording:**
+  - `messages.allAccountedFor(n, are)` and `messages.checkOnlyOpening(asOfLabel)`.
+  - `messages.ui` gains `setupEmpty`, `untickQuestion`, `markAgainLink`, `listChangedCard`, `listChangedPanel`, `listChangedSince`, `markedNotKeptHelp`, `backupHasProblems` and `backupReplaceQuestion`. `sentSoFar` takes how many lists have changed.
+- **Screens:** `sendView.reportFileName(asOf)`, and the Check action `check-start-over`.
+
+### 11.2 Decisions
+
+- **The record keeps codes, never names** (the user's choice). The codes are enough to say "3 new candidates, 1 no longer on it". The browser's storage stays on her computer, but names stay out of it anyway.
+- **A changed list can be ticked again.** "Mark the list as it is now as sent" keeps the first send under `before`, so the record shows both.
+- **Sends for another date are never compared.** The date changes the lists, so "changed since" would be wrong. The summary says "with days counted up to …" whenever another date's sends are named.
+- **On the page, a backup with only some parts goes on top of her current settings,** and she is asked before it loads. A file with problems loads nothing and lists every problem. An empty `{}` is not a backup.
+- **Two managers can't have the same name** (a check the plan did not list). One spelling on two rows would make one list out of two.
+- **The engine matches managers' own names before other spellings,** so a clash saved by an older version can't reroute a list.
+- **Every day box takes up to 365 days.** Stage limits start at 0, the others at 1.
+- **Blank lines above the column names are skipped; a title line still stops the file.** The CSV delimiter and the row width come from the first line with something in it. A quoted cell holding only commas (`",,,"`) is text, so its row is read and goes to "Needs a check", as before.
+- **Another sheet is read only when it is plain which one:** exactly one other sheet with column names, on its first filled row. Otherwise the tool stops and names the sheets.
+- **A file with dates written both ways gets no switch button,** because neither order is right.
+- **The other order is offered in the old-file warning only when** every date reads both ways, the other reading is newer, and it puts no date after the chosen date.
+- **The report button keeps its label,** "Download report to print". The file has its own Print button.
+- **Her own list greets her by first name.** So does a list with only "Needs a check", whose opening then says nothing is waiting on a next step.
+- **The midnight redraw waits** while she is in a box, or while any box holds typing she hasn't saved, because Send keeps a typed address only in its box.
+- **`src/engine.js` and `ui/check.js` were split** (into `date-hints.js` and `check-dates.js`), and so were `src/send-log.js` and `ui/send.js` (into the two `send-record.js` files), to stay under 400 lines.

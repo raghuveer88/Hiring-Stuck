@@ -27,11 +27,13 @@ The rule I cared about most was never losing a row. Every row ends up in exactly
 
 ## How I checked it
 
-There are 711 automated tests (`node --test`). They include the sample's hand-checked answer and a folder of messy files, each with its expected result.
+There are 765 automated tests (`node --test`). They include the sample's hand-checked answer and a folder of messy files, each with its expected result.
 
 Twice, I gave a fresh agent no context and had it use the tool as a first-time office manager, and I fixed whatever tripped it up. Then a separate QA session tested it as someone who had never seen the project. It ran 93 scenarios in real Chrome and Edge and found 31 issues, 6 of them major. 30 are fixed, each with its commit and proof in `docs/qa/triage.md`.
 
 The major ones were real. Someone who applied again after being rejected was hidden from every list. A page left open over the weekend counted the days only up to Friday.
+
+After the review feedback on the sending record, a second QA session ran 175 scenarios. The counting held up everywhere. The blocker it found was in the record itself: the report showed today's list, not the list that went out. Now a tick keeps what the email held. All 21 issues are fixed, in `docs/qa/round-2/triage.md`.
 
 ## How I worked with the agents
 

@@ -1,0 +1,73 @@
+[
+ {
+  "do": "open"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-name",
+  "value": "Pat Office"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-email",
+  "value": "pat@acme-homes.test"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-company",
+  "value": "Acme Home Services"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=setup-save]"
+ },
+ {
+  "do": "file",
+  "path": "docs/qa/round-2/files/F13-no-status-date.csv"
+ },
+ {
+  "do": "wait",
+  "ms": 900
+ },
+ {
+  "do": "shot",
+  "name": "after-drop",
+  "full": true
+ },
+ {
+  "do": "eval",
+  "js": "(document.querySelector(\"main\")||{innerText:'(none)'}).innerText.slice(0,4000)"
+ },
+ {
+  "do": "eval",
+  "js": "(document.querySelector(\"main\")||{innerText:'(none)'}).innerText.slice(4000,9000)"
+ },
+ {
+  "do": "click",
+  "selector": "button.link[data-action=date-edit]"
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const i=document.querySelector('#as-of-input'); i.value=\"2026-11-30\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); return i.value})()"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=date-use]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "eval",
+  "js": "(document.querySelector(\"main\")||{innerText:'(none)'}).innerText.slice(0,2500)"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=download-spreadsheet]"
+ },
+ {
+  "do": "wait",
+  "ms": 1200
+ }
+]

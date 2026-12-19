@@ -1,0 +1,24 @@
+> {"do":"open"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"\"empty save: \"+document.querySelector(\"main\").innerText.slice(0,400)"}
+"empty save: Find this week's stuck candidates\n\nDrop the export from Discovered. You'll see the results and fix anything flagged before any email goes out.\n\nSet up once\n\nEach manager's email is signed with your name, and candidates with no hiring manager come to your email.\n\nYour name\nYour email\nCompany name\nType your details first, or press Skip for now.\nYou can change these later in Settings.\nSkip for now\nSa"
+> {"do":"type","selector":"#setup-name","value":"   "}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme VeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryV
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"\"spaces name: \"+(document.querySelector(\"main\").innerText.match(/[^\\n]*(name|Name)[^\\n]*/g)||[]).slice(0,3).join(\" // \")+\" | stored=\"+localStorage.getItem(\"stuckTool.settings.v1\").slice(0,160)"}
+"spaces name:  | stored={\"company\":{\"name\":\"Acme VeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVer"
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"wait","ms":600}
+> {"do":"shot","name":"long-company"}
+saved <repo>\out\r2-after\S1-chrome\long-company.png
+> {"do":"click","selector":"[data-action=check-next]"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(document.querySelector(\"#email-panel\")||document.querySelector(\"main\")).innerText.match(/Reply to[^\\n]*/)"}
+null
+
+No network requests.
+
+No errors from the page.

@@ -9,6 +9,16 @@ const { uiSaving } = require('../ui/app-saving.js');
 
 const ns = Object.assign({}, engine, { uiStore });
 
+// The page logs each failed save to the console, for whoever looks into it.
+// Here that would print stack traces into the test output, so it is kept instead.
+const logged = [];
+const realError = console.error;
+test.before(() => { console.error = function () { logged.push(Array.from(arguments)); }; });
+test.after(() => {
+  console.error = realError;
+  assert.ok(logged.length > 0, 'the failed saves were logged, not dropped');
+});
+
 // A storage that reads, and can be made full: setItem then throws, as a full browser does.
 // removeItem still works when full, as in a real browser.
 function fakeStorage() {

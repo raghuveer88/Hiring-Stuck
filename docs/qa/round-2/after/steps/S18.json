@@ -1,0 +1,86 @@
+[
+ {
+  "do": "open"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-name",
+  "value": "Pat Office"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-email",
+  "value": "pat@acme-homes.test"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-company",
+  "value": "Acme Home Services"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=setup-save]"
+ },
+ {
+  "do": "click",
+  "selector": "[data-screen=settings]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const i=document.querySelector(\"[data-stage-field=limitDays][data-key=assessmentDone]\"); if(!i) return 'NO FIELD [data-stage-field=limitDays][data-key=assessmentDone]'; i.focus(); i.value=\"0\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); i.blur(); return i.value})()"
+ },
+ {
+  "do": "realClick",
+  "selector": "[data-stage-field=limitDays][data-key=assessmentDone]"
+ },
+ {
+  "do": "key",
+  "key": "ArrowDown",
+  "times": 3
+ },
+ {
+  "do": "eval",
+  "js": "\"after 3x down from 0: \"+document.querySelector(\"[data-stage-field=limitDays][data-key=assessmentDone]\").value"
+ },
+ {
+  "do": "key",
+  "key": "ArrowUp",
+  "times": 5
+ },
+ {
+  "do": "eval",
+  "js": "\"after 5x up: \"+document.querySelector(\"[data-stage-field=limitDays][data-key=assessmentDone]\").value"
+ },
+ {
+  "do": "realClick",
+  "selector": "#close-after"
+ },
+ {
+  "do": "key",
+  "key": "End"
+ },
+ {
+  "do": "insertText",
+  "value": "5"
+ },
+ {
+  "do": "eval",
+  "js": "\"close-after typed end+5: \"+document.querySelector(\"#close-after\").value+\" attrs min=\"+document.querySelector(\"#close-after\").min+\" max=\"+document.querySelector(\"#close-after\").max+\" step=\"+document.querySelector(\"#close-after\").step"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=settings-save]"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "eval",
+  "js": "(document.body.innerText.match(/(These settings weren.t saved[^]*?)(\\n\\n|$)/)||['saved?'])[0].slice(0,300)"
+ }
+]

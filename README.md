@@ -20,9 +20,9 @@ It is a page that opens straight from your computer. There is nothing to install
    - **Things to know:** short cards about anything odd in the file, such as a missing manager or two records for one person. Each card says what the tool did about it.
 5. **Send the emails.** Press **Next: the emails**. For each manager:
    - press **Copy and open email**, paste with Ctrl+V, look it over and press send in your email app. (**Copy email** copies it for any email app, and **Download draft** gives a file that opens in Outlook.)
-   - tick **Mark as sent**, on the manager's card or right under the send buttons. It shows the time, such as "Sent at 10:42".
+   - tick **Mark as sent**, on the manager's card or right under the send buttons. It shows the time, such as "Sent at 10:42". Taking a tick off asks first.
    - **If you're interrupted**, close the page. Later, drop the same file again: your ticks come back, so you can see who already has their list, and Send opens on the next one to send. If you finish on another day, the tool reminds you to set the date back. If someone exported a new file meanwhile, Check and Send tell you which lists already went out that day.
-6. **Keep a record.** Once every list is sent, **Download spreadsheet** gives every row, what happened to it and whether its list went out. **Download report to print** lists each manager's list with the time it was marked as sent.
+6. **Keep a record.** Once every list is sent, **Download spreadsheet** gives every row, what happened to it and whether its list went out. **Download report to print** saves a page you can print: each manager's list, when it was marked as sent, the address it went to, what it held, and anything that changed after.
 
 That's it. It should take about ten minutes.
 
@@ -45,7 +45,7 @@ cd Hiring-Stuck
 ```
 
 1. **The page.** Double-click `index.html`, then drop in `samples/discovered-sample.csv`. Press **Change date**. The box already shows 30 Nov 2026, the day the sample was exported, so press **Use this date**. You should see the hand-checked answer: 23 stuck, 11 coming up, 5 need a check, 1 fine for now, 4 closed and 3 duplicates. That adds up to all 47 rows.
-2. **The tests.** `node --test` runs 711 tests in about 10 seconds. They include the sample's hand-checked answer, every messy file and a 100,000-row file.
+2. **The tests.** `node --test` runs 765 tests in about 10 seconds. They include the sample's hand-checked answer, every messy file and a 100,000-row file.
 3. **The command line.** It uses the same engine as the page:
    ```
    node bin/stuck.js samples/discovered-sample.csv --as-of 2026-11-30
@@ -69,7 +69,7 @@ cd Hiring-Stuck
 | --- | --- |
 | The result | This repository: `index.html`, `src/` (the engine), `ui/` (the screens), `bin/stuck.js` (command line) |
 | The definition of "done" | [`DEFINITION.md`](DEFINITION.md), written before any code, with the questions I would ask the customer. [`docs/definition-of-done.md`](docs/definition-of-done.md) checks each point. |
-| Evidence I checked my work | [`docs/evidence/README.md`](docs/evidence/README.md): its Quick look has the test output (711 pass, 0 fail) and screenshots and command-line output of the tool on normal and messy input. Below that: first-time-user tests, the QA report and what was done about each issue |
+| Evidence I checked my work | [`docs/evidence/README.md`](docs/evidence/README.md): its Quick look has the test output (765 pass, 0 fail) and screenshots and command-line output of the tool on normal and messy input. Below that: first-time-user tests, the QA report and what was done about each issue |
 | Raw agent session logs | Shared separately with the submission. They include personal details, so they are not in this public repository. |
 | The short write-up and note | [`WRITEUP.md`](WRITEUP.md): what I built, how I worked with the agents, what I'd build next and what can be reused |
 | How it was planned and split | [`PLAN.md`](PLAN.md), the session briefs in [`docs/briefs/`](docs/briefs/), the working rules in [`CLAUDE.md`](CLAUDE.md) |

@@ -1,0 +1,32 @@
+> {"do":"clock","at":"2026-12-06T23:59:30"}
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"file","path":"docs/qa/round-2/files/week2-export.csv"}
+> {"do":"wait","ms":600}
+> {"do":"eval","js":"\"check before: \"+(document.querySelector(\"main\").innerText.match(/Days counted up to [^\\n]*/)||[\"?\"])[0]"}
+"check before: Days counted up to Sun 6 Dec 2026 (today)"
+> {"do":"jumpClock","at":"2026-12-07T00:01:00"}
+> {"do":"wait","ms":62000}
+> {"do":"eval","js":"\"check after (no action): \"+(document.querySelector(\"main\").innerText.match(/Days counted up to [^\\n]*/)||[\"?\"])[0]+\" | \"+(document.querySelector(\"main\").innerText.match(/[^\\n]*(old export|midnight|new day)[^\\n]*/g)||[]).join(\" // \").slice(0,300)"}
+"check after (no action): Days counted up to Sun 6 Dec 2026 (the day you dropped the file) | "
+> {"do":"click","selector":"[data-screen=upload]"}
+> {"do":"wait","ms":300}
+> {"do":"click","selector":"[data-screen=check]"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"\"check after stepper: \"+(document.querySelector(\"main\").innerText.match(/Days counted up to [^\\n]*/)||[\"?\"])[0]"}
+"check after stepper: Days counted up to Sun 6 Dec 2026 (the day you dropped the file)"
+> {"do":"shot","name":"check-after-midnight"}
+saved <repo>\out\r2-after\D3-chrome\check-after-midnight.png
+> {"do":"click","selector":"[data-action=check-start-over]"}
+> {"do":"wait","ms":300}
+> {"do":"file","path":"docs/qa/round-2/files/week2-export.csv"}
+> {"do":"wait","ms":600}
+> {"do":"eval","js":"\"after start over, same file: \"+(document.querySelector(\"main\").innerText.match(/Days counted up to [^\\n]*/)||[\"?\"])[0]"}
+"after start over, same file: Days counted up to Mon 7 Dec 2026 (today)"
+
+No network requests.
+
+No errors from the page.

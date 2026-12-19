@@ -1,0 +1,72 @@
+[
+ {
+  "do": "fullStorage"
+ },
+ {
+  "do": "open"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-name",
+  "value": "Pat Office"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-email",
+  "value": "pat@acme-homes.test"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-company",
+  "value": "Acme Home Services"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=setup-save]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "shot",
+  "name": "after-setup-full"
+ },
+ {
+  "do": "eval",
+  "js": "document.querySelector(\".app-header, header\").innerText"
+ },
+ {
+  "do": "click",
+  "selector": "[data-screen=settings]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify([\"#co-name\",\"#om-name\",\"#om-email\"].map(s=>document.querySelector(s).value))"
+ },
+ {
+  "do": "type",
+  "selector": "#om-email",
+  "value": "pat@acme-homes.test"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=settings-save]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "eval",
+  "js": "(document.querySelector(\"main\")||{innerText:'(none)'}).innerText.slice(0,400)"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.stringify([\"#co-name\",\"#om-name\",\"#om-email\"].map(s=>document.querySelector(s).value))"
+ }
+]

@@ -1,0 +1,119 @@
+[
+ {
+  "do": "open"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=setup-save]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "eval",
+  "js": "location.reload(),1"
+ },
+ {
+  "do": "wait",
+  "ms": 800
+ },
+ {
+  "do": "eval",
+  "js": "\"after reload, set-up card shown=\"+!!document.querySelector(\"#setup-name\")+\" prefs=\"+localStorage.getItem(\"stuckTool.prefs.v1\")"
+ },
+ {
+  "do": "shot",
+  "name": "empty-saved"
+ },
+ {
+  "do": "click",
+  "selector": "[data-screen=settings]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const i=document.querySelector(\"#om-name\"); if(!i) return 'NO FIELD #om-name'; i.focus(); i.value=\"   \"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); i.blur(); return i.value})()"
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const i=document.querySelector(\"#co-name\"); if(!i) return 'NO FIELD #co-name'; i.focus(); i.value=\"Acme VeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVery Ltd\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); i.blur(); return i.value})()"
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const i=document.querySelector(\"#om-email\"); if(!i) return 'NO FIELD #om-email'; i.focus(); i.value=\"pat@acme-homes.test\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); i.blur(); return i.value})()"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=settings-save]"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "eval",
+  "js": "(document.body.innerText.match(/(These settings weren.t saved[^]*?)(\\n\\n|$)/)||['saved?'])[0].slice(0,300)"
+ },
+ {
+  "do": "eval",
+  "js": "\"stored=\"+localStorage.getItem(\"stuckTool.settings.v1\").slice(0,120)"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=leave-settings]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "file",
+  "path": "samples/discovered-sample.csv"
+ },
+ {
+  "do": "wait",
+  "ms": 600
+ },
+ {
+  "do": "shot",
+  "name": "long-company-check"
+ },
+ {
+  "do": "type",
+  "selector": "#list-email-0",
+  "value": "dana.wu@acme-homes.test"
+ },
+ {
+  "do": "type",
+  "selector": "#list-email-1",
+  "value": "mike.torres@acme-homes.test"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=check-save-emails]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=check-next]"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "shot",
+  "name": "long-company-send"
+ },
+ {
+  "do": "eval",
+  "js": "(document.querySelector(\"main\").innerText.match(/[^\\n]*Reply to[^\\n]*/)||[\"(no Reply line)\"])[0]"
+ }
+]

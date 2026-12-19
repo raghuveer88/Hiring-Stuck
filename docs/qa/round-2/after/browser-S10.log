@@ -1,0 +1,43 @@
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"click","selector":"[data-screen=settings]"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"(()=>{const i=document.querySelector(\"[data-bind=\\\"email.includeComingUp\\\"]\"); if(!i) return 'NO BOX'; if(i.checked!==false){i.click()} return i.checked})()"}
+false
+> {"do":"click","selector":"[data-action=settings-save]"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(document.body.innerText.match(/(These settings weren.t saved[^]*?)(\\n\\n|$)/)||['saved?'])[0].slice(0,300)"}
+"saved?"
+> {"do":"click","selector":"[data-action=leave-settings]"}
+> {"do":"wait","ms":300}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"wait","ms":600}
+> {"do":"click","selector":"button.link[data-action=date-edit]"}
+> {"do":"eval","js":"(()=>{const i=document.querySelector('#as-of-input'); i.value=\"2026-11-30\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); return i.value})()"}
+"2026-11-30"
+> {"do":"click","selector":"[data-action=date-use]"}
+> {"do":"wait","ms":300}
+> {"do":"type","selector":"#list-email-0","value":"dana.wu@acme-homes.test"}
+> {"do":"type","selector":"#list-email-1","value":"mike.torres@acme-homes.test"}
+> {"do":"click","selector":"[data-action=check-save-emails]"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"(()=>{const t=document.querySelector(\"main\").innerText; const i=t.indexOf(\"Who gets\"); return t.slice(i,i+300)})()"}
+"Who gets which list\n\nEach person below gets one email with their own list. Every email address is filled in.\n\nDana Wu\n12 stuck\n·\n2 need a check\nEmail\nfor Dana Wu\nSaved address\nMike Torres\n5 stuck\n·\n2 need a check\nEmail\nfor Mike Torres\nSaved address\nYou (pat@acme-homes.test)\n6 stuck\n·\n1 needs a check"
+> {"do":"click","selector":"[data-action=check-next]"}
+> {"do":"wait","ms":500}
+> {"do":"eval","js":"document.querySelector(\"main\").innerText.slice(150,520)"}
+" Nov 2026\n\n0 of 3 lists sent\nDana Wu\nShowing\ndana.wu@acme-homes.test\n12 stuck\n2 need a check\nMark as sent\nMike Torres\nmike.torres@acme-homes.test\n5 stuck\n2 need a check\nMark as sent\nNo manager\nTo you: pat@acme-homes.test\n6 stuck\n1 needs a check\nMark as sent\nKeep a record\nDownload spreadsheet (all 47 rows)\nEvery row and what happened to it.\nDownload report to print\nThe"
+> {"do":"eval","js":"(document.querySelector(\"main\").innerText.match(/Coming up[^\\n]*/g)||[\"(no Coming up line in preview)\"]).join(\" // \")"}
+"(no Coming up line in preview)"
+> {"do":"shot","name":"send-coming-up-off"}
+saved <repo>\out\r2-after\S10-chrome\send-coming-up-off.png
+> {"do":"click","selector":"[data-action=download-spreadsheet]"}
+DOWNLOAD begins: Stuck candidates 2026-11-30 (all rows).xlsx
+> {"do":"wait","ms":1200}
+
+No network requests.
+
+No errors from the page.

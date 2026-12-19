@@ -1,0 +1,38 @@
+$ node bin/stuck.js docs/qa/round-2/files/F3-accents-resaved-by-excel-ansi.csv --as-of 2026-12-19
+Stuck candidates
+
+Read 7 rows from F3-accents-resaved-by-excel-ansi.csv.
+Days counted up to Sat 19 Dec 2026.
+All 7 rows accounted for.
+
+  Stuck                7   on this week's lists
+  Coming up            0
+  Needs a check        0
+  Fine for now         0
+  Closed               0
+  Duplicate            0
+
+Lists
+  D'Arcy O'Neil (no email address yet): 1 stuck, 0 coming up, 0 need a check
+  Zoë Müller (no email address yet): 6 stuck, 0 coming up, 0 need a check
+
+Things to know
+  - 2 managers in this file have no email address yet: D'Arcy O'Neil and Zoë Müller.
+    Their lists are ready. Add the address under "Who gets which list" on the Check screen, and it will be saved for next time.
+  - This file may be an old export.
+    Its latest status change is Sun 11 Jan, 342 days before Sat 19 Dec. If you exported it on an earlier day, change the date to that day, so the days are counted right. Every date in it can also be read day first, and then the latest would be Sun 1 Nov, 48 days before. If the file writes dates day first, read them that way.
+  - 7 candidates have waited more than 45 days since the status last changed.
+    They are at the end of each email, under "consider closing these".
+
+To read them day first, run it again with --date-order day-first.
+
+Saved in out\r2-after\cli\F3-accents-out\2026-12-19:
+  d-arcy-o-neil.eml
+  d-arcy-o-neil.txt
+  zoe-muller.eml
+  zoe-muller.txt
+  all-rows.xlsx
+  report.html
+
+Open each .eml file to get a draft in your email app. Check it, then send it.
+(exit 0)

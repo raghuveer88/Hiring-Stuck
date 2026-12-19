@@ -1,0 +1,6 @@
+-- Stuck candidates report 2026-11-30.html
+  Stuck candidates report Acme Home Services · Counted up to Mon 30 Nov 2026 File: discovered-sample.csv · 47 rows read Print this report Every row All 47 rows are accounted for. Totals | Group | Rows
+  Lists 1 of 3 lists marked as sent. | List | Email address | Stuck | Coming up | Needs a check | Sent
+  | Mike Torres | mike.torres@acme-homes.test | 5 | 4 | 2 | Not marked as sent
+  | No manager (your own list) | pat@acme-homes.test | 6 | 2 | 1 | Not marked as sent
+  | 45 | Eli Kim | Electrician | No manager | Offer Sent | | status date missing

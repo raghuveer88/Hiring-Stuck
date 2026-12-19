@@ -1,0 +1,45 @@
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"wait","ms":500}
+> {"do":"click","selector":"button.link[data-action=date-edit]"}
+> {"do":"eval","js":"(()=>{const i=document.querySelector('#as-of-input'); i.value=\"2026-11-30\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); return i.value})()"}
+"2026-11-30"
+> {"do":"click","selector":"[data-action=date-use]"}
+> {"do":"wait","ms":300}
+> {"do":"type","selector":"#list-email-0","value":"dana.wu@acme-homes.test"}
+> {"do":"type","selector":"#list-email-1","value":"mike.torres@acme-homes.test"}
+> {"do":"click","selector":"[data-action=check-save-emails]"}
+> {"do":"wait","ms":300}
+> {"do":"click","selector":"[data-action=check-next]"}
+> {"do":"wait","ms":500}
+> {"do":"eval","js":"\"before: \"+document.querySelector(\"main\").innerText.slice(0,500)"}
+"before: Send each manager their list\n\nNothing is sent for you. Open each email, look it over, and press send in your own email app.\n\nDays counted up to\nMon 30 Nov 2026\n\n0 of 3 lists sent\nDana Wu\nShowing\ndana.wu@acme-homes.test\n12 stuck\n5 coming up\n2 need a check\nMark as sent\nMike Torres\nmike.torres@acme-homes.test\n5 stuck\n4 coming up\n2 need a check\nMark as sent\nNo manager\nTo you: pat@acme-homes.test\n6 stuck\n2 coming up\n1 needs a check\nMark as sent\nKeep a record\nDownload spreadsheet (all 47 rows)\nEvery r"
+> {"do":"click","selector":"#sent-0"}
+> {"do":"wait","ms":400}
+> {"do":"click","selector":"[data-screen=settings]"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"(()=>{const i=document.querySelector(\"[data-stage-field=limitDays][data-key=interviewBooked]\"); if(!i) return 'NO FIELD [data-stage-field=limitDays][data-key=interviewBooked]'; i.focus(); i.value=\"30\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Eve
+"30"
+> {"do":"eval","js":"(()=>{const i=document.querySelector(\"[data-stage-field=limitDays][data-key=new]\"); if(!i) return 'NO FIELD [data-stage-field=limitDays][data-key=new]'; i.focus(); i.value=\"1\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true
+"1"
+> {"do":"click","selector":"[data-action=settings-save]"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(document.body.innerText.match(/(These settings weren.t saved[^]*?)(\\n\\n|$)/)||['saved?'])[0].slice(0,300)"}
+"saved?"
+> {"do":"click","selector":"[data-action=leave-settings]"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"\"back on: \"+document.querySelector(\"main\").innerText.slice(0,1200)"}
+"back on: Send each manager their list\n\nNothing is sent for you. Open each email, look it over, and press send in your own email app.\n\nDays counted up to\nMon 30 Nov 2026\n\n1 of 3 lists sent\nDana Wu\nShowing\ndana.wu@acme-homes.test\n10 stuck\n2 coming up\n2 need a check\nChanged since it was sent: 5 no longer on it, 1 in another group now.\nSent at 11:28\nMike Torres\nmike.torres@acme-homes.test\n4 stuck\n3 coming up\n2 need a check\nMark as sent\nNo manager\nTo you: pat@acme-homes.test\n5 stuck\n2 coming up\n1 needs a check\nMark as sent\nKeep a record\nDownload spreadsheet (all 47 rows)\nEvery row and what happened to it.\nDownload report to print\nThe totals and every problem found, as a page to print.\nTo\ndana.wu@acme-homes.testChange\nDana's email\nTip: download a backup of your settings, so you can get them back if this browser is ever cleared.\nDownload a backup\nNot now\nSubject\nCandidates waiting on a next step (as of Mon 30 Nov)\nCopy and open email\n\nCopies the list and opens a new email in your email app. Paste it with Ctrl+V.\n\nCopy email\n\nCopies the list, to paste into any email.\n\nDownload draft\n\nA file Outlook opens as a draft, ready to send.\n\nSent at 11:28 to dana.wu@acme-homes.test\n\nThe list has changed sinc"
+> {"do":"shot","name":"after-settings-change"}
+saved <repo>\out\r2-after\S17-chrome\after-settings-change.png
+> {"do":"click","selector":"[data-action=download-spreadsheet]"}
+DOWNLOAD begins: Stuck candidates 2026-11-30 (all rows).xlsx
+> {"do":"wait","ms":1200}
+
+No network requests.
+
+No errors from the page.

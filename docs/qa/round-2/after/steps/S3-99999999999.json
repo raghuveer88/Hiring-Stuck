@@ -1,0 +1,120 @@
+[
+ {
+  "do": "open"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-name",
+  "value": "Pat Office"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-email",
+  "value": "pat@acme-homes.test"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-company",
+  "value": "Acme Home Services"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=setup-save]"
+ },
+ {
+  "do": "click",
+  "selector": "[data-screen=settings]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const i=document.querySelector(\"[data-stage-field=limitDays][data-key=offerOut]\"); i.focus(); i.select(); return 1})()"
+ },
+ {
+  "do": "key",
+  "key": "Backspace"
+ },
+ {
+  "do": "insertText",
+  "value": "99999999999"
+ },
+ {
+  "do": "key",
+  "key": "Tab"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const i=document.querySelector(\"[data-stage-field=limitDays][data-key=offerOut]\"); const card=i.closest(\"section,div.stage,li,article\")||i.parentElement; return \"box now: \"+JSON.stringify(i.value)+\" | near: \"+(i.parentElement.parentElement.innerText.replace(/\\s+/g,\" \").slice(0,200))})()"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=settings-save]"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "eval",
+  "js": "document.body.innerText.match(/[^\\n]*(Saved|saved|number|whole|days|can.t|Please)[^\\n]*/g).filter(t=>!/Stuck after|stuck from|Suggest closing|look|Counted from|ahead|Ticked/.test(t)).slice(0,8)"
+ },
+ {
+  "do": "eval",
+  "js": "JSON.parse(localStorage.getItem(\"stuckTool.settings.v1\")||\"{}\").stages ? JSON.stringify(JSON.parse(localStorage.getItem(\"stuckTool.settings.v1\")).stages.filter(s=>s.key==\"offerOut\")) : \"no stages saved\""
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=leave-settings]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "file",
+  "path": "samples/discovered-sample.csv"
+ },
+ {
+  "do": "wait",
+  "ms": 500
+ },
+ {
+  "do": "click",
+  "selector": "button.link[data-action=date-edit]"
+ },
+ {
+  "do": "eval",
+  "js": "(()=>{const i=document.querySelector('#as-of-input'); i.value=\"2026-11-30\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); return i.value})()"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=date-use]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=check-next]"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=download-spreadsheet]"
+ },
+ {
+  "do": "wait",
+  "ms": 1200
+ }
+]

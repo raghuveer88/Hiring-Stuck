@@ -1,0 +1,28 @@
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"type","selector":"[data-list-email=\"Dana Wu\"]","value":"dana.wu@acme-homes.test"}
+> {"do":"type","selector":"[data-list-email=\"Mike Torres\"]","value":"mike.torres@acme-homes.test"}
+> {"do":"click","text":"Save emails"}
+> {"do":"click","selector":"[data-screen=settings]"}
+> {"do":"eval","js":"(()=>{const i=document.querySelector('[data-bind=\"managers.0.aliases\"]'); i.focus(); return i.getAttribute('aria-label')})()"}
+"Other spellings for Dana Wu"
+> {"do":"insertText","value":"Mike Torres"}
+> {"do":"click","selector":"[data-action=settings-save]"}
+> {"do":"eval","js":"(document.body.innerText.match(/These settings weren.t saved[^]*?Save changes/)||['(no refusal)'])[0].replace(/\\n+/g,' | ')"}
+"These settings weren't saved yet. Please fix: | \"Mike Torres\" is already a manager, so it can't be another spelling for Dana Wu. Each spelling can belong to one person. | Changes not saved yet. | Save changes"
+> {"do":"eval","js":"'stored aliases: ' + JSON.stringify((JSON.parse(localStorage.getItem('stuckTool.settings.v1')||'{}').managers||[]).map(m=>m.aliases))"}
+"stored aliases: [[],[]]"
+> {"do":"shot","name":"R2-3-refused"}
+saved <repo>\out\r2-after\R2-3-mine\R2-3-refused.png
+
+No network requests.
+
+No errors from the page.

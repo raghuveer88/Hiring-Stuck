@@ -1,0 +1,26 @@
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"type","selector":"[data-list-email=\"Dana Wu\"]","value":"dana.wu@acme-homes.test"}
+> {"do":"type","selector":"[data-list-email=\"Mike Torres\"]","value":"mike.torres@acme-homes.test"}
+> {"do":"click","text":"Save emails"}
+> {"do":"click","selector":"[data-screen=settings]"}
+> {"do":"eval","js":"(()=>{const i=document.querySelector('[data-stage-field=limitDays][data-key=offerOut]'); i.focus(); i.select(); return 'max=' + i.getAttribute('max')})()"}
+"max=365"
+> {"do":"key","key":"Backspace"}
+> {"do":"insertText","value":"99999999999"}
+> {"do":"key","key":"Tab"}
+> {"do":"click","selector":"[data-action=settings-save]"}
+> {"do":"eval","js":"(document.body.innerText.match(/These settings weren.t saved[^]*?Save changes/)||['(no refusal)'])[0].replace(/\\n+/g,' | ')"}
+"These settings weren't saved yet. Please fix: | The stage \"Offer out\" needs a day limit: a whole number of days, from 0 to 365. | Changes not saved yet. | Save changes"
+
+No network requests.
+
+No errors from the page.

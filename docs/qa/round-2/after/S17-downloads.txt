@@ -1,0 +1,10 @@
+-- Stuck candidates 2026-11-30 (all rows).xlsx: Lists sheet
+  List | Email address | Stuck | Coming up | Needs a check | Sent | Sent to | What went out | Changed since
+  Dana Wu | dana.wu@acme-homes.test | 10 | 2 | 2 | Sat 19 Dec 2026, 11:28 | dana.wu@acme-homes.test | 12 stuck, 5 coming up, 2 need a check | 5 no longer on it, 1 in another group now
+  Mike Torres | mike.torres@acme-homes.test | 4 | 3 | 2 | Not marked as sent |  |  | 
+  No manager (your own list) | pat@acme-homes.test | 5 | 2 | 1 | Not marked as sent |  |  | 
+  first line: Counted up to Mon 30 Nov 2026 | File: discovered-sample.csv | 1 of 3 lists marked as sent. 1 of them has changed since it was sent. |  |  |  |  |  |  |  |  |  |  |  |  |  |  | 
+  row 2: Kai Lopez | Fine for now | List sent: In the email to Dana Wu sent Sat 19 Dec 2026, 11:28
+  row 7: Rosa Lopez | Stuck | List sent: Not sent yet
+  row 9: Nia Brown | Stuck | List sent: Sent Sat 19 Dec 2026, 11:28
+  row 13: Kai Brown | Stuck | List sent: Not sent yet

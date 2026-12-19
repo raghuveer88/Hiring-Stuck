@@ -1,0 +1,4 @@
+$ node bin/stuck.js samples/discovered-sample.csv --as-of 2026-11-30 --settings docs/qa/round-2/files/S14-not-a-backup.json
+"docs/qa/round-2/files/S14-not-a-backup.json" isn't a settings backup from this tool, so nothing was checked. Use the file saved with "Download a backup".
+Run "node bin/stuck.js --help" to see how to use it.
+(exit 2)

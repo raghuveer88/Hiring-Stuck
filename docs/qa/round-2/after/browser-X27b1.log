@@ -1,0 +1,15 @@
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"wait","ms":500}
+> {"do":"type","selector":"#list-email-0","value":"dana.wu@acme-homes.test"}
+> {"do":"type","selector":"#list-email-1","value":"mike.torres@acme-homes.test"}
+> {"do":"click","selector":"[data-action=check-save-emails]"}
+> {"do":"wait","ms":300}
+
+No network requests.
+
+No errors from the page.

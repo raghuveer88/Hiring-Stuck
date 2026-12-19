@@ -1,0 +1,16 @@
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"file","path":"docs/qa/round-2/files/F13-no-status-date.csv"}
+> {"do":"wait","ms":900}
+> {"do":"shot","name":"after-drop","full":true}
+saved <repo>\out\r2-after\batch\F-F13-no-status-date.csv-chrome\after-drop.png
+> {"do":"eval","js":"(document.querySelector(\"main\")||{innerText:'(none)'}).innerText.slice(0,4000)"}
+"This file can't be used yet\n\nNothing has been checked or sent. Fix the file and try again.\n\nThe file has no Status Date column\n\nWithout the date each status last changed, the tool can't tell how long anyone has waited.\n\nColumns found in F13-no-status-date.csv\nCandidate Name\nEmail\nJob Title\nHiring Manager\nStatus\nAssessment Score\nNames the tool looked for\nStatus Date\nStatus Changed\nLast Status Change\nWhat to do\n1\nExport again from Discovered, with the Status Date column included.\n2\nIf your export names it differently, add that name under Settings, Advanced, Column names.\nTry another file\nOpen Settings\nThe tool also stops, with its own message, when\nthe file is not CSV or Excel · the file is empty · it has headers but no candidates · it has no Status date column · it has neither a name nor an email column"
+> {"do":"eval","js":"(document.querySelector(\"main\")||{innerText:'(none)'}).innerText.slice(4000,9000)"}
+""
+> {"do":"click","selector":"button.link[data-action=date-edit]"}
+STEP FAILED: Nothing to click: button.link[data-action=date-edit]
+browse.js stopped: Nothing to click: button.link[data-action=date-edit]

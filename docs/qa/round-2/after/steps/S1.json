@@ -1,0 +1,68 @@
+[
+ {
+  "do": "open"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=setup-save]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "eval",
+  "js": "\"empty save: \"+document.querySelector(\"main\").innerText.slice(0,400)"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-name",
+  "value": "   "
+ },
+ {
+  "do": "type",
+  "selector": "#setup-email",
+  "value": "pat@acme-homes.test"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-company",
+  "value": "Acme VeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVeryVery Ltd"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=setup-save]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "eval",
+  "js": "\"spaces name: \"+(document.querySelector(\"main\").innerText.match(/[^\\n]*(name|Name)[^\\n]*/g)||[]).slice(0,3).join(\" // \")+\" | stored=\"+localStorage.getItem(\"stuckTool.settings.v1\").slice(0,160)"
+ },
+ {
+  "do": "file",
+  "path": "samples/discovered-sample.csv"
+ },
+ {
+  "do": "wait",
+  "ms": 600
+ },
+ {
+  "do": "shot",
+  "name": "long-company"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=check-next]"
+ },
+ {
+  "do": "wait",
+  "ms": 400
+ },
+ {
+  "do": "eval",
+  "js": "(document.querySelector(\"#email-panel\")||document.querySelector(\"main\")).innerText.match(/Reply to[^\\n]*/)"
+ }
+]

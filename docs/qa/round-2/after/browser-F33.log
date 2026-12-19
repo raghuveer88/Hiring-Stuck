@@ -1,0 +1,14 @@
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"eval","js":"(()=>{const dt=new DataTransfer(); dt.items.add(new File([\"Candidate Name,Email,Job Title,Hiring Manager,Status,Status Date\\nA A,a@x.com,Plumber,Dana Wu,Offer Sent,2026-11-10\\n\"],\"one.csv\",{type:\"text/csv\"})); dt.items.add(new File([\"Candidate Name,Email,Job Title,Hiring 
+"dropped 2"
+> {"do":"wait","ms":800}
+> {"do":"eval","js":"document.querySelector(\"main\").innerText.slice(0,400)"}
+"Here's what the file shows\n1 row read from one.csv\nDays counted up to Sat 19 Dec 2026 (today)\nChange date\nThe 1 row is accounted for\nDrop one file at a time. Only one.csv was read.\nThis file may be an old export. Its latest status change is Tue 10 Nov, 39 days before Sat 19 Dec. If you exported it on an earlier day, change the date to that day, so the days are counted right.\nChange date\nTotals\n\nCh"
+
+No network requests.
+
+No errors from the page.

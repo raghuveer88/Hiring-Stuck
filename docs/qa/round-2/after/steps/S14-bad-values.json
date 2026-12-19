@@ -1,0 +1,57 @@
+[
+ {
+  "do": "open"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-name",
+  "value": "Pat Office"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-email",
+  "value": "pat@acme-homes.test"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-company",
+  "value": "Acme Home Services"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=setup-save]"
+ },
+ {
+  "do": "click",
+  "selector": "[data-screen=settings]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "dialogs",
+  "accept": true
+ },
+ {
+  "do": "file",
+  "selector": "#backup-input",
+  "path": "docs/qa/round-2/after/files/bad-values.json"
+ },
+ {
+  "do": "wait",
+  "ms": 2500
+ },
+ {
+  "do": "eval",
+  "js": "(document.querySelector(\"main\").innerText.match(/[^\\n]*(backup|file|load|Load|restor|Restor|saved|Saved|couldn|isn.t|version)[^\\n]*/g)||[]).slice(0,8).join(\" // \").slice(0,900)"
+ },
+ {
+  "do": "eval",
+  "js": "\"company=\"+(document.querySelector(\"#co-name\")||{}).value+\" close=\"+(document.querySelector(\"#close-after\")||{}).value+\" stored=\"+((localStorage.getItem(\"stuckTool.settings.v1\")||\"none\").length)"
+ },
+ {
+  "do": "shot",
+  "name": "after-load"
+ }
+]

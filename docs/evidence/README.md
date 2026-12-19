@@ -6,11 +6,11 @@ Everything here was produced by running the tool, not written from memory. The q
 
 ### Test output
 
-`node --test` at the final commit: **711 tests, 711 pass, 0 fail**, in about 7 seconds. The full run, every test by name, is in [`test-output.txt`](test-output.txt). The last lines:
+`node --test` at the final commit: **765 tests, 765 pass, 0 fail**, in about 8 seconds. The full run, every test by name, is in [`test-output.txt`](test-output.txt). The last lines:
 
 ```
-# tests 711
-# pass 711
+# tests 765
+# pass 765
 # fail 0
 # cancelled 0
 # skipped 0
@@ -73,6 +73,8 @@ The same engine, run with `node bin/stuck.js <file> --as-of 2026-11-30`. Each fi
 | What was done about each QA issue | [`../qa/triage.md`](../qa/triage.md) | 30 fixed and 1 known limit, each with its commit and proof. The tester's scenarios run again on the fixed build are in [`../qa/after/`](../qa/after/). |
 | The email says why | [`browser/email-why/`](browser/email-why/) | Each manager's email gives the reason under each next action. |
 | The sending record (revision 2) | [`../revision-2-feedback.md`](../revision-2-feedback.md), [`browser/sending-record/`](browser/sending-record/), [`sending-record-test.md`](sending-record-test.md) | After review feedback, the "Mark as sent" ticks are kept for each file and date and survive a reload or a restart, and the report and spreadsheet say which lists went out and when. Shown in Chrome and Edge: an interrupted Monday, a browser restart, a second export, the same file on the next day, blocked storage and two tabs. A fresh agent then did an interrupted Monday as the office manager. It found one blocker, which is fixed, and what was done about each finding is listed. [`sending-record-messages.txt`](sending-record-messages.txt) prints every message about lists already sent, for every combination, from `qa/sending-matrix.js`. |
+| QA test, round 2 | [`../qa/round-2/qa-report.md`](../qa/round-2/qa-report.md) | A second QA session, new to the project, tested the build with the sending record: 175 scenarios in Chrome and Edge, and the command line. The counting was right in every file and no row was lost. It found 21 issues, most in what the tool remembers and saves: 1 blocker, 3 major, 13 minor and 4 cosmetic. Its raw evidence is in [`../qa/round-2/evidence/`](../qa/round-2/evidence/). |
+| What was done about each round 2 issue | [`../qa/round-2/triage.md`](../qa/round-2/triage.md) | All 21 fixed, each with its commit and proof. The tester's scenarios run again on the fixed build, in Chrome and Edge, are in [`../qa/round-2/after/`](../qa/round-2/after/). |
 
 ## The brief's messy cases, and where each one is tested
 

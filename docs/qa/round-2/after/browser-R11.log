@@ -1,0 +1,32 @@
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"type","selector":"[data-list-email=\"Dana Wu\"]","value":"dana.wu@acme-homes.test"}
+> {"do":"type","selector":"[data-list-email=\"Mike Torres\"]","value":"mike.torres@acme-homes.test"}
+> {"do":"click","text":"Save emails"}
+> {"do":"click","text":"Next: the emails"}
+> {"do":"waitFor","text":"Send each manager"}
+> {"do":"realClick","selector":"#sent-0"}
+> {"do":"eval","js":"'ticked: ' + document.querySelector('#sent-0').checked + ' | ' + document.querySelector('.panel-sent').innerText.replace(/\\n+/g,' | ')"}
+"ticked: true | Sent at 11:35 to dana.wu@acme-homes.test | Kept in this browser, so it's still here if you close the page and drop the same file again."
+> {"do":"dialogs","accept":false}
+> {"do":"realClick","selector":"#sent-0"}
+DIALOG confirm: Untick Dana Wu's list? The record will say it wasn't sent. Do this only if the email didn't go out.
+> {"do":"eval","js":"'after Cancel: ticked ' + document.querySelector('#sent-0').checked + ' | stored at: ' + Object.values(JSON.parse(localStorage.getItem('stuckTool.sendLog.v1')).runs)[0].sent['manager:dana wu'].at"}
+"after Cancel: ticked true | stored at: 2026-12-19T11:35"
+> {"do":"dialogs","accept":true}
+> {"do":"realClick","selector":"#sent-0"}
+DIALOG confirm: Untick Dana Wu's list? The record will say it wasn't sent. Do this only if the email didn't go out.
+> {"do":"eval","js":"'after OK: ticked ' + document.querySelector('#sent-0').checked + ' | stored: ' + JSON.stringify(Object.values(JSON.parse(localStorage.getItem('stuckTool.sendLog.v1')).runs)[0].sent)"}
+"after OK: ticked false | stored: {}"
+
+No network requests.
+
+No errors from the page.

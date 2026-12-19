@@ -1,0 +1,37 @@
+> {"do":"open"}
+> {"do":"type","selector":"#setup-name","value":"Pat Office"}
+> {"do":"type","selector":"#setup-email","value":"pat@acme-homes.test"}
+> {"do":"type","selector":"#setup-company","value":"Acme Home Services"}
+> {"do":"click","selector":"[data-action=setup-save]"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"wait","ms":500}
+> {"do":"type","selector":"#list-email-0","value":"dana.wu@acme-homes.test"}
+> {"do":"type","selector":"#list-email-1","value":"mike.torres@acme-homes.test"}
+> {"do":"click","selector":"[data-action=check-save-emails]"}
+> {"do":"wait","ms":300}
+> {"do":"click","selector":"[data-screen=settings]"}
+> {"do":"wait","ms":300}
+> {"do":"eval","js":"(()=>{const i=document.querySelector(\"#close-after\"); if(!i) return 'NO FIELD #close-after'; i.focus(); i.value=\"20\"; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); i.blur(); return i.value})()"}
+"20"
+> {"do":"click","selector":"[data-action=settings-save]"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"(document.body.innerText.match(/(These settings weren.t saved[^]*?)(\\n\\n|$)/)||['saved?'])[0].slice(0,300)"}
+"saved?"
+> {"do":"eval","js":"\"before: \"+localStorage.getItem(\"stuckTool.settings.v1\").slice(0,300)"}
+"before: {\"company\":{\"name\":\"Acme Home Services\",\"officeManagerName\":\"Pat Office\",\"officeManagerEmail\":\"pat@acme-homes.test\"},\"managers\":[{\"name\":\"Dana Wu\",\"aliases\":[],\"email\":\"dana.wu@acme-homes.test\"},{\"name\":\"Mike Torres\",\"aliases\":[],\"email\":\"mike.torres@acme-homes.test\"}],\"rules\":{\"considerClosingAfter"
+> {"do":"file","selector":"#backup-input","path":"docs/qa/round-2/files/S14-not-a-backup.json"}
+> {"do":"wait","ms":1500}
+> {"do":"eval","js":"\"after: \"+localStorage.getItem(\"stuckTool.settings.v1\").slice(0,300)"}
+"after: {\"company\":{\"name\":\"Acme Home Services\",\"officeManagerName\":\"Pat Office\",\"officeManagerEmail\":\"pat@acme-homes.test\"},\"managers\":[{\"name\":\"Dana Wu\",\"aliases\":[],\"email\":\"dana.wu@acme-homes.test\"},{\"name\":\"Mike Torres\",\"aliases\":[],\"email\":\"mike.torres@acme-homes.test\"}],\"rules\":{\"considerClosingAfter"
+> {"do":"eval","js":"\"company=\"+document.querySelector(\"#co-name\").value+\" close=\"+document.querySelector(\"#close-after\").value+\" | \"+(document.querySelector(\"main\").innerText.match(/[^\\n]*(Saved|isn.t a settings|No managers yet|Goes to)[^\\n]*/g)||[]).join(\" // \")"}
+"company=Acme Home Services close=20 | \"foreign.json\" isn't a settings backup from this tool, so nothing was changed. Choose the file you saved with \"Download a backup\". // Goes to you: pat@acme-homes.test"
+> {"do":"click","selector":"[data-action=leave-settings]"}
+> {"do":"wait","ms":400}
+> {"do":"eval","js":"document.querySelector(\"main\").innerText.slice(0,700)"}
+"Here's what the file shows\n47 rows read from discovered-sample.csv\nDays counted up to Sat 19 Dec 2026 (today)\nChange date\nAll 47 rows accounted for\nThis file may be an old export. Its latest status change is Mon 30 Nov, 19 days before Sat 19 Dec. If you exported it on an earlier day, change the date to that day, so the days are counted right.\nChange date\nTotals\n\nChoose a total to see its rows in the Candidates table below.\n\nStuck\n35\non this week's lists\nComing up\n0\nstuck in the next 7 days\nNeeds a check\n5\nstatus date missing\nFine for now\n0\nnot stuck yet, not emailed\nClosed\n4\nhired or rejected\nDuplicate\n3\n1 exact copy, 2 records for the same job\nWho gets which list\n\nEach person below gets one"
+> {"do":"shot","name":"back-at-steps"}
+saved <repo>\out\r2-after\S14b-foreign-chrome\back-at-steps.png
+
+No network requests.
+
+No errors from the page.

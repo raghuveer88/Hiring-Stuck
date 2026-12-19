@@ -1,0 +1,96 @@
+[
+ {
+  "do": "clock",
+  "at": "2026-12-06T23:59:30"
+ },
+ {
+  "do": "open"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-name",
+  "value": "Pat Office"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-email",
+  "value": "pat@acme-homes.test"
+ },
+ {
+  "do": "type",
+  "selector": "#setup-company",
+  "value": "Acme Home Services"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=setup-save]"
+ },
+ {
+  "do": "file",
+  "path": "docs/qa/round-2/files/week2-export.csv"
+ },
+ {
+  "do": "wait",
+  "ms": 600
+ },
+ {
+  "do": "eval",
+  "js": "\"check before: \"+(document.querySelector(\"main\").innerText.match(/Days counted up to [^\\n]*/)||[\"?\"])[0]"
+ },
+ {
+  "do": "jumpClock",
+  "at": "2026-12-07T00:01:00"
+ },
+ {
+  "do": "wait",
+  "ms": 62000
+ },
+ {
+  "do": "eval",
+  "js": "\"check after (no action): \"+(document.querySelector(\"main\").innerText.match(/Days counted up to [^\\n]*/)||[\"?\"])[0]+\" | \"+(document.querySelector(\"main\").innerText.match(/[^\\n]*(old export|midnight|new day)[^\\n]*/g)||[]).join(\" // \").slice(0,300)"
+ },
+ {
+  "do": "click",
+  "selector": "[data-screen=upload]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "click",
+  "selector": "[data-screen=check]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "eval",
+  "js": "\"check after stepper: \"+(document.querySelector(\"main\").innerText.match(/Days counted up to [^\\n]*/)||[\"?\"])[0]"
+ },
+ {
+  "do": "shot",
+  "name": "check-after-midnight"
+ },
+ {
+  "do": "click",
+  "selector": "[data-action=check-start-over]"
+ },
+ {
+  "do": "wait",
+  "ms": 300
+ },
+ {
+  "do": "file",
+  "path": "docs/qa/round-2/files/week2-export.csv"
+ },
+ {
+  "do": "wait",
+  "ms": 600
+ },
+ {
+  "do": "eval",
+  "js": "\"after start over, same file: \"+(document.querySelector(\"main\").innerText.match(/Days counted up to [^\\n]*/)||[\"?\"])[0]"
+ }
+]

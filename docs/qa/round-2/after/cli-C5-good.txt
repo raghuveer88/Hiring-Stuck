@@ -1,0 +1,46 @@
+$ node bin/stuck.js samples/discovered-sample.csv --as-of 2026-11-30 --settings docs/qa/round-2/after/files/good.json
+Stuck candidates
+
+Read 47 rows from discovered-sample.csv.
+Days counted up to Mon 30 Nov 2026.
+All 47 rows accounted for.
+
+  Stuck               17   on this week's lists
+  Coming up           13   stuck in the next 7 days
+  Needs a check        5   on this week's lists
+  Fine for now         5   not stuck yet, not emailed
+  Closed               4   hired or rejected
+  Duplicate            3   1 exact copy, 2 records for the same job
+
+Lists
+  Dana Wu (dana.wu@acme-homes.test): 8 stuck, 6 coming up, 2 need a check
+  Mike Torres (mike.torres@acme-homes.test): 5 stuck, 4 coming up, 2 need a check
+  No manager (your own list, sent to pat@acme-homes.test): 4 stuck, 3 coming up, 1 needs a check
+
+Things to know
+  - 10 Electrician candidates have no hiring manager.
+    8 of them are on your own list: 4 stuck, 3 coming up, 1 needing a check; the other 2 are closed or not stuck yet. Assign a manager to the Electrician job in Discovered.
+  - 5 candidates have no status date.
+    They're under "Needs a check" on their manager's list. Rows 3, 4, 20, 45 and 46.
+  - 5 of the 8 candidates in Send Assessment already have a score.
+    They were treated as finished assessments, and the manager is asked to update the status in Discovered. Rows 9, 16, 40, 44 and 46.
+  - Two candidates have two different records for the same job.
+    The record further along was kept for each: Rosa Lopez, Plumber (rows 6 and 48) and Tara Reyes, HVAC Technician (rows 24 and 25). Please check them in Discovered.
+  - Row 47 is an exact copy of row 5 (Hana Lee, HVAC Technician). It was counted once.
+  - 5 people applied for more than one job.
+    Every application is kept, and each line on their lists says "also applied" with the other jobs.
+  - 4 candidates have waited more than 12 days since the status last changed.
+    They are at the end of each email, under "consider closing these".
+
+Saved in out\r2-after\cli\C5-good-out\2026-11-30:
+  dana-wu.eml
+  dana-wu.txt
+  mike-torres.eml
+  mike-torres.txt
+  no-manager.eml
+  no-manager.txt
+  all-rows.xlsx
+  report.html
+
+Open each .eml file to get a draft in your email app. Check it, then send it.
+(exit 0)
