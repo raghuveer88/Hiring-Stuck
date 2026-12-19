@@ -20,8 +20,9 @@ It is a page that opens straight from your computer. There is nothing to install
    - **Things to know:** short cards about anything odd in the file, such as a missing manager or two records for one person. Each card says what the tool did about it.
 5. **Send the emails.** Press **Next: the emails**. For each manager:
    - press **Copy and open email**, paste with Ctrl+V, look it over and press send in your email app. (**Copy email** copies it for any email app, and **Download draft** gives a file that opens in Outlook.)
-   - tick **Mark as sent**.
-6. **Keep a record (optional).** **Download spreadsheet** gives every row and what happened to it.
+   - tick **Mark as sent**, on the manager's card or right under the send buttons. It shows the time, such as "Sent at 10:42".
+   - **If you're interrupted**, close the page. Later, drop the same file again: your ticks come back, so you can see who already has their list, and Send opens on the next one to send. If you finish on another day, the tool reminds you to set the date back. If someone exported a new file meanwhile, Check and Send tell you which lists already went out that day.
+6. **Keep a record.** Once every list is sent, **Download spreadsheet** gives every row, what happened to it and whether its list went out. **Download report to print** lists each manager's list with the time it was marked as sent.
 
 That's it. It should take about ten minutes.
 
@@ -29,7 +30,7 @@ That's it. It should take about ten minutes.
 
 - **Nothing is sent for you.** You see every email before it goes.
 - **Your settings are saved in this browser, on this computer.** That includes manager emails and stage names. Clearing your browsing data, or using a private window, removes them. Use **Settings → Download a backup** now and then, and **Load from a file** to bring them back.
-- **If the tool can't use a file**, it says why and what to do. Nothing is half done.
+- **If the tool can't use a file**, it says why and what to do. Nothing is half done. That includes dropping the tool's own spreadsheet by mistake instead of the export.
 - **To change the rules**, open **Settings**. You can change how many days count as stuck, rename or add hiring stages, and edit the email wording.
 
 ---
@@ -44,7 +45,7 @@ cd Hiring-Stuck
 ```
 
 1. **The page.** Double-click `index.html`, then drop in `samples/discovered-sample.csv`. Press **Change date**. The box already shows 30 Nov 2026, the day the sample was exported, so press **Use this date**. You should see the hand-checked answer: 23 stuck, 11 coming up, 5 need a check, 1 fine for now, 4 closed and 3 duplicates. That adds up to all 47 rows.
-2. **The tests.** `node --test` runs 653 tests in about 10 seconds. They include the sample's hand-checked answer, every messy file and a 100,000-row file.
+2. **The tests.** `node --test` runs 702 tests in about 10 seconds. They include the sample's hand-checked answer, every messy file and a 100,000-row file.
 3. **The command line.** It uses the same engine as the page:
    ```
    node bin/stuck.js samples/discovered-sample.csv --as-of 2026-11-30
@@ -68,7 +69,7 @@ cd Hiring-Stuck
 | --- | --- |
 | The result | This repository: `index.html`, `src/` (the engine), `ui/` (the screens), `bin/stuck.js` (command line) |
 | The definition of "done" | [`DEFINITION.md`](DEFINITION.md), written before any code, with the questions I would ask the customer. [`docs/definition-of-done.md`](docs/definition-of-done.md) checks each point. |
-| Evidence I checked my work | [`docs/evidence/README.md`](docs/evidence/README.md): its Quick look has the test output (653 pass, 0 fail) and screenshots and command-line output of the tool on normal and messy input. Below that: first-time-user tests, the QA report and what was done about each issue |
+| Evidence I checked my work | [`docs/evidence/README.md`](docs/evidence/README.md): its Quick look has the test output (702 pass, 0 fail) and screenshots and command-line output of the tool on normal and messy input. Below that: first-time-user tests, the QA report and what was done about each issue |
 | Raw agent session logs | Shared separately with the submission. They include personal details, so they are not in this public repository. |
 | The short write-up and note | [`WRITEUP.md`](WRITEUP.md): what I built, how I worked with the agents, what I'd build next and what can be reused |
 | How it was planned and split | [`PLAN.md`](PLAN.md), the session briefs in [`docs/briefs/`](docs/briefs/), the working rules in [`CLAUDE.md`](CLAUDE.md) |
@@ -83,6 +84,7 @@ cd Hiring-Stuck
 ## Known limits
 
 - Nothing is sent automatically; she sends each email herself. That is on purpose for a first version.
-- Settings live in the browser. A private window forgets them when it closes, and the page can't tell it is in one. "How saving works" in Settings explains this.
+- Settings and the "Mark as sent" record live in the browser. A private window forgets them when it closes, and the page can't tell it is in one. "How saving works" in Settings explains this. If the browser blocks saving, Send says the ticks won't be kept, and closing the page asks first.
+- "Mark as sent" is a tick she gives. The tool can't see her email app, so it records what she marks, not what her email app sent.
 - Tested in Chrome and Edge on Windows. Other browsers should work but were not tested.
 - 200,000 rows work. At that size the spreadsheet is about 50 MB and takes about 16 seconds to make.

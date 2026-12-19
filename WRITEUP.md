@@ -27,7 +27,7 @@ The rule I cared about most was never losing a row. Every row ends up in exactly
 
 ## How I checked it
 
-There are 653 automated tests (`node --test`). They include the sample's hand-checked answer and a folder of messy files, each with its expected result.
+There are 702 automated tests (`node --test`). They include the sample's hand-checked answer and a folder of messy files, each with its expected result.
 
 Twice, I gave a fresh agent no context and had it use the tool as a first-time office manager, and I fixed whatever tripped it up. Then a separate QA session tested it as someone who had never seen the project. It ran 93 scenarios in real Chrome and Edge and found 31 issues, 6 of them major. 30 are fixed, each with its commit and proof in `docs/qa/triage.md`.
 
@@ -47,6 +47,7 @@ The agent got things wrong, and the logs show where I pushed back. The clearest 
 
 - In a private browser window, saved settings are gone when the window closes. The page explains this, but it can't detect a private window.
 - Nothing is sent automatically. That is on purpose for now, but it does mean she still spends a few minutes each Monday opening and sending the emails.
+- "Mark as sent" records what she ticks, not what her email app sent. After review feedback (revision 2), the ticks are kept per file and date, and the report and spreadsheet say which lists went out and when. I had first filed that as a known limit, which was the wrong call: Mondays get interrupted.
 
 ## What I'd build next, and what can be reused
 

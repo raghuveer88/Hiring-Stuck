@@ -460,3 +460,54 @@ Screens and files (all shared: changed only in the main folder):
 - **Only the old sample address counts as "not set".** `uiStore.isExampleAddress` (any example.com address) became `isOldSampleAddress` (only `office@example.com`, which older versions shipped). An example.com address she types herself is used as typed, so Setup, Settings and Check agree. Found by the fresh-copy README test.
 - **Counts are written with commas everywhere** (`messages.num`): totals, chips, email headings, notes and the command line. Row numbers stay plain, as in a spreadsheet.
 - **The command line stops quietly when its output is cut short**, as when piped into `head`, instead of printing a stack trace.
+
+## 10. Revision 2: the sending record
+
+The reviewer's feedback: the "Mark as sent" ticks were lost on reload or close, and the report didn't record what went out, so after an interrupted Monday she couldn't tell who already had their list. Approved on 2026-12-18 with three choices by the user: a second tick beside the send buttons, a warning when another file for the same date already had lists sent, and both a "List sent" column and a Lists sheet in the spreadsheet. A fourth came up while discussing it: the tool's own spreadsheet dropped back into Upload.
+
+### 10.1 Interfaces
+
+- **`src/send-log.js` (`sendLog`, pure):**
+  - `fingerprint(bytes)`: FNV-1a of the file's bytes plus the length.
+  - `runId(fingerprint, asOf)` and `listKey(list)`: `manager:<normalizeKey>` or `no-manager`.
+  - `emptyLog` and `isLog`.
+  - `markSent(log, run, list, at)` and `unmarkSent(log, run, list)`, which return a new log.
+  - `sentFor(log, runId)` and `prune(log, keep = 20)`.
+  - `earlierRelated(log, run)`: the other runs with something sent, either another file counted up to the same date or this same file counted up to another date. Each is `{ fileName, readAt, asOf, sameFile, sent: [{ key, name, to, at }] }`, oldest first.
+  - `earlierByList(earlier)` (the latest earlier send of each list), `earlierWhere(e)` ('from "export.csv"' or 'from this file, counted up to Mon 30 Nov 2026') and `earlierKind(earlier)` (`otherFile`, `otherDate` with its date, or `both`).
+  - `listSending(result, settings, sent, earlier)` and `sentSummary(items, count)`, which the report and the spreadsheet share.
+  - `inEmail`, `hasSomething` and `sendable`, moved here from `ui/send.js`.
+  - The log's shape: `{ runs: { [runId]: { fileName, asOf, readAt, sent: { [listKey]: { name, to, at } } } } }`, with times as `YYYY-MM-DDTHH:MM` local text.
+- **`src/dates.js`:**
+  - `stampFrom(ms, offsetMinutes)` and `nowLocalStamp()`. These two and `todayIso()` are the only local-time calls.
+  - `formatSentAt(stamp, today)` ("10:42", or "Mon 30 Nov, 10:42") and `formatStamp(stamp)` ("Mon 30 Nov 2026, 10:42").
+- **`src/report.js` `buildReport(result, settings, sending)`:** "Sent to" becomes "Email address". With `sending = { sent, earlier }` there is a Sent column and "2 of 3 lists marked as sent." A list sent only from an earlier file or date says when and from where.
+- **`src/spreadsheet.js` `buildSpreadsheet(result, sending)`:**
+  - It returns `{ rows, lists, xlsx }`. There is always a "Lists" sheet.
+  - With `sending = { sent, earlier, settings }`, "All rows" gets an 18th column, "List sent": "Sent <stamp>" (with where, for an earlier file or date), "Not sent yet", "Not in the email", or blank for rows on no list.
+  - `looksLikeOwnSpreadsheet(table)` returns `{ countedUpTo }` or null.
+- **`src/xlsx-reader.js` `readFile`:** it stops the tool's own spreadsheet with `messages.fatal.ownSpreadsheet(fileName, countedUpTo)`.
+- **`ui/store.js`:** `SEND_KEY = 'stuckTool.sendLog.v1'`, `loadSendLog(storage)` returning `{ log, problem }`, and `saveSendLog(storage, log)` returning `{ ok, problem }`.
+- **`ui/app-sending.js` (`uiSending`, shared):**
+  - It exposes `newFile(bytes)`, `restore()` (after every run), `setSent(list, checked)`, `onOtherTab(event)` and `sending()`.
+  - It sets `state.fileId`, `readAt`, `run`, `sent`, `earlier`, `sendLogProblem` and `sendLogKept`.
+- **`ui/send.js`:**
+  - `sent` is keyed by `listKey`, no longer by list place.
+  - New: `shouldWarnOnLeave(unsent, saved)`, `sentSoFarText(result, settings, sent, earlier)` and `sentLabel`.
+  - The email panel gets a second tick (`#sent-panel`).
+  - `sendScreen` takes `today`, `earlier` and `sendLogProblem`. `cards` takes `earlierBy` and `firstShowing` takes `sent` and `earlier`.
+- **`ui/check.js`:** `checkScreen` takes `sentSoFar`, shown like the one-file note, and the bar's note changes with it.
+- **`ui/app.js`:** `state.showing` starts at -1 for each new file, so Send opens on the first list not sent yet.
+
+### 10.2 Decisions
+
+- **A run is one file and one "as of" date.** The file is known by its bytes, not its name, so "export.csv" from last week never brings back last week's ticks, and the same export dropped again does, whatever it is called. Changing the date is a different run.
+- **A new file for the same date ticks nothing.** Its lists can differ, so it only warns, naming who was marked as sent, from which file and when.
+- **The same file counted up to another date ticks nothing either, but it warns too.** Her date resets to today when the page is reopened, so finishing on Tuesday is the likely way in. The warning names the date to go back to.
+- **A list sent only from an earlier file or date is not counted as unsent.** Its card says "Already sent", the report and the spreadsheet give when and from which file, and Send opens on a list nobody has had yet. A first-time-user test found the re-export's report saying "0 of 3 sent" when all 3 had gone out.
+- **The tick stays manual.** The tool can't know she pressed Send in her email app, so pressing Copy or Download doesn't tick it for her. The second tick sits right under those buttons.
+- **The leave warning now shows only when the ticks can't be kept** (storage blocked or full). When they are kept nothing is lost by leaving, and the browser's "changes may not be saved" would be untrue. This replaces the QA-10 rule "while lists are unsent".
+- **The record keeps the address the list went to.** The report names it when it differs from the address saved now.
+- **The command line has no sending record.** Its spreadsheet keeps its 17 columns plus the Lists sheet, and its report has no Sent column.
+- **The tool's own spreadsheet is recognised and explained, never read.** That is its "Counted up to" line over its exact heading, or the heading alone. The user chose this over reading it, which would hide that she picked the wrong file.
+- **The record keeps the 20 runs used most recently**, so it stays small.
