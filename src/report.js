@@ -74,10 +74,10 @@
     return '<h2>Totals</h2>' + table(['Group', 'Rows'], rows, [1]);
   }
 
-  // sending: null (the command line), or { sent } from the page.
+  // sending: null (the command line), or { sent, earlier } from the page.
   function managersSection(result, settings, sending) {
     if (!result.lists || !result.lists.length) return '';
-    var items = sending ? sendLogLib.sendLog.listSending(result, settings, sending.sent || {}) : null;
+    var items = sending ? sendLogLib.sendLog.listSending(result, settings, sending.sent || {}, sending.earlier) : null;
     var rows = result.lists.map(function (l, i) {
       var name = l.isNoManager ? 'No manager (your own list)' : l.manager;
       var cells = [name, l.email || 'No email address yet', l.counts.stuck, l.counts.comingUp, l.counts.needsCheck];
@@ -85,21 +85,17 @@
       return { cells: cells };
     });
     var headers = ['List', 'Email address', 'Stuck', 'Coming up', 'Needs a check'].concat(items ? ['Sent'] : []);
-    return '<h2>Lists</h2>' + (items ? '<p class="sub">' + esc(sentSummary(items)) + '</p>' : '') + table(headers, rows, [2, 3, 4]);
+    return '<h2>Lists</h2>' + (items ? '<p class="sub">' + esc(sendLogLib.sendLog.sentSummary(items, messages.count)) + '</p>' : '') + table(headers, rows, [2, 3, 4]);
   }
 
+  // An earlier send of the list (another file for this date, or this file for another
+  // date) is named with where it came from, so the record never says "not sent" for it.
   function sentCell(item) {
     if (!item.emailed) return 'No email this week';
-    if (!item.entry) return 'Not marked as sent';
-    var to = item.entry.to && item.entry.to !== item.list.email ? ', to ' + item.entry.to : '';
-    return dates.formatStamp(item.entry.at) + to;
-  }
-
-  function sentSummary(items) {
-    var emailed = items.filter(function (x) { return x.emailed; });
-    var done = emailed.filter(function (x) { return x.entry; }).length;
-    var lists = messages.count(emailed.length, 'list');
-    return (emailed.length && done === emailed.length ? 'All ' + lists : done + ' of ' + lists) + ' marked as sent.';
+    var sent = item.entry || item.earlier;
+    if (!sent) return 'Not marked as sent';
+    var to = sent.to && sent.to !== item.list.email ? ', to ' + sent.to : '';
+    return dates.formatStamp(sent.at) + to + (item.entry ? '' : ', ' + sendLogLib.sendLog.earlierWhere(item.earlier));
   }
 
   function noteRows(n) {
@@ -159,7 +155,7 @@
       managersSection(result, settings, sending) + notesSection(result) + needsCheckSection(result) + setAsideSection(result);
   }
 
-  // sending (optional, from the page): { sent: { [listKey]: { name, to, at } } }.
+  // sending (optional, from the page): { sent: { [listKey]: { name, to, at } }, earlier (sendLog.earlierRelated) }.
   function buildReport(result, settings, sending) {
     return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">' +

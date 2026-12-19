@@ -167,7 +167,7 @@ test('from the page, every line gets "List sent": sent with the time, not sent y
   assert.equal(lineFor(rows, closed.row)[SENT_COL], '', 'a closed candidate is on no list');
   const copy = result.setAside[0];
   assert.equal(lineFor(rows, copy.row)[SENT_COL], '', 'a duplicate is on no list');
-  assert.equal(rows[0][2], '1 of 3 lists marked as sent');
+  assert.equal(rows[0][2], '1 of 3 lists marked as sent.');
 });
 
 test('"Coming up" rows say "Not in the email" when the emails leave Coming up out (QA-6)', () => {
@@ -200,7 +200,7 @@ test('all lists sent says so on the date line', () => {
   const all = { 'manager:dana wu': danaSent['manager:dana wu'],
     'manager:mike torres': { name: 'Mike Torres', to: '', at: '2026-11-30T10:45' },
     'no-manager': { name: 'No manager', to: '', at: '2026-11-30T10:50' } };
-  assert.equal(buildSpreadsheet(result, { sent: all, settings: settingsFile }).rows[0][2], 'All 3 lists marked as sent');
+  assert.equal(buildSpreadsheet(result, { sent: all, settings: settingsFile }).rows[0][2], 'All 3 lists marked as sent.');
 });
 
 test('looksLikeOwnSpreadsheet: the downloaded file, with or without its top line, saved as CSV', () => {

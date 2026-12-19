@@ -5,13 +5,13 @@
 // and spreadsheet read it. See PLAN.md section 10.
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = factory(require('./normalize.js'));
+    module.exports = factory(require('./normalize.js'), require('./dates.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns);
+    var api = factory(ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (normalize) {
+})(this, function (normalize, dates) {
   'use strict';
 
   var KEEP_RUNS = 20;
@@ -117,19 +117,58 @@
     }, run.readAt || '');
   }
 
-  // Other files counted up to the same date, with at least one list sent, oldest first.
-  // -> [{ fileName, readAt, sent: [{ name, to, at }] }]
-  function earlierSameDate(log, run) {
+  function fileOf(id) {
+    return String(id).split('|')[0];
+  }
+
+  function byText(a, b) { return a < b ? -1 : a > b ? 1 : 0; }
+
+  // Earlier runs with at least one list sent that the same managers may already have had:
+  // another file counted up to the same date, or this same file counted up to another
+  // date (she finishes the next day). Oldest first.
+  // -> [{ fileName, readAt, asOf, sameFile, sent: [{ key, name, to, at }] }]
+  function earlierRelated(log, run) {
     if (!isLog(log)) return [];
     return Object.keys(log.runs)
-      .filter(function (id) { return id !== run.id && log.runs[id].asOf === run.asOf && Object.keys(log.runs[id].sent).length; })
+      .filter(function (id) {
+        var r = log.runs[id];
+        return id !== run.id && Object.keys(r.sent).length && (r.asOf === run.asOf || fileOf(id) === fileOf(run.id));
+      })
       .map(function (id) {
         var r = log.runs[id];
-        var sent = Object.keys(r.sent).map(function (k) { return copy(r.sent[k]); })
-          .sort(function (a, b) { return a.at < b.at ? -1 : a.at > b.at ? 1 : 0; });
-        return { fileName: r.fileName, readAt: r.readAt, sent: sent };
+        var sent = Object.keys(r.sent).map(function (k) { return Object.assign({ key: k }, copy(r.sent[k])); })
+          .sort(function (a, b) { return byText(a.at, b.at); });
+        return { fileName: r.fileName, readAt: r.readAt, asOf: r.asOf, sameFile: fileOf(id) === fileOf(run.id), sent: sent };
       })
-      .sort(function (a, b) { return a.readAt < b.readAt ? -1 : a.readAt > b.readAt ? 1 : 0; });
+      .sort(function (a, b) { return byText(a.readAt, b.readAt); });
+  }
+
+  // listKey -> the latest earlier send of that list: { name, to, at, fileName, asOf, sameFile }.
+  function earlierByList(earlier) {
+    var map = {};
+    (earlier || []).forEach(function (run) {
+      run.sent.forEach(function (x) {
+        if (map[x.key] && map[x.key].at >= x.at) return;
+        map[x.key] = { name: x.name, to: x.to, at: x.at, fileName: run.fileName, asOf: run.asOf, sameFile: run.sameFile };
+      });
+    });
+    return map;
+  }
+
+  // Where an earlier send came from: 'from "export.csv"' or 'from this file, counted up to Mon 30 Nov 2026'.
+  function earlierWhere(e) {
+    return e.sameFile ? 'from this file, counted up to ' + dates.formatLong(e.asOf) : 'from "' + e.fileName + '"';
+  }
+
+  // What the earlier sends were: 'otherFile' (another file, this date), 'otherDate'
+  // (this file, another date; asOf when there is just one) or 'both'.
+  function earlierKind(earlier) {
+    var all = earlier || [];
+    var same = all.filter(function (e) { return e.sameFile; });
+    if (!same.length) return { kind: 'otherFile', asOf: '' };
+    if (same.length < all.length) return { kind: 'both', asOf: '' };
+    var days = same.map(function (e) { return e.asOf; }).filter(function (d, i, list) { return list.indexOf(d) === i; });
+    return { kind: 'otherDate', asOf: days.length === 1 ? days[0] : '' };
   }
 
   // Keeps the runs used most recently, so the log stays small.
@@ -145,16 +184,31 @@
 
   // ---------- for the report and the spreadsheet ----------
 
-  // Each list with whether it gets an email this week and, if marked, when it was sent.
-  // sent: { [listKey]: { name, to, at } } -> [{ index, key, list, emailed, entry }]
-  function listSending(result, settings, sent) {
+  // Each list with whether it gets an email this week, when it was marked as sent for
+  // this file and date, and otherwise the latest earlier send of it (earlierRelated).
+  // -> [{ index, key, list, emailed, entry, earlier }]
+  function listSending(result, settings, sent, earlier) {
     var emailed = {};
+    var before = earlierByList(earlier);
     sendable(result, settings).forEach(function (x) { emailed[x.index] = true; });
     return (result.lists || []).map(function (list, index) {
       var key = listKey(list);
       var entry = emailed[index] && sent && sent[key] ? sent[key] : null;
-      return { index: index, key: key, list: list, emailed: !!emailed[index], entry: entry };
+      var past = emailed[index] && !entry && before[key] ? before[key] : null;
+      return { index: index, key: key, list: list, emailed: !!emailed[index], entry: entry, earlier: past };
     });
+  }
+
+  // "2 of 3 lists marked as sent.", and how many more went out earlier (S10, revision 2).
+  function sentSummary(items, count) {
+    var emailed = items.filter(function (x) { return x.emailed; });
+    var done = emailed.filter(function (x) { return x.entry; }).length;
+    var before = emailed.filter(function (x) { return x.earlier; }).length;
+    var lists = count(emailed.length, 'list');
+    var text = (emailed.length && done === emailed.length ? 'All ' + lists : done + ' of ' + lists) + ' marked as sent';
+    if (!before) return text + '.';
+    return text + ' for this file. ' + (before === 1 ? '1 more was' : before + ' more were') +
+      ' marked as sent earlier, from another file or date: see when and from which file.';
   }
 
   return {
@@ -162,7 +216,8 @@
       inEmail: inEmail, hasSomething: hasSomething, sendable: sendable,
       fingerprint: fingerprint, runId: runId, listKey: listKey,
       emptyLog: emptyLog, isLog: isLog, markSent: markSent, unmarkSent: unmarkSent,
-      sentFor: sentFor, earlierSameDate: earlierSameDate, prune: prune, listSending: listSending
+      sentFor: sentFor, earlierRelated: earlierRelated, earlierByList: earlierByList, earlierWhere: earlierWhere, earlierKind: earlierKind,
+      prune: prune, listSending: listSending, sentSummary: sentSummary
     }
   };
 });

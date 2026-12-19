@@ -40,7 +40,7 @@
 
     function show(log) {
       state.sent = sendLog.sentFor(log, state.run.id);
-      state.earlier = sendLog.earlierSameDate(log, state.run);
+      state.earlier = sendLog.earlierRelated(log, state.run);
     }
 
     // After every run (a new file, a new date, new settings): the ticks for this file and date.
@@ -73,7 +73,7 @@
 
     // What the report and the spreadsheet are given.
     function sending() {
-      return { sent: state.sent || {}, settings: store.forRun(state.settings) };
+      return { sent: state.sent || {}, earlier: state.earlier || [], settings: store.forRun(state.settings) };
     }
 
     return { newFile: newFile, restore: restore, setSent: setSent, onOtherTab: onOtherTab, sending: sending };

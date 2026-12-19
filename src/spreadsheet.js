@@ -62,8 +62,10 @@
     return owners;
   }
 
-  function sentText(entry) {
-    return 'Sent ' + dates.formatStamp(entry.at);
+  // An earlier send (another file for this date, or this file for another date) says where from.
+  function sentText(item) {
+    if (item.entry) return 'Sent ' + dates.formatStamp(item.entry.at);
+    return 'Sent ' + dates.formatStamp(item.earlier.at) + ', ' + sendLogLib.sendLog.earlierWhere(item.earlier);
   }
 
   // The "List sent" cell: whether the email that lists this row went out.
@@ -72,7 +74,7 @@
     if (!owner) return '';
     var item = byIndex[owner.index];
     if (!owner.inEmail || !item || !item.emailed) return 'Not in the email';
-    return item.entry ? sentText(item.entry) : 'Not sent yet';
+    return item.entry || item.earlier ? sentText(item) : 'Not sent yet';
   }
 
   // row number -> the rows set aside because of it
@@ -133,22 +135,14 @@
 
   function infoLine(result, sending) {
     var line = [INFO_START + dates.formatLong(result.asOf), result.fileName ? 'File: ' + result.fileName : ''];
-    if (sending) line.push(sendingSummary(sending.lists));
+    if (sending) line.push(sendLogLib.sendLog.sentSummary(sending.lists, words.messages.count));
     return line;
   }
 
-  // "2 of 3 lists marked as sent", counting only the lists that get an email.
-  function sendingSummary(items) {
-    var emailed = items.filter(function (x) { return x.emailed; });
-    var done = emailed.filter(function (x) { return x.entry; }).length;
-    if (emailed.length && done === emailed.length) return 'All ' + words.messages.count(emailed.length, 'list') + ' marked as sent';
-    return done + ' of ' + words.messages.count(emailed.length, 'list') + ' marked as sent';
-  }
-
-  // sending (from the page): { sent, settings } -> { lists: listSending, byIndex }, or null.
+  // sending (from the page): { sent, earlier, settings } -> { lists: listSending, byIndex }, or null.
   function prepareSending(result, sending) {
     if (!sending) return null;
-    var lists = sendLogLib.sendLog.listSending(result, sending.settings, sending.sent || {});
+    var lists = sendLogLib.sendLog.listSending(result, sending.settings, sending.sent || {}, sending.earlier);
     var byIndex = {};
     lists.forEach(function (x) { byIndex[x.index] = x; });
     return { lists: lists, byIndex: byIndex, settings: sending.settings };
@@ -189,7 +183,7 @@
       var line = [listLabel(list), list.email || 'No email address yet', list.counts.stuck, list.counts.comingUp, list.counts.needsCheck];
       if (sending) {
         var item = sending.byIndex[index];
-        line.push(!item.emailed ? 'No email this week' : item.entry ? dates.formatStamp(item.entry.at) : 'Not marked as sent');
+        line.push(!item.emailed ? 'No email this week' : item.entry || item.earlier ? sentText(item).slice('Sent '.length) : 'Not marked as sent');
       }
       return line;
     });
@@ -220,7 +214,7 @@
     return new Uint8Array(XLSX.write(book, { type: 'array', bookType: 'xlsx', compression: true }));
   }
 
-  // sending (optional, from the page): { sent: { [listKey]: { name, to, at } }, settings }.
+  // sending (optional, from the page): { sent: { [listKey]: { name, to, at } }, earlier (sendLog.earlierRelated), settings }.
   function buildSpreadsheet(result, sending) {
     var prepared = prepareSending(result, sending);
     var rows = buildRows(result, prepared);

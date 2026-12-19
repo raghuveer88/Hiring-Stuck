@@ -63,7 +63,7 @@ test('the same file again keeps its first readAt; another date or file has no ti
   assert.deepEqual(sendLog.sentFor(null, first.id), {});
 });
 
-test('earlierSameDate: other files for the same date with something sent, oldest first', () => {
+test('earlierRelated: other files for the same date, and this file on another date, oldest first', () => {
   const a = run('fa', '2026-11-30', 'export.csv', '2026-11-30T09:00');
   const b = run('fb', '2026-11-30', 'export (1).csv', '2026-11-30T10:40');
   const other = run('fc', '2026-11-23', 'last-week.csv', '2026-11-23T10:00');
@@ -76,14 +76,55 @@ test('earlierSameDate: other files for the same date with something sent, oldest
   log = sendLog.markSent(log, other, dana, '2026-11-23T10:05');
   log = sendLog.unmarkSent(sendLog.markSent(log, empty, dana, '2026-11-30T08:01'), empty, dana);
   log = sendLog.markSent(log, now, dana, '2026-11-30T11:31');
-  assert.deepEqual(sendLog.earlierSameDate(log, now), [
-    { fileName: 'export.csv', readAt: '2026-11-30T09:00', sent: [{ name: 'No manager', to: 'me@x.com', at: '2026-11-30T09:05' }] },
-    { fileName: 'export (1).csv', readAt: '2026-11-30T10:40', sent: [
-      { name: 'Dana Wu', to: 'dana@x.com', at: '2026-11-30T10:42' },
-      { name: 'Mike Torres', to: '', at: '2026-11-30T10:45' }] }
+  assert.deepEqual(sendLog.earlierRelated(log, now), [
+    { fileName: 'export.csv', readAt: '2026-11-30T09:00', asOf: '2026-11-30', sameFile: false,
+      sent: [{ key: 'no-manager', name: 'No manager', to: 'me@x.com', at: '2026-11-30T09:05' }] },
+    { fileName: 'export (1).csv', readAt: '2026-11-30T10:40', asOf: '2026-11-30', sameFile: false, sent: [
+      { key: 'manager:dana wu', name: 'Dana Wu', to: 'dana@x.com', at: '2026-11-30T10:42' },
+      { key: 'manager:mike torres', name: 'Mike Torres', to: '', at: '2026-11-30T10:45' }] }
   ]);
-  assert.deepEqual(sendLog.earlierSameDate(log, other), [], 'another date is never mentioned');
-  assert.deepEqual(sendLog.earlierSameDate(null, now), []);
+  assert.deepEqual(sendLog.earlierRelated(log, other), [], 'another file on another date is never mentioned');
+  assert.deepEqual(sendLog.earlierRelated(null, now), []);
+});
+
+test('earlierRelated: the same file counted up to another date (she finishes the next day)', () => {
+  const monday = run('f1', '2026-11-30', 'export.csv', '2026-11-30T10:40');
+  const tuesday = run('f1', '2026-12-01', 'export.csv', '2026-12-01T09:00');
+  const log = sendLog.markSent(sendLog.emptyLog(), monday, dana, '2026-11-30T10:42');
+  assert.deepEqual(sendLog.earlierRelated(log, tuesday), [{ fileName: 'export.csv', readAt: '2026-11-30T10:40', asOf: '2026-11-30', sameFile: true,
+    sent: [{ key: 'manager:dana wu', name: 'Dana Wu', to: 'dana@x.com', at: '2026-11-30T10:42' }] }]);
+  const byList = sendLog.earlierByList(sendLog.earlierRelated(log, tuesday));
+  assert.deepEqual(byList, { 'manager:dana wu': { name: 'Dana Wu', to: 'dana@x.com', at: '2026-11-30T10:42', fileName: 'export.csv', asOf: '2026-11-30', sameFile: true } });
+  assert.equal(sendLog.earlierWhere(byList['manager:dana wu']), 'from this file, counted up to Mon 30 Nov 2026');
+  assert.equal(sendLog.earlierWhere({ sameFile: false, fileName: 'export (1).csv' }), 'from "export (1).csv"');
+});
+
+test('earlierByList keeps the latest earlier send of each list', () => {
+  const byList = sendLog.earlierByList([
+    { fileName: 'a.csv', asOf: '2026-11-30', sameFile: false, sent: [{ key: 'k', name: 'Dana Wu', to: '', at: '2026-11-30T09:00' }] },
+    { fileName: 'b.csv', asOf: '2026-11-30', sameFile: false, sent: [{ key: 'k', name: 'Dana Wu', to: '', at: '2026-11-30T10:00' }] }]);
+  assert.equal(byList.k.fileName, 'b.csv');
+});
+
+test('listSending and sentSummary: a list sent only from an earlier file is named, not counted as unsent', () => {
+  const result = runSample(defaults);
+  const morning = run('f1', '2026-11-30', 'export.csv', '2026-11-30T09:00');
+  const later = run('f2', '2026-11-30', 'export (1).csv', '2026-11-30T11:00');
+  const danaList = result.lists.find((l) => l.manager === 'Dana Wu');
+  const mikeList = result.lists.find((l) => l.manager === 'Mike Torres');
+  let log = sendLog.markSent(sendLog.emptyLog(), morning, danaList, '2026-11-30T09:05');
+  log = sendLog.markSent(log, morning, mikeList, '2026-11-30T09:06');
+  log = sendLog.markSent(log, later, mikeList, '2026-11-30T11:05');
+  const items = sendLog.listSending(result, defaults, sendLog.sentFor(log, later.id), sendLog.earlierRelated(log, later));
+  const d = items.find((x) => x.key === 'manager:dana wu');
+  const m = items.find((x) => x.key === 'manager:mike torres');
+  assert.equal(d.entry, null);
+  assert.equal(d.earlier.at, '2026-11-30T09:05');
+  assert.equal(m.entry.at, '2026-11-30T11:05');
+  assert.equal(m.earlier, null, 'ticked for this file: the earlier send is not needed');
+  const { count } = require('../src/messages.js').messages;
+  assert.equal(sendLog.sentSummary(items, count), '1 of 3 lists marked as sent for this file. 1 more was marked as sent earlier, from another file or date: see when and from which file.');
+  assert.equal(sendLog.sentSummary(sendLog.listSending(result, defaults, {}, []), count), '0 of 3 lists marked as sent.');
 });
 
 test('prune keeps the 20 runs used most recently', () => {
@@ -129,4 +170,12 @@ test('listSending: each list, whether it gets an email, and its entry if marked 
   assert.equal(d.emailed, true);
   assert.equal(d.entry.at, '2026-11-30T10:42');
   assert.ok(rows.filter((x) => x.key !== 'manager:dana wu').every((x) => x.entry === null));
+});
+
+test('earlierKind: another file for this date, this file for another date, or both', () => {
+  const f = (sameFile, asOf) => ({ fileName: 'x.csv', readAt: '', asOf, sameFile, sent: [] });
+  assert.deepEqual(sendLog.earlierKind([f(false, '2026-11-30')]), { kind: 'otherFile', asOf: '' });
+  assert.deepEqual(sendLog.earlierKind([f(true, '2026-11-30')]), { kind: 'otherDate', asOf: '2026-11-30' });
+  assert.deepEqual(sendLog.earlierKind([f(true, '2026-11-30'), f(true, '2026-11-27')]), { kind: 'otherDate', asOf: '' }, 'two other dates: no one date to go back to');
+  assert.deepEqual(sendLog.earlierKind([f(true, '2026-11-30'), f(false, '2026-12-01')]), { kind: 'both', asOf: '' });
 });
