@@ -136,6 +136,7 @@
   function infoLine(result, sending) {
     var line = [INFO_START + dates.formatLong(result.asOf), result.fileName ? 'File: ' + result.fileName : ''];
     if (sending) line.push(sendLogLib.sendLog.sentSummary(sending.lists, words.messages.count));
+    if (sending && sending.otherDate) line.push(sending.otherDate);
     return line;
   }
 
@@ -145,7 +146,7 @@
     var lists = sendLogLib.sendLog.listSending(result, sending.settings, sending.sent || {}, sending.earlier);
     var byIndex = {};
     lists.forEach(function (x) { byIndex[x.index] = x; });
-    return { lists: lists, byIndex: byIndex, settings: sending.settings };
+    return { lists: lists, byIndex: byIndex, settings: sending.settings, otherDate: sendLogLib.sendLog.otherDateText(sending.earlier, words.messages.joinAnd) };
   }
 
   // Every row read gets a line. A row that is neither a record nor set aside is a
@@ -187,7 +188,8 @@
       }
       return line;
     });
-    return [header].concat(lines);
+    // Under the table, so the Lists sheet says it too.
+    return [header].concat(lines, sending && sending.otherDate ? [[], [sending.otherDate]] : []);
   }
 
   function toSheetCells(rows) {

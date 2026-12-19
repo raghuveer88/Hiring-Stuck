@@ -185,11 +185,13 @@
   // ---------- for the report and the spreadsheet ----------
 
   // Each list with whether it gets an email this week, when it was marked as sent for
-  // this file and date, and otherwise the latest earlier send of it (earlierRelated).
+  // this file and date, and otherwise when it was sent from another file for this same
+  // date. This same file counted up to another date made different lists, so those
+  // sends are never taken as this date's: otherDateText names them instead.
   // -> [{ index, key, list, emailed, entry, earlier }]
   function listSending(result, settings, sent, earlier) {
     var emailed = {};
-    var before = earlierByList(earlier);
+    var before = earlierByList((earlier || []).filter(function (e) { return !e.sameFile; }));
     sendable(result, settings).forEach(function (x) { emailed[x.index] = true; });
     return (result.lists || []).map(function (list, index) {
       var key = listKey(list);
@@ -208,7 +210,24 @@
     var text = (emailed.length && done === emailed.length ? 'All ' + lists : done + ' of ' + lists) + ' marked as sent';
     if (!before) return text + '.';
     return text + ' for this file. ' + (before === 1 ? '1 more was' : before + ' more were') +
-      ' marked as sent earlier, from another file or date: see when and from which file.';
+      ' marked as sent from another file for this same date: see when and from which file.';
+  }
+
+  // Sends of this same file counted up to another date, said once at the top of the
+  // record (the owner chose this on 2026-12-18): "Lists from this same file, with days
+  // counted up to Mon 30 Nov 2026, were marked as sent: ... not shown as sent here."
+  function otherDateText(earlier, joinAnd) {
+    var runs = (earlier || []).filter(function (e) { return e.sameFile; });
+    if (!runs.length) return '';
+    var names = 0;
+    var parts = runs.map(function (e) {
+      names += e.sent.length;
+      var one = e.sent.length === 1;
+      return (one ? 'A list' : 'Lists') + ' from this same file, with days counted up to ' + dates.formatLong(e.asOf) + ', ' +
+        (one ? 'was' : 'were') + ' marked as sent: ' + joinAnd(e.sent.map(function (x) { return x.name + ' (' + dates.formatStamp(x.at) + ')'; })) + '.';
+    });
+    return parts.join(' ') + (names === 1 ? ' That list had different days and groups, so it is' : ' Those lists had different days and groups, so they are') +
+      ' not shown as sent here.';
   }
 
   return {
@@ -216,7 +235,7 @@
       inEmail: inEmail, hasSomething: hasSomething, sendable: sendable,
       fingerprint: fingerprint, runId: runId, listKey: listKey,
       emptyLog: emptyLog, isLog: isLog, markSent: markSent, unmarkSent: unmarkSent,
-      sentFor: sentFor, earlierRelated: earlierRelated, earlierByList: earlierByList, earlierWhere: earlierWhere, earlierKind: earlierKind,
+      sentFor: sentFor, earlierRelated: earlierRelated, earlierByList: earlierByList, earlierWhere: earlierWhere, earlierKind: earlierKind, otherDateText: otherDateText,
       prune: prune, listSending: listSending, sentSummary: sentSummary
     }
   };

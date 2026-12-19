@@ -85,11 +85,13 @@
       return { cells: cells };
     });
     var headers = ['List', 'Email address', 'Stuck', 'Coming up', 'Needs a check'].concat(items ? ['Sent'] : []);
-    return '<h2>Lists</h2>' + (items ? '<p class="sub">' + esc(sendLogLib.sendLog.sentSummary(items, messages.count)) + '</p>' : '') + table(headers, rows, [2, 3, 4]);
+    var otherDate = sending ? sendLogLib.sendLog.otherDateText(sending.earlier, messages.joinAnd) : '';
+    return '<h2>Lists</h2>' + (items ? '<p class="sub">' + esc(sendLogLib.sendLog.sentSummary(items, messages.count)) + '</p>' : '') +
+      (otherDate ? '<p class="sub">' + esc(otherDate) + '</p>' : '') + table(headers, rows, [2, 3, 4]);
   }
 
-  // An earlier send of the list (another file for this date, or this file for another
-  // date) is named with where it came from, so the record never says "not sent" for it.
+  // A list sent from another file for this same date is named with that file, so the
+  // record never says "not sent" for it. Sends for another date are not this date's.
   function sentCell(item) {
     if (!item.emailed) return 'No email this week';
     var sent = item.entry || item.earlier;

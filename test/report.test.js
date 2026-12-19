@@ -129,3 +129,26 @@ test('a list with no email this week says so, and is not counted as unsent', () 
   assert.ok(rowTexts(html).includes('No manager (your own list)|No email address yet|0|0|0|No email this week'));
   assert.ok(html.includes('All 2 lists marked as sent.'));
 });
+
+// What sendLog.earlierRelated gives for another file counted up to this date, and for this file counted up to another.
+const otherFile = { fileName: 'export.csv', readAt: '2026-11-30T09:00', asOf: '2026-11-30', sameFile: false,
+  sent: [{ key: 'manager:dana wu', name: 'Dana Wu', to: '', at: '2026-11-30T09:05' }] };
+const otherDate = { fileName: 'export-30-nov.csv', readAt: '2026-11-27T09:00', asOf: '2026-11-27', sameFile: true,
+  sent: [{ key: 'manager:mike torres', name: 'Mike Torres', to: '', at: '2026-11-27T09:10' }] };
+
+test('a list sent from another file for this same date is shown as sent, with that file', () => {
+  const html = buildReport(fresh(), defaultSettings, { sent: {}, earlier: [otherFile] });
+  assert.ok(rowTexts(html).includes('Dana Wu|No email address yet|12|5|2|Mon 30 Nov 2026, 09:05, from &quot;export.csv&quot;'));
+  assert.ok(html.includes('<p class="sub">0 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file.</p>'));
+});
+
+test('sends of this same file for another date are named above the table, never shown as this date\'s', () => {
+  const ticked = { 'no-manager': { name: 'No manager', to: '', at: '2026-11-30T10:50' } };
+  const html = buildReport(fresh(), defaultSettings, { sent: ticked, earlier: [otherDate] });
+  const rows = rowTexts(html);
+  assert.ok(rows.includes('Mike Torres|No email address yet|5|4|2|Not marked as sent'), 'the 27 Nov list is not this list');
+  assert.ok(rows.includes('No manager (your own list)|No email address yet|6|2|1|Mon 30 Nov 2026, 10:50'), 'ticked for this date: its own time');
+  assert.ok(html.includes('<p class="sub">1 of 3 lists marked as sent.</p><p class="sub">A list from this same file, with days counted up to Fri 27 Nov 2026, was marked as sent: ' +
+    'Mike Torres (Fri 27 Nov 2026, 09:10). That list had different days and groups, so it is not shown as sent here.</p>'));
+  assert.doesNotMatch(buildReport(fresh(), defaultSettings, { sent: ticked, earlier: [otherFile] }), /different days and groups/);
+});

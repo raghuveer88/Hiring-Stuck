@@ -123,7 +123,7 @@ test('listSending and sentSummary: a list sent only from an earlier file is name
   assert.equal(m.entry.at, '2026-11-30T11:05');
   assert.equal(m.earlier, null, 'ticked for this file: the earlier send is not needed');
   const { count } = require('../src/messages.js').messages;
-  assert.equal(sendLog.sentSummary(items, count), '1 of 3 lists marked as sent for this file. 1 more was marked as sent earlier, from another file or date: see when and from which file.');
+  assert.equal(sendLog.sentSummary(items, count), '1 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file.');
   assert.equal(sendLog.sentSummary(sendLog.listSending(result, defaults, {}, []), count), '0 of 3 lists marked as sent.');
 });
 
@@ -178,4 +178,26 @@ test('earlierKind: another file for this date, this file for another date, or bo
   assert.deepEqual(sendLog.earlierKind([f(true, '2026-11-30')]), { kind: 'otherDate', asOf: '2026-11-30' });
   assert.deepEqual(sendLog.earlierKind([f(true, '2026-11-30'), f(true, '2026-11-27')]), { kind: 'otherDate', asOf: '' }, 'two other dates: no one date to go back to');
   assert.deepEqual(sendLog.earlierKind([f(true, '2026-11-30'), f(false, '2026-12-01')]), { kind: 'both', asOf: '' });
+});
+
+test('this same file counted up to another date: its sends are never taken as this date\'s, only named', () => {
+  const result = runSample(defaults);
+  const danaList = result.lists.find((l) => l.manager === 'Dana Wu');
+  const mikeList = result.lists.find((l) => l.manager === 'Mike Torres');
+  const monday = run('f1', '2026-11-30', 'export.csv', '2026-11-30T09:00');
+  const tuesday = run('f1', '2026-12-01', 'export.csv', '2026-12-01T09:00');
+  let log = sendLog.markSent(sendLog.emptyLog(), monday, danaList, '2026-11-30T09:05');
+  log = sendLog.markSent(log, monday, mikeList, '2026-11-30T09:06');
+  const earlier = sendLog.earlierRelated(log, tuesday);
+  const items = sendLog.listSending(result, defaults, {}, earlier);
+  assert.ok(items.every((x) => !x.entry && !x.earlier), 'the lists for 1 Dec are not the ones that went out');
+  const { count, joinAnd } = require('../src/messages.js').messages;
+  assert.equal(sendLog.sentSummary(items, count), '0 of 3 lists marked as sent.');
+  assert.equal(sendLog.otherDateText(earlier, joinAnd), 'Lists from this same file, with days counted up to Mon 30 Nov 2026, were marked as sent: ' +
+    'Dana Wu (Mon 30 Nov 2026, 09:05) and Mike Torres (Mon 30 Nov 2026, 09:06). Those lists had different days and groups, so they are not shown as sent here.');
+  const one = sendLog.markSent(sendLog.emptyLog(), monday, danaList, '2026-11-30T09:05');
+  assert.equal(sendLog.otherDateText(sendLog.earlierRelated(one, tuesday), joinAnd), 'A list from this same file, with days counted up to Mon 30 Nov 2026, was marked as sent: ' +
+    'Dana Wu (Mon 30 Nov 2026, 09:05). That list had different days and groups, so it is not shown as sent here.');
+  assert.equal(sendLog.otherDateText([], joinAnd), '');
+  assert.equal(sendLog.otherDateText(undefined, joinAnd), '');
 });

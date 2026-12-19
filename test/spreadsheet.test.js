@@ -220,3 +220,22 @@ test('looksLikeOwnSpreadsheet leaves real exports alone, even one with a "Counte
   assert.equal(looksLikeOwnSpreadsheet([]), null);
   assert.equal(looksLikeOwnSpreadsheet([[]]), null);
 });
+
+test('another file for this same date counts as sent, with that file; this file for another date does not', () => {
+  const result = fresh();
+  const otherFile = { fileName: 'export.csv', readAt: '2026-11-30T09:00', asOf: '2026-11-30', sameFile: false,
+    sent: [{ key: 'manager:dana wu', name: 'Dana Wu', to: '', at: '2026-11-30T09:05' }] };
+  const otherDate = { fileName: 'export-30-nov.csv', readAt: '2026-11-27T09:00', asOf: '2026-11-27', sameFile: true,
+    sent: [{ key: 'manager:mike torres', name: 'Mike Torres', to: '', at: '2026-11-27T09:10' }] };
+  const { rows, lists, xlsx } = buildSpreadsheet(result, { sent: {}, earlier: [otherFile, otherDate], settings: settingsFile });
+  assert.equal(lineFor(rows, firstStuckRow(result, 'Dana Wu'))[SENT_COL], 'Sent Mon 30 Nov 2026, 09:05, from "export.csv"');
+  assert.equal(lineFor(rows, firstStuckRow(result, 'Mike Torres'))[SENT_COL], 'Not sent yet', 'the 27 Nov list is not this list');
+  const note = 'A list from this same file, with days counted up to Fri 27 Nov 2026, was marked as sent: Mike Torres (Fri 27 Nov 2026, 09:10). ' +
+    'That list had different days and groups, so it is not shown as sent here.';
+  assert.deepEqual(rows[0].slice(2), ['0 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file.', note]);
+  assert.deepEqual(lists.map((l) => l[5]), ['Sent', 'Mon 30 Nov 2026, 09:05, from "export.csv"', 'Not marked as sent', 'Not marked as sent', undefined, undefined]);
+  assert.deepEqual(lists.slice(-2), [[], [note]], 'the Lists sheet says it under the table');
+  const back = XLSX.utils.sheet_to_json(XLSX.read(xlsx, { type: 'array' }).Sheets.Lists, { header: 1, raw: true, defval: '' });
+  assert.equal(back[back.length - 1][0], note);
+  assert.equal(buildSpreadsheet(result, { sent: {}, earlier: [otherFile], settings: settingsFile }).lists.length, 4, 'no note, no extra lines');
+});
