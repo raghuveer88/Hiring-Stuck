@@ -16,6 +16,17 @@ def DATE(iso):
 EMAILS = [{"do":"type","selector":"#list-email-0","value":"dana.wu@acme-homes.test"},
           {"do":"type","selector":"#list-email-1","value":"mike.torres@acme-homes.test"},
           {"do":"click","selector":"[data-action=check-save-emails]"},{"do":"wait","ms":300}]
+def SET(sel, val):
+    return {"do":"eval","js":"(()=>{const i=document.querySelector(%s); if(!i) return 'NO FIELD %s'; i.focus(); i.value=%s; i.dispatchEvent(new Event('input',{bubbles:true})); i.dispatchEvent(new Event('change',{bubbles:true})); i.blur(); return i.value})()" % (json.dumps(sel), sel.replace("'",""), json.dumps(val))}
+def TICK(sel, on):
+    return {"do":"eval","js":"(()=>{const i=document.querySelector(%s); if(!i) return 'NO BOX'; if(i.checked!==%s){i.click()} return i.checked})()" % (json.dumps(sel), 'true' if on else 'false')}
+SAVE = [{"do":"click","selector":"[data-action=settings-save]"},{"do":"wait","ms":400},
+        {"do":"eval","js":"(document.body.innerText.match(/(These settings weren.t saved[^]*?)(\\n\\n|$)/)||['saved?'])[0].slice(0,300)"}]
+TOSET = [{"do":"click","selector":"[data-screen=settings]"},{"do":"wait","ms":300}]
+TOADV = [{"do":"click","selector":"[data-screen=settings]"},{"do":"wait","ms":200},{"do":"click","selector":"[data-screen=advanced]"},{"do":"wait","ms":300}]
+LEAVE = [{"do":"click","selector":"[data-action=leave-settings]"},{"do":"wait","ms":300}]
+def RUN(path, iso="2026-11-30"):
+    return [{"do":"file","path":path},{"do":"wait","ms":600}] + DATE(iso) + [{"do":"click","selector":"[data-action=check-next]"},{"do":"wait","ms":500},{"do":"click","selector":"[data-action=download-spreadsheet]"},{"do":"wait","ms":1200}]
 def TEXT(sel='main', a=0, b=6000):
     return {"do":"eval","js":"(document.querySelector(%s)||{innerText:'(none)'}).innerText.slice(%d,%d)" % (json.dumps(sel), a, b)}
 def TEXTALL(sel='main', size=6000, parts=6):
