@@ -45,11 +45,16 @@
     return unsent > 0 && !saved;
   }
 
-  // On Check: "You've already marked 2 of 3 lists as sent for this file and date."
-  function sentSoFarText(result, settings, sent) {
+  // On Check: "You've already marked 2 of 3 lists as sent for this file and date.", or else
+  // what was sent from another file or date (earlier: sendLog.earlierRelated).
+  function sentSoFarText(result, settings, sent, earlier) {
     var all = sendable(result, settings);
     var done = all.filter(function (x) { return entryFor(x.list, sent); }).length;
-    return messages.ui.sentSoFar(done, all.length);
+    if (done || !earlier || !earlier.length) return messages.ui.sentSoFar(done, all.length);
+    var before = sendLog.earlierByList(earlier);
+    var k = sendLog.earlierKind(earlier);
+    var n = all.filter(function (x) { return before[sendLog.listKey(x.list)]; }).length;
+    return messages.ui.sentEarlierSoFar(n, all.length, k.kind, k.asOf ? dates.formatLong(k.asOf) : '');
   }
 
   // "Sent at 10:42" on the day itself, "Sent Mon 30 Nov, 10:42" on another day.
@@ -59,10 +64,14 @@
     return messages.ui.sentLabel(today ? dates.formatSentAt(entry.at, today) : dates.formatStamp(entry.at), sameDay);
   }
 
-  function firstShowing(result, settings, wanted) {
+  // The list asked for if it gets an email; else the first not sent yet, from this
+  // file or an earlier one; else the first.
+  function firstShowing(result, settings, wanted, sent, earlier) {
     var all = sendable(result, settings);
     if (all.some(function (x) { return x.index === wanted; })) return wanted;
-    return all.length ? all[0].index : -1;
+    var before = sendLog.earlierByList(earlier);
+    var left = all.filter(function (x) { return !entryFor(x.list, sent) && !before[sendLog.listKey(x.list)]; });
+    return left.length ? left[0].index : all.length ? all[0].index : -1;
   }
 
   // The list for this manager after a re-run, so the same email stays showing. -1 if gone.
@@ -101,15 +110,17 @@
     return list.email || 'No email yet';
   }
 
-  // sent: { [listKey]: entry }, showing: a list index
-  function cards(result, settings, sent, showing) {
+  // sent: { [listKey]: entry }, showing: a list index, earlierBy: sendLog.earlierByList
+  function cards(result, settings, sent, showing, earlierBy) {
     return sendable(result, settings).map(function (x) {
       var l = x.list;
+      var key = sendLog.listKey(l);
       var entry = entryFor(l, sent);
       return {
         index: x.index,
-        key: sendLog.listKey(l),
+        key: key,
         entry: entry,
+        earlier: entry ? null : (earlierBy && earlierBy[key]) || null,
         title: l.isNoManager ? 'No manager' : l.manager,
         address: cardAddress(l),
         noEmail: !l.email,
@@ -202,6 +213,13 @@
       (p.allDone ? '<p class="send-progress-tip">' + esc(messages.ui.allSentKeepRecord()) + '</p>' : '') + '</div>';
   }
 
+  // A list sent from an earlier file or date: short on the card, with where by the buttons.
+  function earlierText(e, today, onPanel) {
+    var sameDay = e.at.slice(0, 10) === today;
+    var when = today ? dates.formatSentAt(e.at, today) : dates.formatStamp(e.at);
+    return onPanel ? messages.ui.earlierPanelHelp(when, sameDay, sendLog.earlierWhere(e)) : messages.ui.earlierCard(when, sameDay, e.sameFile);
+  }
+
   function tickLabel(entry, today) {
     return entry ? sentLabel(entry, today) : 'Mark as sent';
   }
@@ -215,6 +233,7 @@
       (c.showing ? '<span class="showing-tag">Showing</span>' : '') + '</div>' +
       '<div class="list-card-address' + (c.noEmail ? ' is-missing' : '') + '">' + (c.noEmail ? icon('warning', 16, '#9A3A0B', 2) : '') + esc(c.address) + '</div>' +
       (c.chips.length ? '<div class="chips">' + c.chips.map(function (ch) { return '<span class="chip chip-' + ch.kind + '">' + esc(ch.text) + '</span>'; }).join('') + '</div>' : '') +
+      (c.earlier ? '<div class="list-card-earlier">' + esc(earlierText(c.earlier, today, false)) + '</div>' : '') +
       '<div class="sent-tick' + (c.sent ? ' is-sent' : '') + '"><input id="' + id + '" type="checkbox" data-sent="' + c.index + '"' + (c.sent ? ' checked' : '') + '>' +
       '<label for="' + id + '">' + tick + '</label></div></div>';
   }
@@ -289,23 +308,28 @@
   }
 
   // The second Sent tick, beside the buttons, in step with the one on the card.
-  function markSentHtml(list, index, entry, today) {
+  function markSentHtml(list, index, entry, today, earlier) {
     var label = entry ? sentLabel(entry, today) + (entry.to ? ' to ' + entry.to : '') : 'Mark as sent';
-    var help = entry ? messages.ui.markedSentHelp() : messages.ui.markSentHelp();
+    var help = entry ? messages.ui.markedSentHelp() : earlier ? earlierText(earlier, today, true) : messages.ui.markSentHelp();
     return '<div class="panel-sent' + (entry ? ' is-sent' : '') + '"><div class="sent-tick' + (entry ? ' is-sent' : '') + '">' +
       '<input id="sent-panel" type="checkbox" data-sent="' + index + '" aria-describedby="sent-panel-help"' + (entry ? ' checked' : '') + '>' +
       '<label for="sent-panel">' + esc(label) + '</label></div>' +
       '<p class="send-help" id="sent-panel-help">' + esc(help) + '</p></div>';
   }
 
-  // Another file counted up to the same date already had lists marked as sent.
+  // Lists already marked as sent from another file counted up to the same date, or
+  // from this same file counted up to another date.
   function earlierSentHtml(earlier, today) {
     if (!earlier || !earlier.length) return '';
     var items = earlier.map(function (e) {
-      return { fileName: e.fileName, sent: e.sent.map(function (x) { return x.name + ' (' + (today ? dates.formatSentAt(x.at, today) : dates.formatStamp(x.at)) + ')'; }) };
+      return { fileName: e.fileName, sameFile: e.sameFile, asOfText: dates.formatLong(e.asOf),
+        sent: e.sent.map(function (x) { return x.name + ' (' + (today ? dates.formatSentAt(x.at, today) : dates.formatStamp(x.at)) + ')'; }) };
     });
-    var w = messages.ui.earlierSent(items, messages.joinAnd);
-    return notice('warn', '<strong>' + esc(w.headline) + '</strong> ' + esc(w.text), 'status');
+    var k = sendLog.earlierKind(earlier);
+    var back = k.kind === 'otherDate' && k.asOf;
+    var w = messages.ui.earlierSent(items, messages.joinAnd, k.kind, back ? dates.formatLong(k.asOf) : '');
+    return notice('warn', '<strong>' + esc(w.headline) + '</strong> ' + esc(w.text) +
+      (back ? ' <button type="button" class="link" data-action="go" data-screen="check">Change the date on the Check screen</button>' : ''), 'status');
   }
 
   function emailHtml(list, email, s) {
@@ -314,7 +338,7 @@
       '<div class="email-head">' +
       toLineHtml(toLine(list, s.toView)) + afterSaveHtml(s.toView, s.backupTip) +
       '<div class="meta-row"><span class="meta-label">Subject</span><strong class="meta-value ink">' + esc(email.subject) + '</strong></div>' +
-      buttonsHtml(list) + markSentHtml(list, s.showing, entryFor(list, s.sent), s.today) +
+      buttonsHtml(list) + markSentHtml(list, s.showing, entryFor(list, s.sent), s.today, sendLog.earlierByList(s.earlier)[sendLog.listKey(list)]) +
       '<div id="send-status">' + statusFor(s.status, 'email') + '</div></div>' +
       '<div class="email-frame"><div class="email-frame-label">Preview</div>' +
       '<div class="email-body" id="email-body">' + email.html + '</div></div></section>';
@@ -345,14 +369,14 @@
   }
 
   // s: { result, settings, dates, asOfIsToday, sent, showing, email (built for the showing list), status, toView, backupTip,
-  //      today, earlier (sendLog.earlierSameDate), sendLogProblem }
+  //      today, earlier (sendLog.earlierRelated), sendLogProblem }
   function sendScreen(s) {
     var r = s.result;
     if (!r.totals.balanced) {
       return '<main class="page">' + headHtml(r, s) + '<div class="send-layout"><aside class="send-side">' + recordHtml(r.rowsRead, s.status) + '</aside>' +
         '<div class="send-main">' + lockedHtml() + '</div></div></main>';
     }
-    var list = cards(r, s.settings, s.sent, s.showing);
+    var list = cards(r, s.settings, s.sent, s.showing, sendLog.earlierByList(s.earlier));
     var skipped = skippedText(r, s.settings);
     var main = s.email
       ? emailHtml(r.lists[s.showing], s.email, s)

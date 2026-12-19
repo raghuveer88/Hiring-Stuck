@@ -361,7 +361,7 @@ test('a second "Mark as sent" sits under the send buttons, with its help line', 
   const panel = html.slice(html.indexOf('id="email-panel"'));
   assert.ok(panel.indexOf('data-action="download-draft"') < panel.indexOf('id="sent-panel"'), 'after the buttons');
   assert.ok(panel.indexOf('id="sent-panel"') < panel.indexOf('class="email-frame"'), 'before the preview');
-  assert.match(panel, /<div class="panel-sent"><div class="sent-tick"><input id="sent-panel" type="checkbox" data-sent="0" aria-describedby="sent-panel-help"><label for="sent-panel">Mark as sent<\/label><\/div><p class="send-help" id="sent-panel-help">Tick it once you&#39;ve pressed Send in your email app\.<\/p><\/div>/);
+  assert.match(panel, /<div class="panel-sent"><div class="sent-tick"><input id="sent-panel" type="checkbox" data-sent="0" aria-describedby="sent-panel-help"><label for="sent-panel">Mark as sent<\/label><\/div><p class="send-help" id="sent-panel-help">Tick it once you&#39;ve pressed Send in your email app\. It&#39;s the same tick as on the card\.<\/p><\/div>/);
 });
 
 test('ticked, the panel says when and to whom, in step with the card', () => {
@@ -386,16 +386,53 @@ test('when every list is sent, she is told to download the record now', () => {
   assert.doesNotMatch(screen(withEmails, 0, { sent: sentAt([0, 1]) }), /send-progress-tip/);
 });
 
+// What sendLog.earlierRelated gives: runs of another file for this date, or of this file for another date.
+const danaAt = (at) => ({ key: 'manager:dana wu', name: 'Dana Wu', to: 'dana.wu@example.com', at });
+const mikeAt = (at) => ({ key: 'manager:mike torres', name: 'Mike Torres', to: '', at });
+const otherFile = (sent, name) => ({ fileName: name || 'export.csv', readAt: '2026-11-30T10:40', asOf: '2026-11-30', sameFile: false, sent });
+const otherDate = (sent) => ({ fileName: 'export.csv', readAt: '2026-11-30T10:40', asOf: '2026-11-30', sameFile: true, sent });
+
 test('another file for the same date: a yellow note names who was already sent, and when', () => {
-  const earlier = [{ fileName: 'export.csv', readAt: '2026-11-30T10:40', sent: [
-    { name: 'Dana Wu', to: 'dana.wu@example.com', at: '2026-11-30T10:42' }, { name: 'Mike Torres', to: '', at: '2026-11-30T10:45' }] }];
+  const earlier = [otherFile([danaAt('2026-11-30T10:42'), mikeAt('2026-11-30T10:45')])];
   const html = screen(withEmails, 0, { earlier, today: '2026-11-30' });
   const head = html.slice(0, html.indexOf('send-layout'));
-  assert.match(head, /<div class="notice notice-warn" role="status">[^]*<strong>Some lists were already sent for this date, from another file\.<\/strong> From &quot;export\.csv&quot; you marked Dana Wu \(10:42\) and Mike Torres \(10:45\) as sent\. Check your sent emails before sending them again\./);
+  assert.match(head, /<div class="notice notice-warn" role="status">[^]*<strong>Some lists were already sent for this date, from another file\.<\/strong> From &quot;export\.csv&quot; you marked Dana Wu \(10:42\) and Mike Torres \(10:45\) as sent\. Check your sent emails before sending them again\. Tick a list here only if you send it again\./);
+  assert.doesNotMatch(head, /Change the date/, 'the date is already the same');
   assert.match(html, /<label for="sent-0">Mark as sent<\/label>/, 'nothing is ticked for her');
-  const one = screen(withEmails, 0, { earlier: [{ fileName: 'a.csv', readAt: '', sent: [earlier[0].sent[0]] }], today: '2026-12-01' });
-  assert.match(one, /A list was already sent for this date, from another file\.<\/strong> From &quot;a\.csv&quot; you marked Dana Wu \(Mon 30 Nov, 10:42\) as sent\. Check your sent emails before sending it again\./);
+  const one = screen(withEmails, 0, { earlier: [otherFile([danaAt('2026-11-30T10:42')], 'a.csv')], today: '2026-12-01' });
+  assert.match(one, /A list was already sent for this date, from another file\.<\/strong> From &quot;a\.csv&quot; you marked Dana Wu \(Mon 30 Nov, 10:42\) as sent\. Check your sent emails before sending it again\. Tick it here only if you send it again\./);
   assert.doesNotMatch(screen(withEmails, 0, { earlier: [] }), /already sent for this date/);
+});
+
+test('this same file counted up to another date: the note says so, and how to get the ticks back', () => {
+  const html = screen(withEmails, 0, { earlier: [otherDate([danaAt('2026-11-30T10:42')])], today: '2026-12-01' });
+  const head = html.slice(0, html.indexOf('send-layout'));
+  assert.match(head, /<strong>A list was already sent from this file, with another date\.<\/strong> From this same file, with days counted up to Mon 30 Nov 2026, you marked Dana Wu \(Mon 30 Nov, 10:42\) as sent\. Check your sent emails before sending it again\. To carry on with those ticks, change the date to Mon 30 Nov 2026\. <button type="button" class="link" data-action="go" data-screen="check">Change the date on the Check screen<\/button>/);
+  const both = screen(withEmails, 0, { earlier: [otherDate([danaAt('2026-11-30T10:42')]), otherFile([mikeAt('2026-11-30T10:45')], 'b.csv')], today: '2026-11-30' });
+  assert.match(both, /<strong>Some lists were already marked as sent\.<\/strong> From this same file, with days counted up to Mon 30 Nov 2026, you marked Dana Wu \(10:42\) as sent\. From &quot;b\.csv&quot; you marked Mike Torres \(10:45\) as sent\./);
+});
+
+test('a list sent from an earlier file says so on its card and by the buttons, and is not ticked', () => {
+  const earlier = [otherFile([danaAt('2026-11-30T10:42')])];
+  const html = screen(withEmails, 0, { earlier, today: '2026-11-30' });
+  assert.match(html, /<div class="list-card-earlier">Already sent at 10:42, from another file\.<\/div><div class="sent-tick"><input id="sent-0" type="checkbox" data-sent="0"><label for="sent-0">Mark as sent<\/label>/);
+  assert.equal((html.match(/list-card-earlier/g) || []).length, 1, 'only on Dana\'s card');
+  assert.match(html, /<p class="send-help" id="sent-panel-help">Already sent at 10:42, from &quot;export\.csv&quot;\. Tick it only if you send it again\.<\/p>/);
+  const later = screen(withEmails, 0, { earlier: [otherDate([danaAt('2026-11-30T10:42')])], today: '2026-12-01' });
+  assert.match(later, /<div class="list-card-earlier">Already sent Mon 30 Nov, 10:42, with another date\.<\/div>/);
+  assert.match(later, /Already sent Mon 30 Nov, 10:42, from this file, counted up to Mon 30 Nov 2026\. Tick it only if you send it again\./);
+  const ticked = screen(withEmails, 0, { earlier, sent: sentAt([0], '2026-11-30T11:00'), today: '2026-11-30' });
+  assert.doesNotMatch(ticked, /list-card-earlier/, 'ticked for this file: the tick says it all');
+  assert.match(ticked, /Kept in this browser/);
+});
+
+test('Send opens on the first list not sent yet, from this file or an earlier one', () => {
+  const r = sample();
+  assert.equal(sendView.firstShowing(r, withEmails, -1, {}, []), 0);
+  assert.equal(sendView.firstShowing(r, withEmails, -1, sentAt([0]), []), 1);
+  assert.equal(sendView.firstShowing(r, withEmails, -1, sentAt([0]), [otherFile([mikeAt('2026-11-30T10:45')])]), 2);
+  assert.equal(sendView.firstShowing(r, withEmails, -1, sentAt([0, 1, 2]), []), 0, 'all sent: the first');
+  assert.equal(sendView.firstShowing(r, withEmails, 0, sentAt([0]), []), 0, 'the list she picked stays showing');
 });
 
 test('when the browser can\'t keep the ticks, Send says so at the top', () => {
@@ -415,4 +452,15 @@ test('Check says how many lists of this file are already marked as sent', () => 
   assert.equal(sendView.sentSoFarText(r, withEmails, {}), '');
   assert.equal(sendView.sentSoFarText(r, withEmails, sentAt([0, 1])), 'You\'ve already marked 2 of 3 lists as sent for this file and date. The Send screen shows who\'s left.');
   assert.equal(sendView.sentSoFarText(r, withEmails, sentAt([0, 1, 2])), 'You\'ve already marked all 3 lists as sent for this file and date.');
+});
+
+test('Check says when lists were sent from another file for this date, or from this file for another date', () => {
+  const r = sample();
+  assert.equal(sendView.sentSoFarText(r, withEmails, {}, [otherFile([danaAt('2026-11-30T10:42'), mikeAt('2026-11-30T10:45')])]),
+    '2 of 3 lists were already marked as sent for this date, from another file. The Send screen shows which, and when, so nobody gets theirs twice.');
+  assert.equal(sendView.sentSoFarText(r, withEmails, {}, [otherDate([danaAt('2026-11-30T10:42')])]),
+    '1 of 3 lists was already marked as sent from this same file, with days counted up to Mon 30 Nov 2026. To carry on with those ticks, press Change date above and pick Mon 30 Nov 2026.');
+  assert.equal(sendView.sentSoFarText(r, withEmails, sentAt([0]), [otherFile([mikeAt('2026-11-30T10:45')])]),
+    'You\'ve already marked 1 of 3 lists as sent for this file and date. The Send screen shows who\'s left.', 'ticks for this file come first');
+  assert.equal(sendView.sentSoFarText(r, withEmails, {}, []), '');
 });

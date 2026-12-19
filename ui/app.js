@@ -31,7 +31,7 @@
     setupView: {},
     setupSkipped: false,
     backupTip: false,
-    showing: 0,
+    showing: -1, // -1 until she picks a list: Send opens on the first not sent yet
     // The sending record for this file and date (ui/app-sending.js): { [listKey]: { name, to, at } }.
     sent: {},
     earlier: [],
@@ -129,7 +129,7 @@
     if (!state.datePicked) state.asOf = engine.todayIso();
     state.fileNote = dropped > 1 ? messages.ui.oneFileAtATime(file.name) : '';
     state.fileName = file.name;
-    state.showing = 0;
+    state.showing = -1;
     state.sent = {};
     state.sendStatus = null;
     Object.keys(owners).forEach(function (screen) { if (owners[screen].onNewFile) owners[screen].onNewFile(); });

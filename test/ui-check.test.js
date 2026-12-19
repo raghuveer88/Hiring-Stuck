@@ -368,4 +368,6 @@ test('a file with lists already marked as sent says so at the top of Check (revi
   const head = html.slice(0, html.indexOf('</div><section') > 0 ? html.indexOf('</div><section') : html.length);
   assert.match(head, /<div class="notice notice-info" role="status">[^]*You&#39;ve already marked 2 of 3 lists as sent for this file and date\. The Send screen shows who&#39;s left\./);
   assert.doesNotMatch(screen({}), /already marked/);
+  assert.match(html, /<span class="action-bar-note is-quiet">Next you&#39;ll see each manager&#39;s email, and which ones are already marked as sent\.<\/span>/, 'the bar no longer says nothing is sent');
+  assert.match(screen({}), /<span class="action-bar-note is-quiet">Nothing is sent yet\./);
 });

@@ -38,6 +38,7 @@
 .list-card-address { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; min-width: 0; }
 .list-card-address svg { flex: none; }
 .list-card-address.is-missing { color: var(--stuck-label); font-weight: 500; }
+.list-card-earlier { font-size: 13px; line-height: 1.45; color: var(--stuck-label); font-weight: 500; }
 .sent-tick {
   display: flex; align-items: center; gap: 10px; margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line-soft);
   font-size: 14px; font-weight: 500; color: var(--ink-2); cursor: default;

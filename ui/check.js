@@ -365,8 +365,8 @@
 
   // ---------- the action bar and the whole screen ----------
 
-  function actionBarHtml(result) {
-    var note = result.totals.balanced ? 'Nothing is sent yet. Next you\'ll see each manager\'s email and send it yourself.' : messages.ui.sendLocked();
+  function actionBarHtml(result, sentSoFar) {
+    var note = result.totals.balanced ? messages.ui.checkBarNote(!!sentSoFar) : messages.ui.sendLocked();
     return '<div class="action-bar"><span class="action-bar-note' + (result.totals.balanced ? ' is-quiet' : '') + '">' + esc(note) + '</span>' +
       '<button type="button" class="btn" data-action="start-over">Start over</button>' +
       '<button type="button" class="btn btn-primary" data-action="check-next">Next: the emails' + icon('next', 18, '#FFFFFF', 2) + '</button></div>';
@@ -385,7 +385,7 @@
       newStatusesHtml(newStatuses(c.result, c.settings), view) +
       tables.knowHtml(ctx, view) +
       candidatesHtml(ctx, view) +
-      actionBarHtml(c.result) + '</main>';
+      actionBarHtml(c.result, c.sentSoFar) + '</main>';
   }
 
   return {

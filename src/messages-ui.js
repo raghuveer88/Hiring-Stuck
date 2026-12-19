@@ -110,7 +110,7 @@
       return when ? 'Sent ' + (sameDay ? 'at ' : '') + when : 'Sent';
     },
     markSentHelp: function () {
-      return 'Tick it once you\'ve pressed Send in your email app.';
+      return 'Tick it once you\'ve pressed Send in your email app. It\'s the same tick as on the card.';
     },
     markedSentHelp: function () {
       return 'Kept in this browser, so it\'s still here if you close the page and drop the same file again.';
@@ -118,17 +118,44 @@
     allSentKeepRecord: function () {
       return 'Download the spreadsheet or the report now to keep a record of what went out.';
     },
-    // earlier: [{ fileName, sent: ['Dana Wu (10:42)', ...] }] for another file counted up to the same date.
-    earlierSent: function (earlier, joinAnd) {
+    // A list not ticked for this file, but sent from an earlier one: on its card, and by the buttons.
+    earlierCard: function (when, sameDay, sameFile) {
+      return 'Already sent ' + (sameDay ? 'at ' : '') + when + (sameFile ? ', with another date.' : ', from another file.');
+    },
+    earlierPanelHelp: function (when, sameDay, where) {
+      return 'Already sent ' + (sameDay ? 'at ' : '') + when + ', ' + where + '. Tick it only if you send it again.';
+    },
+    // earlier: [{ fileName, sameFile, asOfText, sent: ['Dana Wu (10:42)', ...] }]: another file counted up
+    // to the same date, or this same file counted up to another date. kind: from sendLog.earlierKind;
+    // asOfText: the one other date of this same file, to go back to.
+    earlierSent: function (earlier, joinAnd, kind, asOfText) {
       var names = 0;
       var parts = earlier.map(function (e) {
         names += e.sent.length;
-        return 'From "' + e.fileName + '" you marked ' + joinAnd(e.sent) + ' as sent.';
+        var from = e.sameFile ? 'From this same file, with days counted up to ' + e.asOfText + ',' : 'From "' + e.fileName + '"';
+        return from + ' you marked ' + joinAnd(e.sent) + ' as sent.';
       });
-      return {
-        headline: names === 1 ? 'A list was already sent for this date, from another file.' : 'Some lists were already sent for this date, from another file.',
-        text: parts.join(' ') + ' Check your sent emails before sending ' + (names === 1 ? 'it' : 'them') + ' again.'
-      };
+      var one = names === 1;
+      var headline = kind === 'otherDate' ? (one ? 'A list was already sent from this file, with another date.' : 'Some lists were already sent from this file, with another date.')
+        : kind === 'both' ? (one ? 'A list was already marked as sent.' : 'Some lists were already marked as sent.')
+        : (one ? 'A list was already sent for this date, from another file.' : 'Some lists were already sent for this date, from another file.');
+      var next = kind === 'otherDate' && asOfText ? ' To carry on with those ticks, change the date to ' + asOfText + '.'
+        : ' Tick ' + (one ? 'it' : 'a list') + ' here only if you send it again.';
+      return { headline: headline, text: parts.join(' ') + ' Check your sent emails before sending ' + (one ? 'it' : 'them') + ' again.' + next };
+    },
+    // On Check, when nothing is ticked for this file and date, but n lists were sent from an earlier one.
+    sentEarlierSoFar: function (n, total, kind, asOfText) {
+      if (!n) return '';
+      var lists = n === total ? (total === 1 ? 'The list was' : 'All ' + total + ' lists were') : n + ' of ' + total + ' lists ' + (n === 1 ? 'was' : 'were');
+      if (kind === 'otherDate' && asOfText) {
+        return lists + ' already marked as sent from this same file, with days counted up to ' + asOfText + '. To carry on with those ticks, press Change date above and pick ' + asOfText + '.';
+      }
+      return lists + ' already marked as sent ' + (kind === 'both' ? 'from another file or date' : 'for this date, from another file') + '. The Send screen shows which, and when, so nobody gets theirs twice.';
+    },
+    // The note in Check's bottom bar.
+    checkBarNote: function (anySent) {
+      return anySent ? 'Next you\'ll see each manager\'s email, and which ones are already marked as sent.'
+        : 'Nothing is sent yet. Next you\'ll see each manager\'s email and send it yourself.';
     },
     // On Check, when this file already has lists marked as sent.
     sentSoFar: function (done, total) {

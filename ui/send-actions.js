@@ -40,7 +40,7 @@
         if (found >= 0) state.showing = found;
         keepShowing = null;
       }
-      state.showing = view.firstShowing(r, state.settings, state.showing);
+      state.showing = view.firstShowing(r, state.settings, state.showing, state.sent, state.earlier);
       var list = state.showing >= 0 ? r.lists[state.showing] : null;
       return view.sendScreen({
         result: r,
