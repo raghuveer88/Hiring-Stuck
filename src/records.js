@@ -28,14 +28,17 @@
     return cells.every(function (cell) { return normalize.cleanDisplay(cell) === ''; });
   }
 
-  // Turns the table (header first) into entries: { row, cells, record, dateProblem,
-  // personKey, jobKey }. Blank rows are listed by row number, never turned into records.
-  function readRows(table, found, settings) {
+  // Turns the table into entries: { row, cells, record, dateProblem, personKey,
+  // jobKey }. headerIndex is where the column names are (0 when left out); the
+  // rows above it are blank. Blank rows are listed by row number, never turned into records.
+  function readRows(table, found, settings, headerIndex) {
+    var top = headerIndex || 0;
     var entries = [];
     var blankRows = [];
-    for (var i = 1; i < table.length; i++) {
+    for (var i = 0; i < table.length; i++) {
+      if (i === top) continue;
       var cells = table[i] || [];
-      if (isBlankRow(cells)) blankRows.push(i + 1);
+      if (i < top || isBlankRow(cells)) blankRows.push(i + 1);
       else entries.push(makeEntry(i + 1, cells, found, settings));
     }
     return { entries: entries, blankRows: blankRows };

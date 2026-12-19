@@ -4,20 +4,20 @@
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = factory(require('./normalize.js'), require('./messages.js'), require('./dates.js'),
-      require('./columns.js'), require('./records.js'), require('./classify.js'), require('./settings-tools.js'));
+      require('./columns.js'), require('./records.js'), require('./classify.js'), require('./settings-tools.js'), require('./date-hints.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, ns, ns, ns, ns, ns, ns);
+    var api = factory(ns, ns, ns, ns, ns, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (normalize, messagesModule, dates, columns, records, classify, settingsTools) {
+})(this, function (normalize, messagesModule, dates, columns, records, classify, settingsTools, hints) {
   'use strict';
 
   var messages = messagesModule.messages;
   var GROUPS = ['stuck', 'comingUp', 'needsCheck', 'fine', 'closed'];
   var ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-  // input: { fileName, table, asOf, settings, otherSheets (from readFile, optional) }
+  // input: { fileName, table, asOf, settings, otherSheets and sheet (from readFile, optional) }
   function run(input) {
     var options = input || {};
     try {
@@ -38,13 +38,15 @@
     if (!ISO_DATE.test(String(asOf))) throw new Error('run() needs asOf as YYYY-MM-DD, got ' + asOf);
     if (!Array.isArray(table) || table.length === 0) return fatalResult(options, messages.fatal.empty(fileName));
 
-    var mapping = columns.mapColumns(table[0], settings);
+    var headerIndex = columns.firstFilledRow(table);
+    if (headerIndex < 0) return fatalResult(options, messages.fatal.empty(fileName), null, table.length);
+    var mapping = columns.mapColumns(table[headerIndex], settings);
     var columnInfo = { found: mapping.found, headers: mapping.headers, ignored: mapping.ignored, repeated: mapping.repeated };
     if (mapping.fatal) {
       var better = lowerHeadersFatal(table, settings) || otherSheetFatal(options.otherSheets, settings);
       return fatalResult(options, better || mapping.fatal, columnInfo);
     }
-    var read = records.readRows(table, mapping.found, settings);
+    var read = records.readRows(table, mapping.found, settings, headerIndex);
     if (!read.entries.length) return fatalResult(options, messages.fatal.headersOnly(fileName), columnInfo, read.blankRows.length);
 
     var book = classify.buildRulebook(settings);
@@ -64,13 +66,14 @@
     var check = checkTotals(rowsRead, kept, setAside, read.blankRows);
     var lists = buildLists(kept, settings);
     var result = {
-      asOf: asOf, fileName: fileName, rowsRead: rowsRead,
+      asOf: asOf, fileName: fileName, rowsRead: rowsRead, headerRow: headerIndex + 1, sheet: options.sheet || null,
       blankLinesSkipped: read.blankRows.length,
-      newestDate: findNewestDate(read.entries, asOf),
+      newestDate: hints.findNewestDate(read.entries, asOf),
       columns: columnInfo, fatal: null,
       records: kept, setAside: setAside, totals: check.totals, lists: lists,
       notes: [], unknownStatuses: findUnknownStatuses(kept),
-      bothKept: settled.bothKept, dateOrderHint: findDateOrderHint(read.entries, settings),
+      bothKept: settled.bothKept, dateOrderHint: hints.findDateOrderHint(read.entries, settings),
+      mixedDates: hints.findMixedDates(read.entries, settings), otherOrderNewest: hints.findOtherOrderNewest(read.entries, settings, asOf),
       unknownManagers: lists.filter(function (l) { return !l.isNoManager && l.noEmailYet; })
         .map(function (l) { return l.manager; })
     };
@@ -84,37 +87,22 @@
   // A title line above the column names: if a row a little lower has the
   // columns the tool needs, she is told to delete the lines above it.
   function lowerHeadersFatal(table, settings) {
-    for (var i = 1; i < Math.min(table.length, 10); i++) {
-      if (!columns.mapColumns(table[i], settings).fatal) return messages.fatal.headersLower(i + 1);
-    }
-    return null;
+    var header = columns.findHeader(table, settings);
+    return header && header.belowTitle ? messages.fatal.headersLower(header.index + 1) : null;
   }
 
-  // A workbook whose first sheet isn't the export, with the candidates on another
-  // sheet. She is told which; the tool doesn't pick a sheet by itself.
+  // A workbook whose candidates are on a sheet the tool didn't read (readFile
+  // reads one by itself only when it is plain which). She is told which sheets.
   function otherSheetFatal(otherSheets, settings) {
-    var found = (otherSheets || []).filter(function (other) {
-      return other.top.some(function (row) { return !columns.mapColumns(row, settings).fatal; });
-    })[0];
-    return found ? messages.fatal.candidatesOnOtherSheet(found.name) : null;
+    var found = (otherSheets || []).filter(function (other) { return columns.findHeader(other.top, settings); });
+    if (found.length > 1) return messages.fatal.candidatesOnSheets(found.map(function (o) { return o.name; }));
+    return found.length ? messages.fatal.candidatesOnOtherSheet(found[0].name) : null;
   }
 
   function closedStagesOf(book) {
     var closed = {};
     Object.keys(book.stageByKey).forEach(function (key) { if (book.stageByKey[key].closed === true) closed[key] = true; });
     return closed;
-  }
-
-  // The file plainly uses the other date order: some dates can only be read
-  // that way, and none only the chosen way. She is told; nothing is switched.
-  // -> { order, example, count: how many of them are under Needs a check } or null (decision 12).
-  function findDateOrderHint(entries, settings) {
-    var chosen = settings.dateOrder === 'dayFirst' ? 'dayFirst' : 'monthFirst';
-    var other = chosen === 'dayFirst' ? 'monthFirst' : 'dayFirst';
-    var theirs = entries.filter(function (e) { return e.onlyOrder === other; });
-    var mine = entries.some(function (e) { return e.onlyOrder === chosen; });
-    if (mine || !theirs.length) return null;
-    return { order: other, example: theirs[0].record.statusDateText, count: theirs.filter(function (e) { return e.record.group === 'needsCheck'; }).length };
   }
 
   // Judging a row must never lose it: if it fails, the row goes to "Needs a check".
@@ -139,7 +127,8 @@
       rowsRead: Math.max(table.length - 1, 0), blankLinesSkipped: blankLines || 0, newestDate: null,
       columns: columnInfo || { found: {}, headers: [], ignored: [], repeated: [] },
       fatal: fatal, records: [], setAside: [], totals: zeroTotals(),
-      lists: [], notes: [], unknownStatuses: [], unknownManagers: [], bothKept: [], dateOrderHint: null
+      lists: [], notes: [], unknownStatuses: [], unknownManagers: [], bothKept: [], dateOrderHint: null,
+      mixedDates: null, otherOrderNewest: null, headerRow: 1, sheet: null
     };
   }
 
@@ -161,15 +150,6 @@
     var accounted = GROUPS.reduce(function (sum, g) { return sum + totals[g]; }, 0) + totals.setAside + totals.blank;
     totals.balanced = unplaced === 0 && accounted === rowsRead && rows.size === rowsRead;
     return { totals: totals, accounted: accounted };
-  }
-
-  function findNewestDate(entries, asOf) {
-    var newest = null;
-    entries.forEach(function (entry) {
-      var date = entry.record.statusDate;
-      if (date && date <= asOf && (!newest || date > newest)) newest = date;
-    });
-    return newest;
   }
 
   function findUnknownStatuses(kept) {
@@ -307,7 +287,9 @@
       if (flagged.length) add(kind, rowsOf(flagged), word(rowsOf(flagged), flagged[0].statusDateText));
     }
 
+    if (result.sheet) add('otherSheet', [], n.otherSheet(result.sheet));
     if (result.dateOrderHint) add('dateOrder', [], n.dateOrder(result.dateOrderHint));
+    if (result.mixedDates) add('mixedDates', [], n.mixedDates(result.mixedDates));
     addNoManagerNote(add, kept, result.lists);
     addManagerWordNote(add, ctx.entries);
     addForFlag('missingDates', 'date-missing', 'needsCheck', n.missingDates);
@@ -396,7 +378,9 @@
     if (!result.newestDate) return;
     var days = dates.daysBetween(result.newestDate, result.asOf);
     if (days > settings.rules.oldFileNoteDays) {
-      add('oldFile', [], messages.note.oldFile(dates.formatShort(result.newestDate), asOfLabel, days));
+      var other = result.otherOrderNewest;
+      add('oldFile', [], messages.note.oldFile(dates.formatShort(result.newestDate), asOfLabel, days,
+        other && { order: other.order, newestLabel: dates.formatShort(other.newest), days: other.days }));
     }
   }
 

@@ -157,7 +157,8 @@
     var blanksLeft = result.blankLinesSkipped || 0;
     var header = sending ? HEADER.concat([LIST_SENT]) : HEADER.slice();
     var rows = [infoLine(result, sending), header];
-    for (var row = 2; row <= result.rowsRead + 1; row++) {
+    for (var row = 1; row <= result.rowsRead + 1; row++) {
+      if (row === (result.headerRow || 1)) continue;
       if (byRow[row]) rows.push(byRow[row]);
       else rows.push(widen(emptyLine(row, blanksLeft-- > 0 ? 'Blank line, skipped' : 'Not accounted for: please check this row in the file'), header));
     }

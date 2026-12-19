@@ -14,7 +14,7 @@ const MESSY = path.join(__dirname, 'messy');
 function runFile(bytes, fileName, settings, asOf) {
   const read = engine.readFile(fileName, bytes, settings);
   if (read.fatal) return { asOf: asOf, fileName: fileName, rowsRead: 0, fatal: read.fatal };
-  return engine.run({ fileName: fileName, table: read.table, asOf: asOf, settings: settings });
+  return engine.run({ fileName: fileName, table: read.table, otherSheets: read.otherSheets, sheet: read.sheet, asOf: asOf, settings: settings });
 }
 
 function runSample(settings, asOf) {

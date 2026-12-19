@@ -197,7 +197,7 @@ function printSummary(engine, result, settings, asOfWasGiven) {
     line('Things to know');
     result.notes.forEach(printNote);
   }
-  const hint = result.dateOrderHint;
+  const hint = result.dateOrderHint || result.otherOrderNewest;
   if (hint) {
     const way = hint.order === 'dayFirst' ? 'day-first' : 'month-first';
     line();
@@ -289,7 +289,7 @@ function checkFile(engine, args, settings) {
   const read = engine.readFile(fileName, fs.readFileSync(args.file), settings);
   if (read.fatal) return { fatal: read.fatal };
   const asOf = args.asOf || engine.todayIso();
-  const result = engine.run({ fileName, table: read.table, otherSheets: read.otherSheets, asOf, settings });
+  const result = engine.run({ fileName, table: read.table, otherSheets: read.otherSheets, sheet: read.sheet, asOf, settings });
   return { result };
 }
 

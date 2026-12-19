@@ -64,5 +64,25 @@
     return null;
   }
 
-  return { mapColumns: mapColumns };
+  // Where the column names should be: the first row with anything in it. Blank
+  // lines above it are skipped (decision 13). -> its index, or -1 when every row is blank.
+  function firstFilledRow(table) {
+    for (var i = 0; i < (table || []).length; i++) {
+      if ((table[i] || []).some(function (cell) { return normalize.cleanDisplay(cell) !== ''; })) return i;
+    }
+    return -1;
+  }
+
+  // Where the column names are: on the first filled row, or a little lower,
+  // under a title line. -> { index, belowTitle } or null when none are found.
+  function findHeader(table, settings) {
+    var first = firstFilledRow(table);
+    if (first < 0) return null;
+    for (var i = first; i < Math.min(table.length, first + 10); i++) {
+      if (!mapColumns(table[i], settings).fatal) return { index: i, belowTitle: i > first };
+    }
+    return null;
+  }
+
+  return { mapColumns: mapColumns, firstFilledRow: firstFilledRow, findHeader: findHeader };
 });

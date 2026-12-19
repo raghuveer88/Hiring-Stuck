@@ -95,6 +95,19 @@
         ]
       };
     },
+    // The first sheet has no column names, and two or more other sheets have them.
+    candidatesOnSheets: function (sheetNames) {
+      var quoted = sheetNames.map(function (name) { return '"' + name + '"'; });
+      var list = quoted.slice(0, -1).join(', ') + ' and ' + quoted[quoted.length - 1];
+      return {
+        problem: 'The candidates seem to be on more than one sheet',
+        detail: 'The first sheet of this workbook has no column names, and the sheets ' + list + ' all have them. The tool can\'t tell which one is this week\'s export.',
+        whatToDo: [
+          'Open the file, move the sheet with this week\'s candidates to the front, and save it.',
+          'Or export again from Discovered and drop that file here.'
+        ]
+      };
+    },
     noNameOrEmail: function (columnsFound, namesLookedFor) {
       return {
         problem: 'The file has neither a name nor an email column',

@@ -146,6 +146,7 @@
         if (read.fatal) return showFatal(read.fatal);
         state.table = read.table;
         state.otherSheets = read.otherSheets || null;
+        state.sheet = read.sheet || null;
         state.busyText = 'Reading ' + Math.max(read.table.length - 1, 0).toLocaleString('en-US') + ' rows…';
         render();
         return nextFrame().then(function () { runLoadedFile('check'); });
@@ -156,7 +157,7 @@
   // Runs the loaded table again (new file, new date or new settings) and shows `screen`.
   function runLoadedFile(screen) {
     var result = engine.run({
-      fileName: state.fileName, table: state.table, otherSheets: state.otherSheets, asOf: state.asOf, settings: ns.uiStore.forRun(state.settings)
+      fileName: state.fileName, table: state.table, otherSheets: state.otherSheets, sheet: state.sheet, asOf: state.asOf, settings: ns.uiStore.forRun(state.settings)
     });
     state.busyText = '';
     if (result.fatal) return showFatal(result.fatal);

@@ -219,7 +219,8 @@
   // so typing in the search box stays fast on a big file.
   function candidateItems(ctx) {
     var items = [];
-    for (var row = 2; row <= ctx.result.rowsRead + 1; row++) {
+    for (var row = 1; row <= ctx.result.rowsRead + 1; row++) {
+      if (row === (ctx.result.headerRow || 1)) continue;
       var e = entryFor(ctx.book, row);
       e.fields = fieldsOf(e, ctx);
       e.filter = e.record ? e.record.group : (e.aside ? 'setAside' : 'blank');

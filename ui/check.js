@@ -5,13 +5,13 @@
 // Owned by the check-v2 worktree (see PLAN.md, section 8).
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = factory(require('./html.js'), require('./layout.js'), require('./check-tables.js'), require('../src/messages.js'), require('./upload.js'));
+    module.exports = factory(require('./html.js'), require('./layout.js'), require('./check-tables.js'), require('../src/messages.js'), require('./check-dates.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
     var api = factory(ns, ns, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (htmlLib, layoutLib, tablesLib, messagesLib, uploadLib) {
+})(this, function (htmlLib, layoutLib, tablesLib, messagesLib, datesLib) {
   'use strict';
 
   var esc = htmlLib.uiHtml.esc;
@@ -22,7 +22,7 @@
   var layout = layoutLib.uiLayout;
   var tables = tablesLib.uiCheckTables;
   var messages = messagesLib.messages;
-  var uploadView = uploadLib.uploadView;
+  var checkDates = datesLib.uiCheckDates;
   var count = messages.count;
 
   function fmt(n) { return Number(n).toLocaleString('en-US'); }
@@ -51,7 +51,7 @@
       (c.editingDate ? '' : '<button type="button" class="link" data-action="date-edit">Change date</button>') + '</span>' +
       (bal.ok ? '<span class="balance-ok" role="status">' + icon('tickCircle', 18, 'currentColor', 2) + esc(bal.text) + '</span>' : '') + '</div>';
     var problem = bal.ok ? '' : notice('problem', '<strong>' + esc(bal.text) + '</strong> ' + esc(bal.detail), 'alert');
-    return '<div class="check-head"><h1>Here\'s what the file shows</h1>' + line + fileNoteHtml(c.fileNote) + fileNoteHtml(c.sentSoFar) + dateOrderHtml(c) + dateHtml(c) + problem + '</div>';
+    return '<div class="check-head"><h1>Here\'s what the file shows</h1>' + line + fileNoteHtml(c.fileNote) + fileNoteHtml(c.sentSoFar) + checkDates.dateOrderHtml(c) + checkDates.dateHtml(c) + problem + '</div>';
   }
 
   // "(today)" or "(a date you picked)". A page left open past midnight counts to
@@ -64,48 +64,6 @@
   // Such as "Drop one file at a time. Only discovered-sample.csv was read."
   function fileNoteHtml(text) {
     return text ? notice('info', esc(text), 'status') : '';
-  }
-
-  // The file plainly writes dates the other way (DEFINITION decision 12). She is
-  // asked, and nothing changes until she presses the button. It comes before the
-  // old-file warning, whose dates are wrong until the order is right.
-  function dateOrderHtml(c) {
-    var v = c.view || {};
-    var hint = c.result.dateOrderHint;
-    if (v.dateOrderProblem) return notice('problem', esc(v.dateOrderProblem), 'alert');
-    if (!hint) {
-      return v.dateOrderSwitched ? '<div id="date-order-note" tabindex="-1">' + notice('good', esc(messages.ui.dateOrderSwitched(v.dateOrderSwitched)), 'status') + '</div>' : '';
-    }
-    var w = messages.ui.dateOrderAsk(hint);
-    return notice('warn', '<strong>' + esc(w.headline) + '</strong> ' + esc(w.text) +
-      '<div class="notice-actions"><button type="button" class="btn btn-small" data-action="date-order-switch" data-order="' + esc(hint.order) + '">' +
-      icon('calendar', 16, 'currentColor', 2) + esc(w.button) + '</button></div>', 'status');
-  }
-
-  // The date picker while she changes the date; otherwise the old-file warning, if the file looks old.
-  // It sits at the top because an old file makes nearly every candidate look stuck.
-  function dateHtml(c) {
-    var old = c.result.notes.filter(function (n) { return n.kind === 'oldFile'; })[0];
-    // For an old file the box starts at its latest change, which may not be the day it was exported.
-    if (c.editingDate) {
-      return '<div class="check-date">' + uploadView.dateLine({ editing: true, asOf: old ? c.result.newestDate : c.result.asOf, problem: c.dateProblem }) +
-        (old ? '<p class="date-hint">The box starts at the latest status change in the file, ' + esc(c.dates.formatLong(c.result.newestDate)) +
-          '. If you exported it on another day, pick that day.</p>' : '') + '</div>';
-    }
-    var picked = !c.asOfIsToday && c.datePicked !== false;
-    // A date she picked over a year after the file's latest change is probably a slip.
-    var farDays = picked && c.result.newestDate ? c.dates.daysBetween(c.result.newestDate, c.result.asOf) : 0;
-    if (farDays > 365) {
-      var far = messages.ui.dateFarAway(c.dates.formatLong(c.result.asOf), c.dates.formatLong(c.result.newestDate), farDays);
-      return notice('warn', '<strong>' + esc(far.headline) + '</strong> ' + esc(far.text) + changeDateButton(), 'status');
-    }
-    // Once she has picked a date herself, the warning has done its job.
-    if (!old || picked) return '';
-    return notice('warn', '<strong>' + esc(old.headline) + '</strong> ' + esc(old.text) + changeDateButton(), 'status');
-  }
-
-  function changeDateButton() {
-    return '<div class="notice-actions"><button type="button" class="btn btn-small" data-action="date-edit">' + icon('calendar', 16, 'currentColor', 2) + 'Change date</button></div>';
   }
 
   // ---------- the six totals ----------

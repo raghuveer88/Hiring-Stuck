@@ -14,6 +14,7 @@ const MODULES = [
   './columns.js',
   './records.js',
   './classify.js',
+  './date-hints.js',
   './engine.js',
   './email.js',
   './eml.js',

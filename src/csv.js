@@ -88,16 +88,20 @@
     return code === delim || code === LF || code === CR;
   }
 
+  // The header is the first line with anything in it: blank lines above it are skipped.
   function padRows(rows) {
-    var width = rows[0].length;
-    for (var r = 1; r < rows.length; r++) {
-      while (rows[r].length < width) rows[r].push('');
+    var top = 0;
+    while (top < rows.length - 1 && rows[top].length === 1 && rows[top][0] === '') top++;
+    var width = rows[top].length;
+    for (var r = 0; r < rows.length; r++) {
+      while (r !== top && rows[r].length < width) rows[r].push('');
     }
     return rows;
   }
 
   // The delimiter used most in the header line, outside quotes: comma,
-  // semicolon or tab. A tie or none at all gives a comma.
+  // semicolon or tab. A tie or none at all gives a comma. Empty lines above
+  // the header are passed over.
   function detectDelimiter(text) {
     return String.fromCharCode(detectDelimiterCode(String(text)));
   }
@@ -106,7 +110,9 @@
     var counts = {};
     counts[COMMA] = 0; counts[SEMICOLON] = 0; counts[TAB] = 0;
     var inQuotes = false;
-    for (var i = 0; i < text.length; i++) {
+    var start = 0;
+    while (start < text.length && (text.charCodeAt(start) === LF || text.charCodeAt(start) === CR)) start++;
+    for (var i = start; i < text.length; i++) {
       var c = text.charCodeAt(i);
       if (c === QUOTE) inQuotes = !inQuotes;
       else if (!inQuotes && (c === LF || c === CR)) break;

@@ -152,6 +152,25 @@
           'Choose ' + upperFirst(way) + ' where the Upload screen asks how dates are written, and check the file again.'
       };
     },
+    // mixed: { order: the one chosen, dayFirst, monthFirst: a date of each kind as written, count }.
+    mixedDates: function (mixed) {
+      var way = mixed.order === 'dayFirst' ? 'day first' : 'month first';
+      var n = mixed.count;
+      return {
+        headline: 'This file writes dates two ways.',
+        text: 'For example "' + mixed.dayFirst + '" can only be day first, and "' + mixed.monthFirst + '" can only be month first. ' +
+          'This often happens when a file is opened in Excel and saved again. The dates are read ' + way + ', as chosen, so ' +
+          (n ? count(n, 'date is', 'dates are') + ' under "Needs a check" and other' : 'some') + ' days may be counted wrong. ' +
+          'Export the file again from Discovered, and drop it here without opening it in Excel first.'
+      };
+    },
+    // sheet: { name: the sheet read, skipped: the first sheet's name }.
+    otherSheet: function (sheet) {
+      return {
+        headline: 'The candidates are on the sheet "' + sheet.name + '", so the tool read that one.',
+        text: 'The first sheet, "' + sheet.skipped + '", has no column names, so it was left out.'
+      };
+    },
     // example: the first such date as written in the file, such as "11/25/2026".
     monthFirstDates: function (rows, example) {
       return {
@@ -294,11 +313,15 @@
     blankLines: function (n) {
       return { headline: count(n, 'blank line') + ' ' + (n === 1 ? 'was' : 'were') + ' skipped.', text: pick(n, 'It had nothing in it.', 'They had nothing in them.') };
     },
-    oldFile: function (newestLabel, asOfLabel, days) {
+    // other (optional): { order, newestLabel, days } when every date also reads the other way, and then the file is newer.
+    oldFile: function (newestLabel, asOfLabel, days, other) {
+      var way = other && (other.order === 'dayFirst' ? 'day first' : 'month first');
       return {
         headline: 'This file may be an old export.',
         text: 'Its latest status change is ' + newestLabel + ', ' + count(days, 'day') + ' before ' + asOfLabel + '. ' +
-          'If you exported it on an earlier day, change the date to that day, so the days are counted right.'
+          'If you exported it on an earlier day, change the date to that day, so the days are counted right.' +
+          (other ? ' Every date in it can also be read ' + way + ', and then the latest would be ' + other.newestLabel + ', ' +
+            count(other.days, 'day') + ' before. If the file writes dates ' + way + ', read them that way.' : '')
       };
     },
     veryOld: function (n, days) {
