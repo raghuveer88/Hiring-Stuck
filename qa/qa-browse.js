@@ -4,7 +4,7 @@
 // (open, drop a file, click, type, screenshot) and prints what the page shows,
 // plus any error the page wrote to its console.
 //
-//   node tools/browse.js steps.json [--browser chrome|edge] [--port 9301] [--out shots]
+//   node qa/qa-browse.js steps.json [--browser chrome|edge] [--port 9701] [--out shots]
 //                                   [--profile folder] [--width 1280] [--height 900]
 //
 // Each session uses its own --port, so several can run at once. --profile keeps
@@ -22,6 +22,31 @@
 //   { "do": "eval", "js": "localStorage.length" }     print the value of some JavaScript
 //   { "do": "viewport", "width": 360, "height": 800 }, { "do": "reload" }, { "do": "wait", "ms": 300 }
 // Files the page downloads are saved in <out>/downloads.
+//
+// EXTRA STEPS (this QA copy only):
+//   { "do": "realClick", "selector": "#sent-0" }      a real mouse click at the element's centre
+//   { "do": "whatIsAt", "selector": "..." }           is that element the one on top, or is something covering it?
+//   { "do": "key", "key": "Tab", "shift": true, "times": 3 }   Tab, Enter, Space, Escape, arrows, Backspace, Delete, Home, End
+//   { "do": "tabWalk", "times": 20 }                  press Tab and print where focus lands each time
+//   { "do": "focused" }                               print the element that has focus, and its focus ring
+//   { "do": "insertText", "value": "..." }            type into whatever has focus, like pasting
+//   { "do": "dropFile", "path": "...", "selector": ".dropzone" }   a real drag of a file onto the page
+//   { "do": "files", "paths": ["a.csv", "b.csv"] }    choose several files at once
+//   { "do": "interceptChooser", "path": "..." }       answer the next file chooser with this file
+//   { "do": "clock", "at": "2026-12-21T08:30:00" }    fake "now" from the next page load; then { "do": "jumpClock", "at": "..." }
+//   { "do": "timezone", "id": "America/New_York" }, { "do": "locale", "id": "en-GB" }
+//   { "do": "blockStorage" }, { "do": "fullStorage" } from the next page load: saving is refused, or the storage is full
+//   { "do": "storage" }                               print everything the page has saved in the browser
+//   { "do": "spy" } then { "do": "spyLog" }           record clipboard writes, opened emails (mailto), print and downloads
+//   { "do": "grantClipboard" }                        let the page use the clipboard
+//   { "do": "dialogs", "accept": false }              answer the next "Leave site?" or other dialog
+//   { "do": "newTab" }, { "do": "targets" }, { "do": "switchTo", "index": 0 }   a second tab, and moving between tabs
+//   { "do": "openUrl", "url": "index.html", "query": "?x" }, { "do": "openQuery", "query": "?x" }
+//   { "do": "pdf", "name": "report" }                 print the page to a PDF in --out
+//   { "do": "media", "media": "print" }, { "do": "cpu", "rate": 4 }   print styles; a slow computer
+//   { "do": "timed", "text": "Here's what", "timeout": 60000 }   how long until the page shows this text
+//   { "do": "initScript", "js": "..." }               run JavaScript before the page's own, on every load
+//   { "do": "focusEmulation" }, { "do": "netLog" }    keep focus while headless; list any network request
 // A developer tool only: it talks to the browser on 127.0.0.1. The page itself never uses the network.
 'use strict';
 
