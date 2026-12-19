@@ -37,3 +37,39 @@ Written as each scenario finishes, so nothing is lost if the session stops. IDs 
 | R14 | Chrome | partly | Reload on Send goes back to Upload and the picked date (30 Nov) is forgotten. Dropping the file again warns and names the date to pick, so nothing is lost, but it costs her the steps again. |
 | R15 | Chrome | pass | Byte-identical copy named "discovered-sample (1).csv" is recognised: "1 of 3 lists was already marked as sent from this same file". |
 | R18 | Chrome | pass | Start over, then the same file: "You've already marked 1 of 3 lists as sent for this file and date." (In the same session the picked date is kept.) |
+| F4 | Chrome | pass | UTF-16 tab-separated `.txt` (Excel "Unicode text"): read right, 3 of 3. |
+| F5 | Chrome | pass | Semicolon CSV read right. |
+| F6 | Chrome | pass | `.tsv` and tab `.txt` read right. |
+| F7 | Chrome | pass | UTF-8 with BOM: first column found. |
+| F8 | Chrome | pass | CR-only line endings read right (CRLF checked in R15 family). |
+| F9 | Chrome | pass | Commas, doubled quotes and a line break inside quotes: kept as one value each; 3 rows. |
+| F10 | Chrome | pass | "The tool ignored 2 columns it doesn't use: Notes and Source." (Phone is used.) |
+| F11 | Chrome | pass | "The file has no Status column", lists the columns found and the names looked for. |
+| F12 | Chrome | pass | "The file has neither a name nor an email column". |
+| F13 | Chrome | partly | Refused: "The file has no Status Date column". Defensible, but Advanced labels Status date "Needed to count the days" (not "Required"), the "Always on" list and the refusal page's own "The tool also stops … when" list don't mention it. ISSUE I9 (wording). |
+| F14 | Chrome | pass | Full Name / Email Address / Position / Manager / Stage / Last Status Change all found. |
+| F15 | Chrome | pass | Other column order: same results. |
+| F16 | Chrome | pass | ` CANDIDATE_NAME `, `e-mail`, `status_date`, `hiring-manager`: all found. Unknown names (`Pipeline Stage`, `Applicant`) refused with the list of names it looked for. |
+| F17 | Chrome | pass | "The file has two "Status" columns. The tool used the first one and ignored the second." |
+| F18 | Chrome | pass | Title line above the header: "The column names aren't on the first row. They seem to be on row 3", with what to do. |
+| F19 | Chrome | partly | A single blank first line refuses the whole file: "They seem to be on row 2, under a title line." There is no title line, only an empty one. Blank lines in the middle and rows of commas are skipped and counted. ISSUE I10. |
+| F20 | Chrome | pass | Spaces around values and doubled inner spaces (`Dana  Wu`, `Offer  Sent`) matched. |
+| F21 | Chrome | pass | `Phone Screen` → "Needs a check: status not recognized"; empty status → "Needs a check: no status". |
+| F22 | Chrome | pass | `offer sent`, `OFFER SENT`, `HIRED` recognised; `Offer-Sent` → Needs a check (safe). |
+| F23 | Chrome | pass | 31 odd dates: every impossible or unreadable one ("2026-02-30", "31/04/2026", "yesterday", "Nov 12", "0000-00-00", "2026-13-01", "29 Feb 2027", "N/A") → Needs a check quoting the text. Excel serial 46338, ISO with time or zone, "November 12, 2026", "Thu 12 Nov 2026", "11/12/26" all → 12 Nov. "12.11.2026" read month first (→ 11 Dec, after the date, Needs a check). |
+| F24 | Chrome | pass | Day-first file read month first: top banner "This file seems to write dates day first, for example 25/11/2026 … Read the dates day first?" with a button. Until pressed, 03/11/2026 is 11 March (264 days); the banner says "other days may be counted wrong". |
+| F25 | Chrome | pass | Dates after the counted-up-to date → "Needs a check: status date is after Mon 30 Nov". |
+| F26 | Chrome | pass | 1999 date: "Stuck, waiting 10195 days: consider closing". |
+| F28 | Chrome | pass | Empty file, PDF bytes named `.csv`, PNG, PNG named `.xlsx`, prose `.csv`/`.txt`: each refused in plain words, no console errors. |
+| F29 | Chrome | pass | "The file has column names but no candidates". |
+| F34 | Chrome | pass | Emoji, accent and 120-character file name read and shown. |
+| P1 | Chrome | pass | Three copies: one kept, two "Duplicate: exact copy of row 2". |
+| P2 | Chrome | pass | Same email, same job: further-along record kept; same stage → "older record" set aside; a rejected record then a new application → the newer open record kept. |
+| P2b | Chrome | partly | No email, "Offer Sent" then "Rejected" for the same job: both kept; Xia Xu stays on Dana's stuck list as "Follow up on the offer". Explained ("no email, so they may be two people"), but the note says "both are on the lists" (the rejected one is closed), and Advanced says rows with no email "are matched by name and job". ISSUE I11. |
+| P3 | Chrome | pass | Shared email, two names: kept apart and explained ("as a family can share an address"). `BEA@Example.com` = `bea@example.com`. |
+| P6 | Chrome | pass | `mike torres` and ` Mike  Torres ` join Mike Torres. `Mike T`, `Torres, Mike` and an email address become their own lists, each asking for an email (aliases exist in Settings). |
+| P7 | Chrome | pass | Dana Wu and Dana Smith kept apart; "No manager" in the cell read as blank and said so; a manager named "Pat Office" or "You" gets their own list. |
+| P9 | Chrome | pass | Accents, apostrophes, emoji, Arabic and Chinese names kept exactly in the spreadsheet. |
+| P11 | Chrome | pass | `<script>`, `<img onerror>`, `<b>` shown as text on screen, email, clipboard HTML (escaped). No alert, no image. `=HYPERLINK`, `+cmd`, `@SUM`, `-2+3` stored as text cells (no formulas). `{manager_name}` in data not filled in. CR/LF in a manager name doesn't reach the draft headers; file names cleaned. |
+| P12 | Chrome | pass | Email-only row listed; rows with neither name nor email → Needs a check, explained. |
+| T2 | Chrome | pass | See P11. |
