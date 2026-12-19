@@ -51,6 +51,7 @@
         today: engine.todayIso(),
         earlier: state.earlier,
         sendLogProblem: state.sendLogProblem,
+        sendLogKept: state.sendLogKept,
         showing: state.showing,
         email: list && r.totals.balanced ? buildShowingEmail() : null,
         status: state.sendStatus,
@@ -224,12 +225,28 @@
     }
 
     // The card's tick and the one beside the buttons do the same: kept in the sending record.
+    // Taking a tick off asks first, so a mis-click never changes the record (R2-5).
     function onSentTick(el) {
       var list = state.result.lists[Number(el.getAttribute('data-sent'))];
       if (!list) return;
+      if (!el.checked && !ctx.root.confirm(messages.ui.untickQuestion(list.manager, list.isNoManager))) {
+        el.checked = true;
+        return;
+      }
       ctx.setSent(list, el.checked);
       ctx.render();
       var tick = document.getElementById(el.id);
+      if (tick) tick.focus();
+    }
+
+    // The list changed after it was ticked and she sent it again: the list as it is now is
+    // marked as sent, and the first send is kept with it (R2-1).
+    function markAgain(el) {
+      var list = state.result.lists[Number(el.getAttribute('data-index'))];
+      if (!list) return;
+      ctx.setSent(list, true);
+      ctx.render();
+      var tick = document.getElementById('sent-panel');
       if (tick) tick.focus();
     }
 
@@ -248,7 +265,8 @@
         'copy-only': function () { return copy(false); },
         'download-draft': downloadDraft,
         'download-spreadsheet': downloadSpreadsheet,
-        'print-report': printReport
+        'print-report': printReport,
+        'sent-again': markAgain
       }
     };
   }

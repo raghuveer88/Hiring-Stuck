@@ -108,16 +108,28 @@ test('the Lists table says "Email address", not "Sent to", and has no Sent colum
   assert.doesNotMatch(html, /Sent to|marked as sent/);
 });
 
-test('from the page, each list says when it was marked as sent, with a summary line', () => {
-  const sent = { 'manager:dana wu': { name: 'Dana Wu', to: '', at: '2026-11-30T10:42' },
-    'manager:mike torres': { name: 'Mike Torres', to: 'old@x.com', at: '2026-12-01T08:05' } };
-  const html = buildReport(fresh(), defaultSettings, { sent });
+test('from the page, each list says when it was sent, to which address and what it held, with a summary line', () => {
+  const { sendLog } = require('../src/send-log.js');
+  const result = fresh();
+  const mike = result.lists.find((l) => l.manager === 'Mike Torres');
+  const r = { id: 'f|2026-11-30', fileName: 'x.csv', asOf: '2026-11-30', readAt: '2026-11-30T10:40' };
+  let log = sendLog.markSent(sendLog.emptyLog(), r, result.lists.find((l) => l.manager === 'Dana Wu'), '2026-11-30T10:42', defaultSettings);
+  log = sendLog.markSent(log, r, Object.assign({}, mike, { email: 'old@x.com' }), '2026-12-01T08:05', defaultSettings);
+  const html = buildReport(result, defaultSettings, { sent: sendLog.sentFor(log, r.id) });
   const rows = rowTexts(html);
   assert.ok(rows.includes('List|Email address|Stuck|Coming up|Needs a check|Sent'));
-  assert.ok(rows.includes('Dana Wu|No email address yet|12|5|2|Mon 30 Nov 2026, 10:42'));
-  assert.ok(rows.includes('Mike Torres|No email address yet|5|4|2|Tue 1 Dec 2026, 08:05, to old@x.com'), 'an address that has changed since is named');
+  assert.ok(rows.includes('Dana Wu|No email address yet|12|5|2|Mon 30 Nov 2026, 10:42: 12 stuck, 5 coming up, 2 need a check.'));
+  assert.ok(rows.includes('Mike Torres|No email address yet|5|4|2|Tue 1 Dec 2026, 08:05, to old@x.com: 5 stuck, 4 coming up, 2 need a check. ' +
+    'Changed since: the email address changed.'), 'the address it went to is kept');
   assert.ok(rows.includes('No manager (your own list)|No email address yet|6|2|1|Not marked as sent'));
-  assert.ok(html.includes('<p class="sub">2 of 3 lists marked as sent.</p>'));
+  assert.ok(html.includes('<p class="sub">2 of 3 lists marked as sent. 1 of them has changed since it was sent.</p>'));
+});
+
+test('R2-10: with Coming up left out of the emails, the report leaves its count out too', () => {
+  const off = Object.assign({}, defaultSettings, { email: Object.assign({}, defaultSettings.email, { includeComingUp: false }) });
+  const rows = rowTexts(buildReport(fresh(), off, { sent: {} }));
+  assert.ok(rows.includes('List|Email address|Stuck|Needs a check|Sent'));
+  assert.ok(rows.includes('Dana Wu|No email address yet|12|2|Not marked as sent'));
 });
 
 test('a list with no email this week says so, and is not counted as unsent', () => {
@@ -138,7 +150,7 @@ const otherDate = { fileName: 'export-30-nov.csv', readAt: '2026-11-27T09:00', a
 
 test('a list sent from another file for this same date is shown as sent, with that file', () => {
   const html = buildReport(fresh(), defaultSettings, { sent: {}, earlier: [otherFile] });
-  assert.ok(rowTexts(html).includes('Dana Wu|No email address yet|12|5|2|Mon 30 Nov 2026, 09:05, from &quot;export.csv&quot;'));
+  assert.ok(rowTexts(html).includes('Dana Wu|No email address yet|12|5|2|Mon 30 Nov 2026, 09:05, from &quot;export.csv&quot;.'));
   assert.ok(html.includes('<p class="sub">0 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file.</p>'));
 });
 
@@ -147,8 +159,8 @@ test('sends of this same file for another date are named above the table, never 
   const html = buildReport(fresh(), defaultSettings, { sent: ticked, earlier: [otherDate] });
   const rows = rowTexts(html);
   assert.ok(rows.includes('Mike Torres|No email address yet|5|4|2|Not marked as sent'), 'the 27 Nov list is not this list');
-  assert.ok(rows.includes('No manager (your own list)|No email address yet|6|2|1|Mon 30 Nov 2026, 10:50'), 'ticked for this date: its own time');
-  assert.ok(html.includes('<p class="sub">1 of 3 lists marked as sent.</p><p class="sub">A list from this same file, with days counted up to Fri 27 Nov 2026, was marked as sent: ' +
+  assert.ok(rows.includes('No manager (your own list)|No email address yet|6|2|1|Mon 30 Nov 2026, 10:50.'), 'ticked for this date: its own time');
+  assert.ok(html.includes('<p class="sub">1 of 3 lists marked as sent with days counted up to Mon 30 Nov 2026.</p><p class="sub">A list from this same file, with days counted up to Fri 27 Nov 2026, was marked as sent: ' +
     'Mike Torres (Fri 27 Nov 2026, 09:10). That list had different days and groups, so this record shows only what was marked as sent with days counted up to Mon 30 Nov 2026.</p>'));
   assert.doesNotMatch(buildReport(fresh(), defaultSettings, { sent: ticked, earlier: [otherFile] }), /different days and groups/);
 });

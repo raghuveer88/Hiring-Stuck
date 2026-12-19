@@ -50,11 +50,13 @@
       show(load());
     }
 
-    // checked: the tick's new state. The address and the time are kept with it.
+    // checked: the tick's new state. The address, the time and what the email holds are kept
+    // with it. Marking a list already marked keeps the earlier send with it (it changed, she sent it again).
     function setSent(list, checked) {
       if (!state.run) return;
       var log = load();
-      var next = checked ? sendLog.markSent(log, state.run, list, ns.nowLocalStamp()) : sendLog.unmarkSent(log, state.run, list);
+      var next = checked ? sendLog.markSent(log, state.run, list, ns.nowLocalStamp(), store.forRun(state.settings))
+        : sendLog.unmarkSent(log, state.run, list);
       memory = next;
       var saved = store.saveSendLog(storage, next);
       state.sendLogKept = saved.ok;

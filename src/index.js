@@ -18,6 +18,7 @@ const MODULES = [
   './email.js',
   './eml.js',
   './send-log.js',
+  './send-record.js',
   './spreadsheet.js',
   './report.js'
 ];

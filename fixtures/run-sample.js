@@ -31,4 +31,4 @@ function runRowsWith(rows, settings, asOf) {
   return engine.run({ fileName: 'rows.csv', table: table, asOf: asOf || '2026-11-30', settings: settings || engine.defaultSettings });
 }
 
-module.exports = { engine, runSample, runMessy, runRowsWith };
+module.exports = { engine, runFile, runSample, runMessy, runRowsWith };

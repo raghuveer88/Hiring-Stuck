@@ -142,7 +142,8 @@ const { looksLikeOwnSpreadsheet } = require('../src/spreadsheet.js');
 const settingsFile = require('../settings.js');
 const { mergeSettings } = require('../src/settings-tools.js');
 const SENT_COL = 17;
-const danaSent = { 'manager:dana wu': { name: 'Dana Wu', to: 'dana@x.com', at: '2026-11-30T10:42' } };
+// A tick from revision 2 (no snapshot), sent with no address, as the fixture's lists have none.
+const danaSent = { 'manager:dana wu': { name: 'Dana Wu', to: '', at: '2026-11-30T10:42' } };
 const firstStuckRow = (result, who) => {
   const list = result.lists.find((l) => (who ? l.manager === who : l.isNoManager));
   return list.actNow[0].records[0].row;
@@ -232,10 +233,85 @@ test('another file for this same date counts as sent, with that file; this file 
   assert.equal(lineFor(rows, firstStuckRow(result, 'Mike Torres'))[SENT_COL], 'Not sent yet', 'the 27 Nov list is not this list');
   const note = 'A list from this same file, with days counted up to Fri 27 Nov 2026, was marked as sent: Mike Torres (Fri 27 Nov 2026, 09:10). ' +
     'That list had different days and groups, so this record shows only what was marked as sent with days counted up to Mon 30 Nov 2026.';
-  assert.deepEqual(rows[0].slice(2), ['0 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file.', note]);
+  assert.deepEqual(rows[0].slice(2), ['0 of 3 lists marked as sent for this file, with days counted up to Mon 30 Nov 2026. 1 more was marked as sent from another file for this same date: see when and from which file.', note]);
   assert.deepEqual(lists.map((l) => l[5]), ['Sent', 'Mon 30 Nov 2026, 09:05, from "export.csv"', 'Not marked as sent', 'Not marked as sent', undefined, undefined]);
   assert.deepEqual(lists.slice(-2), [[], [note]], 'the Lists sheet says it under the table');
   const back = XLSX.utils.sheet_to_json(XLSX.read(xlsx, { type: 'array' }).Sheets.Lists, { header: 1, raw: true, defval: '' });
   assert.equal(back[back.length - 1][0], note);
   assert.equal(buildSpreadsheet(result, { sent: {}, earlier: [otherFile], settings: settingsFile }).lists.length, 4, 'no note, no extra lines');
+});
+
+// ---------- the record keeps what went out (QA round 2, R2-1 and R2-10) ----------
+
+const fs = require('fs');
+const path = require('path');
+const { sendLog } = require('../src/send-log.js');
+const { runFile, runSample } = require('../fixtures/run-sample.js');
+const ROUND2 = path.join(__dirname, '..', 'docs', 'qa', 'round-2', 'files');
+const SAMPLE_BYTES = fs.readFileSync(path.join(__dirname, '..', 'samples', 'discovered-sample.csv'));
+const withEmails = (result) => {
+  result.lists.forEach((l) => { if (l.manager === 'Dana Wu') l.email = 'dana.wu@acme-homes.test'; if (l.manager === 'Mike Torres') l.email = 'mike.torres@acme-homes.test'; });
+  return result;
+};
+const tickDana = (result, settings, at) => {
+  const r = { id: 'f1|2026-11-30', fileName: 'discovered-sample.csv', asOf: '2026-11-30', readAt: '2026-11-30T02:39' };
+  const log = sendLog.markSent(sendLog.emptyLog(), r, result.lists.find((l) => l.manager === 'Dana Wu'), at, settings);
+  return { log, r, sent: sendLog.sentFor(log, r.id) };
+};
+const rowOfName = (rows, name) => rows.find((l, i) => i >= 2 && l[COL.name] === name);
+
+test('R2-1 A: a colleague\'s second export: the three new candidates are not marked as sent, and the list says what went out', () => {
+  const t = tickDana(withEmails(runSample(settingsFile)), settingsFile, '2026-11-30T02:40');
+  const later = { id: 'f2|2026-11-30', fileName: 'second.csv', asOf: '2026-11-30', readAt: '2026-11-30T03:00' };
+  const second = withEmails(runFile(fs.readFileSync(path.join(ROUND2, 'second-export-3-new-for-dana.csv')), 'second.csv', settingsFile, '2026-11-30'));
+  const { rows, lists } = buildSpreadsheet(second, { sent: {}, earlier: sendLog.earlierRelated(t.log, later), settings: settingsFile });
+  ['Yara Bell', 'Xavi Cole', 'Wren Diaz'].forEach((name) => assert.equal(rowOfName(rows, name)[SENT_COL],
+    'Not sent: added to the list after it was sent Mon 30 Nov 2026, 02:40, from "discovered-sample.csv"', name));
+  assert.equal(rowOfName(rows, 'Kai Lopez')[SENT_COL], 'Sent Mon 30 Nov 2026, 02:40, from "discovered-sample.csv"');
+  assert.deepEqual(lists[0], ['List', 'Email address', 'Stuck', 'Coming up', 'Needs a check', 'Sent', 'Sent to', 'What went out', 'Changed since']);
+  assert.deepEqual(lists[1], ['Dana Wu', 'dana.wu@acme-homes.test', 15, 5, 2, 'Mon 30 Nov 2026, 02:40, from "discovered-sample.csv"',
+    'dana.wu@acme-homes.test', '12 stuck, 5 coming up, 2 need a check', '3 new candidates']);
+  assert.match(rows[0][2], /1 of them has changed since it was sent\.$/);
+});
+
+test('R2-1 B: settings changed after the tick: who was in the email is still said, and what went out is kept', () => {
+  const t = tickDana(withEmails(runSample(settingsFile)), settingsFile, '2026-11-30T03:32');
+  const stricter = mergeSettings(settingsFile, {});
+  stricter.stages.forEach((s) => { if (s.key === 'new') s.limitDays = 1; if (s.key === 'interviewBooked') s.limitDays = 30; });
+  const now = withEmails(runFile(SAMPLE_BYTES, 'discovered-sample.csv', stricter, '2026-11-30'));
+  const { rows, lists } = buildSpreadsheet(now, { sent: t.sent, earlier: [], settings: stricter });
+  const kai = rowOfName(rows, 'Kai Lopez');
+  assert.equal(kai[COL.what], 'Fine for now');
+  assert.equal(kai[SENT_COL], 'In the email to Dana Wu sent Mon 30 Nov 2026, 03:32', 'fine now, but it was in the email');
+  assert.equal(lists[1][7], '12 stuck, 5 coming up, 2 need a check');
+  assert.match(lists[1][8], /no longer on it/);
+});
+
+test('R2-1 C: the address changed after the tick: the record keeps the address it went to', () => {
+  const t = tickDana(withEmails(runSample(settingsFile)), settingsFile, '2026-11-30T03:38');
+  const now = withEmails(runSample(settingsFile));
+  now.lists.find((l) => l.manager === 'Dana Wu').email = 'dana.new@acme-homes.test';
+  const { lists } = buildSpreadsheet(now, { sent: t.sent, earlier: [], settings: settingsFile });
+  assert.deepEqual(lists[1].slice(1), ['dana.new@acme-homes.test', 12, 5, 2, 'Mon 30 Nov 2026, 03:38', 'dana.wu@acme-homes.test',
+    '12 stuck, 5 coming up, 2 need a check', 'The email address changed']);
+});
+
+test('R2-1: a list sent twice says both times; a list as sent says No change', () => {
+  const result = withEmails(runSample(settingsFile));
+  const t = tickDana(result, settingsFile, '2026-11-30T03:32');
+  const again = sendLog.markSent(t.log, t.r, result.lists.find((l) => l.manager === 'Dana Wu'), '2026-11-30T04:10', settingsFile);
+  const { lists } = buildSpreadsheet(result, { sent: sendLog.sentFor(again, t.r.id), earlier: [], settings: settingsFile });
+  assert.equal(lists[1][5], 'Mon 30 Nov 2026, 04:10 (also sent Mon 30 Nov 2026, 03:32)');
+  assert.equal(lists[1][8], 'No change');
+});
+
+test('R2-10: with Coming up left out of the emails, the record leaves its count out too, on the page and the command line', () => {
+  const off = mergeSettings(settingsFile, { email: { includeComingUp: false } });
+  const result = withEmails(runSample(off));
+  const t = tickDana(result, off, '2026-11-30T03:56');
+  const { lists } = buildSpreadsheet(result, { sent: t.sent, earlier: [], settings: off });
+  assert.deepEqual(lists[0], ['List', 'Email address', 'Stuck', 'Needs a check', 'Sent', 'Sent to', 'What went out', 'Changed since']);
+  assert.deepEqual(lists[1].slice(0, 4).concat(lists[1].slice(6)), ['Dana Wu', 'dana.wu@acme-homes.test', 12, 2, '12 stuck, 2 need a check', 'No change']);
+  assert.deepEqual(buildSpreadsheet(result, null, off).lists[0], ['List', 'Email address', 'Stuck', 'Needs a check'], 'the command line passes its settings');
+  assert.deepEqual(buildSpreadsheet(result).lists[0], ['List', 'Email address', 'Stuck', 'Coming up', 'Needs a check'], 'no settings: as before');
 });

@@ -498,3 +498,71 @@ test('the yellow note drops a list once it is ticked again for this date, and st
   const all = screen(withEmails, 2, { earlier, sent: sentAt([0, 1, 2], '2026-12-01T09:00'), today: '2026-12-01' });
   assert.doesNotMatch(all.slice(0, all.indexOf('send-layout')), /already sent/, 'every list ticked: nothing left to warn about');
 });
+
+// ---------- what went out, and what changed since (QA round 2) ----------
+
+const fs = require('fs');
+const path = require('path');
+const { runFile } = require('../fixtures/run-sample.js');
+const SECOND = fs.readFileSync(path.join(__dirname, '..', 'docs', 'qa', 'round-2', 'files', 'second-export-3-new-for-dana.csv'));
+const runAt = { id: 'f1|2026-11-30', fileName: 'discovered-sample.csv', asOf: '2026-11-30', readAt: '2026-11-30T02:39' };
+function realTick(result, settings, at) {
+  const log = sendLog.markSent(sendLog.emptyLog(), runAt, result.lists[0], at || '2026-11-30T02:40', settings);
+  return { log, sent: sendLog.sentFor(log, runAt.id) };
+}
+
+test('R2-1 A: a list sent from another file that has grown since says so on its card and by the buttons', () => {
+  const t = realTick(sample(), withEmails);
+  const second = runFile(SECOND, 'second.csv', withEmails, '2026-11-30');
+  const earlier = sendLog.earlierRelated(t.log, { id: 'f2|2026-11-30', fileName: 'second.csv', asOf: '2026-11-30', readAt: '2026-11-30T03:00' });
+  const html = screen(withEmails, 0, { result: second, earlier, today: '2026-11-30' });
+  assert.ok(html.includes('Already sent at 02:40, from another file.'));
+  assert.ok(html.includes('Changed since it was sent: 3 new candidates.'), 'the card says the list grew');
+  assert.ok(html.includes('Since then, the list has changed: 3 new candidates.'), 'and so does the help by the buttons');
+  assert.doesNotMatch(html, /data-action="sent-again"/, 'not ticked for this file: the tick itself marks the list as it is now');
+});
+
+test('R2-1 B and C: a ticked list that changed says how, with the old address, and offers to mark it as it is now', () => {
+  const t = realTick(sample(), withEmails, '2026-11-30T03:38');
+  const now = sample();
+  now.lists[0].email = 'dana.new@example.com';
+  const html = screen(withEmails, 0, { result: now, sent: t.sent, today: '2026-11-30' });
+  assert.ok(html.includes('Sent at 03:38 to dana.wu@example.com'), 'the panel names the address it went to');
+  assert.ok(html.includes('The list has changed since it was sent: the email address changed. It went to dana.wu@example.com. ' +
+    'To send it as it is now, send the email again, then press &quot;Mark the list as it is now as sent&quot;.'));
+  assert.match(html, /data-action="sent-again" data-index="0">Mark the list as it is now as sent<\/button>/);
+  const same = screen(withEmails, 0, { sent: t.sent, today: '2026-11-30' });
+  assert.doesNotMatch(same, /Changed since|sent-again/, 'the list as it was sent: nothing to say');
+});
+
+test('R2-1: a send with another date is never compared with this date\'s list', () => {
+  const t = realTick(sample(), withEmails);
+  const tuesday = { id: 'f1|2026-12-01', fileName: 'discovered-sample.csv', asOf: '2026-12-01', readAt: '2026-12-01T09:00' };
+  const result = runSample(withEmails, '2026-12-01');
+  const html = screen(withEmails, 0, { result, earlier: sendLog.earlierRelated(t.log, tuesday), today: '2026-12-01' });
+  assert.ok(html.includes('Already sent Mon 30 Nov, 02:40, with another date.'));
+  assert.doesNotMatch(html, /Changed since|Since then/);
+});
+
+test('R2-6: when this browser can\'t save the ticks, the line under the tick says so', () => {
+  const sent = sentAt([0]);
+  assert.ok(screen(withEmails, 0, { sent, today: '2026-11-30', sendLogKept: false }).includes(uiHtml.esc(messages.ui.markedNotKeptHelp())));
+  const kept = screen(withEmails, 0, { sent, today: '2026-11-30', sendLogKept: true });
+  assert.ok(kept.includes(uiHtml.esc(messages.ui.markedSentHelp())));
+  assert.ok(!kept.includes(uiHtml.esc(messages.ui.markedNotKeptHelp())));
+  assert.equal(messages.ui.markedNotKeptHelp(), 'This browser can\'t save, so this tick is lost when you close the page. Download the report before you close it.');
+});
+
+test('R2-1: Check says how many lists changed since they were sent', () => {
+  const t = realTick(sample(), withEmails);
+  const second = runFile(SECOND, 'second.csv', withEmails, '2026-11-30');
+  assert.equal(sendView.sentSoFarText(second, withEmails, t.sent, []),
+    'You\'ve already marked 1 of 3 lists as sent for this file and date. 1 list has changed since it was sent: the Send screen shows how. The Send screen shows who\'s left.');
+  assert.equal(sendView.sentSoFarText(sample(), withEmails, t.sent, []),
+    'You\'ve already marked 1 of 3 lists as sent for this file and date. The Send screen shows who\'s left.');
+});
+
+test('R2-5: the question before a tick is taken off', () => {
+  assert.equal(messages.ui.untickQuestion('Dana Wu', false), 'Untick Dana Wu\'s list? The record will say it wasn\'t sent. Do this only if the email didn\'t go out.');
+  assert.match(messages.ui.untickQuestion('', true), /^Untick your own list \(No manager\)\?/);
+});

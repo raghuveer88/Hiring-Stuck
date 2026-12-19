@@ -12,6 +12,15 @@ const dana = { manager: 'Dana Wu', email: 'dana@x.com', isNoManager: false };
 const mike = { manager: 'Mike Torres', email: '', isNoManager: false };
 const nobody = { manager: '', email: 'me@x.com', isNoManager: true };
 
+// An entry or an earlier send without what the email held (tested on its own below).
+function slim(x) {
+  if (Array.isArray(x)) return x.map(slim);
+  if (!x || typeof x !== 'object') return x;
+  const out = {};
+  Object.keys(x).forEach((k) => { if (k !== 'counts' && k !== 'rows') out[k] = typeof x[k] === 'object' && k !== 'before' ? slim(x[k]) : x[k]; });
+  return out;
+}
+
 function run(fp, asOf, fileName, readAt) {
   return { id: sendLog.runId(fp, asOf), fileName: fileName || 'export.csv', asOf: asOf, readAt: readAt || asOf + 'T10:40' };
 }
@@ -35,7 +44,7 @@ test('run and list keys: a run is a file and a date; a list is its manager, not 
 test('markSent keeps the name, the address and the time; unmarkSent takes it back', () => {
   const r = run('f1', '2026-11-30');
   const log = sendLog.markSent(sendLog.emptyLog(), r, dana, '2026-11-30T10:42');
-  assert.deepEqual(sendLog.sentFor(log, r.id), { 'manager:dana wu': { name: 'Dana Wu', to: 'dana@x.com', at: '2026-11-30T10:42' } });
+  assert.deepEqual(slim(sendLog.sentFor(log, r.id)), { 'manager:dana wu': { name: 'Dana Wu', to: 'dana@x.com', at: '2026-11-30T10:42' } });
   assert.deepEqual(log.runs[r.id], { fileName: 'export.csv', asOf: '2026-11-30', readAt: '2026-11-30T10:40', sent: sendLog.sentFor(log, r.id) });
   const two = sendLog.markSent(log, r, nobody, '2026-11-30T10:50');
   assert.deepEqual(Object.keys(sendLog.sentFor(two, r.id)), ['manager:dana wu', 'no-manager']);
@@ -76,7 +85,7 @@ test('earlierRelated: other files for the same date, and this file on another da
   log = sendLog.markSent(log, other, dana, '2026-11-23T10:05');
   log = sendLog.unmarkSent(sendLog.markSent(log, empty, dana, '2026-11-30T08:01'), empty, dana);
   log = sendLog.markSent(log, now, dana, '2026-11-30T11:31');
-  assert.deepEqual(sendLog.earlierRelated(log, now), [
+  assert.deepEqual(slim(sendLog.earlierRelated(log, now)), [
     { fileName: 'export.csv', readAt: '2026-11-30T09:00', asOf: '2026-11-30', sameFile: false,
       sent: [{ key: 'no-manager', name: 'No manager', to: 'me@x.com', at: '2026-11-30T09:05' }] },
     { fileName: 'export (1).csv', readAt: '2026-11-30T10:40', asOf: '2026-11-30', sameFile: false, sent: [
@@ -91,10 +100,10 @@ test('earlierRelated: the same file counted up to another date (she finishes the
   const monday = run('f1', '2026-11-30', 'export.csv', '2026-11-30T10:40');
   const tuesday = run('f1', '2026-12-01', 'export.csv', '2026-12-01T09:00');
   const log = sendLog.markSent(sendLog.emptyLog(), monday, dana, '2026-11-30T10:42');
-  assert.deepEqual(sendLog.earlierRelated(log, tuesday), [{ fileName: 'export.csv', readAt: '2026-11-30T10:40', asOf: '2026-11-30', sameFile: true,
+  assert.deepEqual(slim(sendLog.earlierRelated(log, tuesday)), [{ fileName: 'export.csv', readAt: '2026-11-30T10:40', asOf: '2026-11-30', sameFile: true,
     sent: [{ key: 'manager:dana wu', name: 'Dana Wu', to: 'dana@x.com', at: '2026-11-30T10:42' }] }]);
   const byList = sendLog.earlierByList(sendLog.earlierRelated(log, tuesday));
-  assert.deepEqual(byList, { 'manager:dana wu': { name: 'Dana Wu', to: 'dana@x.com', at: '2026-11-30T10:42', fileName: 'export.csv', asOf: '2026-11-30', sameFile: true } });
+  assert.deepEqual(slim(byList), { 'manager:dana wu': { name: 'Dana Wu', to: 'dana@x.com', at: '2026-11-30T10:42', fileName: 'export.csv', asOf: '2026-11-30', sameFile: true } });
   assert.equal(sendLog.earlierWhere(byList['manager:dana wu']), 'from this file, counted up to Mon 30 Nov 2026');
   assert.equal(sendLog.earlierWhere({ sameFile: false, fileName: 'export (1).csv' }), 'from "export (1).csv"');
 });
@@ -218,4 +227,87 @@ test('sentSummary says "other files" when the earlier sends came from more than 
   const item = (fileName) => ({ emailed: true, entry: null, earlier: { fileName } });
   assert.equal(sendLog.sentSummary([item('a.csv'), item('b.csv'), { emailed: true, entry: null, earlier: null }], count),
     '0 of 3 lists marked as sent for this file. 2 more were marked as sent from other files for this same date: see when and from which file.');
+});
+
+// ---------- what went out (QA round 2, R2-1) ----------
+
+const fs = require('fs');
+const path = require('path');
+const { runFile } = require('../fixtures/run-sample.js');
+const ROUND2 = path.join(__dirname, '..', 'docs', 'qa', 'round-2', 'files');
+const comingOff = mergeSettings(defaults, { email: { includeComingUp: false } });
+const listOf = (result, name) => result.lists.find((l) => l.manager === name);
+const secondExport = () => runFile(fs.readFileSync(path.join(ROUND2, 'second-export-3-new-for-dana.csv')), 'export (1).csv', defaults, '2026-11-30');
+
+test('candidateId: the same person and job give the same code in any export; no name or email is kept', () => {
+  const id = sendLog.candidateId({ email: 'Kai.Lopez@Example.com ', name: 'Kai  Lopez', job: 'Office Assistant', row: 2 });
+  assert.match(id, /^[0-9a-f]{12}$/);
+  assert.equal(id, sendLog.candidateId({ email: 'kai.lopez@example.com', name: 'kai lopez', job: 'office assistant', row: 40 }));
+  assert.notEqual(id, sendLog.candidateId({ email: 'kai.lopez@example.com', name: 'Kai Lopez', job: 'Plumber', row: 2 }), 'another job');
+  assert.notEqual(id, sendLog.candidateId({ email: 'kai.lopez@example.com', name: 'Kim Lopez', job: 'Office Assistant', row: 2 }), 'another name on a shared email');
+  assert.notEqual(sendLog.candidateId({ row: 5 }), sendLog.candidateId({ row: 6 }), 'no name or email: known by its row');
+});
+
+test('markSent keeps what the email held: its counts and a code per candidate, by group', () => {
+  const result = runSample(defaults);
+  const r = run('f1', '2026-11-30');
+  const entry = sendLog.sentFor(sendLog.markSent(sendLog.emptyLog(), r, listOf(result, 'Dana Wu'), '2026-11-30T02:40', defaults), r.id)['manager:dana wu'];
+  assert.deepEqual(entry.counts, { stuck: 12, comingUp: 5, needsCheck: 2 });
+  assert.deepEqual([entry.rows.stuck.length, entry.rows.comingUp.length, entry.rows.needsCheck.length], [12, 5, 2]);
+  assert.doesNotMatch(JSON.stringify(entry), /Kai|kai\.lopez|Office Assistant/, 'no names, emails or jobs are stored');
+  const off = runSample(comingOff);
+  const offEntry = sendLog.sentFor(sendLog.markSent(sendLog.emptyLog(), r, listOf(off, 'Dana Wu'), '2026-11-30T02:40', comingOff), r.id)['manager:dana wu'];
+  assert.deepEqual(offEntry.counts, { stuck: 12, comingUp: 0, needsCheck: 2 }, 'Coming up left out of the emails is not in what went out');
+  assert.deepEqual(offEntry.rows.comingUp, []);
+});
+
+test('listChanges: a second export with 3 new candidates, a settings change, a changed address', () => {
+  const r = run('f1', '2026-11-30');
+  const dana = listOf(runSample(defaults), 'Dana Wu');
+  dana.email = 'dana.wu@acme-homes.test';
+  const entry = sendLog.sentFor(sendLog.markSent(sendLog.emptyLog(), r, dana, '2026-11-30T02:40', defaults), r.id)['manager:dana wu'];
+  assert.equal(sendLog.listChanges(entry, dana, defaults), null, 'the list as sent: no change');
+  const later = listOf(secondExport(), 'Dana Wu');
+  later.email = 'dana.wu@acme-homes.test';
+  assert.deepEqual(sendLog.listChanges(entry, later, defaults), { added: 3, gone: 0, moved: 0, toChanged: false });
+  const stricter = mergeSettings(defaults, {});
+  stricter.stages.forEach((s) => { if (s.key === 'new') s.limitDays = 1; if (s.key === 'interviewBooked') s.limitDays = 30; });
+  const changed = listOf(runFile(fs.readFileSync(path.join(__dirname, '..', 'samples', 'discovered-sample.csv')), 'x.csv', stricter, '2026-11-30'), 'Dana Wu');
+  changed.email = 'dana.wu@acme-homes.test';
+  const c = sendLog.listChanges(entry, changed, stricter);
+  assert.ok(c && c.gone > 0, 'candidates who are fine now are no longer on it');
+  const moved = Object.assign({}, dana, { email: 'dana.new@acme-homes.test' });
+  assert.deepEqual(sendLog.listChanges(entry, moved, defaults), { added: 0, gone: 0, moved: 0, toChanged: true });
+  assert.deepEqual(sendLog.listChanges({ name: 'Dana Wu', to: 'old@x.com', at: '2026-11-30T02:40' }, dana, defaults),
+    { added: 0, gone: 0, moved: 0, toChanged: true }, 'a tick from revision 2 only knows the address');
+  assert.equal(sendLog.listChanges({ name: 'Dana Wu', to: '', at: '2026-11-30T02:40' }, dana, defaults), null);
+});
+
+test('marking a list again keeps the earlier send under before', () => {
+  const r = run('f1', '2026-11-30');
+  const dana = listOf(runSample(defaults), 'Dana Wu');
+  let log = sendLog.markSent(sendLog.emptyLog(), r, dana, '2026-11-30T03:32', defaults);
+  log = sendLog.markSent(log, r, dana, '2026-11-30T04:10', defaults);
+  const entry = sendLog.sentFor(log, r.id)['manager:dana wu'];
+  assert.equal(entry.at, '2026-11-30T04:10');
+  assert.deepEqual(entry.before, [{ at: '2026-11-30T03:32', to: '', counts: { stuck: 12, comingUp: 5, needsCheck: 2 } }]);
+});
+
+test('prune: the log keeps fewer runs once their codes pass 150,000, and never the run just ticked', () => {
+  const ids = (n) => Array.from({ length: n }, (_, i) => String(i));
+  const big = (at) => ({ fileName: 'x.csv', asOf: '2026-11-30', readAt: at, sent: { 'no-manager': { name: 'No manager', to: '', at: at, rows: { stuck: ids(60000), comingUp: [], needsCheck: [] } } } });
+  const log = { runs: { a: big('2026-11-01T09:00'), b: big('2026-11-02T09:00'), c: big('2026-11-03T09:00') } };
+  assert.deepEqual(Object.keys(sendLog.prune(log).runs).sort(), ['b', 'c'], 'the oldest goes');
+  assert.deepEqual(Object.keys(sendLog.prune(log, 20, 'a').runs).sort(), ['a', 'c'], 'the run just ticked stays');
+});
+
+test('listSending and sentSummary: a list that changed since it was sent is counted, and another date is named', () => {
+  const { count } = require('../src/messages.js').messages;
+  const r = run('f1', '2026-11-30');
+  const sent = sendLog.sentFor(sendLog.markSent(sendLog.emptyLog(), r, listOf(runSample(defaults), 'Dana Wu'), '2026-11-30T02:40', defaults), r.id);
+  const items = sendLog.listSending(secondExport(), defaults, sent, []);
+  assert.deepEqual(items.find((x) => x.key === 'manager:dana wu').changes, { added: 3, gone: 0, moved: 0, toChanged: false });
+  assert.equal(sendLog.sentSummary(items, count), '1 of 3 lists marked as sent. 1 of them has changed since it was sent.');
+  assert.equal(sendLog.sentSummary(sendLog.listSending(runSample(defaults), defaults, {}, []), count, '2026-12-01'),
+    '0 of 3 lists marked as sent with days counted up to Tue 1 Dec 2026.');
 });

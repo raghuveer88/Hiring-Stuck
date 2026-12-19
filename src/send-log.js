@@ -1,8 +1,10 @@
-// The sending record: which lists she marked as sent, when, and to which address,
-// for each file and "as of" date. A file is known by a fingerprint of its bytes,
-// so the same export dropped again after a reload gets its ticks back, whatever
-// its name. Pure functions: the page saves the log (ui/store.js), and the report
-// and spreadsheet read it. See PLAN.md section 10.
+// The sending record: which lists she marked as sent, when, to which address, and
+// what each email held, for each file and "as of" date. A file is known by a
+// fingerprint of its bytes, so the same export dropped again after a reload gets
+// its ticks back, whatever its name. What went out is kept as counts and a short
+// code per candidate, never names (QA round 2, R2-1). Pure functions: the page
+// saves the log (ui/store.js), and the report and spreadsheet read it (src/send-record.js).
+// See PLAN.md sections 10 and 11.
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = factory(require('./normalize.js'), require('./dates.js'));
@@ -15,6 +17,9 @@
   'use strict';
 
   var KEEP_RUNS = 20;
+  // About 2 MB of codes: older runs go first, so a 100,000-row export still fits.
+  var KEEP_IDS = 150000;
+  var GROUPS = ['stuck', 'comingUp', 'needsCheck'];
 
   // ---------- which lists get an email (shared by Send, the report and the spreadsheet) ----------
 
@@ -51,6 +56,28 @@
     return (hash >>> 0).toString(16).padStart(8, '0') + '-' + bytes.length;
   }
 
+  function fnv(text, seed) {
+    var hash = seed;
+    for (var i = 0; i < text.length; i++) {
+      hash ^= text.charCodeAt(i);
+      hash = Math.imul(hash, 0x01000193);
+    }
+    return hash >>> 0;
+  }
+
+  function hex(n, width) { return n.toString(16).padStart(8, '0').slice(8 - width); }
+
+  // A candidate in an email, as 12 hex characters: the same person and job give the
+  // same code in any export, and the code doesn't give away the name or the email.
+  // A row with neither a name nor an email is known by its row number.
+  function candidateId(record) {
+    var email = normalize.normalizeEmail(record.email);
+    var name = normalize.normalizeKey(record.name);
+    var who = email || name ? email + '\u0001' + name : 'row:' + record.row;
+    var text = who + '\u0001' + normalize.normalizeKey(record.job);
+    return hex(fnv(text, 0x811c9dc5), 8) + hex(fnv(text, 0x050c5d1f), 4);
+  }
+
   // One run is one file counted up to one date.
   function runId(fileFingerprint, asOf) {
     return fileFingerprint + '|' + asOf;
@@ -65,7 +92,11 @@
     return list.isNoManager ? 'No manager' : String(list.manager);
   }
 
-  // ---------- the log: { runs: { [runId]: { fileName, asOf, readAt, sent: { [listKey]: { name, to, at } } } } } ----------
+  // ---------- the log ----------
+  // { runs: { [runId]: { fileName, asOf, readAt, sent: { [listKey]: entry } } } }, where an entry is
+  // { name, to, at, counts: { stuck, comingUp, needsCheck }, rows: { stuck: [id], comingUp: [id], needsCheck: [id] },
+  //   before: [{ at, to, counts }] }: what the email held when she ticked it, and earlier sends of the same
+  // list for this file and date. Entries saved by revision 2 have only { name, to, at }.
 
   function emptyLog() {
     return { runs: {} };
@@ -91,11 +122,43 @@
     return next;
   }
 
-  // at: 'YYYY-MM-DDTHH:MM' (dates.nowLocalStamp on the page).
-  function markSent(log, run, list, at) {
+  function includesComingUp(settings) {
+    return !(settings && settings.email && settings.email.includeComingUp === false);
+  }
+
+  // The records the list's email holds, by group, as the email shows them.
+  function emailRecords(list, settings) {
+    var stuck = [].concat(list.veryOld || []);
+    (list.actNow || []).forEach(function (g) { stuck = stuck.concat(g.records || []); });
+    return { stuck: stuck, comingUp: includesComingUp(settings) ? list.comingUp || [] : [], needsCheck: list.needsCheck || [] };
+  }
+
+  // What the email holds now: { counts, rows }, each group's codes once.
+  function snapshot(list, settings) {
+    var groups = emailRecords(list, settings);
+    var rows = {};
+    GROUPS.forEach(function (g) {
+      var seen = {};
+      rows[g] = groups[g].map(candidateId).filter(function (id) { return seen[id] ? false : (seen[id] = true); });
+    });
+    return { counts: inEmail(list.counts, settings), rows: rows };
+  }
+
+  function hasSnapshot(entry) {
+    return !!entry && isPlainObject(entry.rows) && GROUPS.every(function (g) { return Array.isArray(entry.rows[g]); });
+  }
+
+  // at: 'YYYY-MM-DDTHH:MM' (dates.nowLocalStamp on the page). Marking a list that is already
+  // marked (its list changed and she sent it again) keeps the earlier send under before.
+  function markSent(log, run, list, at, settings) {
     var next = withRun(log, run);
-    next.runs[run.id].sent[listKey(list)] = { name: listName(list), to: list.email || '', at: at };
-    return prune(next);
+    var sent = next.runs[run.id].sent;
+    var key = listKey(list);
+    var old = sent[key];
+    var entry = Object.assign({ name: listName(list), to: list.email || '', at: at }, snapshot(list, settings));
+    if (old) entry.before = [{ at: old.at, to: old.to || '', counts: old.counts || null }].concat(old.before || []).slice(0, 5);
+    sent[key] = entry;
+    return prune(next, KEEP_RUNS, run.id);
   }
 
   function unmarkSent(log, run, list) {
@@ -143,13 +206,15 @@
       .sort(function (a, b) { return byText(a.readAt, b.readAt); });
   }
 
-  // listKey -> the latest earlier send of that list: { name, to, at, fileName, asOf, sameFile }.
+  // listKey -> the latest earlier send of that list: its entry, with fileName, asOf and sameFile.
   function earlierByList(earlier) {
     var map = {};
     (earlier || []).forEach(function (run) {
       run.sent.forEach(function (x) {
         if (map[x.key] && map[x.key].at >= x.at) return;
-        map[x.key] = { name: x.name, to: x.to, at: x.at, fileName: run.fileName, asOf: run.asOf, sameFile: run.sameFile };
+        var e = Object.assign({}, x, { fileName: run.fileName, asOf: run.asOf, sameFile: run.sameFile });
+        delete e.key;
+        map[x.key] = e;
       });
     });
     return map;
@@ -179,24 +244,68 @@
     }).filter(function (e) { return e.sent.length; });
   }
 
-  // Keeps the runs used most recently, so the log stays small.
-  function prune(log, keep) {
+  function idsIn(run) {
+    return Object.keys(run.sent).reduce(function (n, key) {
+      var e = run.sent[key];
+      return n + (hasSnapshot(e) ? GROUPS.reduce(function (m, g) { return m + e.rows[g].length; }, 0) : 0);
+    }, 0);
+  }
+
+  // Keeps the runs used most recently, so the log stays small: at most keep runs, and
+  // fewer once their codes pass KEEP_IDS. The run just ticked (current) always stays.
+  function prune(log, keep, current) {
     var limit = keep || KEEP_RUNS;
     var ids = Object.keys(log.runs);
-    if (ids.length <= limit) return log;
-    ids.sort(function (a, b) { var x = latestAt(log.runs[a]), y = latestAt(log.runs[b]); return x < y ? 1 : x > y ? -1 : 0; });
+    ids.sort(function (a, b) {
+      if (a === current || b === current) return a === current ? -1 : 1;
+      var x = latestAt(log.runs[a]), y = latestAt(log.runs[b]);
+      return x < y ? 1 : x > y ? -1 : 0;
+    });
+    var kept = [];
+    var total = 0;
+    ids.forEach(function (id) {
+      var n = idsIn(log.runs[id]);
+      if (kept.length && (kept.length >= limit || total + n > KEEP_IDS)) return;
+      kept.push(id);
+      total += n;
+    });
+    if (kept.length === ids.length) return log;
     var next = { runs: {} };
-    ids.slice(0, limit).forEach(function (id) { next.runs[id] = log.runs[id]; });
+    kept.forEach(function (id) { next.runs[id] = log.runs[id]; });
     return next;
+  }
+
+  // ---------- what changed since a send ----------
+
+  function groupOfIds(rows) {
+    var map = {};
+    GROUPS.forEach(function (g) { (rows[g] || []).forEach(function (id) { if (!map[id]) map[id] = g; }); });
+    return map;
+  }
+
+  // How the list differs now from the email that went out: { added, gone, moved, toChanged },
+  // or null when it is the same. An entry from revision 2 only knows the address.
+  function listChanges(entry, list, settings) {
+    if (!entry) return null;
+    var toChanged = !!entry.to && normalize.normalizeEmail(entry.to) !== normalize.normalizeEmail(list.email || '');
+    var out = { added: 0, gone: 0, moved: 0, toChanged: toChanged };
+    if (hasSnapshot(entry)) {
+      var now = groupOfIds(snapshot(list, settings).rows);
+      var then = groupOfIds(entry.rows);
+      Object.keys(now).forEach(function (id) { if (!then[id]) out.added++; else if (then[id] !== now[id]) out.moved++; });
+      Object.keys(then).forEach(function (id) { if (!now[id]) out.gone++; });
+    }
+    return out.added || out.gone || out.moved || out.toChanged ? out : null;
   }
 
   // ---------- for the report and the spreadsheet ----------
 
   // Each list with whether it gets an email this week, when it was marked as sent for
   // this file and date, and otherwise when it was sent from another file for this same
-  // date. This same file counted up to another date made different lists, so those
-  // sends are never taken as this date's: otherDateText names them instead.
-  // -> [{ index, key, list, emailed, entry, earlier }]
+  // date, and how the list has changed since (listChanges). This same file counted up to
+  // another date made different lists, so those sends are never taken as this date's:
+  // otherDateText names them instead.
+  // -> [{ index, key, list, emailed, entry, earlier, changes }]
   function listSending(result, settings, sent, earlier) {
     var emailed = {};
     var before = earlierByList((earlier || []).filter(function (e) { return !e.sameFile; }));
@@ -205,22 +314,33 @@
       var key = listKey(list);
       var entry = emailed[index] && sent && sent[key] ? sent[key] : null;
       var past = emailed[index] && !entry && before[key] ? before[key] : null;
-      return { index: index, key: key, list: list, emailed: !!emailed[index], entry: entry, earlier: past };
+      return { index: index, key: key, list: list, emailed: !!emailed[index], entry: entry, earlier: past,
+        changes: listChanges(entry || past, list, settings) };
     });
   }
 
-  // "2 of 3 lists marked as sent.", and how many more went out earlier (S10, revision 2).
-  function sentSummary(items, count) {
+  // "2 of 3 lists marked as sent.", how many more went out from another file, and how
+  // many have changed since (S10, revision 2; R2-1). otherDateAsOf: the date of this
+  // record when lists of this same file were sent with another date (otherDateText).
+  function sentSummary(items, count, otherDateAsOf) {
     var emailed = items.filter(function (x) { return x.emailed; });
     var done = emailed.filter(function (x) { return x.entry; }).length;
     var before = emailed.filter(function (x) { return x.earlier; }).length;
+    var changed = emailed.filter(function (x) { return (x.entry || x.earlier) && x.changes; }).length;
     var files = emailed.filter(function (x) { return x.earlier; }).map(function (x) { return x.earlier.fileName; })
       .filter(function (name, i, all) { return all.indexOf(name) === i; }).length;
     var lists = count(emailed.length, 'list');
     var text = (emailed.length && done === emailed.length ? 'All ' + lists : done + ' of ' + lists) + ' marked as sent';
-    if (!before) return text + '.';
-    return text + ' for this file. ' + (before === 1 ? '1 more was' : before + ' more were') +
-      ' marked as sent from ' + (files > 1 ? 'other files' : 'another file') + ' for this same date: see when and from which file.';
+    var which = [];
+    if (before) which.push('for this file');
+    if (otherDateAsOf) which.push('with days counted up to ' + dates.formatLong(otherDateAsOf));
+    text += (which.length ? ' ' + which.join(', ') : '') + '.';
+    if (before) {
+      text += ' ' + (before === 1 ? '1 more was' : before + ' more were') + ' marked as sent from ' + (files > 1 ? 'other files' : 'another file') +
+        ' for this same date: see when and from which file.';
+    }
+    if (changed) text += ' ' + (changed === 1 ? '1 of them has' : changed + ' of them have') + ' changed since ' + (changed === 1 ? 'it was' : 'they were') + ' sent.';
+    return text;
   }
 
   // Sends of this same file counted up to another date, said once at the top of the
@@ -243,7 +363,8 @@
   return {
     sendLog: {
       inEmail: inEmail, hasSomething: hasSomething, sendable: sendable,
-      fingerprint: fingerprint, runId: runId, listKey: listKey,
+      fingerprint: fingerprint, runId: runId, listKey: listKey, candidateId: candidateId, emailRecords: emailRecords,
+      snapshot: snapshot, hasSnapshot: hasSnapshot, listChanges: listChanges,
       emptyLog: emptyLog, isLog: isLog, markSent: markSent, unmarkSent: unmarkSent,
       sentFor: sentFor, earlierRelated: earlierRelated, earlierByList: earlierByList, earlierWhere: earlierWhere, earlierKind: earlierKind, earlierLeft: earlierLeft, otherDateText: otherDateText,
       prune: prune, listSending: listSending, sentSummary: sentSummary

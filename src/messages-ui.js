@@ -123,6 +123,31 @@
     markedSentHelp: function () {
       return 'Kept in this browser, so it\'s still here if you close the page and drop the same file again.';
     },
+    // When this browser can't save the ticks (R2-6), so the line under the tick never promises it.
+    markedNotKeptHelp: function () {
+      return 'This browser can\'t save, so this tick is lost when you close the page. Download the report before you close it.';
+    },
+    // changed: "3 new candidates, 2 no longer on it" (src/send-record.js changesText). On the card.
+    listChangedCard: function (changed) {
+      return 'Changed since it was sent: ' + changed + '.';
+    },
+    // By the buttons, for a list ticked for this file and date. oldTo: the address it went to, when that changed.
+    listChangedPanel: function (changed, oldTo) {
+      return 'The list has changed since it was sent: ' + changed + '.' + (oldTo ? ' It went to ' + oldTo + '.' : '') +
+        ' To send it as it is now, send the email again, then press "' + ui.markAgainLink() + '".';
+    },
+    // By the buttons, for a list sent from an earlier file: ticking it here marks the list as it is now.
+    listChangedSince: function (changed) {
+      return 'Since then, the list has changed: ' + changed + '.';
+    },
+    markAgainLink: function () {
+      return 'Mark the list as it is now as sent';
+    },
+    // Asked before a tick is taken off (R2-5).
+    untickQuestion: function (name, isNoManager) {
+      return 'Untick ' + (isNoManager ? 'your own list (No manager)' : name + '\'s list') + '? The record will say it wasn\'t sent. ' +
+        'Do this only if the email didn\'t go out.';
+    },
     allSentKeepRecord: function () {
       return 'Download the spreadsheet or the report now to keep a record of what went out.';
     },
@@ -159,18 +184,21 @@
     },
     // On Check: done of total lists marked as sent for this file and date, and n more not ticked
     // for it but sent from an earlier file or date. where: sendLog.earlierKind, its days as text.
-    sentSoFar: function (done, total, n, where, joinAnd) {
+    // changed: how many of the lists sent (for this file and date, or from another file) have changed since (R2-1).
+    sentSoFar: function (done, total, n, where, joinAnd, changed) {
       if (!done && !n) return '';
       var from = n ? earlierFrom(where, joinAnd) : '';
+      var since = changed ? ' ' + (changed === 1 ? '1 list has' : changed + ' lists have') + ' changed since ' + (changed === 1 ? 'it was' : 'they were') +
+        ' sent: the Send screen shows how.' : '';
       if (!done) {
         var lists = n === total ? (total === 1 ? 'The list was' : 'All ' + total + ' lists were') : n + ' of ' + total + ' lists ' + (n === 1 ? 'was' : 'were');
         var back = where.kind === 'otherDate' && where.days.length === 1;
         return lists + ' already marked as sent ' + from + '.' + (back ? ' To carry on with those ticks, press Change date above and pick ' + where.days[0] + '.'
-          : ' The Send screen shows which, and when, so nobody gets theirs twice.');
+          : ' The Send screen shows which, and when, so nobody gets theirs twice.') + since;
       }
       var mine = 'You\'ve already marked ' + (done === total ? (total === 1 ? 'the list' : 'all ' + total + ' lists') : done + ' of ' + total + ' lists') + ' as sent for this file and date.';
       var more = n ? ' ' + (n === 1 ? '1 more was' : n + ' more were') + ' already marked as sent ' + from + '.' : '';
-      return mine + more + (done + (n || 0) < total ? ' The Send screen shows who\'s left.' : '');
+      return mine + more + since + (done + (n || 0) < total ? ' The Send screen shows who\'s left.' : '');
     },
     sendLogNotSaved: function () {
       return 'This browser can\'t save the Sent ticks, so they\'ll be gone if you close the page. ' +

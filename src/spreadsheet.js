@@ -7,13 +7,13 @@
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
     var xlsx = require('../vendor/xlsx.full.min.js');
-    module.exports = factory(require('./dates.js'), function () { return xlsx; }, require('./messages.js'), require('./send-log.js'));
+    module.exports = factory(require('./dates.js'), function () { return xlsx; }, require('./messages.js'), require('./send-log.js'), require('./send-record.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, function () { return root.XLSX; }, ns, ns);
+    var api = factory(ns, function () { return root.XLSX; }, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (dates, getXlsx, words, sendLogLib) {
+})(this, function (dates, getXlsx, words, sendLogLib, recordLib) {
   'use strict';
 
   var HEADER = [
@@ -26,6 +26,10 @@
   var LIST_SENT = 'List sent';
   var INFO_START = 'Counted up to ';
   var LIST_HEADER = ['List', 'Email address', 'Stuck', 'Coming up', 'Needs a check'];
+  var LIST_SENT_HEADER = ['Sent', 'Sent to', 'What went out', 'Changed since'];
+  var record = recordLib.sendRecord;
+  var LIST_WIDTHS = { 'List': 28, 'Email address': 30, 'Stuck': 8, 'Coming up': 10, 'Needs a check': 14,
+    'Sent': 34, 'Sent to': 30, 'What went out': 36, 'Changed since': 34 };
 
   var WHAT_HAPPENED = {
     stuck: 'Stuck',
@@ -60,21 +64,6 @@
       (list.comingUp || []).forEach(function (r) { owners[r.row] = { label: label, index: index, inEmail: comingInEmail }; });
     });
     return owners;
-  }
-
-  // An earlier send (another file for this date, or this file for another date) says where from.
-  function sentText(item) {
-    if (item.entry) return 'Sent ' + dates.formatStamp(item.entry.at);
-    return 'Sent ' + dates.formatStamp(item.earlier.at) + ', ' + sendLogLib.sendLog.earlierWhere(item.earlier);
-  }
-
-  // The "List sent" cell: whether the email that lists this row went out.
-  // byIndex: listSending by list index.
-  function listSentCell(owner, byIndex) {
-    if (!owner) return '';
-    var item = byIndex[owner.index];
-    if (!owner.inEmail || !item || !item.emailed) return 'Not in the email';
-    return item.entry || item.earlier ? sentText(item) : 'Not sent yet';
   }
 
   // row number -> the rows set aside because of it
@@ -135,18 +124,21 @@
 
   function infoLine(result, sending) {
     var line = [INFO_START + dates.formatLong(result.asOf), result.fileName ? 'File: ' + result.fileName : ''];
-    if (sending) line.push(sendLogLib.sendLog.sentSummary(sending.lists, words.messages.count));
+    if (sending) line.push(sendLogLib.sendLog.sentSummary(sending.lists, words.messages.count, sending.otherDate ? result.asOf : ''));
     if (sending && sending.otherDate) line.push(sending.otherDate);
     return line;
   }
 
-  // sending (from the page): { sent, earlier, settings } -> { lists: listSending, byIndex }, or null.
+  // sending (from the page): { sent, earlier, settings } -> { lists: listSending (by list index), lookup, otherDate }, or null.
   function prepareSending(result, sending) {
     if (!sending) return null;
     var lists = sendLogLib.sendLog.listSending(result, sending.settings, sending.sent || {}, sending.earlier);
-    var byIndex = {};
-    lists.forEach(function (x) { byIndex[x.index] = x; });
-    return { lists: lists, byIndex: byIndex, settings: sending.settings, otherDate: sendLogLib.sendLog.otherDateText(sending.earlier, words.messages.joinAnd, result.asOf) };
+    return { lists: lists, lookup: record.rowLookup(lists), settings: sending.settings,
+      otherDate: sendLogLib.sendLog.otherDateText(sending.earlier, words.messages.joinAnd, result.asOf) };
+  }
+
+  function comingUpInEmails(settings) {
+    return !(settings && settings.email && settings.email.includeComingUp === false);
   }
 
   // Every row read gets a line. A row that is neither a record nor set aside is a
@@ -158,7 +150,7 @@
     var byRow = {};
     (result.records || []).forEach(function (r) {
       var line = recordLine(r, owners, setAsideFor);
-      if (sending) line.push(listSentCell(owners[r.row], sending.byIndex));
+      if (sending) line.push(record.rowText(r, owners[r.row] || null, sending.lists, sending.lookup));
       byRow[r.row] = line;
     });
     (result.setAside || []).forEach(function (s) { byRow[s.row] = setAsideLine(s).concat(sending ? [''] : []); });
@@ -177,16 +169,16 @@
     return line;
   }
 
-  // The "Lists" sheet: one line per list, and when it was sent (from the page).
-  function buildListRows(result, sending) {
-    var header = sending ? LIST_HEADER.concat(['Sent']) : LIST_HEADER.slice();
+  // The "Lists" sheet: one line per list; from the page, also when it was sent, to which
+  // address, what the email held and what has changed since. With "Coming up" left out
+  // of the emails, its count is left out too, so the sheet never claims a list held them (R2-10).
+  function buildListRows(result, sending, settings) {
+    var coming = comingUpInEmails((sending && sending.settings) || settings);
+    var header = LIST_HEADER.filter(function (h) { return coming || h !== 'Coming up'; }).concat(sending ? LIST_SENT_HEADER : []);
     var lines = (result.lists || []).map(function (list, index) {
-      var line = [listLabel(list), list.email || 'No email address yet', list.counts.stuck, list.counts.comingUp, list.counts.needsCheck];
-      if (sending) {
-        var item = sending.byIndex[index];
-        line.push(!item.emailed ? 'No email this week' : item.entry || item.earlier ? sentText(item).slice('Sent '.length) : 'Not marked as sent');
-      }
-      return line;
+      var line = [listLabel(list), list.email || 'No email address yet', list.counts.stuck]
+        .concat(coming ? [list.counts.comingUp] : [], [list.counts.needsCheck]);
+      return sending ? line.concat(record.listColumns(sending.lists[index])) : line;
     });
     // Under the table, so the Lists sheet says it too.
     return [header].concat(lines, sending && sending.otherDate ? [[], [sending.otherDate]] : []);
@@ -207,7 +199,7 @@
     var sheet = XLSX.utils.aoa_to_sheet(toSheetCells(rows));
     sheet['!cols'] = WIDTHS.concat(rows[1].length > HEADER.length ? [26] : []).map(function (w) { return { wch: w }; });
     var lists = XLSX.utils.aoa_to_sheet(listRows);
-    lists['!cols'] = [28, 30, 8, 10, 14, 26].slice(0, listRows[0].length).map(function (w) { return { wch: w }; });
+    lists['!cols'] = listRows[0].map(function (h) { return { wch: LIST_WIDTHS[h] || 12 }; });
     var book = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(book, sheet, 'All rows');
     XLSX.utils.book_append_sheet(book, lists, 'Lists');
@@ -216,11 +208,12 @@
     return new Uint8Array(XLSX.write(book, { type: 'array', bookType: 'xlsx', compression: true }));
   }
 
-  // sending (optional, from the page): { sent: { [listKey]: { name, to, at } }, earlier (sendLog.earlierRelated), settings }.
-  function buildSpreadsheet(result, sending) {
+  // sending (optional, from the page): { sent: { [listKey]: entry }, earlier (sendLog.earlierRelated), settings }.
+  // settings (optional, the command line): only whether "Coming up" is in the emails.
+  function buildSpreadsheet(result, sending, settings) {
     var prepared = prepareSending(result, sending);
     var rows = buildRows(result, prepared);
-    var lists = buildListRows(result, prepared);
+    var lists = buildListRows(result, prepared, settings);
     return { rows: rows, lists: lists, xlsx: buildXlsx(rows, lists) };
   }
 

@@ -265,7 +265,7 @@ function saveOutputs(engine, result, settings, folder, withEmails) {
   let spreadsheetFailed = false;
   let xlsx = null;
   try {
-    xlsx = Buffer.from(engine.buildSpreadsheet(result).xlsx);
+    xlsx = Buffer.from(engine.buildSpreadsheet(result, null, settings).xlsx);
   } catch (err) {
     debug(err);
     spreadsheetFailed = true;

@@ -4,13 +4,13 @@
 // A whole HTML page with its own print styles (it is a page, not an email).
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = factory(require('./dates.js'), require('./messages.js'), require('./email.js'), require('./send-log.js'));
+    module.exports = factory(require('./dates.js'), require('./messages.js'), require('./email.js'), require('./send-log.js'), require('./send-record.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, ns, ns, ns);
+    var api = factory(ns, ns, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (dates, messagesModule, email, sendLogLib) {
+})(this, function (dates, messagesModule, email, sendLogLib, recordLib) {
   'use strict';
 
   var messages = messagesModule.messages;
@@ -74,30 +74,24 @@
     return '<h2>Totals</h2>' + table(['Group', 'Rows'], rows, [1]);
   }
 
-  // sending: null (the command line), or { sent, earlier } from the page.
+  // sending: null (the command line), or { sent, earlier } from the page. With "Coming up"
+  // left out of the emails, its count is left out too (R2-10).
   function managersSection(result, settings, sending) {
     if (!result.lists || !result.lists.length) return '';
-    var items = sending ? sendLogLib.sendLog.listSending(result, settings, sending.sent || {}, sending.earlier) : null;
+    var log = sendLogLib.sendLog;
+    var coming = !(settings && settings.email && settings.email.includeComingUp === false);
+    var items = sending ? log.listSending(result, settings, sending.sent || {}, sending.earlier) : null;
     var rows = result.lists.map(function (l, i) {
       var name = l.isNoManager ? 'No manager (your own list)' : l.manager;
-      var cells = [name, l.email || 'No email address yet', l.counts.stuck, l.counts.comingUp, l.counts.needsCheck];
-      if (items) cells.push(sentCell(items[i]));
+      var cells = [name, l.email || 'No email address yet', l.counts.stuck].concat(coming ? [l.counts.comingUp] : [], [l.counts.needsCheck]);
+      if (items) cells.push(recordLib.sendRecord.reportCell(items[i]));
       return { cells: cells };
     });
-    var headers = ['List', 'Email address', 'Stuck', 'Coming up', 'Needs a check'].concat(items ? ['Sent'] : []);
-    var otherDate = sending ? sendLogLib.sendLog.otherDateText(sending.earlier, messages.joinAnd, result.asOf) : '';
-    return '<h2>Lists</h2>' + (items ? '<p class="sub">' + esc(sendLogLib.sendLog.sentSummary(items, messages.count)) + '</p>' : '') +
-      (otherDate ? '<p class="sub">' + esc(otherDate) + '</p>' : '') + table(headers, rows, [2, 3, 4]);
-  }
-
-  // A list sent from another file for this same date is named with that file, so the
-  // record never says "not sent" for it. Sends for another date are not this date's.
-  function sentCell(item) {
-    if (!item.emailed) return 'No email this week';
-    var sent = item.entry || item.earlier;
-    if (!sent) return 'Not marked as sent';
-    var to = sent.to && sent.to !== item.list.email ? ', to ' + sent.to : '';
-    return dates.formatStamp(sent.at) + to + (item.entry ? '' : ', ' + sendLogLib.sendLog.earlierWhere(item.earlier));
+    var headers = ['List', 'Email address', 'Stuck'].concat(coming ? ['Coming up'] : [], ['Needs a check'], items ? ['Sent'] : []);
+    var otherDate = sending ? log.otherDateText(sending.earlier, messages.joinAnd, result.asOf) : '';
+    var summary = items ? log.sentSummary(items, messages.count, otherDate ? result.asOf : '') : '';
+    return '<h2>Lists</h2>' + (summary ? '<p class="sub">' + esc(summary) + '</p>' : '') +
+      (otherDate ? '<p class="sub">' + esc(otherDate) + '</p>' : '') + table(headers, rows, coming ? [2, 3, 4] : [2, 3]);
   }
 
   function noteRows(n) {
