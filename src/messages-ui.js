@@ -153,6 +153,8 @@
       return 'Mark the list as it is now as sent';
     },
     // Asked before a tick is taken off (R2-5).
+    // Save on the set-up card with nothing typed (R2-16).
+    setupEmpty: function () { return 'Type your details first, or press Skip for now.'; },
     untickQuestion: function (name, isNoManager) {
       return 'Untick ' + (isNoManager ? 'your own list (No manager)' : name + '\'s list') + '? The record will say it wasn\'t sent. ' +
         'Do this only if the email didn\'t go out.';

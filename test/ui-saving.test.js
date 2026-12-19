@@ -71,3 +71,12 @@ test('two tabs still work: what another tab saved is kept, with this tab\'s chan
   assert.equal(b.state.settings.managers.find((m) => m.name === 'Dana Wu').email, 'dana.wu@acme-homes.test', 'tab A\'s email survives');
   assert.equal(b.state.settings.rules.considerClosingAfterDays, 20);
 });
+
+test('R2-16: Save on an empty set-up card saves nothing, and set-up is not marked done', () => {
+  const storage = fakeStorage();
+  const { state, saving } = page(storage);
+  const before = JSON.stringify(state.settings);
+  assert.deepEqual(saving.saveYourDetails({ name: '', email: '  ', company: '' }), { ok: false, empty: true });
+  assert.equal(JSON.stringify(state.settings), before);
+  assert.notEqual((state.prefs || {}).setupDone, true);
+});

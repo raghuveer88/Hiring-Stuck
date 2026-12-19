@@ -167,11 +167,18 @@
       heading.focus({ preventScroll: true });
     }
 
-    // Next: addresses typed but not saved yet are saved on the way, so none is lost.
-    // One that looks wrong, or a save the browser blocked, keeps her here to see why.
+    // Next and Start over: addresses typed but not saved yet are saved on the way, so
+    // none is lost (R2-15). One that looks wrong, or a save the browser blocked, keeps her here to see why.
+    function keepTypedEmails() {
+      return !Object.keys(state.checkView.typed.emails).length || storeEmails();
+    }
+
+    function startOver() {
+      if (keepTypedEmails()) ctx.startOver();
+    }
+
     function next() {
-      var typed = state.checkView.typed.emails;
-      if (Object.keys(typed).length && !storeEmails()) return;
+      if (!keepTypedEmails()) return;
       ctx.goTo('send');
     }
 
@@ -243,6 +250,7 @@
         'check-note-more': showMoreRows,
         'check-save-emails': saveEmails,
         'check-next': next,
+        'check-start-over': startOver,
         'check-open-stages': openStages,
         'check-save-stages': saveStages,
         'date-order-switch': switchDateOrder

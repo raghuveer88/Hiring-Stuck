@@ -73,6 +73,13 @@
     function saveSetup() {
       var typed = readSetup();
       var outcome = ctx.saveYourDetails(typed);
+      // Nothing typed: nothing is saved, and the card stays (R2-16).
+      if (outcome.empty) {
+        state.setupView = { typed: typed, problem: ns.messages.ui.setupEmpty() };
+        ctx.render();
+        ctx.focusById('setup-name');
+        return;
+      }
       if (outcome.problems) {
         state.setupView = { typed: typed, problems: outcome.problems };
         ctx.render();

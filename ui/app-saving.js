@@ -110,6 +110,7 @@
     // -> { ok, problem } or { ok: false, problems: { email: sentence } }.
     function saveYourDetails(details) {
       var applied = ns.uiStore.applyYourDetails(state.settings, details);
+      if (applied.empty) return { ok: false, empty: true };
       if (applied.problems) return { ok: false, problems: applied.problems };
       var outcome = applySettings(applied.settings);
       setPrefs({ setupDone: true });

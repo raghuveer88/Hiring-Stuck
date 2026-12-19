@@ -129,7 +129,7 @@ test('the No manager list goes to the office manager and names the Electrician j
   const email = buildEmail(list, result, MOCKUP);
   assert.equal(email.to, 'office@example.com');
   assert.deepEqual(email.text.split('\n').slice(0, 5), [
-    'Hi Office Manager,',
+    'Hi Office,', // her first name, as managers get theirs (R2-17)
     '',
     'The Electrician job has no hiring manager in Discovered, so these candidates come to you. Please assign one.',
     '',
@@ -309,4 +309,26 @@ test('buildEmail does not change the Result it is given', () => {
   const before = JSON.stringify(result);
   result.lists.forEach((l) => buildEmail(l, result, MOCKUP));
   assert.equal(JSON.stringify(result), before);
+});
+
+test('R2-17: her own list greets her by first name', () => {
+  const result = fresh();
+  const list = result.lists.find((l) => l.isNoManager);
+  const pat = mergeSettings(defaultSettings, { company: { name: 'Acme', officeManagerName: 'Pat Office', officeManagerEmail: 'pat@example.com' } });
+  assert.equal(buildEmail(list, result, pat).text.split('\n')[0], 'Hi Pat,');
+});
+
+test('R2-17: a list with only "Needs a check" keeps the greeting and says nothing is waiting', () => {
+  const result = fresh();
+  const dana = result.lists.find((l) => l.manager === 'Dana Wu');
+  const onlyCheck = Object.assign({}, dana, { actNow: [], veryOld: [], comingUp: [] });
+  const text = buildEmail(onlyCheck, result, MOCKUP).text;
+  assert.equal(text.split('\n')[0], 'Hi Dana, nothing on your list is waiting on a next step as of Mon 30 Nov. The candidates below need a check.');
+  assert.doesNotMatch(text, /Longest wait first/);
+  const own = Object.assign({}, result.lists.find((l) => l.isNoManager), { actNow: [], veryOld: [], comingUp: [], needsCheck: dana.needsCheck });
+  assert.deepEqual(buildEmail(own, result, MOCKUP).text.split('\n').slice(0, 5), ['Hi Office,', '',
+    'The Electrician job has no hiring manager in Discovered, so these candidates come to you. Please assign one.', '',
+    'Nothing on your list is waiting on a next step as of Mon 30 Nov. The candidates below need a check.']);
+  const usual = buildEmail(dana, result, MOCKUP).text.split('\n')[0];
+  assert.equal(usual, 'Hi Dana, these candidates have been waiting on a next step as of Mon 30 Nov. Longest wait first.');
 });

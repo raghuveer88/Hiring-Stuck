@@ -143,10 +143,18 @@ test('notes about one row use one-row wording', () => {
 
 test('bothKept: "two records … both" for pairs, "more than one record … all of them" when one job has three (QA-4)', () => {
   const two = messages.note.bothKept([{ name: 'Fi Lu', job: 'Plumber', rows: [19, 20], why: 'unknownStatus' }]);
-  assert.equal(two.headline, 'One candidate has two records for the same job, and both are on the lists.');
+  assert.equal(two.headline, 'One candidate has two records for the same job, and the tool kept both.');
   assert.match(two.text, /Fi Lu, Plumber \(rows 19 and 20: a status the tool doesn't know\)/);
   const three = messages.note.bothKept([{ name: 'Gu Po', job: 'Plumber', rows: [4, 5, 6], why: 'noDate' }, { name: 'Fi Lu', job: 'Plumber', rows: [7, 8], why: 'noEmail' }]);
-  assert.equal(three.headline, '2 candidates have more than one record for the same job, and all of them are on the lists.');
+  assert.equal(three.headline, '2 candidates have more than one record for the same job, and the tool kept all of them.');
+});
+
+test('R2-11: two records with no email, one closed: the note says the closed one is on no list', () => {
+  const r = require('../fixtures/run-sample.js').runMessy('../../docs/qa/round-2/files/P2b-closed-and-open-record.csv');
+  const note = r.notes.find((x) => x.kind === 'bothKept');
+  assert.doesNotMatch(note.headline, /on the lists/);
+  assert.match(note.text, /Xia Xu, Plumber \(rows 2 and 3: no email, so they may be two people\. Row 3 says "Rejected", so it is on no list\)/);
+  assert.equal(r.records.find((x) => x.row === 3).group, 'closed');
 });
 
 test('the date order wording, the same on Upload and Check (QA-2)', () => {

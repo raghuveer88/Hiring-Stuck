@@ -212,6 +212,8 @@
     return 'Stuck candidates ' + asOf + ' (all rows).xlsx';
   }
 
+  function reportFileName(asOf) { return 'Stuck candidates report ' + asOf + '.html'; }
+
   // ---------- HTML ----------
 
   function progressHtml(p) {
@@ -368,7 +370,7 @@
       cards: cards, chips: chips, inEmail: inEmail, progress: progress, skippedText: skippedText, firstShowing: firstShowing, findList: findList, unsentCount: unsentCount,
       shouldWarnOnLeave: shouldWarnOnLeave, sentSoFarText: sentSoFarText, sentLabel: recordView.sentLabel,
       toLine: toLine, buttons: buttons, noAddressText: noAddressText, doneText: doneText, statusHtml: statusHtml,
-      draftFileName: draftFileName, spreadsheetFileName: spreadsheetFileName, sendScreen: sendScreen
+      draftFileName: draftFileName, spreadsheetFileName: spreadsheetFileName, reportFileName: reportFileName, sendScreen: sendScreen
     }
   };
 });

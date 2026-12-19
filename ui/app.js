@@ -267,6 +267,25 @@
   app.addEventListener('input', pass('onInput'));
   root.addEventListener('storage', guarded(saving.onOtherTabSaved));
   root.addEventListener('storage', guarded(sending.onOtherTab));
+
+  // A page left open past midnight: the day is checked once a minute, and Check or
+  // Send is drawn again, so "(today)" becomes "(the day you dropped the file)" (R2-19).
+  // Not while she is typing or has typed something not saved yet: it waits a minute.
+  var shownDay = engine.todayIso();
+  function watchTheDay() {
+    var day = engine.todayIso();
+    if (day === shownDay || isTyping()) return;
+    shownDay = day;
+    if (state.screen === 'check' || state.screen === 'send') render();
+  }
+  function isTyping() {
+    var active = document.activeElement;
+    if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) && active.type !== 'checkbox') return true;
+    return Array.prototype.some.call(app.querySelectorAll('input, textarea'), function (box) {
+      return box.type !== 'checkbox' && box.type !== 'radio' && box.type !== 'file' && box.value !== box.defaultValue;
+    });
+  }
+  root.setInterval(guarded(watchTheDay), 60000);
   app.addEventListener('keydown', guarded(function (event) {
     var handler = forScreen('onKeydown');
     if (handler) handler(event);
@@ -323,6 +342,7 @@
     ns: ns, state: state, engine: engine, render: render, goTo: goTo, app: app, root: root,
     showUnexpected: showUnexpected, applySettings: saving.applySettings, download: download, focusById: focusById,
     rerun: function () { runLoadedFile(); },
+    startOver: startOver,
     saveFixes: saving.saveFixes,
     saveYourDetails: saving.saveYourDetails,
     setDateOrder: saving.setDateOrder,

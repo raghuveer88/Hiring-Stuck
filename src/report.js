@@ -57,7 +57,7 @@
 
   function balanceSection(result) {
     if (result.totals.balanced) {
-      return '<p class="box ok">All ' + esc(messages.count(result.rowsRead, 'row')) + ' are accounted for.</p>';
+      return '<p class="box ok">' + esc(messages.allAccountedFor(result.rowsRead, true)) + '.</p>';
     }
     var n = messages.note.totalsDontAddUp(result.rowsRead, accountedFor(result));
     return '<div class="box bad"><b>' + esc(n.headline) + '</b><br>' + esc(n.text) + '</div>';

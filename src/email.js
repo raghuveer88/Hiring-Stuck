@@ -188,23 +188,29 @@
     var managerName = list.isNoManager ? officeName : list.manager;
     return {
       as_of_date: dates.formatShort(result.asOf),
-      manager_first_name: list.isNoManager ? officeName : managerName.split(' ')[0],
+      manager_first_name: managerName.split(' ')[0],
       manager_name: managerName,
       office_manager_name: officeName,
       company_name: company.name || ''
     };
   }
 
-  // The No manager email: "Hi Office Manager," then the intro, then the rest of the opening.
+  // The No manager email: "Hi Pat," then the intro, then the rest of the opening.
   // If the opening template has no "{manager_first_name}," greeting, the intro just goes first.
-  function openingParagraphs(list, settings, values) {
+  // A list with only "Needs a check" keeps the greeting, and the rest says nothing is
+  // waiting on a next step, since "waiting ... Longest wait first" wouldn't fit (R2-17).
+  function openingParagraphs(list, settings, values, checkOnly) {
     var template = (settings.email && settings.email.opening) || '';
-    if (!list.isNoManager) return [fillTemplate(template, values)];
-    var intro = messages.noManagerEmailIntro(list.jobsWithoutManager || []);
     var split = template.match(/^(.*?\{manager_first_name\},)\s*([\s\S]*)$/);
-    if (!split) return [intro, fillTemplate(template, values)];
-    var paragraphs = [fillTemplate(split[1], values), intro];
-    if (split[2]) paragraphs.push(capitalizeFirst(fillTemplate(split[2], values)));
+    var greeting = split ? fillTemplate(split[1], values) : '';
+    var rest = checkOnly ? messages.checkOnlyOpening(values.as_of_date) : fillTemplate(split ? split[2] : template, values);
+    if (!list.isNoManager) {
+      if (!checkOnly) return [fillTemplate(template, values)];
+      return [greeting ? greeting + ' ' + rest : capitalizeFirst(rest)];
+    }
+    var intro = messages.noManagerEmailIntro(list.jobsWithoutManager || []);
+    var paragraphs = greeting ? [greeting, intro] : [intro];
+    if (rest) paragraphs.push(split || checkOnly ? capitalizeFirst(rest) : rest);
     return paragraphs;
   }
 
@@ -262,7 +268,8 @@
     var values = templateValues(list, result, settings);
     var emailSettings = settings.email || {};
     var sections = buildSections(list, settings);
-    var opening = openingParagraphs(list, settings, values);
+    var checkOnly = sections.length > 0 && sections.every(function (s) { return s.key === 'needsCheck'; });
+    var opening = openingParagraphs(list, settings, values, checkOnly);
     // Her own list (No manager) has no closing: it would ask her to reply to herself.
     var closing = list.isNoManager ? '' : fillTemplate(closingTemplate(emailSettings.closing, values.office_manager_name), values);
     return {

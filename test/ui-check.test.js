@@ -218,7 +218,7 @@ test('the screen comes in order: head, totals, lists, things to know, candidates
   assert.ok(order.every((at) => at >= 0), 'every part is there');
   assert.deepEqual(order.slice().sort((a, b) => a - b), order);
   assert.match(html, /<div class="action-bar"><span class="action-bar-note is-quiet">Nothing is sent yet\. Next you&#39;ll see each manager&#39;s email and send it yourself\.<\/span>/);
-  assert.match(html, /data-action="start-over">Start over<\/button><button type="button" class="btn btn-primary" data-action="check-next">Next: the emails<svg/);
+  assert.match(html, /data-action="check-start-over">Start over<\/button><button type="button" class="btn btn-primary" data-action="check-next">Next: the emails<svg/);
 });
 
 test('the old words are gone from the screen: no "Set aside", no "Fix first", no "Show the emails"', () => {

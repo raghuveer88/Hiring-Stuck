@@ -160,6 +160,8 @@ details.know-card[open] { box-shadow: var(--shadow-md); }
 .cand-showing { margin-top: -4px; font-size: 14px; color: var(--muted); }
 #cand-title:focus { outline: none; box-shadow: none; }
 .t-candidates { min-width: 980px; }
+/* A very long name or job wraps in its cell, so the other columns stay in view (R2-18). */
+.t-candidates td { overflow-wrap: anywhere; }
 /* A long result wraps inside its column rather than pushing "Next action" out of view. */
 .t-candidates .badge, .know-body .badge { white-space: normal; border-radius: 12px; }
 .t-candidates td:nth-child(2) { min-width: 170px; }

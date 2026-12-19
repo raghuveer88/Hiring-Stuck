@@ -208,20 +208,12 @@
       setStatus({ kind: 'good', where: 'record', text: view.doneText('spreadsheet') });
     }
 
-    // A new window to print from; if the browser blocks it, the report is saved as a file instead.
-    function printReport() {
+    // Always a file, so she keeps a copy even if she doesn't print (R2-7).
+    // The report has its own Print button.
+    function downloadReport() {
       var html = engine.buildReport(state.result, ns.uiStore.forRun(state.settings), ctx.sending());
-      var win = ctx.root.open('', '_blank');
-      if (!win) {
-        ctx.download(html, 'Stuck candidates report ' + state.result.asOf + '.html', 'text/html');
-        setStatus({ kind: 'good', where: 'record', text: view.doneText('report') });
-        return;
-      }
-      win.document.open();
-      win.document.write(html);
-      win.document.close();
-      win.focus();
-      setTimeout(function () { win.print(); }, 300);
+      ctx.download(html, view.reportFileName(state.result.asOf), 'text/html');
+      setStatus({ kind: 'good', where: 'record', text: view.doneText('report') });
     }
 
     // The card's tick and the one beside the buttons do the same: kept in the sending record.
@@ -265,7 +257,7 @@
         'copy-only': function () { return copy(false); },
         'download-draft': downloadDraft,
         'download-spreadsheet': downloadSpreadsheet,
-        'print-report': printReport,
+        'print-report': downloadReport,
         'sent-again': markAgain
       }
     };

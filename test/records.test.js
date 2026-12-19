@@ -150,7 +150,7 @@ test('conflicts: when one record has no usable date, both are kept, flagged and 
     assert.deepEqual(r.kept.map(k => k.row), [2, 3], JSON.stringify(badDate));
     assert.deepEqual(r.setAside, []);
     assert.deepEqual(r.pairs, []);
-    assert.deepEqual(r.bothKept, [{ name: 'Ana Kim', job: 'Plumber', rows: [2, 3], why: 'noDate' }]);
+    assert.deepEqual(r.bothKept, [{ name: 'Ana Kim', job: 'Plumber', rows: [2, 3], why: 'noDate', closed: [] }]);
     assert.ok(r.byRow[2].flags.includes('kept-both-records') && r.byRow[3].flags.includes('kept-both-records'));
   });
 });
@@ -159,7 +159,7 @@ test('conflicts: equal dates with an unknown status are both kept, and reported'
   const r = sortOut([ANA, ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'Phone Screen', '2026-11-20', '']]);
   assert.deepEqual(r.kept.map(k => k.row), [2, 3]);
   assert.deepEqual(r.setAside, []);
-  assert.deepEqual(r.bothKept, [{ name: 'Ana Kim', job: 'Plumber', rows: [2, 3], why: 'unknownStatus' }]);
+  assert.deepEqual(r.bothKept, [{ name: 'Ana Kim', job: 'Plumber', rows: [2, 3], why: 'unknownStatus', closed: [] }]);
 });
 
 test('conflicts: three records, two settled and one with no date: the one left over is reported with the kept one', () => {
@@ -169,7 +169,7 @@ test('conflicts: three records, two settled and one with no date: the one left o
     ['Ana Kim', 'ana@example.com', 'Plumber', 'Dana Wu', 'Interview Scheduled', '', '']
   ]);
   assert.deepEqual(r.setAside.map(s => [s.row, s.keptRow]), [[2, 3]]);
-  assert.deepEqual(r.bothKept, [{ name: 'Ana Kim', job: 'Plumber', rows: [3, 4], why: 'noDate' }]);
+  assert.deepEqual(r.bothKept, [{ name: 'Ana Kim', job: 'Plumber', rows: [3, 4], why: 'noDate', closed: [] }]);
 });
 
 // QA-1: Omar was rejected in September and applied again in November.
@@ -269,7 +269,7 @@ test('no email: the same name and job are both kept and reported, as they may be
   ]);
   assert.deepEqual(r.kept.map(k => k.row), [2, 3, 4]);
   assert.deepEqual(r.setAside, []);
-  assert.deepEqual(r.bothKept, [{ name: 'Ben Kim', job: 'Plumber', rows: [2, 3], why: 'noEmail' }]);
+  assert.deepEqual(r.bothKept, [{ name: 'Ben Kim', job: 'Plumber', rows: [2, 3], why: 'noEmail', closed: [] }]);
   assert.deepEqual(r.byRow[2].flags, ['no-email', 'kept-both-records']);
   assert.deepEqual(r.byRow[4].flags, ['no-email']);
   assert.deepEqual(r.byRow[4].alsoApplied, []); // no email: other jobs can't be linked

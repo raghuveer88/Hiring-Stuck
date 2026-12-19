@@ -179,17 +179,19 @@
           'If the file writes dates month first, choose Month first where the Upload screen asks how dates are written. ' + listRows(rows) + '.'
       };
     },
-    // bothKept: [{ name, job, rows, why: 'noEmail' | 'noDate' | 'unknownStatus' }]
+    // bothKept: [{ name, job, rows, why: 'noEmail' | 'noDate' | 'unknownStatus', closed: [{ row, status }] }]
+    // A closed record is kept but is on no list, so the note says which it is (R2-11).
     bothKept: function (bothKept) {
       var WHY = { noEmail: 'no email, so they may be two people', noDate: 'a status date is missing', unknownStatus: 'a status the tool doesn\'t know' };
       var n = bothKept.length;
       var described = bothKept.map(function (p) {
-        return p.name + ', ' + p.job + ' (rows ' + joinAnd(p.rows.map(String)) + ': ' + (WHY[p.why] || WHY.unknownStatus) + ')';
+        var closed = (p.closed || []).map(function (c) { return '. Row ' + c.row + ' says "' + c.status + '", so it is on no list'; }).join('');
+        return p.name + ', ' + p.job + ' (rows ' + joinAnd(p.rows.map(String)) + ': ' + (WHY[p.why] || WHY.unknownStatus) + closed + ')';
       });
       var pairs = bothKept.every(function (p) { return p.rows.length === 2; });
       return {
         headline: (n === 1 ? 'One candidate has' : n.toLocaleString('en-US') + ' candidates have') +
-          (pairs ? ' two records for the same job, and both are on the lists.' : ' more than one record for the same job, and all of them are on the lists.'),
+          (pairs ? ' two records for the same job, and the tool kept both.' : ' more than one record for the same job, and the tool kept all of them.'),
         text: 'The tool couldn\'t tell which one to keep: ' + joinSome(described, 10) + '. Please check ' + pick(n, 'it', 'them') + ' in Discovered.'
       };
     },
@@ -340,6 +342,16 @@
 
   // The first line of the "No manager" email, before the usual opening.
   // jobs are listed A to Z.
+  // "All 47 rows accounted for", or "The 1 row is accounted for" (R2-20). are: "All 47 rows are accounted for".
+  function allAccountedFor(n, are) {
+    return n === 1 ? 'The 1 row is accounted for' : 'All ' + num(n) + ' rows ' + (are ? 'are ' : '') + 'accounted for';
+  }
+
+  // The opening of a list with only "Needs a check", after the greeting (R2-17).
+  function checkOnlyOpening(asOfLabel) {
+    return 'nothing on your list is waiting on a next step as of ' + asOfLabel + '. The candidates below need a check.';
+  }
+
   function noManagerEmailIntro(jobs) {
     var sorted = jobs.slice().sort();
     var one = sorted.length === 1;
@@ -350,7 +362,7 @@
   return {
     messages: {
       checkReason: checkReason, note: note, duplicate: duplicate,
-      noManagerEmailIntro: noManagerEmailIntro,
+      noManagerEmailIntro: noManagerEmailIntro, checkOnlyOpening: checkOnlyOpening, allAccountedFor: allAccountedFor,
       listRows: listRows, joinAnd: joinAnd, count: count, num: num
     }
   };

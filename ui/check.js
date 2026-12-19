@@ -35,7 +35,7 @@
 
   // { ok, text, detail }: "All 47 rows accounted for", or the "don't add up" sentences.
   function balance(result) {
-    if (result.totals.balanced) return { ok: true, text: 'All ' + fmt(result.rowsRead) + ' rows accounted for' };
+    if (result.totals.balanced) return { ok: true, text: messages.allAccountedFor(result.rowsRead) };
     var worded = messages.note.totalsDontAddUp(result.rowsRead, accountedFor(result.totals));
     return { ok: false, text: worded.headline, detail: worded.text };
   }
@@ -326,7 +326,7 @@
   function actionBarHtml(result, sentSoFar) {
     var note = result.totals.balanced ? messages.ui.checkBarNote(!!sentSoFar) : messages.ui.sendLocked();
     return '<div class="action-bar"><span class="action-bar-note' + (result.totals.balanced ? ' is-quiet' : '') + '">' + esc(note) + '</span>' +
-      '<button type="button" class="btn" data-action="start-over">Start over</button>' +
+      '<button type="button" class="btn" data-action="check-start-over">Start over</button>' +
       '<button type="button" class="btn btn-primary" data-action="check-next">Next: the emails' + icon('next', 18, '#FFFFFF', 2) + '</button></div>';
   }
 

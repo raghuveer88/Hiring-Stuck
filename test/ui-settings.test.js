@@ -242,7 +242,7 @@ test('R2-14: Advanced marks Status date "Required", and Always on names its colu
 
 test('Advanced: matching is a plain sentence, and "further along" points to the stage order', () => {
   const html = advancedView.advancedScreen({ draft: defaults, jobRows: [] });
-  includesAll(html, ['Rows with the same email address are the same person, and rows with no email are matched by name and job.',
+  includesAll(html, ['Rows with the same email address are the same person. Rows with no email are merged only when they are exact copies: two people can share a name, so the same name and job keeps both records, and the Check screen names them.',
     'The one further along the hiring stages, in their order on the Settings screen']);
   assert.doesNotMatch(html, /<select id="match"/, 'the menu with one choice is gone');
   assert.match(html, /id="c-far" type="radio" name="conflict" data-bind="matching.conflictKeep" data-kind="raw" value="furtherAlong" checked/);

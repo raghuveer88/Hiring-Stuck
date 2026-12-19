@@ -193,8 +193,9 @@ test('only the old sample address counts as not set; any address she types is us
 
 test('Your details: a wrong email is refused, blanks keep what was there', () => {
   assert.deepEqual(uiStore.applyYourDetails(defaults, { email: 'pat@' }), { problems: { email: messages.ui.emailLooksWrong('pat@') } });
-  const blank = uiStore.applyYourDetails(defaults, { name: '', email: '', company: '' }).settings;
-  assert.deepEqual(blank.company, defaults.company);
+  const nameOnly = uiStore.applyYourDetails(defaults, { name: 'Pat Lee', email: '', company: '' }).settings;
+  assert.deepEqual(nameOnly.company, Object.assign({}, defaults.company, { officeManagerName: 'Pat Lee' }), 'the blank boxes keep what was there');
+  assert.deepEqual(uiStore.applyYourDetails(defaults, { name: '', email: '', company: '' }), { empty: true }, 'all blank saves nothing (R2-16)');
 });
 
 test('settings saved by the first version load and upgrade', () => {
@@ -269,4 +270,11 @@ test('blocked or full storage: the ticks still work for now, and she is told the
   assert.equal(uiStore.loadSendLog(null).problem, messages.ui.sendLogNotSaved());
   assert.equal(uiStore.saveSendLog(null, sendLog.emptyLog()).ok, false);
   assert.match(messages.ui.sendLogNotSaved(), /download the report or the spreadsheet/);
+});
+
+test('R2-16: details with nothing typed save nothing', () => {
+  assert.deepEqual(uiStore.applyYourDetails(defaults, { name: ' ', email: '', company: '' }), { empty: true });
+  assert.deepEqual(uiStore.applyYourDetails(defaults, {}), { empty: true });
+  assert.ok(uiStore.applyYourDetails(defaults, { name: 'Pat' }).settings);
+  assert.equal(require('../src/messages.js').messages.ui.setupEmpty(), 'Type your details first, or press Skip for now.');
 });

@@ -185,7 +185,7 @@ function printSummary(engine, result, settings, asOfWasGiven) {
   line('Days counted up to ' + engine.formatLong(result.asOf) + (asOfWasGiven ? '' : ' (today)') + '.');
   const t = result.totals;
   const accounted = t.stuck + t.comingUp + t.needsCheck + t.fine + t.closed + t.setAside + t.blank;
-  if (t.balanced) line('All ' + engine.messages.num(result.rowsRead) + ' rows accounted for.');
+  if (t.balanced) line(engine.messages.allAccountedFor(result.rowsRead) + '.');
   else line(engine.messages.note.totalsDontAddUp(result.rowsRead, accounted).headline);
   line();
   printTotals(engine, result, settings);

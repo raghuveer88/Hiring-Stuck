@@ -205,7 +205,11 @@
   }
 
   // details: { name, email, company } as typed -> { settings } or { problems: { email } }.
+  // -> { settings }, or { problems: { email } } for an address that looks wrong, or
+  // { empty: true } when nothing was typed, so nothing is saved (R2-16).
   function applyYourDetails(settings, details) {
+    var typed = [details.name, details.email, details.company].some(function (v) { return normalize.cleanDisplay(v || '') !== ''; });
+    if (!typed) return { empty: true };
     var checked = checkEmail(details.email || '');
     if (checked.problem) return { problems: { email: checked.problem } };
     var next = copy(settings);

@@ -155,7 +155,9 @@
       sectionHead('e-title', 'Emails', 'Words in braces are filled in for each email: <span class="tpl">{manager_first_name}</span> is the manager\'s first name ' +
         '(<span class="tpl">{manager_name}</span> the full name), <span class="tpl">{as_of_date}</span> is the date the days are counted to, ' +
         '<span class="tpl">{office_manager_name}</span> is your name, and <span class="tpl">{company_name}</span> is the company name.') +
-      line('subject', 'Subject', 'email.subject') + line('opening', 'Opening line', 'email.opening') + line('closing', 'Closing line', 'email.closing') +
+      line('subject', 'Subject', 'email.subject') + line('opening', 'Opening line', 'email.opening') +
+      '<p class="field-hint no-margin">When a list has only "Needs a check" candidates, the greeting stays and the rest says that nothing is waiting on a next step, and that the candidates below need a check.</p>' +
+      line('closing', 'Closing line', 'email.closing') +
       '<fieldset class="plain email-options"><legend class="field-label">What each email includes</legend>' +
       checkbox('email.includeComingUp', s.email.includeComingUp, 'inc-coming', '<strong>"Coming up this week"</strong>: candidates who will be stuck soon') +
       '<div class="opt-sub"><label for="ahead">How far ahead</label>' + input('rules.lookAheadDays', 'number', s.rules.lookAheadDays, { id: 'ahead', min: 1, cls: 'f-days' }) + '<span>days</span></div>' +

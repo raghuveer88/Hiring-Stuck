@@ -249,7 +249,9 @@
         if (left.length < 2) return;
         left.forEach(function (e) { addFlag(e.record, 'kept-both-records'); });
         bothKept.push({ name: left[0].record.name, job: left[0].record.job,
-          rows: left.map(function (e) { return e.row; }), why: whyBothKept(left, options.asOf) });
+          rows: left.map(function (e) { return e.row; }), why: whyBothKept(left, options.asOf),
+          closed: left.filter(function (e) { return (options.closedStages || {})[e.record.stage]; })
+            .map(function (e) { return { row: e.row, status: e.record.status }; }) });
       });
     pairs.sort(function (a, b) { return a.rows[0] - b.rows[0]; });
     bothKept.sort(function (a, b) { return a.rows[0] - b.rows[0]; });
