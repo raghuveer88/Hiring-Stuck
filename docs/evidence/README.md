@@ -6,11 +6,11 @@ Everything here was produced by running the tool, not written from memory. The q
 
 ### Test output
 
-`node --test` at the final commit: **702 tests, 702 pass, 0 fail**, in about 7 seconds. The full run, every test by name, is in [`test-output.txt`](test-output.txt). The last lines:
+`node --test` at the final commit: **706 tests, 706 pass, 0 fail**, in about 7 seconds. The full run, every test by name, is in [`test-output.txt`](test-output.txt). The last lines:
 
 ```
-# tests 702
-# pass 702
+# tests 706
+# pass 706
 # fail 0
 # cancelled 0
 # skipped 0

@@ -1,0 +1,38 @@
+> {"do":"open"}
+> {"do":"click","text":"Skip for now"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"click","text":"Next: the emails"}
+> {"do":"waitFor","text":"Send each manager"}
+> {"do":"realClick","selector":"#sent-panel"}
+> {"do":"realClick","selector":"button.list-card-name[data-index='1']"}
+> {"do":"realClick","selector":"#sent-1"}
+> {"do":"eval","js":"document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"}
+"2 of 3 lists sent | Dana Wu | No email yet | 12 stuck | 5 coming up | 2 need a check | Sent at 23:59 | Mike Torres | Showing | No email yet | 5 stuck | 4 coming up | 2 need a check | Sent at 23:59 | No manager | Your email isn't set yet | 6 stuck | 2 coming up | 1 needs a check | Mark as sent | "
+> {"do":"open"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-12-01"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"click","text":"Next: the emails"}
+> {"do":"waitFor","text":"Send each manager"}
+> {"do":"realClick","selector":"#sent-panel"}
+> {"do":"shot","name":"14-send-another-date-one-ticked"}
+saved <repo>\docs\evidence\browser\sending-record\edge\14-send-another-date-one-ticked.png
+> {"do":"eval","js":"document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"}
+"1 of 3 lists sent | Dana Wu | No email yet | 13 stuck | 4 coming up | 2 need a check | Already sent at 23:59, with another date. | Mark as sent | Mike Torres | No email yet | 6 stuck | 3 coming up | 2 need a check | Already sent at 23:59, with another date. | Mark as sent | No manager | Showing | Your email isn't set yet | 6 stuck | 3 coming up | 1 needs a check | Sent at 23:59 | "
+> {"do":"eval","js":"window.open = () => null; 'window.open blocked, so the report downloads as a file'"}
+"window.open blocked, so the report downloads as a file"
+> {"do":"click","text":"Download report to print"}
+DOWNLOAD begins: Stuck candidates report 2026-12-01.html
+> {"do":"click","text":"Download spreadsheet"}
+DOWNLOAD begins: Stuck candidates 2026-12-01 (all rows).xlsx
+> {"do":"wait","ms":2500}
+
+No network requests.
+
+No errors from the page.

@@ -65,7 +65,7 @@ Taken in Chrome on 17 Dec 2026 at the final commit, with `index.html` opened fro
 
 ## `sending-record/`: an interrupted Monday (revision 2)
 
-Taken on 18 Dec 2026, after the fixes from the first-time-user test of this round (see `docs/evidence/sending-record-test.md`), in Chrome and again in Edge (`edge/`, scenarios a and b), with `index.html` opened from disk and the days counted up to 30 Nov 2026. The "Sent at" times are the computer's clock when the box was ticked. The steps that made them are in `scenarios/`, and what the page showed at each step is in the `.log` files. Run one again with `node qa/qa-browse.js docs/evidence/browser/sending-record/scenarios/<name>.json --port 9461 --out <folder> --profile <folder>`.
+Taken on 18 Dec 2026, after the fixes from the first-time-user test of this round (see `docs/evidence/sending-record-test.md`), in Chrome and again in Edge (`edge/`, scenarios a, b and f), with `index.html` opened from disk and the days counted up to 30 Nov 2026. The "Sent at" times are the computer's clock when the box was ticked. The steps that made them are in `scenarios/`, and what the page showed at each step is in the `.log` files. Run one again with `node qa/qa-browse.js docs/evidence/browser/sending-record/scenarios/<name>.json --port 9461 --out <folder> --profile <folder>`.
 
 | File | What it shows |
 | --- | --- |
@@ -82,6 +82,8 @@ Taken on 18 Dec 2026, after the fixes from the first-time-user test of this roun
 | 11-check-same-file-another-date.png | The same file dropped again with the date left at the next day (Tue 1 Dec): Check says 2 of 3 lists were marked as sent from this file with days counted up to Mon 30 Nov 2026, and to press Change date and pick that date to carry on. The bar at the bottom no longer says "Nothing is sent yet". |
 | 12-send-same-file-another-date.png | Send for that run: the yellow note says the same, with a link back to the date, and Dana's and Mike's cards say "Already sent at 23:13, with another date." |
 | 13-send-new-export-after-all-sent.png | Scenario e: all 3 lists sent from the sample, then the second export dropped. Every card says "Already sent", and the tick by the buttons says from which file. |
+| 14-send-another-date-one-ticked.png | Scenario f: Dana and Mike ticked for Mon 30 Nov, then the same file with the date changed to Tue 1 Dec, and No manager ticked for that date. |
 | downloads/ | The report and the spreadsheet downloaded after 2 of 3 lists were sent. The report's Lists table has a Sent column, and the spreadsheet has a "List sent" column and a Lists sheet. |
 | downloads/new-export/ | The report and the spreadsheet from scenario e's second export. Nothing was ticked for that file, yet both say all 3 lists were sent, when, and from "discovered-sample.csv", so the record is right whichever file it was made from. |
+| downloads/another-date/ | The report and the spreadsheet from scenario f, for Tue 1 Dec. Only No manager shows as sent, because it is the only list ticked for that date. Dana and Mike say "Not marked as sent": what went out were their 30 Nov lists, which had different groups. A line above the Lists table, and the spreadsheet's top line, name those 30 Nov sends. |
 | export-again-same-morning.csv | The sample with one status changed, standing in for a second export. |

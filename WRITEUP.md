@@ -27,7 +27,7 @@ The rule I cared about most was never losing a row. Every row ends up in exactly
 
 ## How I checked it
 
-There are 702 automated tests (`node --test`). They include the sample's hand-checked answer and a folder of messy files, each with its expected result.
+There are 706 automated tests (`node --test`). They include the sample's hand-checked answer and a folder of messy files, each with its expected result.
 
 Twice, I gave a fresh agent no context and had it use the tool as a first-time office manager, and I fixed whatever tripped it up. Then a separate QA session tested it as someone who had never seen the project. It ran 93 scenarios in real Chrome and Edge and found 31 issues, 6 of them major. 30 are fixed, each with its commit and proof in `docs/qa/triage.md`.
 

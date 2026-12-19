@@ -475,16 +475,16 @@ The reviewer's feedback: the "Mark as sent" ticks were lost on reload or close, 
   - `sentFor(log, runId)` and `prune(log, keep = 20)`.
   - `earlierRelated(log, run)`: the other runs with something sent, either another file counted up to the same date or this same file counted up to another date. Each is `{ fileName, readAt, asOf, sameFile, sent: [{ key, name, to, at }] }`, oldest first.
   - `earlierByList(earlier)` (the latest earlier send of each list), `earlierWhere(e)` ('from "export.csv"' or 'from this file, counted up to Mon 30 Nov 2026') and `earlierKind(earlier)` (`otherFile`, `otherDate` with its date, or `both`).
-  - `listSending(result, settings, sent, earlier)` and `sentSummary(items, count)`, which the report and the spreadsheet share.
+  - `listSending(result, settings, sent, earlier)`, `sentSummary(items, count)` and `otherDateText(earlier, joinAnd)`, which the report and the spreadsheet share. `listSending` takes only the earlier sends of another file for the same date; `otherDateText` names those of this file for another date.
   - `inEmail`, `hasSomething` and `sendable`, moved here from `ui/send.js`.
   - The log's shape: `{ runs: { [runId]: { fileName, asOf, readAt, sent: { [listKey]: { name, to, at } } } } }`, with times as `YYYY-MM-DDTHH:MM` local text.
 - **`src/dates.js`:**
   - `stampFrom(ms, offsetMinutes)` and `nowLocalStamp()`. These two and `todayIso()` are the only local-time calls.
   - `formatSentAt(stamp, today)` ("10:42", or "Mon 30 Nov, 10:42") and `formatStamp(stamp)` ("Mon 30 Nov 2026, 10:42").
-- **`src/report.js` `buildReport(result, settings, sending)`:** "Sent to" becomes "Email address". With `sending = { sent, earlier }` there is a Sent column and "2 of 3 lists marked as sent." A list sent only from an earlier file or date says when and from where.
+- **`src/report.js` `buildReport(result, settings, sending)`:** "Sent to" becomes "Email address". With `sending = { sent, earlier }` there is a Sent column and "2 of 3 lists marked as sent." A list sent from another file for the same date says when and from which file. Sends of this file for another date get a line of their own above the table.
 - **`src/spreadsheet.js` `buildSpreadsheet(result, sending)`:**
   - It returns `{ rows, lists, xlsx }`. There is always a "Lists" sheet.
-  - With `sending = { sent, earlier, settings }`, "All rows" gets an 18th column, "List sent": "Sent <stamp>" (with where, for an earlier file or date), "Not sent yet", "Not in the email", or blank for rows on no list.
+  - With `sending = { sent, earlier, settings }`, "All rows" gets an 18th column, "List sent": "Sent <stamp>" (with the file, for another file on the same date), "Not sent yet", "Not in the email", or blank for rows on no list. Sends of this file for another date go in the top line and under the Lists table.
   - `looksLikeOwnSpreadsheet(table)` returns `{ countedUpTo }` or null.
 - **`src/xlsx-reader.js` `readFile`:** it stops the tool's own spreadsheet with `messages.fatal.ownSpreadsheet(fileName, countedUpTo)`.
 - **`ui/store.js`:** `SEND_KEY = 'stuckTool.sendLog.v1'`, `loadSendLog(storage)` returning `{ log, problem }`, and `saveSendLog(storage, log)` returning `{ ok, problem }`.
@@ -504,7 +504,8 @@ The reviewer's feedback: the "Mark as sent" ticks were lost on reload or close, 
 - **A run is one file and one "as of" date.** The file is known by its bytes, not its name, so "export.csv" from last week never brings back last week's ticks, and the same export dropped again does, whatever it is called. Changing the date is a different run.
 - **A new file for the same date ticks nothing.** Its lists can differ, so it only warns, naming who was marked as sent, from which file and when.
 - **The same file counted up to another date ticks nothing either, but it warns too.** Her date resets to today when the page is reopened, so finishing on Tuesday is the likely way in. The warning names the date to go back to.
-- **A list sent only from an earlier file or date is not counted as unsent.** Its card says "Already sent", the report and the spreadsheet give when and from which file, and Send opens on a list nobody has had yet. A first-time-user test found the re-export's report saying "0 of 3 sent" when all 3 had gone out.
+- **On Send, a list sent from an earlier file or date is not treated as unsent.** Its card says "Already sent", and Send opens on a list nobody has had yet.
+- **The report and the spreadsheet are for one file and one date** (the owner chose this on 2026-12-18, after spotting the case below). A list sent from another file for the same date is shown as sent, with that file and the time, because it is the same Monday's list: a first-time-user test found the re-export's report saying "0 of 3 sent" when all 3 had gone out. A list sent from this same file counted up to another date is not: the date changes the lists (from 30 Nov to 1 Dec, three candidates change group and one joins a list), so the record would claim the wrong list went out. Those sends are named in one line above the Lists table and in the spreadsheet's top line, and the Sent columns show only what was ticked for this date.
 - **The tick stays manual.** The tool can't know she pressed Send in her email app, so pressing Copy or Download doesn't tick it for her. The second tick sits right under those buttons.
 - **The leave warning now shows only when the ticks can't be kept** (storage blocked or full). When they are kept nothing is lost by leaving, and the browser's "changes may not be saved" would be untrue. This replaces the QA-10 rule "while lists are unsent".
 - **The record keeps the address the list went to.** The report names it when it differs from the address saved now.

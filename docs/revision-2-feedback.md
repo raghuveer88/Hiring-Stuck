@@ -21,7 +21,7 @@ I filed F4 as a known limit because keeping a sending record was "new behaviour 
 | Drops a new export of the same morning | All ticks gone | Nothing ticked, but a note names who was marked as sent that day, from which file and when. Each of those cards says "Already sent at 10:42, from another file." Check says so too |
 | Finishes the next morning with the same file, the date left at today | All ticks gone | Check and Send say what was sent from this file, with days counted up to which date, and to change the date back to carry on |
 | Ticks the last list | "All 3 lists sent" | The same, plus "Download the spreadsheet or the report now to keep a record" |
-| Downloads the report | "Sent to" column with the address | "Email address" column, a "Sent" column with the date and time, and "2 of 3 lists marked as sent." Made from a second export, it still shows the lists sent from the first, and from which file |
+| Downloads the report | "Sent to" column with the address | "Email address" column, a "Sent" column with the date and time, and "2 of 3 lists marked as sent." Made from a second export, it still shows the lists sent from the first, and from which file. Made with another date, it shows only what was ticked for that date, and names the other date's sends in a line above the table |
 | Downloads the spreadsheet | Nothing about sending | A "List sent" column on every candidate's line, and a "Lists" sheet with one line per manager and when it went |
 | Uses a browser that blocks saving | No sign the ticks would be lost | Send says the ticks won't be kept and to download the record; closing the page asks first |
 | Drops the tool's own spreadsheet by mistake | "The file has no Status column. Export again from Discovered" | "This is the tool's own spreadsheet, not a Discovered export", and what to do |
@@ -41,7 +41,11 @@ The rest are mine, and `PLAN.md` section 10.2 has them in full.
 - **The leave warning now shows only when the ticks can't be kept.** When they are kept, leaving loses nothing, and the browser's "changes may not be saved" would be untrue. This replaces the QA-10 rule.
 - **The command line has no sending record.** It keeps its 17-column spreadsheet, with a Lists sheet added.
 - **The same file counted up to another date ticks nothing, but it warns.** Her date goes back to today when the page is reopened, so finishing on Tuesday is the likely way in. The warning names the date to go back to. *(Added after the first-time-user test, S13.)*
-- **A list sent from an earlier file or date is never shown as unsent.** Its card says "Already sent", Send opens on a list nobody has had yet, and the report and the spreadsheet say when and from which file. *(Added after the first-time-user test, S10 and S7.)*
+- **A list sent from an earlier file or date is not treated as unsent on Send.** Its card says "Already sent", and Send opens on a list nobody has had yet. *(Added after the first-time-user test, S7.)*
+- **The report and the spreadsheet are for one file and one date.** A list sent from a second export of the same date shows as sent, with that file and the time (S10). A list sent from this same file counted up to another date doesn't. *(The owner's choice, 2026-12-18.)*
+  - **Why:** changing the date changes the lists. From 30 Nov to 1 Dec, three candidates change group, and one who was in no email joins a list.
+  - **What happened before:** I had first shown those sends as sent too. The owner spotted it: the 1 Dec spreadsheet said "List sent" on a candidate who was in no email that went out.
+  - **Now:** they are named in one line above the Lists table and in the spreadsheet's top line, saying those lists were different.
 
 ## Found while discussing it: the tool's own spreadsheet dropped back in
 
@@ -53,7 +57,7 @@ On a Monday the export and this spreadsheet sit side by side in Downloads. The t
 
 ## Proof
 
-- **Tests:** `node --test` gives 702 pass, 0 fail, up from 653. The sample's answer is unchanged (23 / 11 / 5 / 1 / 4 / 3, Dana 12 / 5 / 2). New tests cover:
+- **Tests:** `node --test` gives 706 pass, 0 fail, up from 653. The sample's answer is unchanged (23 / 11 / 5 / 1 / 4 / 3, Dana 12 / 5 / 2). New tests cover:
   - the record, in `test/send-log.test.js`
   - the times
   - saving and broken storage
@@ -72,6 +76,10 @@ On a Monday the export and this spreadsheet sit side by side in Downloads. The t
   7. **Two tabs:** a tick in one shows in the other.
   8. **The downloaded spreadsheet dropped back in:** the new message, then the real export brings the ticks back.
   9. **A new export after all 3 were sent:** Check and Send say all 3 went out from the other file. The report and the spreadsheet from the new export say so too, with the times and the file.
+  10. **The same file with another date, one list ticked for it:**
+      - The record for 1 Dec shows only that list as sent.
+      - Dana and Mike say "Not marked as sent", with a line naming their 30 Nov sends.
+      - In the spreadsheet, 10 lines say "Sent", 30 say "Not sent yet", and 7 are blank (47 in all).
 
 ## A fresh first-time user
 
