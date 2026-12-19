@@ -149,6 +149,6 @@ test('sends of this same file for another date are named above the table, never 
   assert.ok(rows.includes('Mike Torres|No email address yet|5|4|2|Not marked as sent'), 'the 27 Nov list is not this list');
   assert.ok(rows.includes('No manager (your own list)|No email address yet|6|2|1|Mon 30 Nov 2026, 10:50'), 'ticked for this date: its own time');
   assert.ok(html.includes('<p class="sub">1 of 3 lists marked as sent.</p><p class="sub">A list from this same file, with days counted up to Fri 27 Nov 2026, was marked as sent: ' +
-    'Mike Torres (Fri 27 Nov 2026, 09:10). That list had different days and groups, so it is not shown as sent here.</p>'));
+    'Mike Torres (Fri 27 Nov 2026, 09:10). That list had different days and groups, so this record shows only what was marked as sent with days counted up to Mon 30 Nov 2026.</p>'));
   assert.doesNotMatch(buildReport(fresh(), defaultSettings, { sent: ticked, earlier: [otherFile] }), /different days and groups/);
 });

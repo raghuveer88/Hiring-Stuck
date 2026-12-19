@@ -45,16 +45,16 @@
     return unsent > 0 && !saved;
   }
 
-  // On Check: "You've already marked 2 of 3 lists as sent for this file and date.", or else
-  // what was sent from another file or date (earlier: sendLog.earlierRelated).
+  // On Check: "You've already marked 2 of 3 lists as sent for this file and date.", and what
+  // else was sent from another file or date (earlier: sendLog.earlierRelated).
   function sentSoFarText(result, settings, sent, earlier) {
     var all = sendable(result, settings);
     var done = all.filter(function (x) { return entryFor(x.list, sent); }).length;
-    if (done || !earlier || !earlier.length) return messages.ui.sentSoFar(done, all.length);
-    var before = sendLog.earlierByList(earlier);
-    var k = sendLog.earlierKind(earlier);
+    var left = sendLog.earlierLeft(earlier, sent);
+    var before = sendLog.earlierByList(left);
     var n = all.filter(function (x) { return before[sendLog.listKey(x.list)]; }).length;
-    return messages.ui.sentEarlierSoFar(n, all.length, k.kind, k.asOf ? dates.formatLong(k.asOf) : '');
+    var k = sendLog.earlierKind(left);
+    return messages.ui.sentSoFar(done, all.length, n, Object.assign(k, { days: k.days.map(dates.formatLong) }), messages.joinAnd);
   }
 
   // "Sent at 10:42" on the day itself, "Sent Mon 30 Nov, 10:42" on another day.
@@ -319,15 +319,17 @@
 
   // Lists already marked as sent from another file counted up to the same date, or
   // from this same file counted up to another date.
-  function earlierSentHtml(earlier, today) {
-    if (!earlier || !earlier.length) return '';
-    var items = earlier.map(function (e) {
+  // Only lists not ticked for this date: once she has sent one again, it needs no warning.
+  function earlierSentHtml(earlier, today, sent) {
+    var left = sendLog.earlierLeft(earlier, sent);
+    if (!left.length) return '';
+    var items = left.map(function (e) {
       return { fileName: e.fileName, sameFile: e.sameFile, asOfText: dates.formatLong(e.asOf),
         sent: e.sent.map(function (x) { return x.name + ' (' + (today ? dates.formatSentAt(x.at, today) : dates.formatStamp(x.at)) + ')'; }) };
     });
-    var k = sendLog.earlierKind(earlier);
-    var back = k.kind === 'otherDate' && k.asOf;
-    var w = messages.ui.earlierSent(items, messages.joinAnd, k.kind, back ? dates.formatLong(k.asOf) : '');
+    var k = sendLog.earlierKind(left);
+    var back = k.asOf && !Object.keys(sent || {}).length;
+    var w = messages.ui.earlierSent(items, messages.joinAnd, k, back ? dates.formatLong(k.asOf) : '');
     return notice('warn', '<strong>' + esc(w.headline) + '</strong> ' + esc(w.text) +
       (back ? ' <button type="button" class="link" data-action="go" data-screen="check">Change the date on the Check screen</button>' : ''), 'status');
   }
@@ -356,7 +358,7 @@
     return '<div class="send-intro"><h1>Send each manager their list</h1>' +
       '<p class="lead">Nothing is sent for you. Open each email, look it over, and press send in your own email app.</p>' +
       '<p class="send-date">' + icon('calendar', 18, '#3D4350') + 'Days counted up to <strong>' + esc(s.dates.formatLong(r.asOf)) + '</strong></p>' +
-      oldFileHtml(r, s.asOfIsToday) + earlierSentHtml(s.earlier, s.today) + logProblem + '</div>';
+      oldFileHtml(r, s.asOfIsToday) + earlierSentHtml(s.earlier, s.today, s.sent) + logProblem + '</div>';
   }
 
   // A file that looks old is said again here, because the day counts go out in every email,

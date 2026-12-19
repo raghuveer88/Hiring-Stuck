@@ -160,15 +160,23 @@
     return e.sameFile ? 'from this file, counted up to ' + dates.formatLong(e.asOf) : 'from "' + e.fileName + '"';
   }
 
-  // What the earlier sends were: 'otherFile' (another file, this date), 'otherDate'
-  // (this file, another date; asOf when there is just one) or 'both'.
+  // What the earlier sends were: kind 'otherFile' (another file, this date), 'otherDate'
+  // (this file, another date) or 'both'; files: how many other files; days: the other
+  // dates of this file, oldest first; asOf: that date when there is just one.
   function earlierKind(earlier) {
     var all = earlier || [];
-    var same = all.filter(function (e) { return e.sameFile; });
-    if (!same.length) return { kind: 'otherFile', asOf: '' };
-    if (same.length < all.length) return { kind: 'both', asOf: '' };
-    var days = same.map(function (e) { return e.asOf; }).filter(function (d, i, list) { return list.indexOf(d) === i; });
-    return { kind: 'otherDate', asOf: days.length === 1 ? days[0] : '' };
+    var days = all.filter(function (e) { return e.sameFile; }).map(function (e) { return e.asOf; }).sort(byText);
+    var files = all.length - days.length;
+    var kind = !days.length ? 'otherFile' : files ? 'both' : 'otherDate';
+    return { kind: kind, asOf: kind === 'otherDate' && days.length === 1 ? days[0] : '', files: files, days: days };
+  }
+
+  // The earlier sends of lists not ticked for this file and date: the ones still worth
+  // a warning before she sends. sent: sentFor this run.
+  function earlierLeft(earlier, sent) {
+    return (earlier || []).map(function (e) {
+      return Object.assign({}, e, { sent: e.sent.filter(function (x) { return !(sent && sent[x.key]); }) });
+    }).filter(function (e) { return e.sent.length; });
   }
 
   // Keeps the runs used most recently, so the log stays small.
@@ -206,17 +214,19 @@
     var emailed = items.filter(function (x) { return x.emailed; });
     var done = emailed.filter(function (x) { return x.entry; }).length;
     var before = emailed.filter(function (x) { return x.earlier; }).length;
+    var files = emailed.filter(function (x) { return x.earlier; }).map(function (x) { return x.earlier.fileName; })
+      .filter(function (name, i, all) { return all.indexOf(name) === i; }).length;
     var lists = count(emailed.length, 'list');
     var text = (emailed.length && done === emailed.length ? 'All ' + lists : done + ' of ' + lists) + ' marked as sent';
     if (!before) return text + '.';
     return text + ' for this file. ' + (before === 1 ? '1 more was' : before + ' more were') +
-      ' marked as sent from another file for this same date: see when and from which file.';
+      ' marked as sent from ' + (files > 1 ? 'other files' : 'another file') + ' for this same date: see when and from which file.';
   }
 
   // Sends of this same file counted up to another date, said once at the top of the
   // record (the owner chose this on 2026-12-18): "Lists from this same file, with days
-  // counted up to Mon 30 Nov 2026, were marked as sent: ... not shown as sent here."
-  function otherDateText(earlier, joinAnd) {
+  // counted up to Mon 30 Nov 2026, were marked as sent: ... with days counted up to <asOf>."
+  function otherDateText(earlier, joinAnd, asOf) {
     var runs = (earlier || []).filter(function (e) { return e.sameFile; });
     if (!runs.length) return '';
     var names = 0;
@@ -226,8 +236,8 @@
       return (one ? 'A list' : 'Lists') + ' from this same file, with days counted up to ' + dates.formatLong(e.asOf) + ', ' +
         (one ? 'was' : 'were') + ' marked as sent: ' + joinAnd(e.sent.map(function (x) { return x.name + ' (' + dates.formatStamp(x.at) + ')'; })) + '.';
     });
-    return parts.join(' ') + (names === 1 ? ' That list had different days and groups, so it is' : ' Those lists had different days and groups, so they are') +
-      ' not shown as sent here.';
+    return parts.join(' ') + (names === 1 ? ' That list had' : ' Those lists had') + ' different days and groups, so this record shows only what was marked as sent' +
+      ' with days counted up to ' + dates.formatLong(asOf) + '.';
   }
 
   return {
@@ -235,7 +245,7 @@
       inEmail: inEmail, hasSomething: hasSomething, sendable: sendable,
       fingerprint: fingerprint, runId: runId, listKey: listKey,
       emptyLog: emptyLog, isLog: isLog, markSent: markSent, unmarkSent: unmarkSent,
-      sentFor: sentFor, earlierRelated: earlierRelated, earlierByList: earlierByList, earlierWhere: earlierWhere, earlierKind: earlierKind, otherDateText: otherDateText,
+      sentFor: sentFor, earlierRelated: earlierRelated, earlierByList: earlierByList, earlierWhere: earlierWhere, earlierKind: earlierKind, earlierLeft: earlierLeft, otherDateText: otherDateText,
       prune: prune, listSending: listSending, sentSummary: sentSummary
     }
   };

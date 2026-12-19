@@ -85,7 +85,7 @@
       return { cells: cells };
     });
     var headers = ['List', 'Email address', 'Stuck', 'Coming up', 'Needs a check'].concat(items ? ['Sent'] : []);
-    var otherDate = sending ? sendLogLib.sendLog.otherDateText(sending.earlier, messages.joinAnd) : '';
+    var otherDate = sending ? sendLogLib.sendLog.otherDateText(sending.earlier, messages.joinAnd, result.asOf) : '';
     return '<h2>Lists</h2>' + (items ? '<p class="sub">' + esc(sendLogLib.sendLog.sentSummary(items, messages.count)) + '</p>' : '') +
       (otherDate ? '<p class="sub">' + esc(otherDate) + '</p>' : '') + table(headers, rows, [2, 3, 4]);
   }

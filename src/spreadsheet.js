@@ -146,7 +146,7 @@
     var lists = sendLogLib.sendLog.listSending(result, sending.settings, sending.sent || {}, sending.earlier);
     var byIndex = {};
     lists.forEach(function (x) { byIndex[x.index] = x; });
-    return { lists: lists, byIndex: byIndex, settings: sending.settings, otherDate: sendLogLib.sendLog.otherDateText(sending.earlier, words.messages.joinAnd) };
+    return { lists: lists, byIndex: byIndex, settings: sending.settings, otherDate: sendLogLib.sendLog.otherDateText(sending.earlier, words.messages.joinAnd, result.asOf) };
   }
 
   // Every row read gets a line. A row that is neither a record nor set aside is a

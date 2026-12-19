@@ -9,6 +9,14 @@
 })(this, function () {
   'use strict';
 
+  // Where earlier sends came from, for Check: "for this date, from another file", "from this
+  // same file, with days counted up to Fri 18 Dec 2026 and Sat 19 Dec 2026", or "from another file or date".
+  function earlierFrom(where, joinAnd) {
+    if (where.kind === 'otherDate') return 'from this same file, with days counted up to ' + joinAnd(where.days);
+    if (where.kind === 'both') return 'from another file or date';
+    return 'for this date, from ' + (where.files > 1 ? 'other files' : 'another file');
+  }
+
   var ui = {
     storageUnavailable: function () {
       return 'Settings can\'t be saved on this computer, because the browser is blocking it. ' +
@@ -125,43 +133,44 @@
     earlierPanelHelp: function (when, sameDay, where) {
       return 'Already sent ' + (sameDay ? 'at ' : '') + when + ', ' + where + '. Tick it only if you send it again.';
     },
-    // earlier: [{ fileName, sameFile, asOfText, sent: ['Dana Wu (10:42)', ...] }]: another file counted up
-    // to the same date, or this same file counted up to another date. kind: from sendLog.earlierKind;
-    // asOfText: the one other date of this same file, to go back to.
-    earlierSent: function (earlier, joinAnd, kind, asOfText) {
+    // earlier: [{ fileName, sameFile, asOfText, sent: ['Dana Wu (10:42)', ...] }], each another file counted
+    // up to the same date or this same file counted up to another date. where: sendLog.earlierKind.
+    // backText: the one other date to go back to, given only while nothing is ticked for this date.
+    earlierSent: function (earlier, joinAnd, where, backText) {
+      var w = where || { kind: 'otherFile', files: 1, days: [] };
       var names = 0;
       var parts = earlier.map(function (e) {
         names += e.sent.length;
-        var from = e.sameFile ? 'From this same file, with days counted up to ' + e.asOfText + ',' : 'From "' + e.fileName + '"';
+        var from = !e.sameFile ? 'From "' + e.fileName + '"'
+          : (w.kind === 'otherDate' ? 'With' : 'From this same file, with') + ' days counted up to ' + e.asOfText + ',';
         return from + ' you marked ' + joinAnd(e.sent) + ' as sent.';
       });
       var one = names === 1;
-      var headline = kind === 'otherDate' ? (one ? 'A list was already sent from this file, with another date.' : 'Some lists were already sent from this file, with another date.')
-        : kind === 'both' ? (one ? 'A list was already marked as sent.' : 'Some lists were already marked as sent.')
-        : (one ? 'A list was already sent for this date, from another file.' : 'Some lists were already sent for this date, from another file.');
-      var next = kind === 'otherDate' && asOfText ? ' To carry on with those ticks, change the date to ' + asOfText + '.'
-        : ' Tick ' + (one ? 'it' : 'a list') + ' here only if you send it again.';
+      var headline = w.kind === 'otherDate' ? (one ? 'A list was already sent from this file, with another date.' : 'Some lists were already sent from this file, with ' + (w.days.length > 1 ? 'other dates.' : 'another date.'))
+        : w.kind === 'both' ? (one ? 'A list was already marked as sent.' : 'Some lists were already marked as sent.')
+        : (one ? 'A list was already sent for this date, from another file.' : 'Some lists were already sent for this date, from ' + (w.files > 1 ? 'other files.' : 'another file.'));
+      var next = backText ? ' To carry on with those ticks, change the date to ' + backText + '.' : ' Tick ' + (one ? 'it' : 'a list') + ' here only if you send it again.';
       return { headline: headline, text: parts.join(' ') + ' Check your sent emails before sending ' + (one ? 'it' : 'them') + ' again.' + next };
-    },
-    // On Check, when nothing is ticked for this file and date, but n lists were sent from an earlier one.
-    sentEarlierSoFar: function (n, total, kind, asOfText) {
-      if (!n) return '';
-      var lists = n === total ? (total === 1 ? 'The list was' : 'All ' + total + ' lists were') : n + ' of ' + total + ' lists ' + (n === 1 ? 'was' : 'were');
-      if (kind === 'otherDate' && asOfText) {
-        return lists + ' already marked as sent from this same file, with days counted up to ' + asOfText + '. To carry on with those ticks, press Change date above and pick ' + asOfText + '.';
-      }
-      return lists + ' already marked as sent ' + (kind === 'both' ? 'from another file or date' : 'for this date, from another file') + '. The Send screen shows which, and when, so nobody gets theirs twice.';
     },
     // The note in Check's bottom bar.
     checkBarNote: function (anySent) {
-      return anySent ? 'Next you\'ll see each manager\'s email, and which ones are already marked as sent.'
+      return anySent ? 'Next you\'ll see each manager\'s email, and which lists were already marked as sent.'
         : 'Nothing is sent yet. Next you\'ll see each manager\'s email and send it yourself.';
     },
-    // On Check, when this file already has lists marked as sent.
-    sentSoFar: function (done, total) {
-      if (!done) return '';
-      if (done === total) return 'You\'ve already marked ' + (total === 1 ? 'the list' : 'all ' + total + ' lists') + ' as sent for this file and date.';
-      return 'You\'ve already marked ' + done + ' of ' + total + ' lists as sent for this file and date. The Send screen shows who\'s left.';
+    // On Check: done of total lists marked as sent for this file and date, and n more not ticked
+    // for it but sent from an earlier file or date. where: sendLog.earlierKind, its days as text.
+    sentSoFar: function (done, total, n, where, joinAnd) {
+      if (!done && !n) return '';
+      var from = n ? earlierFrom(where, joinAnd) : '';
+      if (!done) {
+        var lists = n === total ? (total === 1 ? 'The list was' : 'All ' + total + ' lists were') : n + ' of ' + total + ' lists ' + (n === 1 ? 'was' : 'were');
+        var back = where.kind === 'otherDate' && where.days.length === 1;
+        return lists + ' already marked as sent ' + from + '.' + (back ? ' To carry on with those ticks, press Change date above and pick ' + where.days[0] + '.'
+          : ' The Send screen shows which, and when, so nobody gets theirs twice.');
+      }
+      var mine = 'You\'ve already marked ' + (done === total ? (total === 1 ? 'the list' : 'all ' + total + ' lists') : done + ' of ' + total + ' lists') + ' as sent for this file and date.';
+      var more = n ? ' ' + (n === 1 ? '1 more was' : n + ' more were') + ' already marked as sent ' + from + '.' : '';
+      return mine + more + (done + (n || 0) < total ? ' The Send screen shows who\'s left.' : '');
     },
     sendLogNotSaved: function () {
       return 'This browser can\'t save the Sent ticks, so they\'ll be gone if you close the page. ' +

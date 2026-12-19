@@ -231,7 +231,7 @@ test('another file for this same date counts as sent, with that file; this file 
   assert.equal(lineFor(rows, firstStuckRow(result, 'Dana Wu'))[SENT_COL], 'Sent Mon 30 Nov 2026, 09:05, from "export.csv"');
   assert.equal(lineFor(rows, firstStuckRow(result, 'Mike Torres'))[SENT_COL], 'Not sent yet', 'the 27 Nov list is not this list');
   const note = 'A list from this same file, with days counted up to Fri 27 Nov 2026, was marked as sent: Mike Torres (Fri 27 Nov 2026, 09:10). ' +
-    'That list had different days and groups, so it is not shown as sent here.';
+    'That list had different days and groups, so this record shows only what was marked as sent with days counted up to Mon 30 Nov 2026.';
   assert.deepEqual(rows[0].slice(2), ['0 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file.', note]);
   assert.deepEqual(lists.map((l) => l[5]), ['Sent', 'Mon 30 Nov 2026, 09:05, from "export.csv"', 'Not marked as sent', 'Not marked as sent', undefined, undefined]);
   assert.deepEqual(lists.slice(-2), [[], [note]], 'the Lists sheet says it under the table');
