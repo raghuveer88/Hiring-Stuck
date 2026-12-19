@@ -1,0 +1,93 @@
+[
+ {
+  "do": "open"
+ },
+ {
+  "do": "click",
+  "text": "Change date"
+ },
+ {
+  "do": "type",
+  "selector": "#as-of-input",
+  "value": "2026-11-30"
+ },
+ {
+  "do": "click",
+  "text": "Use this date"
+ },
+ {
+  "do": "file",
+  "path": "docs/evidence/browser/sending-record/downloads/Stuck candidates 2026-11-30 (all rows).xlsx"
+ },
+ {
+  "do": "waitFor",
+  "text": "own spreadsheet"
+ },
+ {
+  "do": "shot",
+  "name": "08-own-spreadsheet-dropped"
+ },
+ {
+  "do": "eval",
+  "js": "document.querySelector('main').innerText.replace(/\\n+/g, ' | ')"
+ },
+ {
+  "do": "click",
+  "text": "Try another file"
+ },
+ {
+  "do": "file",
+  "path": "samples/discovered-sample.csv"
+ },
+ {
+  "do": "waitFor",
+  "text": "Here's what"
+ },
+ {
+  "do": "eval",
+  "js": "document.querySelector('.check-head').innerText.replace(/\\n+/g, ' | ')"
+ },
+ {
+  "do": "click",
+  "text": "Next: the emails"
+ },
+ {
+  "do": "waitFor",
+  "text": "Send each manager"
+ },
+ {
+  "do": "shot",
+  "name": "06-send-after-browser-restart"
+ },
+ {
+  "do": "eval",
+  "js": "document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"
+ },
+ {
+  "do": "realClick",
+  "selector": "button.list-card-name[data-index='2']"
+ },
+ {
+  "do": "realClick",
+  "selector": "#sent-panel"
+ },
+ {
+  "do": "shot",
+  "name": "07-send-all-three-sent"
+ },
+ {
+  "do": "eval",
+  "js": "document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"
+ },
+ {
+  "do": "reload"
+ },
+ {
+  "do": "wait",
+  "ms": 600
+ },
+ {
+  "do": "eval",
+  "js": "'reload after all sent: ' + document.querySelector('h1').innerText"
+ }
+]

@@ -1,0 +1,35 @@
+> {"do":"open"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"docs/evidence/browser/sending-record/downloads/Stuck candidates 2026-11-30 (all rows).xlsx"}
+> {"do":"waitFor","text":"own spreadsheet"}
+> {"do":"shot","name":"08-own-spreadsheet-dropped"}
+saved <repo>\docs\evidence\browser\sending-record\08-own-spreadsheet-dropped.png
+> {"do":"eval","js":"document.querySelector('main').innerText.replace(/\\n+/g, ' | ')"}
+"This file can't be used yet | Nothing has been checked or sent. Fix the file and try again. | This is the tool's own spreadsheet, not a Discovered export | \"Stuck candidates 2026-11-30 (all rows).xlsx\" is the record this tool made, with days counted up to Mon 30 Nov 2026. It lists what happened to each row, so it can't be checked again. | What to do | 1 | Drop the file you exported from Discovered instead. | 2 | If you were part way through sending, your Sent ticks come back when you drop that same export again. | Try another file | The tool also stops, with its own message, when | the file is not CSV or Excel · the file is empty · it has headers but no candidates · it has neither a name nor an email column"
+> {"do":"click","text":"Try another file"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"eval","js":"document.querySelector('.check-head').innerText.replace(/\\n+/g, ' | ')"}
+"Here's what the file shows | 47 rows read from discovered-sample.csv | Days counted up to Mon 30 Nov 2026 (a date you picked) | Change date | All 47 rows accounted for | You've already marked 2 of 3 lists as sent for this file and date. The Send screen shows who's left."
+> {"do":"click","text":"Next: the emails"}
+> {"do":"waitFor","text":"Send each manager"}
+> {"do":"shot","name":"06-send-after-browser-restart"}
+saved <repo>\docs\evidence\browser\sending-record\06-send-after-browser-restart.png
+> {"do":"eval","js":"document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"}
+"2 of 3 lists sent | Dana Wu | dana.wu@example.com | 12 stuck | 5 coming up | 2 need a check | Sent at 23:13 | Mike Torres | mike.torres@example.com | 5 stuck | 4 coming up | 2 need a check | Sent at 23:13 | No manager | Showing | Your email isn't set yet | 6 stuck | 2 coming up | 1 needs a check | Mark as sent | "
+> {"do":"realClick","selector":"button.list-card-name[data-index='2']"}
+> {"do":"realClick","selector":"#sent-panel"}
+> {"do":"shot","name":"07-send-all-three-sent"}
+saved <repo>\docs\evidence\browser\sending-record\07-send-all-three-sent.png
+> {"do":"eval","js":"document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"}
+"All 3 lists sent | Download the spreadsheet or the report now to keep a record of what went out. | Dana Wu | dana.wu@example.com | 12 stuck | 5 coming up | 2 need a check | Sent at 23:13 | Mike Torres | mike.torres@example.com | 5 stuck | 4 coming up | 2 need a check | Sent at 23:13 | No manager | Showing | Your email isn't set yet | 6 stuck | 2 coming up | 1 needs a check | Sent at 23:13 | "
+> {"do":"reload"}
+> {"do":"wait","ms":600}
+> {"do":"eval","js":"'reload after all sent: ' + document.querySelector('h1').innerText"}
+"reload after all sent: Find this week's stuck candidates"
+
+No network requests.
+
+No errors from the page.

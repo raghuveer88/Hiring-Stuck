@@ -1,0 +1,89 @@
+> {"do":"open"}
+> {"do":"click","text":"Skip for now"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"eval","js":"(() => { const set = (who, v) => { const el = document.querySelector(\"label[for] .visually-hidden\") && Array.from(document.querySelectorAll(\"label.field-label\")).find(l => l.innerText.includes(who)); const input = el && document.getElementById(el.getAttribute(\"for\")); if (!i
+"Dana Wu typed, Mike Torres typed"
+> {"do":"click","text":"Save emails"}
+> {"do":"click","text":"Next: the emails"}
+> {"do":"waitFor","text":"Send each manager"}
+> {"do":"shot","name":"01-send-before-any-tick"}
+saved <repo>\docs\evidence\browser\sending-record\01-send-before-any-tick.png
+> {"do":"realClick","selector":"#sent-panel"}
+> {"do":"realClick","selector":"button.list-card-name[data-index='1']"}
+> {"do":"realClick","selector":"#sent-1"}
+> {"do":"shot","name":"02-send-two-of-three-sent"}
+saved <repo>\docs\evidence\browser\sending-record\02-send-two-of-three-sent.png
+> {"do":"eval","js":"document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"}
+"2 of 3 lists sent | Dana Wu | dana.wu@example.com | 12 stuck | 5 coming up | 2 need a check | Sent at 23:13 | Mike Torres | Showing | mike.torres@example.com | 5 stuck | 4 coming up | 2 need a check | Sent at 23:13 | No manager | Your email isn't set yet | 6 stuck | 2 coming up | 1 needs a check | Mark as sent | "
+> {"do":"eval","js":"document.querySelector('.panel-sent').innerText.replace(/\\n+/g, ' | ')"}
+"Sent at 23:13 to mike.torres@example.com | Kept in this browser, so it's still here if you close the page and drop the same file again."
+> {"do":"eval","js":"localStorage.getItem('stuckTool.sendLog.v1')"}
+"{\"runs\":{\"cc5e63fc-4142|2026-11-30\":{\"fileName\":\"discovered-sample.csv\",\"asOf\":\"2026-11-30\",\"readAt\":\"2026-12-18T23:13\",\"sent\":{\"manager:dana wu\":{\"name\":\"Dana Wu\",\"to\":\"dana.wu@example.com\",\"at\":\"2026-12-18T23:13\"},\"manager:mike torres\":{\"name\":\"Mike Torres\",\"to\":\"mike.torres@example.com\",\"at\":\"2026-12-18T23:13\"}}}}}"
+> {"do":"reload"}
+> {"do":"wait","ms":600}
+> {"do":"eval","js":"'after the reload: ' + document.querySelector('h1').innerText"}
+"after the reload: Find this week's stuck candidates"
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"shot","name":"03-check-after-reload"}
+saved <repo>\docs\evidence\browser\sending-record\03-check-after-reload.png
+> {"do":"eval","js":"document.querySelector('.check-head').innerText.replace(/\\n+/g, ' | ')"}
+"Here's what the file shows | 47 rows read from discovered-sample.csv | Days counted up to Mon 30 Nov 2026 (a date you picked) | Change date | All 47 rows accounted for | You've already marked 2 of 3 lists as sent for this file and date. The Send screen shows who's left."
+> {"do":"click","text":"Next: the emails"}
+> {"do":"waitFor","text":"Send each manager"}
+> {"do":"shot","name":"04-send-after-reload"}
+saved <repo>\docs\evidence\browser\sending-record\04-send-after-reload.png
+> {"do":"eval","js":"document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"}
+"2 of 3 lists sent | Dana Wu | dana.wu@example.com | 12 stuck | 5 coming up | 2 need a check | Sent at 23:13 | Mike Torres | mike.torres@example.com | 5 stuck | 4 coming up | 2 need a check | Sent at 23:13 | No manager | Showing | Your email isn't set yet | 6 stuck | 2 coming up | 1 needs a check | Mark as sent | "
+> {"do":"eval","js":"window.open = () => null; 'window.open blocked, so the report downloads as a file'"}
+"window.open blocked, so the report downloads as a file"
+> {"do":"click","text":"Download report to print"}
+DOWNLOAD begins: Stuck candidates report 2026-11-30.html
+> {"do":"click","text":"Download spreadsheet"}
+DOWNLOAD begins: Stuck candidates 2026-11-30 (all rows).xlsx
+> {"do":"wait","ms":2500}
+> {"do":"open"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-11-30"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"docs/evidence/browser/sending-record/export-again-same-morning.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"click","text":"Next: the emails"}
+> {"do":"waitFor","text":"Send each manager"}
+> {"do":"shot","name":"05-send-new-export-same-date"}
+saved <repo>\docs\evidence\browser\sending-record\05-send-new-export-same-date.png
+> {"do":"eval","js":"document.querySelector('.send-intro').innerText.replace(/\\n+/g, ' | ')"}
+"Send each manager their list | Nothing is sent for you. Open each email, look it over, and press send in your own email app. | Days counted up to | Mon 30 Nov 2026 | Some lists were already sent for this date, from another file. From \"discovered-sample.csv\" you marked Dana Wu (23:13) and Mike Torres (23:13) as sent. Check your sent emails before sending them again. Tick a list here only if you send it again."
+> {"do":"eval","js":"document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"}
+"0 of 3 lists sent | Dana Wu | dana.wu@example.com | 12 stuck | 5 coming up | 2 need a check | Already sent at 23:13, from another file. | Mark as sent | Mike Torres | mike.torres@example.com | 5 stuck | 4 coming up | 2 need a check | Already sent at 23:13, from another file. | Mark as sent | No manager | Showing | Your email isn't set yet | 6 stuck | 2 coming up | 1 needs a check | Mark as sent | "
+> {"do":"open"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-12-01"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"shot","name":"11-check-same-file-another-date"}
+saved <repo>\docs\evidence\browser\sending-record\11-check-same-file-another-date.png
+> {"do":"eval","js":"document.querySelector('.check-head').innerText.replace(/\\n+/g, ' | ')"}
+"Here's what the file shows | 47 rows read from discovered-sample.csv | Days counted up to Tue 1 Dec 2026 (a date you picked) | Change date | All 47 rows accounted for | 2 of 3 lists were already marked as sent from this same file, with days counted up to Mon 30 Nov 2026. To carry on with those ticks, press Change date above and pick Mon 30 Nov 2026."
+> {"do":"eval","js":"document.querySelector('.action-bar-note').innerText"}
+"Next you'll see each manager's email, and which ones are already marked as sent."
+> {"do":"click","text":"Next: the emails"}
+> {"do":"waitFor","text":"Send each manager"}
+> {"do":"shot","name":"12-send-same-file-another-date"}
+saved <repo>\docs\evidence\browser\sending-record\12-send-same-file-another-date.png
+> {"do":"eval","js":"'another date: ' + document.querySelector('.send-intro').innerText.replace(/\\n+/g, ' | ')"}
+"another date: Send each manager their list | Nothing is sent for you. Open each email, look it over, and press send in your own email app. | Days counted up to | Tue 1 Dec 2026 | Some lists were already sent from this file, with another date. From this same file, with days counted up to Mon 30 Nov 2026, you marked Dana Wu (23:13) and Mike Torres (23:13) as sent. Check your sent emails before sending them again. To carry on with those ticks, change the date to Mon 30 Nov 2026. Change the date on the Check screen"
+> {"do":"eval","js":"document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"}
+"0 of 3 lists sent | Dana Wu | dana.wu@example.com | 13 stuck | 4 coming up | 2 need a check | Already sent at 23:13, with another date. | Mark as sent | Mike Torres | mike.torres@example.com | 6 stuck | 3 coming up | 2 need a check | Already sent at 23:13, with another date. | Mark as sent | No manager | Showing | Your email isn't set yet | 6 stuck | 3 coming up | 1 needs a check | Mark as sent | "
+
+No network requests.
+
+No errors from the page.

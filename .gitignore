@@ -9,3 +9,4 @@ fixtures/messy/big-*.csv
 shots/
 # Evidence logs from the QA round are part of the record.
 !docs/qa/**/*.log
+!docs/evidence/**/*.log

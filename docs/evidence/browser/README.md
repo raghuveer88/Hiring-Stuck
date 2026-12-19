@@ -62,3 +62,26 @@ Taken in Chrome on 17 Dec 2026 at the final commit, with `index.html` opened fro
 | 09-messy-empty-file.png | An empty file: "The file is empty", nothing checked or sent. |
 | 10-big-100000-rows.png | 100,000 rows: all accounted for. |
 | 11-phone-check.png, 12-phone-send.png | Check and Send on a phone-sized window (390 px). |
+
+## `sending-record/`: an interrupted Monday (revision 2)
+
+Taken on 18 Dec 2026, after the fixes from the first-time-user test of this round (see `docs/evidence/sending-record-test.md`), in Chrome and again in Edge (`edge/`, scenarios a and b), with `index.html` opened from disk and the days counted up to 30 Nov 2026. The "Sent at" times are the computer's clock when the box was ticked. The steps that made them are in `scenarios/`, and what the page showed at each step is in the `.log` files. Run one again with `node qa/qa-browse.js docs/evidence/browser/sending-record/scenarios/<name>.json --port 9461 --out <folder> --profile <folder>`.
+
+| File | What it shows |
+| --- | --- |
+| 01-send-before-any-tick.png | Send, with a "Mark as sent" under the three send buttons as well as on each card. |
+| 02-send-two-of-three-sent.png | Dana ticked under the buttons and Mike on his card: "2 of 3 lists sent", "Sent at 23:13 to mike.torres@example.com". |
+| 03-check-after-reload.png | After a reload and the same file dropped again, Check says "You've already marked 2 of 3 lists as sent for this file and date." No leave warning appeared. |
+| 04-send-after-reload.png | Send after the reload: both ticks are back, with their times, and Send opens on No manager, the one list still to send. |
+| 05-send-new-export-same-date.png | A second export of the same morning (one status changed, `export-again-same-morning.csv`): nothing ticked, a yellow note names Dana and Mike with their times, and their cards say "Already sent at 23:13, from another file." |
+| 06-send-after-browser-restart.png | A new browser launch with the same profile: the ticks are still there. |
+| 07-send-all-three-sent.png | The last list ticked: "All 3 lists sent", and "Download the spreadsheet or the report now to keep a record". |
+| 08-own-spreadsheet-dropped.png | The spreadsheet just downloaded, dropped into Upload by mistake: "This is the tool's own spreadsheet, not a Discovered export". |
+| 09-send-storage-blocked.png | A browser that blocks saving: Send says the ticks won't be kept, and a reload brings up the browser's leave warning (see `c-storage-blocked.log`). |
+| 10-first-tab-sees-the-tick.png | Two tabs: a tick in the second tab shows in the first. |
+| 11-check-same-file-another-date.png | The same file dropped again with the date left at the next day (Tue 1 Dec): Check says 2 of 3 lists were marked as sent from this file with days counted up to Mon 30 Nov 2026, and to press Change date and pick that date to carry on. The bar at the bottom no longer says "Nothing is sent yet". |
+| 12-send-same-file-another-date.png | Send for that run: the yellow note says the same, with a link back to the date, and Dana's and Mike's cards say "Already sent at 23:13, with another date." |
+| 13-send-new-export-after-all-sent.png | Scenario e: all 3 lists sent from the sample, then the second export dropped. Every card says "Already sent", and the tick by the buttons says from which file. |
+| downloads/ | The report and the spreadsheet downloaded after 2 of 3 lists were sent. The report's Lists table has a Sent column, and the spreadsheet has a "List sent" column and a Lists sheet. |
+| downloads/new-export/ | The report and the spreadsheet from scenario e's second export. Nothing was ticked for that file, yet both say all 3 lists were sent, when, and from "discovered-sample.csv", so the record is right whichever file it was made from. |
+| export-again-same-morning.csv | The sample with one status changed, standing in for a second export. |

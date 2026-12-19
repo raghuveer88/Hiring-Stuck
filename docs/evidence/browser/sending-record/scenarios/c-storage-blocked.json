@@ -1,0 +1,68 @@
+[
+ {
+  "do": "blockStorage"
+ },
+ {
+  "do": "open"
+ },
+ {
+  "do": "click",
+  "text": "Change date"
+ },
+ {
+  "do": "type",
+  "selector": "#as-of-input",
+  "value": "2026-11-30"
+ },
+ {
+  "do": "click",
+  "text": "Use this date"
+ },
+ {
+  "do": "file",
+  "path": "samples/discovered-sample.csv"
+ },
+ {
+  "do": "waitFor",
+  "text": "Here's what"
+ },
+ {
+  "do": "click",
+  "text": "Next: the emails"
+ },
+ {
+  "do": "waitFor",
+  "text": "Send each manager"
+ },
+ {
+  "do": "realClick",
+  "selector": "#sent-panel"
+ },
+ {
+  "do": "shot",
+  "name": "09-send-storage-blocked"
+ },
+ {
+  "do": "eval",
+  "js": "document.querySelector('.send-intro').innerText.replace(/\\n+/g, ' | ')"
+ },
+ {
+  "do": "eval",
+  "js": "document.querySelector('.send-side').innerText.split('Keep a record')[0].replace(/\\n+/g, ' | ')"
+ },
+ {
+  "do": "dialogs",
+  "accept": false
+ },
+ {
+  "do": "reload"
+ },
+ {
+  "do": "wait",
+  "ms": 800
+ },
+ {
+  "do": "eval",
+  "js": "'after trying to reload: ' + document.querySelector('h1').innerText"
+ }
+]

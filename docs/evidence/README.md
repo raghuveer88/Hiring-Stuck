@@ -6,11 +6,11 @@ Everything here was produced by running the tool, not written from memory. The q
 
 ### Test output
 
-`node --test` at the final commit: **653 tests, 653 pass, 0 fail**, in about 7 seconds. The full run, every test by name, is in [`test-output.txt`](test-output.txt). The last lines:
+`node --test` at the final commit: **702 tests, 702 pass, 0 fail**, in about 7 seconds. The full run, every test by name, is in [`test-output.txt`](test-output.txt). The last lines:
 
 ```
-# tests 653
-# pass 653
+# tests 702
+# pass 702
 # fail 0
 # cancelled 0
 # skipped 0
@@ -72,6 +72,7 @@ The same engine, run with `node bin/stuck.js <file> --as-of 2026-11-30`. Each fi
 | QA test | [`../qa/qa-report.md`](../qa/qa-report.md) | A separate session acting as a QA engineer new to the project: 93 scenarios in real Chrome and Edge, and the command line. It found 31 issues. Its raw evidence is in [`../qa/evidence/`](../qa/evidence/). |
 | What was done about each QA issue | [`../qa/triage.md`](../qa/triage.md) | 30 fixed and 1 known limit, each with its commit and proof. The tester's scenarios run again on the fixed build are in [`../qa/after/`](../qa/after/). |
 | The email says why | [`browser/email-why/`](browser/email-why/) | Each manager's email gives the reason under each next action. |
+| The sending record (revision 2) | [`../revision-2-feedback.md`](../revision-2-feedback.md), [`browser/sending-record/`](browser/sending-record/), [`sending-record-test.md`](sending-record-test.md) | After review feedback, the "Mark as sent" ticks are kept for each file and date and survive a reload or a restart, and the report and spreadsheet say which lists went out and when. Shown in Chrome and Edge: an interrupted Monday, a browser restart, a second export, the same file on the next day, blocked storage and two tabs. A fresh agent then did an interrupted Monday as the office manager. It found one blocker, which is fixed, and what was done about each finding is listed. |
 
 ## The brief's messy cases, and where each one is tested
 
