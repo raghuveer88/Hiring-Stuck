@@ -19,7 +19,7 @@
     { key: 'status', label: 'Status', needed: '<span class="badge badge-stuck">Required</span>' },
     { key: 'name', label: 'Candidate name', needed: 'A name or an email is required' },
     { key: 'email', label: 'Email', needed: 'A name or an email is required' },
-    { key: 'statusDate', label: 'Status date', needed: 'Needed to count the days' },
+    { key: 'statusDate', label: 'Status date', needed: '<span class="badge badge-stuck">Required</span>' },
     { key: 'manager', label: 'Hiring manager', needed: 'Optional' },
     { key: 'job', label: 'Job title', needed: 'Optional' },
     { key: 'score', label: 'Assessment score', needed: 'Optional' },
@@ -115,7 +115,7 @@
       '<li>Every row is counted. If the totals don\'t add up, Send is locked.</li>' +
       '<li>A status the tool doesn\'t know, or a missing, unreadable or impossible date, always goes to "Needs a check".</li>' +
       '<li>Exact copies of a row are always merged and reported.</li>' +
-      '<li>A file needs a Status column, and a name or an email column.</li></ul></section>';
+      '<li>A file needs a Status column, a Status date column, and a name or an email column.</li></ul></section>';
   }
 
   // v: { draft, jobRows, problems, problemIntro, saved, dirty, storageProblem }

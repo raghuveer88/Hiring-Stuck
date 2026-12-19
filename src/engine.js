@@ -185,12 +185,16 @@
 
   // ---- Manager lists ----
 
-  function indexByName(items, namesOf) {
+  // Each namesOf pass in turn, the first item to claim a name keeping it: so a manager's
+  // own name is never taken by another manager's other spelling (R2-3).
+  function indexByName(items, namesOf, laterNamesOf) {
     var index = {};
-    items.forEach(function (item) {
-      namesOf(item).forEach(function (name) {
-        var key = normalize.normalizeKey(name);
-        if (key && !index[key]) index[key] = item;
+    [namesOf, laterNamesOf || function () { return []; }].forEach(function (names) {
+      items.forEach(function (item) {
+        names(item).forEach(function (name) {
+          var key = normalize.normalizeKey(name);
+          if (key && !index[key]) index[key] = item;
+        });
       });
     });
     return index;
@@ -210,7 +214,7 @@
 
   // Named managers A to Z, then "No manager" last (PLAN 4.2).
   function buildLists(kept, settings) {
-    var managers = indexByName(settings.managers || [], function (m) { return [m.name].concat(m.aliases || []); });
+    var managers = indexByName(settings.managers || [], function (m) { return [m.name]; }, function (m) { return m.aliases || []; });
     var perJob = {};
     if (settings.noManager && settings.noManager.sendTo === 'perJob') {
       var map = settings.noManager.perJob || {};

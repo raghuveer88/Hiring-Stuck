@@ -122,6 +122,26 @@ test('a file that is not a backup changes nothing and says why', () => {
   assert.deepEqual(uiStore.readBackup('[1,2]', 'photo.png', defaults), want);
 });
 
+test('R2-4: another program\'s JSON is refused, and a file with some parts changes only those, on top of her settings', () => {
+  const foreign = require('fs').readFileSync(require('path').join(__dirname, '..', 'docs', 'qa', 'round-2', 'files', 'S14-not-a-backup.json'), 'utf8');
+  assert.deepEqual(uiStore.readBackup(foreign, 'S14-not-a-backup.json', defaults), { problem: messages.ui.backupUnreadable('S14-not-a-backup.json') });
+  const mine = mergeSettings(defaults, { company: { name: 'Acme', officeManagerName: 'Pat Office' }, rules: { considerClosingAfterDays: 20 },
+    managers: [{ name: 'Dana Wu', aliases: [], email: 'dana.wu@acme-homes.test' }] });
+  const some = uiStore.readBackup('{"company":{"name":"Acme Home Services"}}', 'company.json', defaults, mine);
+  assert.equal(some.settings.company.name, 'Acme Home Services');
+  assert.equal(some.settings.company.officeManagerName, 'Pat Office', 'her other details stay');
+  assert.equal(some.settings.rules.considerClosingAfterDays, 20, 'and her rules');
+  assert.equal(some.settings.managers[0].email, 'dana.wu@acme-homes.test', 'and her managers');
+  const full = uiStore.readBackup(uiStore.backupText(mergeSettings(defaults, { company: { name: 'Other' } })), 'backup.json', defaults, mine);
+  assert.deepEqual(full.settings.managers, [], 'a whole backup replaces everything');
+});
+
+test('R2-4: the words when a backup has problems, and the question before one is loaded', () => {
+  assert.equal(messages.ui.backupHasProblems('b.json', ['A.', 'B.']), 'Nothing was loaded from "b.json". It has these problems: A. B. Your settings are as they were.');
+  assert.equal(messages.ui.backupHasProblems('b.json', ['A.']), 'Nothing was loaded from "b.json". It has a problem: A. Your settings are as they were.');
+  assert.match(messages.ui.backupReplaceQuestion('b.json'), /^Use the settings in "b\.json"\? What the file holds replaces what you have now\./);
+});
+
 // ---------- Revision round 1: page preferences and Your details ----------
 
 test('page preferences are remembered apart from the settings, and a blocked storage is told', () => {

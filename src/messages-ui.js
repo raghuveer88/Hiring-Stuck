@@ -36,6 +36,15 @@
       return '"' + fileName + '" isn\'t a settings backup from this tool, so nothing was changed. ' +
         'Choose the file you saved with "Download a backup".';
     },
+    // A backup whose settings would be refused on Save: nothing is loaded, and every problem is named.
+    backupHasProblems: function (fileName, problems) {
+      return 'Nothing was loaded from "' + fileName + '". ' + (problems.length === 1 ? 'It has a problem: ' : 'It has these problems: ') +
+        problems.join(' ') + ' Your settings are as they were.';
+    },
+    backupReplaceQuestion: function (fileName) {
+      return 'Use the settings in "' + fileName + '"? What the file holds replaces what you have now. ' +
+        'Download a backup first if you might want your current settings again.';
+    },
     settingsProblems: function () {
       return 'These settings weren\'t saved yet. Please fix:';
     },

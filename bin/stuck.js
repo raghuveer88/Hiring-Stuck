@@ -304,8 +304,8 @@ function main(argv) {
       'Download the tool again, or ask whoever set it up.');
     return 1;
   }
-  // The same test the page uses for a backup: [1,2,3] or another app's JSON is refused (QA-21).
-  if (args.settingsOverrides !== undefined && !engine.looksLikeSettings(args.settingsOverrides)) {
+  // The same test the page uses for a backup: [1,2,3] or another app's JSON is refused (QA-21, R2-21).
+  if (args.settingsOverrides !== undefined && !engine.isSettingsBackup(args.settingsOverrides)) {
     console.error(usageProblem('"' + args.settings + '" isn\'t a settings backup from this tool, so nothing was checked. Use the file saved with "Download a backup".').problem);
     return 2;
   }

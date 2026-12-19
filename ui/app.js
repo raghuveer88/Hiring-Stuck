@@ -26,13 +26,16 @@
     busyText: '',
     overrides: saved.overrides,
     settings: ns.uiStore.combine(ns.defaultSettings, saved.overrides),
+    // What storage holds now, as this tab last read or saved it: the base for keeping
+    // another tab's changes. It differs from settings only after a save that failed (R2-2).
+    savedSettings: ns.uiStore.combine(ns.defaultSettings, saved.overrides),
     storageProblem: saved.problem,
     prefs: ns.uiStore.loadPrefs(storage),
     setupView: {},
     setupSkipped: false,
     backupTip: false,
     showing: -1, // -1 until she picks a list: Send opens on the first not sent yet
-    // The sending record for this file and date (ui/app-sending.js): { [listKey]: { name, to, at } }.
+    // The sending record for this file and date (ui/app-sending.js): { [listKey]: entry }.
     sent: {},
     earlier: [],
     sendLogProblem: '',

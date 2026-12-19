@@ -39,6 +39,11 @@ test('add a stage is refused without a name or a day limit', () => {
   assert.equal(st.addStage(defaults, { label: 'Phone screen', limitDays: null }).settings, defaults);
 });
 
+test('R2-9: an added stage takes a whole number of days up to 365', () => {
+  for (const bad of [366, 99999, -1, 2.5]) assert.equal(st.addStage(defaults, { label: 'Phone screen', limitDays: bad }).refused, 'noLimit', String(bad));
+  for (const good of [0, 365]) assert.equal(st.addStage(defaults, { label: 'Phone screen', limitDays: good }).key, 'stage1', String(good));
+});
+
 test('two stages with the same name are caught by the check', () => {
   const out = st.addStage(defaults, { label: 'offer OUT', limitDays: 3 });
   assert.ok(checkSettings(out.settings).includes('Two stages are called "offer OUT". Give each stage its own name.'));
@@ -68,7 +73,7 @@ test('day limit and wording: set on an open stage, ignored on a closed one', () 
   const closed = st.setStageField(defaults, 'hired', 'limitDays', 7);
   assert.equal(closed.stages[7].limitDays, null, 'Hired can never be given a day limit');
   assert.equal(st.setStageField(defaults, 'rejected', 'reason', 'x').stages[8].reason, '');
-  assert.deepEqual(checkSettings(st.setStageField(defaults, 'offerOut', 'limitDays', null)), ['The stage "Offer out" needs a day limit: a whole number of days, 0 or more.']);
+  assert.deepEqual(checkSettings(st.setStageField(defaults, 'offerOut', 'limitDays', null)), ['The stage "Offer out" needs a day limit: a whole number of days, from 0 to 365.']);
 });
 
 test('move a stage up and down, and not past either end', () => {
@@ -299,7 +304,7 @@ test('an open tile: name, "Stuck after [7] days", its status names as chips, and
   const tile = tileOf(st.stagesSection(defaults, {}), 'new');
   assert.match(tile, /draggable="true" data-drag-stage="new"/);
   assert.match(tile, /data-stage-field="label" data-key="new" value="New application"/);
-  assert.match(tile, /<span>Stuck after<\/span><input class="f f-days" type="number" min="0" data-stage-field="limitDays" data-key="new" aria-label="Days before a candidate in New application is stuck" value="7"><span>days<\/span>/);
+  assert.match(tile, /<span>Stuck after<\/span><input class="f f-days" type="number" min="0" max="365" data-stage-field="limitDays" data-key="new" aria-label="Days before a candidate in New application is stuck" value="7"><span>days<\/span>/);
   assert.deepEqual([...tile.matchAll(/<li class="stage-chip[^"]*"[^>]*><span>([^<]+)<\/span>/g)].map((m) => m[1]), ['New candidate', 'New', 'Applied']);
   assert.match(tile, /<li class="stage-chip is-main"><span>New candidate<\/span><button type="button" class="chip-x" data-action="chip-remove" data-status="0" data-spelling="New candidate" aria-label="Remove New candidate">/);
   assert.match(tile, /title="Another spelling of New candidate"><span>Applied/);
@@ -388,7 +393,7 @@ test('the "Add a stage" form, and what it says when something is missing', () =>
   const html = st.stagesSection(defaults, {});
   assert.match(html, /<h3 class="stage-add-title">Add a stage<\/h3>/);
   assert.match(html, /id="new-stage-name" class="f" type="text" data-new-stage="label" placeholder="For example: Phone screen" value=""/);
-  assert.match(html, /id="new-stage-days" class="f f-days" type="number" min="0" data-new-stage="limitDays" value="7"/);
+  assert.match(html, /id="new-stage-days" class="f f-days" type="number" min="0" max="365" data-new-stage="limitDays" value="7"/);
   assert.match(html, /<label for="new-stage-after" class="field-label">Put it after<\/label><select id="new-stage-after" class="f" data-new-stage="after">[^]*<option value="onHold" selected>On hold<\/option>/);
   assert.match(html, /Check that the stage before it still has the right next action\./);
   assert.match(st.stagesSection(defaults, { add: { after: 'new' } }), /<option value="new" selected>New application<\/option>/);
@@ -403,7 +408,7 @@ test('under the tiles: count weekends and consider closing, in plain words, and 
   assert.match(html, /id="weekends" type="checkbox" data-bind="rules.countDays" data-kind="weekends" checked><label for="weekends"><strong>Count Saturdays and Sundays<\/strong>/);
   assert.match(html, /Ticked, every day counts\. Not ticked, only Monday to Friday count\./);
   // Days since the status last changed, as in the email's "Waiting more than 45 days" (QA-22).
-  assert.match(html, /<span>Suggest closing a candidate who has waited more than<\/span><input class="f f-days" type="number" data-bind="rules.considerClosingAfterDays" data-kind="number" id="close-after" min="1" value="45"><span>days<\/span>/);
+  assert.match(html, /<span>Suggest closing a candidate who has waited more than<\/span><input class="f f-days" type="number" data-bind="rules.considerClosingAfterDays" data-kind="number" id="close-after" min="1" max="365" value="45"><span>days<\/span>/);
   assert.match(html, /Counted from the last status change\./);
   const working = mergeSettingsFor({ rules: { countDays: 'working' } });
   assert.match(st.stagesSection(working, {}), /data-kind="weekends">/);

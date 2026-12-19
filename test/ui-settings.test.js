@@ -57,7 +57,7 @@ test('"Count Saturdays and Sundays": ticked is calendar days, not ticked is work
 
 test('a blank day limit typed in a tile is caught by the check before saving', () => {
   const s = uiStages.setStageField(defaults, 'assessmentDone', 'limitDays', settingsView.readValue('limit', '', 2));
-  assert.deepEqual(checkSettings(s), ['The stage "Assessment done" needs a day limit: a whole number of days, 0 or more.']);
+  assert.deepEqual(checkSettings(s), ['The stage "Assessment done" needs a day limit: a whole number of days, from 0 to 365.']);
 });
 
 test('blank new manager rows are not saved, and the new-row mark never is', () => {
@@ -166,7 +166,7 @@ test('Emails: the template words explained, and each option in plain words', () 
     '"Needs a check"</strong>: rows the tool couldn\'t judge, such as a missing date',
     'Skip managers with nothing to report</strong>, so nobody gets an empty email', 'Open advanced settings']);
   assert.match(html, /data-bind="email.subject" data-kind="text" id="subject" value="Candidates waiting on a next step \(as of \{as_of_date\}\)"/);
-  assert.match(html, /data-bind="rules.lookAheadDays" data-kind="number" id="ahead" min="1" value="7"/);
+  assert.match(html, /data-bind="rules.lookAheadDays" data-kind="number" id="ahead" min="1" max="365" value="7"/);
 });
 
 test('the Hiring stages tiles sit between Managers and Emails', () => {
@@ -185,8 +185,8 @@ test('the save bar: "not saved yet" while typing, the saved line after saving', 
 });
 
 test('Settings shows save problems in plain words above the bar', () => {
-  const html = screen(defaults, { problems: ['The stage "Offer out" needs a day limit: a whole number of days, 0 or more.'], problemIntro: "These settings weren't saved yet. Please fix:" });
-  assert.match(html, /role="alert"><div>These settings weren&#39;t saved yet\. Please fix:<\/div><ul><li>The stage &quot;Offer out&quot; needs a day limit: a whole number of days, 0 or more\.<\/li><\/ul>/);
+  const html = screen(defaults, { problems: ['The stage "Offer out" needs a day limit: a whole number of days, from 0 to 365.'], problemIntro: "These settings weren't saved yet. Please fix:" });
+  assert.match(html, /role="alert"><div>These settings weren&#39;t saved yet\. Please fix:<\/div><ul><li>The stage &quot;Offer out&quot; needs a day limit: a whole number of days, from 0 to 365\.<\/li><\/ul>/);
 });
 
 test('Settings tells her when settings cannot be saved on this computer', () => {
@@ -221,7 +221,7 @@ test('Advanced: the old-file warning is one plain sentence with its number', () 
   const sentence = html.slice(html.indexOf('<label class="inline-sentence"'), html.indexOf('</label>', html.indexOf('inline-sentence')))
     .replace(/<input[^>]*value="(\d+)"[^>]*>/, '[$1]').replace(/<[^>]+>/g, '');
   assert.equal(sentence, 'Warn me when the file looks old: when nothing in it changed in the last[3]days.');
-  assert.match(html, /data-bind="rules.oldFileNoteDays" data-kind="number" id="oldfile" min="1" value="3"/);
+  assert.match(html, /data-bind="rules.oldFileNoteDays" data-kind="number" id="oldfile" min="1" max="365" value="3"/);
 });
 
 test('Advanced: reading the file, column names and date order', () => {
@@ -231,6 +231,13 @@ test('Advanced: reading the file, column names and date order', () => {
   assert.match(html, /aria-label="Column names for Status" value="Status, Stage, Current Status"/);
   assert.match(html, /id="d-us" type="radio" name="dates" data-bind="dateOrder" data-kind="raw" value="monthFirst" checked/);
   assert.deepEqual(advancedView.FIELDS.map((f) => f.key), Object.keys(defaults.columns));
+});
+
+test('R2-14: Advanced marks Status date "Required", and Always on names its column', () => {
+  const html = advancedView.advancedScreen({ draft: defaults, jobRows: [] });
+  const statusDate = html.slice(html.indexOf('>Status date<'), html.indexOf('</div>', html.indexOf('>Status date<')));
+  assert.match(statusDate, /<span class="badge badge-stuck">Required<\/span>/);
+  assert.ok(html.includes('A file needs a Status column, a Status date column, and a name or an email column.'));
 });
 
 test('Advanced: matching is a plain sentence, and "further along" points to the stage order', () => {

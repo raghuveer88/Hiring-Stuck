@@ -57,7 +57,8 @@
   function addStage(settings, fields) {
     var label = normalize.cleanDisplay(fields.label);
     if (!label) return { settings: settings, refused: 'noName' };
-    if (!(typeof fields.limitDays === 'number' && fields.limitDays >= 0)) return { settings: settings, refused: 'noLimit' };
+    var days = fields.limitDays;
+    if (!(typeof days === 'number' && Math.floor(days) === days && days >= 0 && days <= tools.MAX_DAYS)) return { settings: settings, refused: 'noLimit' };
     var next = copy(settings);
     var key = tools.newStageKey(next);
     var after = fields.after ? indexOfStage(next, fields.after) : -1;
@@ -277,7 +278,7 @@
   function limitPart(stage) {
     if (stage.closed) return '<span class="stage-closed">Closed: never stuck</span>';
     var value = stage.limitDays === null || stage.limitDays === undefined ? '' : stage.limitDays;
-    return '<label class="stage-limit"><span>Stuck after</span><input class="f f-days" type="number" min="0" data-stage-field="limitDays"' + attrKey(stage.key) +
+    return '<label class="stage-limit"><span>Stuck after</span><input class="f f-days" type="number" min="0" max="365" data-stage-field="limitDays"' + attrKey(stage.key) +
       ' aria-label="Days before a candidate in ' + esc(stage.label) + ' is stuck" value="' + esc(value) + '"><span>days</span></label>';
   }
 

@@ -273,13 +273,17 @@
       useSettings(sv.finishDraft(state.draft, state.jobRows), { active: state.settingsView.active });
     }
 
+    // A file that isn't a backup, or one with problems, loads nothing and says why, listing
+    // every problem. A good one replaces her settings only after she says yes (R2-4).
     function loadBackup(file) {
       file.text().then(function (text) {
-        var read = ns.uiStore.readBackup(text, file.name, ns.defaultSettings);
-        if (read.problem) {
-          state.settingsView = { backupProblem: read.problem };
+        var read = ns.uiStore.readBackup(text, file.name, ns.defaultSettings, state.settings);
+        var problems = read.problem ? [] : ns.checkSettings(read.settings);
+        if (read.problem || problems.length) {
+          state.settingsView = { backupProblem: read.problem || messages.ui.backupHasProblems(file.name, problems) };
           return ctx.render();
         }
+        if (!ctx.root.confirm(messages.ui.backupReplaceQuestion(file.name))) return;
         useSettings(read.settings, {});
       }).catch(ctx.showUnexpected);
     }

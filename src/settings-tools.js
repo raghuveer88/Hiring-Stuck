@@ -93,10 +93,26 @@
     return 'stage' + n;
   }
 
-  // A settings backup has at least one of these at its top level.
-  var KNOWN_KEYS = ['version', 'company', 'managers', 'stages', 'statuses', 'columns', 'dateOrder', 'matching', 'rules', 'noManager', 'email'];
-  function looksLikeSettings(parsed) {
-    return isPlainObject(parsed) && Object.keys(parsed).some(function (k) { return KNOWN_KEYS.indexOf(k) >= 0; });
+  // The parts a settings backup is made of, and what each one is.
+  var PARTS = {
+    version: 'number', company: 'object', managers: 'list', stages: 'list', statuses: 'list', columns: 'object',
+    dateOrder: 'text', matching: 'object', rules: 'object', noManager: 'object', email: 'object'
+  };
+
+  function isPart(kind, value) {
+    if (kind === 'list') return Array.isArray(value);
+    if (kind === 'object') return isPlainObject(value);
+    if (kind === 'text') return typeof value === 'string';
+    return typeof value === 'number';
+  }
+
+  // A backup from this tool, or a file with some of its parts (the command line's
+  // --settings): nothing else at the top, and each part of the right kind. Another
+  // program's JSON is refused, even one with a "version" (R2-4, R2-21).
+  function isSettingsBackup(parsed) {
+    if (!isPlainObject(parsed)) return false;
+    var keys = Object.keys(parsed);
+    return keys.length > 0 && keys.every(function (k) { return has(PARTS, k) && isPart(PARTS[k], parsed[k]); });
   }
 
   // An address the emails can be sent to: no spaces, commas or second "@" (so no "?bcc=" tricks).
@@ -118,6 +134,7 @@
     checkNumbers(settings, problems);
     checkEmailWords(settings, problems);
     checkAddresses(settings, problems);
+    checkSpellings(settings, problems);
     return problems.filter(function (p, i) { return problems.indexOf(p) === i; });
   }
 
@@ -127,14 +144,17 @@
     { key: 'oldFileNoteDays', label: '"Warn me when the file looks old"', min: 1 }
   ];
 
+  // No day box goes past a year: more would push dates past what can be counted (R2-9).
+  var MAX_DAYS = 365;
+
   function isWholeNumber(value, min) {
-    return typeof value === 'number' && Math.floor(value) === value && value >= min;
+    return typeof value === 'number' && Math.floor(value) === value && value >= min && value <= MAX_DAYS;
   }
 
   function checkNumbers(settings, problems) {
     var rules = settings.rules || {};
     NUMBERS.forEach(function (n) {
-      if (!isWholeNumber(rules[n.key], n.min)) problems.push(n.label + ' needs a whole number of days, ' + n.min + ' or more.');
+      if (!isWholeNumber(rules[n.key], n.min)) problems.push(n.label + ' needs a whole number of days, from ' + n.min + ' to ' + MAX_DAYS + '.');
     });
   }
 
@@ -174,6 +194,30 @@
     });
   }
 
+  // Each spelling of a manager, a name or another spelling, belongs to one manager: otherwise
+  // one manager's rows go to another without a word (R2-3).
+  function checkSpellings(settings, problems) {
+    var owners = {};
+    var managers = (settings.managers || []).filter(function (m) { return normalize.cleanDisplay(m.name || ''); });
+    managers.forEach(function (m) {
+      var key = normalize.normalizeKey(m.name);
+      if (owners[key]) problems.push('Two managers are called "' + normalize.cleanDisplay(m.name) + '". Each manager needs one row of their own.');
+      else owners[key] = { name: normalize.cleanDisplay(m.name), own: true };
+    });
+    managers.forEach(function (m) {
+      var name = normalize.cleanDisplay(m.name);
+      (m.aliases || []).forEach(function (alias) {
+        var key = normalize.normalizeKey(alias);
+        var owner = owners[key];
+        if (!key || (owner && owner.name === name)) return;
+        var shown = normalize.cleanDisplay(alias);
+        if (!owner) owners[key] = { name: name, own: false };
+        else if (owner.own) problems.push('"' + shown + '" is already a manager, so it can\'t be another spelling for ' + name + '. Each spelling can belong to one person.');
+        else problems.push('"' + shown + '" is another spelling for both ' + owner.name + ' and ' + name + '. Each spelling can belong to one person.');
+      });
+    });
+  }
+
   function checkStages(settings, problems) {
     var stageByKey = {};
     var names = {};
@@ -186,7 +230,7 @@
       else if (names[key]) problems.push('Two stages are called "' + name + '". Give each stage its own name.');
       names[key] = true;
       if (!stage.closed && !isWholeNumber(stage.limitDays, 0)) {
-        problems.push('The stage "' + (name || 'with no name') + '" needs a day limit: a whole number of days, 0 or more.');
+        problems.push('The stage "' + (name || 'with no name') + '" needs a day limit: a whole number of days, from 0 to ' + MAX_DAYS + '.');
       }
       // An open stage's next action heads its group in each manager's email.
       if (!stage.closed && !normalize.cleanDisplay(stage.action || '')) {
@@ -225,17 +269,35 @@
     if (!hasRejected) problems.push('At least one status must mean Rejected.');
   }
 
+  // The column labels in Advanced, for the problems below.
+  var COLUMN_LABELS = { status: 'Status', name: 'Candidate name', email: 'Email', statusDate: 'Status date', manager: 'Hiring manager',
+    job: 'Job title', score: 'Assessment score', phone: 'Phone' };
+
+  // Status and Status date are needed, and a name or an email. A column name can find
+  // only one column, so the same name in two lists is refused (R2-14).
   function checkColumns(settings, problems) {
     var columns = settings.columns || {};
     if (!columns.status || !columns.status.length) problems.push('The Status column needs at least one name.');
+    if (!columns.statusDate || !columns.statusDate.length) problems.push('The Status date column needs at least one name.');
     if ((!columns.name || !columns.name.length) && (!columns.email || !columns.email.length)) {
       problems.push('The name or email column needs at least one name.');
     }
+    var usedBy = {};
+    Object.keys(COLUMN_LABELS).forEach(function (field) {
+      (Array.isArray(columns[field]) ? columns[field] : []).forEach(function (name) {
+        var key = normalize.normalizeHeader(name);
+        if (!key) return;
+        if (usedBy[key] && usedBy[key] !== field) {
+          problems.push('"' + normalize.cleanDisplay(name) + '" is a name for both the ' + COLUMN_LABELS[usedBy[key]] + ' column and the ' +
+            COLUMN_LABELS[field] + ' column. Each column name can be used once.');
+        } else usedBy[key] = field;
+      });
+    });
   }
 
   return {
     mergeSettings: mergeSettings, checkSettings: checkSettings, upgradeSettings: upgradeSettings,
-    newStageKey: newStageKey, SCORE_TARGET: SCORE_TARGET, looksLikeSettings: looksLikeSettings,
+    newStageKey: newStageKey, SCORE_TARGET: SCORE_TARGET, isSettingsBackup: isSettingsBackup, MAX_DAYS: MAX_DAYS,
     isEmailAddress: isEmailAddress, FILLED_IN: FILLED_IN
   };
 });

@@ -14,6 +14,7 @@ const ROOT = path.join(__dirname, '..');
 const CLI = path.join(ROOT, 'bin', 'stuck.js');
 const SAMPLE = path.join(ROOT, 'samples', 'discovered-sample.csv');
 const MESSY = path.join(ROOT, 'fixtures', 'messy');
+const ROUND2 = path.join(ROOT, 'docs', 'qa', 'round-2', 'files');
 const golden = require('../test/expected/sample-2026-11-30.json');
 
 function tempDir() { return fs.mkdtempSync(path.join(os.tmpdir(), 'stuck-cli-')); }
@@ -296,4 +297,11 @@ test('cli: the saved spreadsheet keeps its 17 columns and gains a Lists sheet; t
   } finally {
     fs.rmSync(outDir, { recursive: true, force: true });
   }
+});
+
+test('R2-21: a JSON file from another program is refused, with exit code 2, and nothing is checked', () => {
+  const out = runCli([SAMPLE, '--as-of', '2026-11-30', '--settings', path.join(ROUND2, 'S14-not-a-backup.json')]);
+  assert.equal(out.code, 2);
+  assert.match(out.stderr, /isn't a settings backup from this tool, so nothing was checked/);
+  assert.doesNotMatch(out.stdout, /accounted for/);
 });

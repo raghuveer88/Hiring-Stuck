@@ -179,6 +179,11 @@ test('error screen for a file with no Status column: the problem, the columns, w
   assert.match(html, /role="alert"/);
 });
 
+test('R2-14: the "also stops" list names a missing Status date column', () => {
+  const html = uploadView.errorScreen({ fatal: messages.fatal.empty('week.csv'), fileName: 'week.csv' });
+  assert.ok(html.includes('it has no Status date column'));
+});
+
 test('error screen buttons: Try another file always, Open Settings when a column is missing', () => {
   const columns = uploadView.errorScreen({ fatal: runMessy('no-status-column.csv', defaultSettings).fatal, fileName: 'a.csv' });
   assert.match(columns, /data-action="start-over">[\s\S]*?Try another file<\/button>/);

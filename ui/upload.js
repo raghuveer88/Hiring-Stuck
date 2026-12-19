@@ -197,7 +197,7 @@
     var alsoStops = e.unexpected ? '' :
       '<section class="fatal-also" aria-labelledby="also-title"><div class="fatal-also-icon">' + icon('info', 20, '#5B6271') + '</div><div>' +
       '<h2 id="also-title" class="fatal-also-title">The tool also stops, with its own message, when</h2>' +
-      '<div class="fatal-also-text">the file is not CSV or Excel · the file is empty · it has headers but no candidates · it has neither a name nor an email column</div></div></section>';
+      '<div class="fatal-also-text">the file is not CSV or Excel · the file is empty · it has headers but no candidates · it has no Status date column · it has neither a name nor an email column</div></div></section>';
     return '<main class="page page-narrow upload-page">' +
       '<div><h1>' + esc(messages.FATAL_INTRO.title) + '</h1><p class="lead">' + esc(messages.FATAL_INTRO.subtitle) + '</p></div>' +
       '<section aria-label="Problem with the file" class="card card-roomy card-warn fatal-card" role="alert">' +

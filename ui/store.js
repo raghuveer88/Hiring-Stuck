@@ -269,8 +269,10 @@
     return JSON.stringify(settings, null, 2) + '\n';
   }
 
-  // -> { settings } (combined with the defaults) or { problem }.
-  function readBackup(text, fileName, defaults) {
+  // -> { settings } or { problem }. The file's parts go on top of the settings she is using
+  // now (current), so a file holding only some parts changes only those (R2-4). Another
+  // program's JSON is refused, as broken JSON is.
+  function readBackup(text, fileName, defaults, current) {
     var parsed;
     try {
       parsed = JSON.parse(String(text).replace(/^﻿/, ''));
@@ -278,8 +280,8 @@
       logDetail('reading a backup', error);
       return { problem: messages.ui.backupUnreadable(fileName) };
     }
-    if (!tools.looksLikeSettings(parsed)) return { problem: messages.ui.backupUnreadable(fileName) };
-    return { settings: combine(defaults, parsed) };
+    if (!tools.isSettingsBackup(parsed)) return { problem: messages.ui.backupUnreadable(fileName) };
+    return { settings: tools.upgradeSettings(tools.mergeSettings(current || defaults, parsed), defaults) };
   }
 
   return {

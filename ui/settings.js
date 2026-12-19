@@ -84,7 +84,7 @@
     var type = kind === 'number' || kind === 'limit' ? 'number' : (attrs.type || 'text');
     return '<input class="f' + (attrs.cls ? ' ' + attrs.cls : '') + '" type="' + type + '" data-bind="' + esc(path) + '" data-kind="' + kind + '"' +
       (attrs.id ? ' id="' + esc(attrs.id) + '"' : '') + (attrs.label ? ' aria-label="' + esc(attrs.label) + '"' : '') +
-      (attrs.placeholder ? ' placeholder="' + esc(attrs.placeholder) + '"' : '') + (attrs.min !== undefined ? ' min="' + attrs.min + '"' : '') +
+      (attrs.placeholder ? ' placeholder="' + esc(attrs.placeholder) + '"' : '') + (attrs.min !== undefined ? ' min="' + attrs.min + '" max="365"' : '') +
       (attrs.describedBy ? ' aria-describedby="' + esc(attrs.describedBy) + '"' : '') + ' value="' + esc(shown) + '">';
   }
 
@@ -167,7 +167,7 @@
 
   var ADD_PROBLEM = {
     noName: 'Type the stage\'s name first.',
-    noLimit: 'Type how many days a candidate can wait in this stage before they are stuck.'
+    noLimit: 'Type how many days a candidate can wait in this stage before they are stuck: a whole number, from 0 to 365.'
   };
 
   // Where a new stage goes: below any stage, starting below the last open one (above Hired).
@@ -189,7 +189,7 @@
       '<input id="new-stage-name" class="f" type="text" data-new-stage="label" placeholder="For example: Phone screen" value="' + esc(add.label || '') + '"' +
       (add.problem === 'noName' ? ' aria-invalid="true"' : '') + '></div>' +
       '<div class="field"><label for="new-stage-days" class="field-label">Stuck after</label><div class="days">' +
-      '<input id="new-stage-days" class="f f-days" type="number" min="0" data-new-stage="limitDays" value="' + esc(add.limitDays === undefined ? '7' : add.limitDays) + '"' +
+      '<input id="new-stage-days" class="f f-days" type="number" min="0" max="365" data-new-stage="limitDays" value="' + esc(add.limitDays === undefined ? '7' : add.limitDays) + '"' +
       (add.problem === 'noLimit' ? ' aria-invalid="true"' : '') + '><span>days</span></div></div>' +
       (stages && stages.length ? afterPicker(stages, add.after) : '') +
       '<button type="button" class="btn" data-action="stage-add">' + icon('plus', 18, '#3D4350', 2) + 'Add a stage</button></div>' + problem +

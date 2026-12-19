@@ -38,7 +38,7 @@ test('checkSettings: a name used twice, ignoring capitals and spaces', () => {
 
 test('checkSettings: an open stage without a day limit', () => {
   const stages = defaults.stages.map(s => (s.key === 'offerOut' ? Object.assign({}, s, { limitDays: null }) : s));
-  assert.deepEqual(checkSettings(mergeSettings(defaults, { stages })), ['The stage "Offer out" needs a day limit: a whole number of days, 0 or more.']);
+  assert.deepEqual(checkSettings(mergeSettings(defaults, { stages })), ['The stage "Offer out" needs a day limit: a whole number of days, from 0 to 365.']);
 });
 
 test('checkSettings: a status with an unknown stage, and no Hired status', () => {
@@ -121,7 +121,7 @@ test('a stage she adds is checked: it needs a name used once, a day limit and a 
   assert.deepEqual(checkSettings(extra({ action: '', closed: true, limitDays: null })), [], 'a closed stage needs no next action');
   assert.ok(checkSettings(extra({ label: '  ' })).includes('Every stage needs a name.'));
   assert.ok(checkSettings(extra({ label: 'offer OUT' })).includes('Two stages are called "offer OUT". Give each stage its own name.'));
-  assert.ok(checkSettings(extra({ limitDays: null })).includes('The stage "Phone screen" needs a day limit: a whole number of days, 0 or more.'));
+  assert.ok(checkSettings(extra({ limitDays: null })).includes('The stage "Phone screen" needs a day limit: a whole number of days, from 0 to 365.'));
   assert.deepEqual(checkSettings(extra({ limitDays: null, closed: true })), []);
 });
 
@@ -155,7 +155,7 @@ test('day limits must be whole numbers of days, 0 or more (QA-11)', () => {
   for (const bad of [-3, 1.5, NaN, '7', null]) {
     const stages = defaults.stages.map(s => s.key === 'assessmentSent' ? Object.assign({}, s, { limitDays: bad }) : s);
     assert.deepEqual(checkSettings(mergeSettings(defaults, { stages })),
-      ['The stage "Assessment sent" needs a day limit: a whole number of days, 0 or more.'], String(bad));
+      ['The stage "Assessment sent" needs a day limit: a whole number of days, from 0 to 365.'], String(bad));
   }
   const zero = defaults.stages.map(s => s.key === 'assessmentSent' ? Object.assign({}, s, { limitDays: 0 }) : s);
   assert.deepEqual(checkSettings(mergeSettings(defaults, { stages: zero })), []);
@@ -164,9 +164,9 @@ test('day limits must be whole numbers of days, 0 or more (QA-11)', () => {
 test('the other day counts must be whole numbers too, each named for its box', () => {
   const bad = mergeSettings(defaults, { rules: { considerClosingAfterDays: 0, lookAheadDays: 2.5, oldFileNoteDays: -1 } });
   assert.deepEqual(checkSettings(bad), [
-    'The "Suggest closing" box under Hiring stages needs a whole number of days, 1 or more.',
-    '"How far ahead" for Coming up needs a whole number of days, 1 or more.',
-    '"Warn me when the file looks old" needs a whole number of days, 1 or more.'
+    'The "Suggest closing" box under Hiring stages needs a whole number of days, from 1 to 365.',
+    '"How far ahead" for Coming up needs a whole number of days, from 1 to 365.',
+    '"Warn me when the file looks old" needs a whole number of days, from 1 to 365.'
   ]);
 });
 
@@ -198,10 +198,51 @@ test('each problem is listed once (QA-31)', () => {
   assert.equal(problems.filter(p => /score rule/.test(p)).length, 1);
 });
 
-test('looksLikeSettings: a backup has at least one known part; a list or other JSON is not one', () => {
-  const { looksLikeSettings } = require('../src/settings-tools.js');
-  assert.equal(looksLikeSettings({ company: {} }), true);
-  for (const other of [[1, 2, 3], {}, { hello: 1 }, null, 'text', 42]) assert.equal(looksLikeSettings(other), false, JSON.stringify(other));
+test('isSettingsBackup: a backup, or some of its parts; a list, another program\'s JSON, or a part of the wrong kind is not one (R2-4, R2-21)', () => {
+  const { isSettingsBackup } = require('../src/settings-tools.js');
+  assert.equal(isSettingsBackup(JSON.parse(JSON.stringify(defaults))), true, 'the tool\'s own backup');
+  assert.equal(isSettingsBackup({ company: {} }), true, 'some of its parts, as the command line takes');
+  const foreign = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'docs', 'qa', 'round-2', 'files', 'S14-not-a-backup.json'), 'utf8'));
+  assert.equal(isSettingsBackup(foreign), false, 'the tester\'s {"name","version","dependencies"}');
+  for (const other of [[1, 2, 3], {}, { hello: 1 }, null, 'text', 42, { version: '1.0.0' }, { managers: {} }, { company: [] }, { company: {}, name: 'x' }]) {
+    assert.equal(isSettingsBackup(other), false, JSON.stringify(other));
+  }
+});
+
+test('R2-3: a manager\'s name can\'t be another manager\'s other spelling, and one spelling can\'t be on two managers', () => {
+  const two = (danaAliases, mikeAliases) => mergeSettings(defaults, { managers: [
+    { name: 'Dana Wu', aliases: danaAliases, email: '' }, { name: 'Mike Torres', aliases: mikeAliases, email: '' }] });
+  assert.deepEqual(checkSettings(two(['Mike Torres'], [])),
+    ['"Mike Torres" is already a manager, so it can\'t be another spelling for Dana Wu. Each spelling can belong to one person.']);
+  assert.deepEqual(checkSettings(two([' mike  TORRES'], [])).length, 1, 'any capitals and spaces');
+  assert.deepEqual(checkSettings(two(['Mike T'], ['Mike T'])),
+    ['"Mike T" is another spelling for both Dana Wu and Mike Torres. Each spelling can belong to one person.']);
+  assert.deepEqual(checkSettings(two(['D. Wu', 'Dana Wu'], ['Mike T'])), [], 'her own name as her own spelling is harmless');
+  assert.deepEqual(checkSettings(mergeSettings(defaults, { managers: [{ name: 'Dana Wu', aliases: [], email: '' }, { name: 'dana wu', aliases: [], email: '' }] })),
+    ['Two managers are called "dana wu". Each manager needs one row of their own.']);
+});
+
+test('R2-3: in the engine, a manager\'s own name always wins over another\'s other spelling', () => {
+  const { runSample } = require('../fixtures/run-sample.js');
+  const clash = mergeSettings(defaults, { managers: [{ name: 'Dana Wu', aliases: ['Mike Torres'], email: '' }, { name: 'Mike Torres', aliases: [], email: '' }] });
+  const result = runSample(clash);
+  assert.deepEqual(result.lists.map((l) => [l.manager, l.counts.stuck]), [['Dana Wu', 12], ['Mike Torres', 5], ['', 6]]);
+});
+
+test('R2-9: every day box takes at most 365 days', () => {
+  const stages = defaults.stages.map(s => (s.key === 'offerOut' ? Object.assign({}, s, { limitDays: 99999999999 }) : s));
+  assert.deepEqual(checkSettings(mergeSettings(defaults, { stages })), ['The stage "Offer out" needs a day limit: a whole number of days, from 0 to 365.']);
+  const year = defaults.stages.map(s => (s.key === 'offerOut' ? Object.assign({}, s, { limitDays: 365 }) : s));
+  assert.deepEqual(checkSettings(mergeSettings(defaults, { stages: year })), []);
+  assert.deepEqual(checkSettings(mergeSettings(defaults, { rules: { considerClosingAfterDays: 455 } })),
+    ['The "Suggest closing" box under Hiring stages needs a whole number of days, from 1 to 365.']);
+});
+
+test('R2-14: Status date needs a name, and one column name can\'t find two columns', () => {
+  assert.deepEqual(checkSettings(mergeSettings(defaults, { columns: { statusDate: [] } })), ['The Status date column needs at least one name.']);
+  assert.deepEqual(checkSettings(mergeSettings(defaults, { columns: { name: ['Status'], email: [] } })),
+    ['"Status" is a name for both the Status column and the Candidate name column. Each column name can be used once.']);
+  assert.deepEqual(checkSettings(mergeSettings(defaults, { columns: { name: ['status_date'] } })).length, 1, 'compared the way file headers are');
 });
 
 test('two managers with one email address are refused, so nobody gets another manager\'s list (QA-9)', () => {

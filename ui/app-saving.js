@@ -25,6 +25,7 @@
       var saving = ns.uiStore.save(storage, overrides);
       state.overrides = overrides;
       state.settings = ns.uiStore.combine(ns.defaultSettings, overrides);
+      if (saving.ok) state.savedSettings = state.settings;
       state.storageProblem = saving.problem;
       return saving;
     }
@@ -42,10 +43,13 @@
 
     // Another tab may have saved since this one last read the settings: its changes
     // are kept, with this tab's on top. If the two can't be combined, this tab's win.
+    // The base is what storage held when this tab last read or saved it, not what this
+    // tab is using: after a save that failed (storage full), her unsaved changes are
+    // hers, not another tab's clearing them (R2-2).
     function withOtherTabs(next) {
       var fresh = savedNow();
       if (!fresh) return next;
-      var merged = ns.uiStore.rebase(state.settings, next, fresh);
+      var merged = ns.uiStore.rebase(state.savedSettings || state.settings, next, fresh);
       return ns.checkSettings(merged).length ? next : merged;
     }
 
@@ -59,6 +63,7 @@
       if (state.draft) state.draft = ns.uiStore.rebase(state.settings, state.draft, fresh);
       state.overrides = ns.uiStore.diffSettings(ns.defaultSettings, fresh);
       state.settings = fresh;
+      state.savedSettings = fresh;
       var active = env.root.document && env.root.document.activeElement;
       if (active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) return;
       if (state.table && state.result) env.rerun(); else env.render();
