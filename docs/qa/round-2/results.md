@@ -83,3 +83,23 @@ Written as each scenario finishes, so nothing is lost if the session stops. IDs 
 | F31 | Chrome | pass | `=DATE(2026,11,10)`, a formula name, a date serial formatted dd/mm/yyyy, a date-time cell and `#N/A`: dates right, `#N/A` → Needs a check. Merged title row: "The column names aren't on the first row". |
 | F32 | Chrome | pass | Autofilter showing only Dana's rows: all 47 rows read (nothing hidden is lost). Not mentioned, but safe. |
 | F35 | Chrome | pass | Password-protected: "looks damaged or is protected with a password." |
+| S3 | Chrome | pass | Stage limit -1, 1.5, blank, "e": "These settings weren't saved yet. Please fix: The stage "Offer out" needs a day limit: a whole number of days, 0 or more." 0 accepted. |
+| S4 | Chrome | fail | No upper limit: "Stuck after" 99999999999 saves, then every Offer Sent row becomes "Needs a check: the tool couldn't read this row" (console RangeError). 9999 saves and shows "stuck from" a date in 2054. ISSUE I7 (minor). |
+| S5 | Chrome | pass | Delete a stage with status names: "Can't delete this stage yet. Move or remove its status names first." The score-rule stage's delete is disabled with an explanation. After removing the names and deleting "Offer out", Offer Sent rows → "Needs a check: status not recognized"; totals still 47. |
+| S6 | Chrome | pass | New stage needs a next action (refused without, plain message). With one, "Phone Screen" rows are recognised (Gil Gray stuck). Moving "Offer out" to the top changes "further along": Tara Reyes keeps the other row. |
+| S7 | Chrome | pass | Weekends off: my recount with --weekdays-only agrees on all 47 rows. |
+| S8 | Chrome | pass | Consider closing after 10 days: "Waiting more than 10 days: consider closing these · 9". |
+| S9 | Chrome | pass | Unknown placeholder refused, listing the valid ones; valid ones filled; CR/LF in a name flattened in Subject; no Bcc header; mailto encodes `&#?`; From "Pat O'Hara & Co" fine. |
+| S10 | Chrome | partly | "Coming up" switched off in the email: the email drops the section, but the Send card and the Lists sheet still say "5 coming up". ISSUE I13 (minor). |
+| A1 | Chrome | pass | Per-job routing: Electrician rows go to Mike. |
+| A2 | Chrome | pass | Keep "most recent": newer row kept, my recount agrees (--keep newer). |
+| A3 | Chrome | pass | "Also applied" note off: note gone, nothing else changes. |
+| A4 | Chrome | pass | Score rule off: Nia Brown back on the 7-day assessment-sent limit. |
+| A5 | Chrome | pass | Old-file note after 30 days: no note for a 19-day-old export. |
+| A6 | Chrome | pass | Custom column names make a file with renamed headers readable. |
+| A6c | Chrome | partly | Advanced accepts Name column = "Status" and an empty Email list with "Saved". The sample is then refused: "The file has neither a name nor an email column". No check at save. Minor (folded into I9's family: column names). |
+| A7 | Chrome | pass | Advanced date order and the Upload radio stay in step; the last choice made in either place is kept after a reload. |
+| F27 | Chrome | pass | 5,000 / 20,000 / 100,000 rows: all accounted for. 14–18 s each end to end; page memory 13 / 157 / 624 MB. |
+| U6 | Chrome | pass | 6× slower CPU, 100,000 rows: "Reading F27-big-100000.csv…" shows within 40 ms; done in about 20 s; search over 100k rows 822 ms. |
+| S13 | Chrome | pass | "Go back to the standard settings" asks first ("…Download a backup first if you might want them again."). Cancel keeps 30; OK restores 45, empties the details, storage key removed. Note: it also wipes the set-up details (name, email, company), which the warning doesn't say. |
+| S14a | Chrome | pass | "Download a backup" saves `stuck-candidates-settings-2026-12-19.json` (5 KB): details, managers, stages, emails. No candidate data in it. |
