@@ -298,3 +298,22 @@ test('todayIso gives the date where the computer is', t => {
   assert.equal(todayIso(), expected);
   assert.match(todayIso(), /^\d{4}-\d{2}-\d{2}$/);
 });
+
+test('stampFrom: the local time as text, from a moment and the zone offset', () => {
+  const { stampFrom } = require('../src/dates.js');
+  const ms = Date.UTC(2026, 10, 30, 16, 42); // 30 Nov 2026, 16:42 UTC
+  assert.equal(stampFrom(ms, 0), '2026-11-30T16:42');
+  assert.equal(stampFrom(ms, 360), '2026-11-30T10:42', 'six hours behind UTC, like Chicago in winter');
+  assert.equal(stampFrom(ms, -780), '2026-12-01T05:42', 'thirteen hours ahead: already the next day');
+});
+
+test('formatSentAt: the time alone on the day itself, the day and time on another day', () => {
+  const { formatSentAt } = require('../src/dates.js');
+  assert.equal(formatSentAt('2026-11-30T10:42', '2026-11-30'), '10:42');
+  assert.equal(formatSentAt('2026-11-30T10:42', '2026-12-01'), 'Mon 30 Nov, 10:42');
+});
+
+test('formatStamp: the full date and time, for the report and spreadsheet', () => {
+  const { formatStamp } = require('../src/dates.js');
+  assert.equal(formatStamp('2026-11-30T09:05'), 'Mon 30 Nov 2026, 09:05');
+});

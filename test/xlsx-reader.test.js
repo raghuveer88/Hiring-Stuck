@@ -240,7 +240,8 @@ test('the reading files work as plain browser scripts, in index.html order', () 
   const page = vm.createContext({ TextDecoder, Uint8Array, ArrayBuffer });
   page.window = page;
   for (const file of ['vendor/xlsx.full.min.js', 'settings.js', 'src/normalize.js', 'src/messages.js',
-    'src/messages-fatal.js', 'src/dates.js', 'src/csv.js', 'src/xlsx-reader.js', 'src/columns.js']) {
+    'src/messages-fatal.js', 'src/dates.js', 'src/csv.js', 'src/xlsx-reader.js', 'src/columns.js',
+    'src/send-log.js', 'src/spreadsheet.js']) {
     vm.runInContext(fs.readFileSync(path.join(root, file), 'utf8'), page, { filename: file });
   }
   const tool = page.StuckTool;
@@ -268,4 +269,27 @@ test('an empty first sheet with candidates on another names that sheet', () => {
   XLSX.utils.book_append_sheet(book, {}, 'Notes');
   XLSX.utils.book_append_sheet(book, sheet([[text('Candidate Name'), text('Status')], [text('Ann'), text('Hired')]], { r: 0, c: 0 }), 'Candidates');
   assert.deepEqual(readFile('second.xlsx', save(book)).fatal, messages.fatal.candidatesOnOtherSheet('Candidates'));
+});
+
+// ---------- revision 2: the tool's own spreadsheet dropped in place of the export ----------
+
+test('the tool\'s own spreadsheet is stopped with a plain message, not "no Status column"', () => {
+  const own = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'messy', 'own-spreadsheet.xlsx'));
+  const read = readFile('Stuck candidates 2026-11-30 (all rows).xlsx', own, require('../settings.js'));
+  assert.deepEqual(read.table, []);
+  assert.equal(read.fatal.problem, 'This is the tool\'s own spreadsheet, not a Discovered export');
+  assert.equal(read.fatal.detail, '"Stuck candidates 2026-11-30 (all rows).xlsx" is the record this tool made, with days counted up to Mon 30 Nov 2026. It lists what happened to each row, so it can\'t be checked again.');
+  assert.deepEqual(read.fatal.whatToDo, ['Drop the file you exported from Discovered instead.',
+    'If you were part way through sending, your Sent ticks come back when you drop that same export again.']);
+});
+
+test('saved as CSV, or with its top line deleted, it gets the same message', () => {
+  const XLSX = require('../vendor/xlsx.full.min.js');
+  const own = fs.readFileSync(path.join(__dirname, '..', 'fixtures', 'messy', 'own-spreadsheet.xlsx'));
+  const csvText = XLSX.utils.sheet_to_csv(XLSX.read(own, { type: 'buffer' }).Sheets['All rows']);
+  assert.equal(readFile('all rows.csv', Buffer.from(csvText)).fatal.problem, 'This is the tool\'s own spreadsheet, not a Discovered export');
+  const noTop = csvText.slice(csvText.indexOf('\n') + 1);
+  const read = readFile('all rows.csv', Buffer.from(noTop));
+  assert.equal(read.fatal.problem, 'This is the tool\'s own spreadsheet, not a Discovered export');
+  assert.match(read.fatal.detail, /is the record this tool made\. It lists/);
 });

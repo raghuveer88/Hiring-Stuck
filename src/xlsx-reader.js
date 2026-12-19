@@ -1,16 +1,18 @@
 // readFile: turns whatever file she drops into a table of text cells, plus
 // reading Excel files (.xlsx and .xls) with SheetJS from vendor/.
 // It lives here, below csv.js and dates.js, because it uses both (PLAN 4.1).
+// It also stops the tool's own downloaded spreadsheet, which is not an export.
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = factory(require('../vendor/xlsx.full.min.js'), require('./dates.js'),
-      require('./csv.js'), require('./messages.js'));
+      require('./csv.js'), require('./messages.js'), require('./spreadsheet.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(root.XLSX, ns, ns, ns);
+    // ns: spreadsheet.js loads after this file, and is looked up when a file is read.
+    var api = factory(root.XLSX, ns, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (XLSX, dates, csv, messageModule) {
+})(this, function (XLSX, dates, csv, messageModule, spreadsheet) {
   'use strict';
 
   var fatal = messageModule.messages.fatal;
@@ -23,6 +25,12 @@
   // sheet, so engine.run can say when the candidates are on one of them.
   function readFile(fileName, data, settings) {
     var name = fileName === null || fileName === undefined ? '' : String(fileName);
+    var read = readAny(name, data);
+    var own = read.fatal ? null : spreadsheet.looksLikeOwnSpreadsheet(read.table);
+    return own ? stopped(fatal.ownSpreadsheet(name, own.countedUpTo)) : read;
+  }
+
+  function readAny(name, data) {
     if (typeof data === 'string') return readText(name, data);
     var bytes = toUint8(data);
     if (bytes.length === 0) return stopped(fatal.empty(name));

@@ -261,3 +261,39 @@ test('cli: output piped into a program that stops reading early (like "head") en
   assert.doesNotMatch(stderr, /EPIPE|^\s+at /m);
   fs.rmSync(dir, { recursive: true, force: true });
 });
+
+// ---------- revision 2 ----------
+
+test('cli: the tool\'s own spreadsheet is refused with a plain message and exit code 1', () => {
+  requireEngine();
+  const outDir = tempDir();
+  try {
+    const out = runCli([path.join(MESSY, 'own-spreadsheet.xlsx'), '--as-of', '2026-11-30', '--out', outDir]);
+    assert.equal(out.code, 1, out.all);
+    assert.ok(out.all.includes('This is the tool\'s own spreadsheet, not a Discovered export'), out.all);
+    assert.ok(out.all.includes('Drop the file you exported from Discovered instead.'), out.all);
+    assert.doesNotMatch(out.all, /no Status column/);
+    assertNoTechnicalText(out);
+  } finally {
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+});
+
+test('cli: the saved spreadsheet keeps its 17 columns and gains a Lists sheet; the report says "Email address"', () => {
+  requireEngine();
+  const XLSX = require('../vendor/xlsx.full.min.js');
+  const outDir = tempDir();
+  try {
+    assert.equal(runCli([SAMPLE, '--as-of', '2026-11-30', '--out', outDir]).code, 0);
+    const folder = path.join(outDir, '2026-11-30');
+    const book = XLSX.read(fs.readFileSync(path.join(folder, 'all-rows.xlsx')), { type: 'buffer' });
+    assert.deepEqual(book.SheetNames, ['All rows', 'Lists']);
+    const head = XLSX.utils.sheet_to_json(book.Sheets['All rows'], { header: 1, defval: '' })[1];
+    assert.equal(head.length, 17);
+    const report = fs.readFileSync(path.join(folder, 'report.html'), 'utf8');
+    assert.match(report, /<th>Email address<\/th>/);
+    assert.doesNotMatch(report, /Sent to|marked as sent/);
+  } finally {
+    fs.rmSync(outDir, { recursive: true, force: true });
+  }
+});

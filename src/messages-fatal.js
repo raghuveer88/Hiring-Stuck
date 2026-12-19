@@ -107,6 +107,19 @@
         ]
       };
     },
+    // The spreadsheet this tool downloads, dropped in place of the export (revision 2).
+    // countedUpTo: 'Mon 30 Nov 2026', or '' when its top line was deleted.
+    ownSpreadsheet: function (fileName, countedUpTo) {
+      return {
+        problem: "This is the tool's own spreadsheet, not a Discovered export",
+        detail: '"' + fileName + '" is the record this tool made' + (countedUpTo ? ', with days counted up to ' + countedUpTo : '') +
+          '. It lists what happened to each row, so it can\'t be checked again.',
+        whatToDo: [
+          'Drop the file you exported from Discovered instead.',
+          'If you were part way through sending, your Sent ticks come back when you drop that same export again.'
+        ]
+      };
+    },
     // For an error the tool did not expect (CLAUDE.md rule 8). The technical
     // details go to the console for whoever set the tool up, never on screen.
     unexpected: function (fileName) {

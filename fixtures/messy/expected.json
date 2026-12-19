@@ -470,6 +470,8 @@
     { "name": "an empty file (0 bytes)", "file": "empty.csv", "fatal": { "from": "readFile", "kind": "empty" } },
     { "name": "a file of only spaces and line breaks", "file": "whitespace-only.csv", "fatal": { "from": "readFile", "kind": "empty" } },
     { "name": "a PDF renamed to .csv", "file": "pdf-renamed.csv", "fatal": { "from": "readFile", "kind": "notSpreadsheet" } },
+    { "name": "the tool's own downloaded spreadsheet, dropped in place of the export", "file": "own-spreadsheet.xlsx",
+      "fatal": { "from": "readFile", "kind": "ownSpreadsheet" }, "why": "built by the tool from the sample, with Dana marked as sent (revision 2)" },
     { "name": "column names only", "file": "headers-only.csv", "fatal": { "from": "run", "kind": "headersOnly", "rowsRead": 0 } },
     { "name": "column names, then only blank lines", "file": "header-and-blank-lines.csv",
       "fatal": { "from": "run", "kind": "headersOnly", "rowsRead": 3 }, "why": "no candidates, so it stops (decided 16 Dec)" },

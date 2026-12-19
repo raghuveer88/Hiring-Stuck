@@ -1,15 +1,16 @@
 // The printable report: the date used, the totals, whether every row is
 // accounted for, every note, every "Needs a check" row and every set-aside row.
+// From the page it also says which lists were marked as sent, and when (PLAN 10).
 // A whole HTML page with its own print styles (it is a page, not an email).
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = factory(require('./dates.js'), require('./messages.js'), require('./email.js'));
+    module.exports = factory(require('./dates.js'), require('./messages.js'), require('./email.js'), require('./send-log.js'));
   } else {
     var ns = root.StuckTool = root.StuckTool || {};
-    var api = factory(ns, ns, ns);
+    var api = factory(ns, ns, ns, ns);
     for (var k in api) ns[k] = api[k];
   }
-})(this, function (dates, messagesModule, email) {
+})(this, function (dates, messagesModule, email, sendLogLib) {
   'use strict';
 
   var messages = messagesModule.messages;
@@ -73,13 +74,32 @@
     return '<h2>Totals</h2>' + table(['Group', 'Rows'], rows, [1]);
   }
 
-  function managersSection(result) {
+  // sending: null (the command line), or { sent } from the page.
+  function managersSection(result, settings, sending) {
     if (!result.lists || !result.lists.length) return '';
-    var rows = result.lists.map(function (l) {
+    var items = sending ? sendLogLib.sendLog.listSending(result, settings, sending.sent || {}) : null;
+    var rows = result.lists.map(function (l, i) {
       var name = l.isNoManager ? 'No manager (your own list)' : l.manager;
-      return { cells: [name, l.email || 'No email address yet', l.counts.stuck, l.counts.comingUp, l.counts.needsCheck] };
+      var cells = [name, l.email || 'No email address yet', l.counts.stuck, l.counts.comingUp, l.counts.needsCheck];
+      if (items) cells.push(sentCell(items[i]));
+      return { cells: cells };
     });
-    return '<h2>Lists</h2>' + table(['List', 'Sent to', 'Stuck', 'Coming up', 'Needs a check'], rows, [2, 3, 4]);
+    var headers = ['List', 'Email address', 'Stuck', 'Coming up', 'Needs a check'].concat(items ? ['Sent'] : []);
+    return '<h2>Lists</h2>' + (items ? '<p class="sub">' + esc(sentSummary(items)) + '</p>' : '') + table(headers, rows, [2, 3, 4]);
+  }
+
+  function sentCell(item) {
+    if (!item.emailed) return 'No email this week';
+    if (!item.entry) return 'Not marked as sent';
+    var to = item.entry.to && item.entry.to !== item.list.email ? ', to ' + item.entry.to : '';
+    return dates.formatStamp(item.entry.at) + to;
+  }
+
+  function sentSummary(items) {
+    var emailed = items.filter(function (x) { return x.emailed; });
+    var done = emailed.filter(function (x) { return x.entry; }).length;
+    var lists = messages.count(emailed.length, 'list');
+    return (emailed.length && done === emailed.length ? 'All ' + lists : done + ' of ' + lists) + ' marked as sent.';
   }
 
   function noteRows(n) {
@@ -133,17 +153,18 @@
       '<button class="print" type="button" onclick="window.print()">Print this report</button>';
   }
 
-  function body(result, settings) {
+  function body(result, settings, sending) {
     if (result.fatal) return heading(result, settings) + '<h2>Result</h2>' + fatalSection(result);
     return heading(result, settings) + '<h2>Every row</h2>' + balanceSection(result) + totalsSection(result) +
-      managersSection(result) + notesSection(result) + needsCheckSection(result) + setAsideSection(result);
+      managersSection(result, settings, sending) + notesSection(result) + needsCheckSection(result) + setAsideSection(result);
   }
 
-  function buildReport(result, settings) {
+  // sending (optional, from the page): { sent: { [listKey]: { name, to, at } } }.
+  function buildReport(result, settings, sending) {
     return '<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8">' +
       '<meta name="viewport" content="width=device-width, initial-scale=1">' +
       '<title>' + esc('Stuck candidates report, ' + dates.formatLong(result.asOf)) + '</title>' +
-      '<style>\n' + CSS + '\n</style></head><body><main>\n' + body(result, settings) + '\n</main></body></html>\n';
+      '<style>\n' + CSS + '\n</style></head><body><main>\n' + body(result, settings, sending) + '\n</main></body></html>\n';
   }
 
   return { buildReport: buildReport };

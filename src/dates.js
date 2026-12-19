@@ -1,6 +1,7 @@
 // Reading and counting dates. Inside the tool a date is always 'YYYY-MM-DD' text.
 // All day maths uses Date.UTC on whole days, so the computer's time zone can
-// never move a date by a day. The only local-time call is todayIso().
+// never move a date by a day. The only local-time calls are todayIso() and
+// nowLocalStamp(), the time she ticks "Mark as sent".
 (function (root, factory) {
   if (typeof module !== 'undefined' && module.exports) {
     module.exports = factory(require('./normalize.js'));
@@ -253,6 +254,28 @@
     return new Date(now - offsetMs).toISOString().slice(0, 10);
   }
 
+  // 'YYYY-MM-DDTHH:MM' for the moment ms, in a zone offsetMinutes behind UTC (as getTimezoneOffset gives it).
+  function stampFrom(ms, offsetMinutes) {
+    return new Date(ms - offsetMinutes * 60000).toISOString().slice(0, 16);
+  }
+
+  // Now, on this computer's clock, as 'YYYY-MM-DDTHH:MM'.
+  function nowLocalStamp() {
+    var now = Date.now();
+    return stampFrom(now, new Date(now).getTimezoneOffset());
+  }
+
+  // On the screen: '10:42' on the day itself, 'Mon 30 Nov, 10:42' on another day.
+  function formatSentAt(stamp, today) {
+    var day = stamp.slice(0, 10);
+    return day === today ? stamp.slice(11, 16) : formatShort(day) + ', ' + stamp.slice(11, 16);
+  }
+
+  // In the report and the spreadsheet, which are kept: 'Mon 30 Nov 2026, 10:42'.
+  function formatStamp(stamp) {
+    return formatLong(stamp.slice(0, 10)) + ', ' + stamp.slice(11, 16);
+  }
+
   // 'Mon 30 Nov'
   function formatShort(iso) {
     return WEEKDAYS[weekdayOf(isoToDayNumber(iso))] + ' ' + formatDayMonth(iso);
@@ -278,6 +301,10 @@
     addCountedDays: addCountedDays,
     excelSerialToIso: excelSerialToIso,
     todayIso: todayIso,
+    stampFrom: stampFrom,
+    nowLocalStamp: nowLocalStamp,
+    formatSentAt: formatSentAt,
+    formatStamp: formatStamp,
     formatShort: formatShort,
     formatLong: formatLong,
     formatDayMonth: formatDayMonth

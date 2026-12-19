@@ -99,3 +99,33 @@ test('a file that could not be used shows the problem and what to do', () => {
   assert.ok(html.includes('Columns in the file: Candidate Name, Email, Job Title, Hiring Manager, Status Date, Assessment Score'));
   assert.ok(html.includes('File: export-14-dec.csv · 0 rows read'));
 });
+
+// ---------- the sending record (revision 2) ----------
+
+test('the Lists table says "Email address", not "Sent to", and has no Sent column without the record', () => {
+  const html = buildReport(fresh(), defaultSettings);
+  assert.ok(rowTexts(html).includes('List|Email address|Stuck|Coming up|Needs a check'));
+  assert.doesNotMatch(html, /Sent to|marked as sent/);
+});
+
+test('from the page, each list says when it was marked as sent, with a summary line', () => {
+  const sent = { 'manager:dana wu': { name: 'Dana Wu', to: '', at: '2026-11-30T10:42' },
+    'manager:mike torres': { name: 'Mike Torres', to: 'old@x.com', at: '2026-12-01T08:05' } };
+  const html = buildReport(fresh(), defaultSettings, { sent });
+  const rows = rowTexts(html);
+  assert.ok(rows.includes('List|Email address|Stuck|Coming up|Needs a check|Sent'));
+  assert.ok(rows.includes('Dana Wu|No email address yet|12|5|2|Mon 30 Nov 2026, 10:42'));
+  assert.ok(rows.includes('Mike Torres|No email address yet|5|4|2|Tue 1 Dec 2026, 08:05, to old@x.com'), 'an address that has changed since is named');
+  assert.ok(rows.includes('No manager (your own list)|No email address yet|6|2|1|Not marked as sent'));
+  assert.ok(html.includes('<p class="sub">2 of 3 lists marked as sent.</p>'));
+});
+
+test('a list with no email this week says so, and is not counted as unsent', () => {
+  const result = fresh();
+  result.lists[2].counts = { stuck: 0, comingUp: 0, needsCheck: 0 };
+  const skip = Object.assign({}, defaultSettings, { email: Object.assign({}, defaultSettings.email, { skipEmpty: true }) });
+  const all = { 'manager:dana wu': { name: 'Dana Wu', to: '', at: '2026-11-30T10:42' }, 'manager:mike torres': { name: 'Mike Torres', to: '', at: '2026-11-30T10:45' } };
+  const html = buildReport(result, skip, { sent: all });
+  assert.ok(rowTexts(html).includes('No manager (your own list)|No email address yet|0|0|0|No email this week'));
+  assert.ok(html.includes('All 2 lists marked as sent.'));
+});

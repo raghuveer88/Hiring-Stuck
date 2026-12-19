@@ -84,7 +84,7 @@ test('dates stay exactly as written, as text', () => {
 
 function readBack(xlsx) {
   const book = XLSX.read(xlsx, { type: 'array' });
-  assert.deepEqual(book.SheetNames, ['All rows']);
+  assert.deepEqual(book.SheetNames, ['All rows', 'Lists']);
   return { sheet: book.Sheets['All rows'], table: XLSX.utils.sheet_to_json(book.Sheets['All rows'], { header: 1, raw: false, defval: '' }) };
 }
 
@@ -134,4 +134,89 @@ test('a very old candidate says so', () => {
   const rec = result.records.find((r) => r.row === 2);
   rec.veryOld = true;
   assert.equal(lineFor(buildSpreadsheet(result).rows, 2)[COL.what], 'Stuck, waiting 20 days: consider closing');
+});
+
+// ---------- the sending record (revision 2) ----------
+
+const { looksLikeOwnSpreadsheet } = require('../src/spreadsheet.js');
+const settingsFile = require('../settings.js');
+const { mergeSettings } = require('../src/settings-tools.js');
+const SENT_COL = 17;
+const danaSent = { 'manager:dana wu': { name: 'Dana Wu', to: 'dana@x.com', at: '2026-11-30T10:42' } };
+const firstStuckRow = (result, who) => {
+  const list = result.lists.find((l) => (who ? l.manager === who : l.isNoManager));
+  return list.actNow[0].records[0].row;
+};
+
+test('without the sending record (the command line), the sheet keeps its 17 columns', () => {
+  const { rows } = buildSpreadsheet(fresh());
+  assert.equal(rows[1].length, 17);
+  assert.deepEqual(rows[0], ['Counted up to Mon 30 Nov 2026', 'File: export-30-nov.csv']);
+  assert.ok(rows.every((l) => l.length <= 17));
+});
+
+test('from the page, every line gets "List sent": sent with the time, not sent yet, or blank', () => {
+  const result = fresh();
+  const { rows } = buildSpreadsheet(result, { sent: danaSent, settings: settingsFile });
+  assert.equal(rows[1][SENT_COL], 'List sent');
+  assert.ok(rows.slice(1).every((l) => l.length === 18), 'every line is as wide as the heading');
+  assert.equal(lineFor(rows, firstStuckRow(result, 'Dana Wu'))[SENT_COL], 'Sent Mon 30 Nov 2026, 10:42');
+  assert.equal(lineFor(rows, firstStuckRow(result, 'Mike Torres'))[SENT_COL], 'Not sent yet');
+  assert.equal(lineFor(rows, firstStuckRow(result, null))[SENT_COL], 'Not sent yet');
+  const closed = result.records.find((r) => r.group === 'closed');
+  assert.equal(lineFor(rows, closed.row)[SENT_COL], '', 'a closed candidate is on no list');
+  const copy = result.setAside[0];
+  assert.equal(lineFor(rows, copy.row)[SENT_COL], '', 'a duplicate is on no list');
+  assert.equal(rows[0][2], '1 of 3 lists marked as sent');
+});
+
+test('"Coming up" rows say "Not in the email" when the emails leave Coming up out (QA-6)', () => {
+  const result = fresh();
+  const noComing = mergeSettings(settingsFile, { email: { includeComingUp: false } });
+  const { rows } = buildSpreadsheet(result, { sent: danaSent, settings: noComing });
+  const coming = result.lists.find((l) => l.manager === 'Dana Wu').comingUp[0].row;
+  assert.equal(lineFor(rows, coming)[SENT_COL], 'Not in the email');
+  const withComing = buildSpreadsheet(result, { sent: danaSent, settings: settingsFile }).rows;
+  assert.equal(lineFor(withComing, coming)[SENT_COL], 'Sent Mon 30 Nov 2026, 10:42');
+});
+
+test('the Lists sheet: one line per list, and from the page when each was sent', () => {
+  const plain = buildSpreadsheet(fresh()).lists;
+  assert.deepEqual(plain, [
+    ['List', 'Email address', 'Stuck', 'Coming up', 'Needs a check'],
+    ['Dana Wu', 'No email address yet', 12, 5, 2],
+    ['Mike Torres', 'No email address yet', 5, 4, 2],
+    ['No manager (your own list)', 'No email address yet', 6, 2, 1]
+  ]);
+  const { lists, xlsx } = buildSpreadsheet(fresh(), { sent: danaSent, settings: settingsFile });
+  assert.deepEqual(lists.map((l) => l[5]), ['Sent', 'Mon 30 Nov 2026, 10:42', 'Not marked as sent', 'Not marked as sent']);
+  const book = XLSX.read(xlsx, { type: 'array' });
+  const back = XLSX.utils.sheet_to_json(book.Sheets.Lists, { header: 1, raw: true, defval: '' });
+  assert.deepEqual(back, lists, 'the sheet reads back the same, counts as numbers');
+});
+
+test('all lists sent says so on the date line', () => {
+  const result = fresh();
+  const all = { 'manager:dana wu': danaSent['manager:dana wu'],
+    'manager:mike torres': { name: 'Mike Torres', to: '', at: '2026-11-30T10:45' },
+    'no-manager': { name: 'No manager', to: '', at: '2026-11-30T10:50' } };
+  assert.equal(buildSpreadsheet(result, { sent: all, settings: settingsFile }).rows[0][2], 'All 3 lists marked as sent');
+});
+
+test('looksLikeOwnSpreadsheet: the downloaded file, with or without its top line, saved as CSV', () => {
+  const { rows, xlsx } = buildSpreadsheet(fresh(), { sent: danaSent, settings: settingsFile });
+  assert.deepEqual(looksLikeOwnSpreadsheet(rows), { countedUpTo: 'Mon 30 Nov 2026' });
+  assert.deepEqual(looksLikeOwnSpreadsheet(rows.slice(1)), { countedUpTo: '' }, 'top line deleted in Excel');
+  const book = XLSX.read(xlsx, { type: 'array' });
+  const csvText = XLSX.utils.sheet_to_csv(book.Sheets['All rows']);
+  const { parseCsv } = require('../src/csv.js');
+  assert.deepEqual(looksLikeOwnSpreadsheet(parseCsv(csvText)), { countedUpTo: 'Mon 30 Nov 2026' });
+});
+
+test('looksLikeOwnSpreadsheet leaves real exports alone, even one with a "Counted" title line', () => {
+  const header = ['Candidate Name', 'Email', 'Job Title', 'Hiring Manager', 'Status', 'Status Date'];
+  assert.equal(looksLikeOwnSpreadsheet([header, ['Ana', 'a@x.com', 'Plumber', 'Dana Wu', 'Hired', '11/30/2026']]), null);
+  assert.equal(looksLikeOwnSpreadsheet([['Counted up to Friday'], header]), null);
+  assert.equal(looksLikeOwnSpreadsheet([]), null);
+  assert.equal(looksLikeOwnSpreadsheet([[]]), null);
 });
