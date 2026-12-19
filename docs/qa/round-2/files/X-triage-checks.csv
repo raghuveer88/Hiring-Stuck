@@ -1,0 +1,9 @@
+Candidate Name,Email,Job Title,Hiring Manager,Status,Status Date,Assessment Score
+Na One,na1@example.com,Plumber,N/A,Offer Sent,2026-11-10,
+Na Two,na2@example.com,Plumber,-,Offer Sent,2026-11-10,
+Na Three,na3@example.com,Plumber,Unassigned,Offer Sent,2026-11-10,
+Na Four,na4@example.com,Plumber,none,Offer Sent,2026-11-10,
+Acc One,acc1@example.com,Plumber,José Núñez,Offer Sent,2026-11-10,
+Dot Date,dot@example.com,Plumber,Dana Wu,Offer Sent,12.11.2026,
+Dash Date,dash@example.com,Plumber,Dana Wu,Offer Sent,12-11-2026,
+Mystery,mys@example.com,Plumber,Dana Wu,Phone Screen,2026-11-10,

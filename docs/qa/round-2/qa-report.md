@@ -747,3 +747,90 @@ The brief asks me to say when a rule itself looks wrong for a real business:
 1. **Git history.** At the very start I ran `git log --oneline -5` to see where I was. It showed five commit titles. I read nothing further in git, but the brief says "no git history".
 2. **Source file names.** When the page logged an error to the console, the driver printed its stack, which names source files and lines: `src/dates.js`, `src/classify.js`, `src/engine.js`, `ui/store.js`, `ui/settings-actions.js`, `ui/app-saving.js`. I never opened them. They appear only in my scratch logs, not in this report's reasoning.
 3. **Notes from earlier sessions.** This session's environment showed me a few short notes from earlier work on the project. I did not use them. Every verdict here rests on the page's own words and Settings.
+
+---
+
+### Added after the section 6 re-check: round 1 issues that came back
+
+These were written after sections 1 to 5 were committed. Nothing above was changed.
+
+#### R2-21. QA-21 is back in part: a JSON file that isn't a settings backup is used as settings
+
+- **Severity:** minor (on the page the effect is R2-4, already major; here it covers the command line)
+- **Kind:** bug
+- **Frequency:** always
+
+Triage says: "The same checks run everywhere. A JSON file that isn't a settings backup is refused."
+
+**Steps** (file [S14-not-a-backup.json](files/S14-not-a-backup.json))
+
+1. Run `node bin/stuck.js samples/discovered-sample.csv --as-of 2026-11-30 --settings docs/qa/round-2/files/S14-not-a-backup.json --out out/qa-2/cli/fo`.
+2. Do the same with a JSON holding only a `company` section.
+3. On the page, Settings, "Load from a file": choose the same file (as in R2-4).
+
+- **Expected:** refused, as a broken file is: ""…" isn't a settings backup the tool can read. Use the file saved with "Download a backup"." Exit code 2.
+- **Actual:**
+  - On the command line, both files run with the standard settings and print a normal summary with exit 0. Nothing says her settings weren't used. If she passed the wrong file, every limit she set is silently ignored.
+  - On the page, see R2-4: everything is replaced and the page says "✓ Saved".
+  - What still works: bad values and unknown `{placeholders}` are refused on the command line, with every problem listed (result X21).
+- **Evidence:** results C5 and X21.
+
+#### QA-27 is back in one path: this is R2-2
+
+My fresh re-run of R2-2's exact steps (result X27c) gives the round 1 symptom again. With the storage full, and only her details changed:
+
+- the bar says "✓ Saved in this browser on this computer.";
+- the banner beside it says "Using the standard settings. You haven't saved any changes yet.";
+- the fields go blank.
+
+The other paths behave differently:
+
+- **A day limit changed as well** (X27a): the fixed words appear ("Using your changes until this page is closed. They aren't saved in this browser." and "Your settings couldn't be saved just now…"). But the set-up details she typed are still blanked.
+- **Details saved before the storage filled up** (X27b): nothing is lost.
+
+Evidence: [X27-full-storage-details-only-says-saved.png](evidence/X27-full-storage-details-only-says-saved.png), plus R2-2's screenshots.
+
+## 6. Regression check of round 1
+
+I read [docs/qa/triage.md](../triage.md) only after sections 1 to 5 were committed (commit `bb83dd1`). Each issue marked fixed was re-checked with my own steps: either a scenario I had already run, or a new run (the X lines in [results.md](results.md)). I did not open the round 1 proof files under `docs/qa/after/`, because the brief keeps `docs/` closed apart from triage.md.
+
+**Result:** 28 still fixed, 2 back in part (QA-21 and QA-27). QA-31d was marked a known limit, not fixed. With R2-21 added, the report holds 21 issues: 1 blocker, 3 major, 13 minor and 4 cosmetic. The counts in section 1 are from before this check.
+
+| Round 1 issue | Now | How I checked |
+|---|---|---|
+| QA-1. A closed record hides a newer open application | Still fixed | P2: a rejected record, then a new application for the same job: the newer open one is kept, with a card. |
+| QA-2. Dates Excel saved day first are partly misread | Still fixed | F24 and F3c: top banner and one-click "Read the dates day first?"; A7: the choice is remembered. (Mixed files: new issue R2-8.) |
+| QA-3. A page left open overnight counts to the old day | Still fixed | D3: after midnight a newly dropped file is counted to the new day "(today)". (Stale label until a click: new cosmetic R2-19.) |
+| QA-4. Shared email or shared no-email name merged | Still fixed | P3: different names on one email kept apart; P2b: no-email records kept side by side with a card. (Wording: R2-11.) |
+| QA-5. A Settings save in one tab wipes emails saved in another | Still fixed | X5: emails saved on Check in one tab survive a Settings save in a tab opened earlier; S16 and S16b. |
+| QA-6. "Needs a check" turned off reaches nobody | Still fixed | It is a fixed line in Settings and always in the emails (E7). With "Coming up" off, Check and Send match the email (S10 re-run). (The record still counts coming up: new R2-10.) |
+| QA-7. No Status Date column accepted | Still fixed | F13: refused, "The file has no Status Date column". |
+| QA-8. CLI leaves old drafts | Still fixed | C8: "This folder also has drafts from an earlier run: lee-chang.eml and lee-chang.txt." |
+| QA-9. One email for two managers | Still fixed | T4 (Check), X9 (Settings and CLI): refused, naming both. |
+| QA-10. Reload, close or Back loses the results | Still fixed | X10: browser Back and Forward move between steps; R13: the leave prompt only when saving is blocked; M14: the step bar reopens Check and Send. |
+| QA-11. Day limits of -3 or 1.5 thrown away | Still fixed | S3: -1, 1.5, blank and "e" are named before saving. (No upper limit: new R2-9.) |
+| QA-12. Focus ring missing; focus lost after "Skip for now" | Still fixed | U1: a ring everywhere; X12: focus lands on "Choose a file" after Skip. |
+| QA-13. The same candidate twice in one email | Still fixed | P2b and P2: records that can't be compared are both kept, and a card names them. |
+| QA-14. "N/A", "-", "Unassigned" become managers | Still fixed | X14 ([X-triage-checks.csv](files/X-triage-checks.csv)): these and "none" go to her own list, with a card naming them. |
+| QA-15. Skipping setup leaves the sample's details | Still fixed | M3: details start blank; drafts greet "Hi," with no invented name. (Empty "Save": new R2-16.) |
+| QA-16. Unknown {placeholders} sent as typed | Still fixed | S9: named before saving, with the list of valid ones. |
+| QA-17. Some date styles misread | Still fixed | F23: "Thu 12 Nov 2026" and Excel day numbers read; X14: dots and dashes follow the chosen order. |
+| QA-18. "On Hold" doesn't match "On hold" | Still fixed | S14a: "On Hold" and "Paused" sit under On hold in the standard settings. |
+| QA-19. 200,000 rows | Still fixed | X19: page "All 200,000 rows accounted for", "and 20,189 more", a 55.6 MB spreadsheet downloaded; CLI 28 s and 51 MB. |
+| QA-20. Far-off or blank date accepted | Still fixed | D8: "Is Thu 30 Nov 2062 the date you meant?"; "The date box was empty…" with the box left open. |
+| QA-21. The CLI uses settings files the page refuses | **Back (in part)** | X21 and C5: bad values and `{nope}` are refused, but a JSON from another program is used without a word on the command line (exit 0), and on the page it replaces everything (R2-4). Full entry: **R2-21**. |
+| QA-22. "Consider closing" described three ways | Still fixed | X22: "Suggest closing a candidate who has waited more than [45] days" under Hiring stages; the same wording in Things to know and the email. |
+| QA-23. Managers' emails contain the tool's own words | Still fixed | E7: the email says "status not recognized"; X14: the spreadsheet says "Add this status to a hiring stage in Settings". |
+| QA-24. Wrong reason for a title line or another sheet | Still fixed | F18: "They seem to be on row 3"; F30: names the sheet. (Blank first line: new R2-12; refused even so: new R2-13.) |
+| QA-25. A second "Status" column | Still fixed | F17: "The file has two "Status" columns. The tool used the first one…" |
+| QA-26. Second dropped file ignored without a word | Still fixed | F33: "Drop one file at a time. Only one.csv was read." |
+| QA-27. With storage full, "saved and not saved" | **Back (in part)** | X27c: with only her details changed, "✓ Saved in this browser on this computer." appears beside "Using the standard settings. You haven't saved any changes yet." X27a: the fixed words show when a limit changes, but her details are still blanked. See R2-2 and the note above. |
+| QA-28. At phone width the Save bar covers the field | Still fixed | X28: at 360 × 800, a box reached by Tab or tapped sits above the bar. |
+| QA-29. "Every email address is filled in" while one is refused | Still fixed | X29: "1 address needs fixing before it can be saved: see the message under the box." |
+| QA-30. Accented manager names make odd CLI file names | Still fixed | X14: José Núñez → `jose-nunez.eml`. |
+| QA-31a. CLI given a folder | Still fixed | C1: ""out/qa-2/files" is a folder. Give the export file itself…" |
+| QA-31b. "Saved address" shown while saving is blocked | Still fixed | X31b: "Address in use for now, not saved". |
+| QA-31c. A settings problem listed twice | Still fixed | S3, T4 and S14e: each problem once. (The page lists only the first problem of a bad backup: part of R2-4.) |
+| QA-31d. Private window says "Saved" | Not re-checked as a fix | Marked a known limit in triage. I could not open a real private window (R7). |
+
+Time for this section: 03:59 to 04:10 CST. The whole round took 02:32 to 04:10 CST, about 1 hour 40 minutes.

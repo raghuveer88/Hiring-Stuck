@@ -181,3 +181,22 @@ Written as each scenario finishes, so nothing is lost if the session stops. IDs 
 | T3 | Excel 16 | pass | The tool's spreadsheet from `P11-code-like.csv` opened in real Excel: 0 formula cells on both sheets; `=HYPERLINK(…)`, `+cmd|' /C calc'!A0`, `=1+1`, `-2+3`, `@SUM(A1)` all shown as plain text. |
 | E4 | Chrome | pass | Spreadsheet against the screen: groups, days and lists agree with my recount (M-full) and with the screen's totals (E10); the "List sent" column and Lists sheet follow the ticks (but see I1). |
 | S10 (re-run) | Chrome | partly | Correction to the S10 line above, re-run with exact steps: with "Coming up this week" switched off and saved, Check and the Send cards drop coming-up ("Dana Wu 12 stuck 2 need a check"), and the email has no Coming up section. Only the record still counts it: Lists sheet "Dana Wu · 12 · 5 · 2 · Sat 19 Dec 2026, …" for a list that went out with no coming-up candidates. I13 stays, narrower. |
+
+## Section 6 re-checks (after reading triage.md)
+
+| ID | Browser | Result | Notes |
+|---|---|---|---|
+| X5 | Chrome | pass | QA-5: tab B on Settings opened first; tab A saves both emails on Check; tab B saves "close after 20". Stored: both managers' emails kept, and close after 20. |
+| X10 | Chrome | pass | QA-10: browser Back on Send → Check, Back again → Upload, Forward → Check. |
+| X12 | Chrome | pass | QA-12: after "Skip for now" focus is on "Choose a file"; the next Tab shows a ring. |
+| X9 | Chrome | pass | QA-9: same email for Dana and Mike in Settings: "These settings weren't saved yet. Please fix: Dana Wu and Mike Torres have the same email…". CLI with such a backup: "have problems, so nothing was checked", exit 2. |
+| X14 | CLI | pass | QA-14/17/23/30 with `X-triage-checks.csv`: "N/A", "-", "Unassigned", "none" → own list, with a card naming them; `12.11.2026` and `12-11-2026` → after the date when month first, 12 Nov when day first; unknown status: "Add this status to a hiring stage in Settings"; José Núñez → `jose-nunez.eml`. |
+| X21 | CLI | fail | QA-21: bad values ("needs a day limit", "not-an-email") and `{nope}` refused, both problems listed; but `foreign.json` (`{"name":"my-app",…}`) and a JSON with only a company section are used without a word, exit 0. ISSUE R2-21. |
+| X29 | Chrome | pass | QA-29: "dana@" on Check: "1 address needs fixing before it can be saved: see the message under the box." |
+| X31b | Chrome | pass | QA-31b: saving blocked: "Address in use for now, not saved". |
+| X22 | Chrome | pass | QA-22: "Suggest closing a candidate who has waited more than [45] days" under Hiring stages; Things to know "waited more than 45 days since the status last changed". |
+| X27a | Chrome | partly | QA-27: storage full from the start, set-up typed, Settings "close after 20" saved: "Using your changes until this page is closed. They aren't saved in this browser." and "Your settings couldn't be saved just now…" (fixed words). But Company, name and email are blank after the save. |
+| X27b | Chrome | pass | Details and emails saved first, storage full later, then a change saved: the fixed words, nothing lost. |
+| X27c | Chrome | fail | R9's exact steps again (only "Your email" retyped): "✓ Saved in this browser on this computer." beside "Using the standard settings. You haven't saved any changes yet."; fields blank. QA-27 is back in this path (R2-2). |
+| X28 | Chrome | pass | QA-28: 360 × 800, a box reached by Tab or tapped sits above the Save bar (e.g. bottom 364, bar top 726). |
+| X19 | Chrome, CLI | pass | QA-19: 200,000 rows: page "All 200,000 rows accounted for", lists cut with "and 20,189 more", spreadsheet 55.6 MB downloaded; CLI 28 s, 51 MB. |
