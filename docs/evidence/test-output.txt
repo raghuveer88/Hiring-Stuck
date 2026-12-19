@@ -3,4251 +3,4281 @@ TAP version 13
 # Subtest: stage table: "New candidate" is stuck after 7 days, with its reason and action
 ok 1 - stage table: "New candidate" is stuck after 7 days, with its reason and action
   ---
-  duration_ms: 6.8077
+  duration_ms: 5.6459
   type: 'test'
   ...
 # Subtest: stage table: "Send Assessment" is stuck after 7 days, with its reason and action
 ok 2 - stage table: "Send Assessment" is stuck after 7 days, with its reason and action
   ---
-  duration_ms: 0.7766
+  duration_ms: 0.8491
   type: 'test'
   ...
 # Subtest: stage table: "Assessment Completed" is stuck after 2 days, with its reason and action
 ok 3 - stage table: "Assessment Completed" is stuck after 2 days, with its reason and action
   ---
-  duration_ms: 0.533
+  duration_ms: 0.5966
   type: 'test'
   ...
 # Subtest: stage table: "Interview Requested" is stuck after 2 days, with its reason and action
 ok 4 - stage table: "Interview Requested" is stuck after 2 days, with its reason and action
   ---
-  duration_ms: 0.4493
+  duration_ms: 0.4135
   type: 'test'
   ...
 # Subtest: stage table: "Interview Scheduled" is stuck after 7 days, with its reason and action
 ok 5 - stage table: "Interview Scheduled" is stuck after 7 days, with its reason and action
   ---
-  duration_ms: 1.493
+  duration_ms: 0.9515
   type: 'test'
   ...
 # Subtest: stage table: "Offer Sent" is stuck after 7 days, with its reason and action
 ok 6 - stage table: "Offer Sent" is stuck after 7 days, with its reason and action
   ---
-  duration_ms: 0.3164
+  duration_ms: 0.3417
   type: 'test'
   ...
 # Subtest: stage table: "On Hold" is stuck after 30 days, with its reason and action
 ok 7 - stage table: "On Hold" is stuck after 30 days, with its reason and action
   ---
-  duration_ms: 0.3385
+  duration_ms: 0.4105
   type: 'test'
   ...
 # Subtest: stage table: Hired and Rejected (and its alias Withdrawn) are closed, never stuck
 ok 8 - stage table: Hired and Rejected (and its alias Withdrawn) are closed, never stuck
   ---
-  duration_ms: 0.3943
+  duration_ms: 0.581
   type: 'test'
   ...
 # Subtest: short limit: exactly 2 days is not stuck, 3 days is
 ok 9 - short limit: exactly 2 days is not stuck, 3 days is
   ---
-  duration_ms: 0.4394
+  duration_ms: 0.5039
   type: 'test'
   ...
 # Subtest: week limit: exactly 7 days is not stuck, 8 days is
 ok 10 - week limit: exactly 7 days is not stuck, 8 days is
   ---
-  duration_ms: 0.5284
+  duration_ms: 0.5137
   type: 'test'
   ...
 # Subtest: coming up: stuck-from exactly 7 days ahead is coming up, 8 days ahead is fine for now
 ok 11 - coming up: stuck-from exactly 7 days ahead is coming up, 8 days ahead is fine for now
   ---
-  duration_ms: 0.2813
+  duration_ms: 0.2976
   type: 'test'
   ...
 # Subtest: status names match ignoring capitals and spaces, and aliases work
 ok 12 - status names match ignoring capitals and spaces, and aliases work
   ---
-  duration_ms: 0.1546
+  duration_ms: 0.1886
   type: 'test'
   ...
 # Subtest: score rule: Send Assessment with a score is treated as assessment done, flagged and reworded
 ok 13 - score rule: Send Assessment with a score is treated as assessment done, flagged and reworded
   ---
-  duration_ms: 0.8382
+  duration_ms: 0.9804
   type: 'test'
   ...
 # Subtest: score rule: N/A, pending and blank are not scores
 ok 14 - score rule: N/A, pending and blank are not scores
   ---
-  duration_ms: 0.2995
+  duration_ms: 0.3404
   type: 'test'
   ...
 # Subtest: score rule: other statuses ignore the score, and the rule can be turned off
 ok 15 - score rule: other statuses ignore the score, and the rule can be turned off
   ---
-  duration_ms: 0.3898
+  duration_ms: 0.2978
   type: 'test'
   ...
 # Subtest: needs a check: an unknown status
 ok 16 - needs a check: an unknown status
   ---
-  duration_ms: 0.3092
+  duration_ms: 0.2914
   type: 'test'
   ...
 # Subtest: needs a check: a missing status
 ok 17 - needs a check: a missing status
   ---
-  duration_ms: 0.3327
+  duration_ms: 0.242
   type: 'test'
   ...
 # Subtest: needs a check: every kind of date problem
 ok 18 - needs a check: every kind of date problem
   ---
-  duration_ms: 1.2207
+  duration_ms: 0.9777
   type: 'test'
   ...
 # Subtest: needs a check: a date on the "as of" day is fine, the day after is in the future
 ok 19 - needs a check: a date on the "as of" day is fine, the day after is in the future
   ---
-  duration_ms: 0.3284
+  duration_ms: 0.2778
   type: 'test'
   ...
 # Subtest: needs a check: no name and no email comes first; every problem becomes a flag
 ok 20 - needs a check: no name and no email comes first; every problem becomes a flag
   ---
-  duration_ms: 0.2764
+  duration_ms: 0.2731
   type: 'test'
   ...
 # Subtest: needs a check: a score with a missing date keeps both flags, as in the sample (row 46)
 ok 21 - needs a check: a score with a missing date keeps both flags, as in the sample (row 46)
   ---
-  duration_ms: 0.2145
+  duration_ms: 0.2223
   type: 'test'
   ...
 # Subtest: closed rows stay closed with a bad date, but keep the date flag
 ok 22 - closed rows stay closed with a bad date, but keep the date flag
   ---
-  duration_ms: 0.5724
+  duration_ms: 0.5928
   type: 'test'
   ...
 # Subtest: closed rows with no name and no email still need a check
 ok 23 - closed rows with no name and no email still need a check
   ---
-  duration_ms: 0.209
+  duration_ms: 0.2177
   type: 'test'
   ...
 # Subtest: working days: weekends are not counted
 ok 24 - working days: weekends are not counted
   ---
-  duration_ms: 1.4778
+  duration_ms: 1.2928
   type: 'test'
   ...
 # Subtest: very old: stuck for more than 45 days
 ok 25 - very old: stuck for more than 45 days
   ---
-  duration_ms: 0.3628
+  duration_ms: 0.3577
   type: 'test'
   ...
 # Subtest: a row the tool failed on goes to needs a check, in plain words
 ok 26 - a row the tool failed on goes to needs a check, in plain words
   ---
-  duration_ms: 0.2335
+  duration_ms: 0.2482
   type: 'test'
   ...
 # Subtest: cli: --help explains the options in plain words
 ok 27 - cli: --help explains the options in plain words
   ---
-  duration_ms: 82.2418
+  duration_ms: 88.2385
   type: 'test'
   ...
 # Subtest: cli: no file gives a plain message and exit code 2
 ok 28 - cli: no file gives a plain message and exit code 2
   ---
-  duration_ms: 117.7598
+  duration_ms: 148.7032
   type: 'test'
   ...
 # Subtest: cli: an unknown option gives a plain message and exit code 2
 ok 29 - cli: an unknown option gives a plain message and exit code 2
   ---
-  duration_ms: 146.024
+  duration_ms: 167.6892
   type: 'test'
   ...
 # Subtest: cli: a file that is not there gives a plain message and exit code 2
 ok 30 - cli: a file that is not there gives a plain message and exit code 2
   ---
-  duration_ms: 168.5999
+  duration_ms: 206.8491
   type: 'test'
   ...
 # Subtest: cli: a folder instead of a file gives a plain message and exit code 2
 ok 31 - cli: a folder instead of a file gives a plain message and exit code 2
   ---
-  duration_ms: 225.4373
+  duration_ms: 207.9373
   type: 'test'
   ...
 # Subtest: cli: a date order the tool doesn't know gives a plain message and exit code 2
 ok 32 - cli: a date order the tool doesn't know gives a plain message and exit code 2
   ---
-  duration_ms: 186.3676
+  duration_ms: 199.2166
   type: 'test'
   ...
 # Subtest: cli: two files gives a plain message and exit code 2
 ok 33 - cli: two files gives a plain message and exit code 2
   ---
-  duration_ms: 130.6844
+  duration_ms: 120.0844
   type: 'test'
   ...
 # Subtest: cli: an impossible date gives a plain message and exit code 2
 ok 34 - cli: an impossible date gives a plain message and exit code 2
   ---
-  duration_ms: 99.0897
+  duration_ms: 149.1379
   type: 'test'
   ...
 # Subtest: cli: a date in another format gives a plain message and exit code 2
 ok 35 - cli: a date in another format gives a plain message and exit code 2
   ---
-  duration_ms: 98.2046
+  duration_ms: 95.3739
   type: 'test'
   ...
 # Subtest: cli: a 30 February gives a plain message and exit code 2
 ok 36 - cli: a 30 February gives a plain message and exit code 2
   ---
-  duration_ms: 83.2742
+  duration_ms: 90.4301
   type: 'test'
   ...
 # Subtest: cli: --as-of with no date gives a plain message and exit code 2
 ok 37 - cli: --as-of with no date gives a plain message and exit code 2
   ---
-  duration_ms: 65.8363
+  duration_ms: 89.3349
   type: 'test'
   ...
 # Subtest: cli: --out followed by another option gives a plain message and exit code 2
 ok 38 - cli: --out followed by another option gives a plain message and exit code 2
   ---
-  duration_ms: 69.0697
+  duration_ms: 90.119
   type: 'test'
   ...
 # Subtest: cli: a settings file that is not there gives a plain message and exit code 2
 ok 39 - cli: a settings file that is not there gives a plain message and exit code 2
   ---
-  duration_ms: 72.0884
+  duration_ms: 79.3026
   type: 'test'
   ...
 # Subtest: cli: a settings file that is not JSON gives a plain message and exit code 2
 ok 40 - cli: a settings file that is not JSON gives a plain message and exit code 2
   ---
-  duration_ms: 68.6829
+  duration_ms: 74.1115
   type: 'test'
   ...
 # Subtest: cli: the sample prints the summary and saves every file
 ok 41 - cli: the sample prints the summary and saves every file
   ---
-  duration_ms: 424.4002
+  duration_ms: 470.2519
   type: 'test'
   ...
 # Subtest: cli: manager emails from a settings file are used
 ok 42 - cli: manager emails from a settings file are used
   ---
-  duration_ms: 261.2764
+  duration_ms: 304.7284
   type: 'test'
   ...
 # Subtest: cli: settings with a problem are refused with exit code 2
 ok 43 - cli: settings with a problem are refused with exit code 2
   ---
-  duration_ms: 191.9609
+  duration_ms: 211.9209
   type: 'test'
   ...
 # Subtest: cli: empty.csv gives the plain-English problem and exit code 1
 ok 44 - cli: empty.csv gives the plain-English problem and exit code 1
   ---
-  duration_ms: 217.3846
+  duration_ms: 199.5435
   type: 'test'
   ...
 # Subtest: cli: pdf-renamed.csv gives the plain-English problem and exit code 1
 ok 45 - cli: pdf-renamed.csv gives the plain-English problem and exit code 1
   ---
-  duration_ms: 211.4828
+  duration_ms: 199.6857
   type: 'test'
   ...
 # Subtest: cli: headers-only.csv gives the plain-English problem and exit code 1
 ok 46 - cli: headers-only.csv gives the plain-English problem and exit code 1
   ---
-  duration_ms: 200.2818
+  duration_ms: 207.7109
   type: 'test'
   ...
 # Subtest: cli: no-status-column.csv gives the plain-English problem and exit code 1
 ok 47 - cli: no-status-column.csv gives the plain-English problem and exit code 1
   ---
-  duration_ms: 208.131
+  duration_ms: 194.0313
   type: 'test'
   ...
 # Subtest: cli: the answer is the same in every time zone
 ok 48 - cli: the answer is the same in every time zone
   ---
-  duration_ms: 701.6646
+  duration_ms: 732.0317
   type: 'test'
   ...
 # Subtest: cli: JSON that is not a settings backup is refused, as on the page (QA-21)
 ok 49 - cli: JSON that is not a settings backup is refused, as on the page (QA-21)
   ---
-  duration_ms: 176.2531
+  duration_ms: 183.3087
   type: 'test'
   ...
 # Subtest: cli: a manager address with ?bcc= is refused, as on the page (QA-21)
 ok 50 - cli: a manager address with ?bcc= is refused, as on the page (QA-21)
   ---
-  duration_ms: 179.1099
+  duration_ms: 189.5767
   type: 'test'
   ...
 # Subtest: cli: --date-order day-first reads 05/11/2026 as 5 November (QA-2)
 ok 51 - cli: --date-order day-first reads 05/11/2026 as 5 November (QA-2)
   ---
-  duration_ms: 419.7641
+  duration_ms: 451.8285
   type: 'test'
   ...
 # Subtest: cli: a second run into the same folder names the drafts left from the first (QA-8)
 ok 52 - cli: a second run into the same folder names the drafts left from the first (QA-8)
   ---
-  duration_ms: 652.4869
+  duration_ms: 701.9469
   type: 'test'
   ...
 # Subtest: cli: accents come off file names, so José Ñúñez is jose-nunez (QA-30)
 ok 53 - cli: accents come off file names, so José Ñúñez is jose-nunez (QA-30)
   ---
-  duration_ms: 205.626
+  duration_ms: 236.2727
   type: 'test'
   ...
 # Subtest: cli: output piped into a program that stops reading early (like "head") ends quietly, with no stack trace
 ok 54 - cli: output piped into a program that stops reading early (like "head") ends quietly, with no stack trace
   ---
-  duration_ms: 234.8715
+  duration_ms: 255.7281
   type: 'test'
   ...
 # Subtest: cli: the tool's own spreadsheet is refused with a plain message and exit code 1
 ok 55 - cli: the tool's own spreadsheet is refused with a plain message and exit code 1
   ---
-  duration_ms: 192.5937
+  duration_ms: 195.9769
   type: 'test'
   ...
 # Subtest: cli: the saved spreadsheet keeps its 17 columns and gains a Lists sheet; the report says "Email address"
 ok 56 - cli: the saved spreadsheet keeps its 17 columns and gains a Lists sheet; the report says "Email address"
   ---
-  duration_ms: 246.8602
+  duration_ms: 268.0297
   type: 'test'
   ...
 # Subtest: the sample header
 ok 57 - the sample header
   ---
-  duration_ms: 2.8736
+  duration_ms: 3.501
   type: 'test'
   ...
 # Subtest: reordered columns are found by name
 ok 58 - reordered columns are found by name
   ---
-  duration_ms: 0.6072
+  duration_ms: 0.5792
   type: 'test'
   ...
 # Subtest: other names from the settings work too
 ok 59 - other names from the settings work too
   ---
-  duration_ms: 0.4391
+  duration_ms: 0.45
   type: 'test'
   ...
 # Subtest: an extra unknown column is listed in ignored
 ok 60 - an extra unknown column is listed in ignored
   ---
-  duration_ms: 0.4287
+  duration_ms: 0.383
   type: 'test'
   ...
 # Subtest: capitals, spaces and punctuation are ignored when matching
 ok 61 - capitals, spaces and punctuation are ignored when matching
   ---
-  duration_ms: 0.5154
+  duration_ms: 0.5044
   type: 'test'
   ...
 # Subtest: headers are shown cleaned, but not otherwise changed
 ok 62 - headers are shown cleaned, but not otherwise changed
   ---
-  duration_ms: 0.4397
+  duration_ms: 0.5008
   type: 'test'
   ...
 # Subtest: two columns matching one field: the first wins, and the second is reported as repeated, not unused
 ok 63 - two columns matching one field: the first wins, and the second is reported as repeated, not unused
   ---
-  duration_ms: 0.4077
+  duration_ms: 0.5052
   type: 'test'
   ...
 # Subtest: blank headers are neither found nor listed as ignored
 ok 64 - blank headers are neither found nor listed as ignored
   ---
-  duration_ms: 0.3097
+  duration_ms: 0.3926
   type: 'test'
   ...
 # Subtest: no Status column stops, showing the columns found and the names looked for
 ok 65 - no Status column stops, showing the columns found and the names looked for
   ---
-  duration_ms: 0.7178
+  duration_ms: 0.8686
   type: 'test'
   ...
 # Subtest: no name and no email column stops
 ok 66 - no name and no email column stops
   ---
-  duration_ms: 0.6895
+  duration_ms: 0.8698
   type: 'test'
   ...
 # Subtest: no Status column is reported first when both are missing
 ok 67 - no Status column is reported first when both are missing
   ---
-  duration_ms: 1.4299
+  duration_ms: 1.5984
   type: 'test'
   ...
 # Subtest: email only, with no name column, is fine
 ok 68 - email only, with no name column, is fine
   ---
-  duration_ms: 0.3078
+  duration_ms: 0.3854
   type: 'test'
   ...
 # Subtest: name only, with no email column, is fine
 ok 69 - name only, with no email column, is fine
   ---
-  duration_ms: 0.2237
+  duration_ms: 0.2478
   type: 'test'
   ...
 # Subtest: no Status Date column: the file is refused, because nobody's wait can be counted (DEFINITION decision 13)
 ok 70 - no Status Date column: the file is refused, because nobody's wait can be counted (DEFINITION decision 13)
   ---
-  duration_ms: 0.4883
+  duration_ms: 0.5369
   type: 'test'
   ...
 # Subtest: column names added in settings are used
 ok 71 - column names added in settings are used
   ---
-  duration_ms: 0.459
+  duration_ms: 0.4758
   type: 'test'
   ...
 # Subtest: the settings lists are not changed by a run
 ok 72 - the settings lists are not changed by a run
   ---
-  duration_ms: 0.2318
+  duration_ms: 0.2676
   type: 'test'
   ...
 # Subtest: a plain file
 ok 73 - a plain file
   ---
-  duration_ms: 4.317
+  duration_ms: 4.6041
   type: 'test'
   ...
 # Subtest: cells are kept exactly, spaces and all
 ok 74 - cells are kept exactly, spaces and all
   ---
-  duration_ms: 0.4784
+  duration_ms: 0.4953
   type: 'test'
   ...
 # Subtest: quoted commas, "" escapes and newlines inside quotes
 ok 75 - quoted commas, "" escapes and newlines inside quotes
   ---
-  duration_ms: 0.4896
+  duration_ms: 0.4495
   type: 'test'
   ...
 # Subtest: a CRLF inside quotes stays in the cell
 ok 76 - a CRLF inside quotes stays in the cell
   ---
-  duration_ms: 0.3011
+  duration_ms: 0.2225
   type: 'test'
   ...
 # Subtest: CRLF, LF and CR line endings all work, even mixed
 ok 77 - CRLF, LF and CR line endings all work, even mixed
   ---
-  duration_ms: 0.3425
+  duration_ms: 0.3001
   type: 'test'
   ...
 # Subtest: a byte order mark at the start is removed
 ok 78 - a byte order mark at the start is removed
   ---
-  duration_ms: 0.6335
+  duration_ms: 0.5848
   type: 'test'
   ...
 # Subtest: semicolon and tab delimiters are found from the header
 ok 79 - semicolon and tab delimiters are found from the header
   ---
-  duration_ms: 0.4295
+  duration_ms: 0.3928
   type: 'test'
   ...
 # Subtest: short rows are padded and long rows are kept whole
 ok 80 - short rows are padded and long rows are kept whole
   ---
-  duration_ms: 0.3246
+  duration_ms: 0.3622
   type: 'test'
   ...
 # Subtest: blank rows are kept, so row numbers stay true
 ok 81 - blank rows are kept, so row numbers stay true
   ---
-  duration_ms: 0.4498
+  duration_ms: 0.5833
   type: 'test'
   ...
 # Subtest: a final newline makes no row, but a real blank line at the end is kept
 ok 82 - a final newline makes no row, but a real blank line at the end is kept
   ---
-  duration_ms: 0.5825
+  duration_ms: 0.7898
   type: 'test'
   ...
 # Subtest: a trailing delimiter is an empty last cell
 ok 83 - a trailing delimiter is an empty last cell
   ---
-  duration_ms: 0.2655
+  duration_ms: 0.3357
   type: 'test'
   ...
 # Subtest: an empty file and a whitespace-only file
 ok 84 - an empty file and a whitespace-only file
   ---
-  duration_ms: 0.1734
+  duration_ms: 0.2447
   type: 'test'
   ...
 # Subtest: an unclosed quote keeps its row and every row after it
 ok 85 - an unclosed quote keeps its row and every row after it
   ---
-  duration_ms: 0.195
+  duration_ms: 0.2555
   type: 'test'
   ...
 # Subtest: an unclosed quote on the last row keeps the row
 ok 86 - an unclosed quote on the last row keeps the row
   ---
-  duration_ms: 0.1264
+  duration_ms: 0.1681
   type: 'test'
   ...
 # Subtest: quotes in the middle of a cell, or text after a closing quote, are kept as typed
 ok 87 - quotes in the middle of a cell, or text after a closing quote, are kept as typed
   ---
-  duration_ms: 0.1443
+  duration_ms: 0.1903
   type: 'test'
   ...
 # Subtest: UTF-8 text is decoded, including names with accents
 ok 88 - UTF-8 text is decoded, including names with accents
   ---
-  duration_ms: 0.2816
+  duration_ms: 0.3488
   type: 'test'
   ...
 # Subtest: Windows-1252 text (José saved as ANSI) is decoded
 ok 89 - Windows-1252 text (José saved as ANSI) is decoded
   ---
-  duration_ms: 0.252
+  duration_ms: 0.3437
   type: 'test'
   ...
 # Subtest: UTF-16 text with a byte order mark (Excel "Unicode Text") is decoded
 ok 90 - UTF-16 text with a byte order mark (Excel "Unicode Text") is decoded
   ---
-  duration_ms: 0.4452
+  duration_ms: 2.2264
   type: 'test'
   ...
 # Subtest: broken UTF-8 falls back to Windows-1252 rather than losing text
 ok 91 - broken UTF-8 falls back to Windows-1252 rather than losing text
   ---
-  duration_ms: 0.1612
+  duration_ms: 0.2358
   type: 'test'
   ...
 # Subtest: sniffFormat tells file kinds apart by their first bytes
 ok 92 - sniffFormat tells file kinds apart by their first bytes
   ---
-  duration_ms: 0.384
+  duration_ms: 0.6544
   type: 'test'
   ...
 # Subtest: a PDF is not a spreadsheet
 ok 93 - a PDF is not a spreadsheet
   ---
-  duration_ms: 0.1365
+  duration_ms: 0.1719
   type: 'test'
   ...
 # Subtest: pictures, archives and other binary files are not spreadsheets
 ok 94 - pictures, archives and other binary files are not spreadsheets
   ---
-  duration_ms: 0.1792
+  duration_ms: 1.3184
   type: 'test'
   ...
 # Subtest: a web page or XML is not a spreadsheet export
 ok 95 - a web page or XML is not a spreadsheet export
   ---
-  duration_ms: 0.3104
+  duration_ms: 0.7219
   type: 'test'
   ...
 # Subtest: the sample file reads into the right shape
 ok 96 - the sample file reads into the right shape
   ---
-  duration_ms: 2.0878
+  duration_ms: 2.8201
   type: 'test'
   ...
 # Subtest: 100,000 rows are read in well under a second
 ok 97 - 100,000 rows are read in well under a second
   ---
-  duration_ms: 196.8751
+  duration_ms: 196.8043
   type: 'test'
   ...
-# 100,000 rows decoded and parsed in 185 ms
+# 100,000 rows decoded and parsed in 184 ms
 # Subtest: time zone this run uses
 ok 98 - time zone this run uses
   ---
-  duration_ms: 29.1163
+  duration_ms: 33.6289
   type: 'test'
   ...
 # time zone: America/Chicago (TZ=not set), UTC-6 on 12 Nov 2026
 # Subtest: year-first dates are always clear
 ok 99 - year-first dates are always clear
   ---
-  duration_ms: 3.001
+  duration_ms: 3.0167
   type: 'test'
   ...
 # Subtest: numeric dates read month first
 ok 100 - numeric dates read month first
   ---
-  duration_ms: 0.7951
+  duration_ms: 0.9884
   type: 'test'
   ...
 # Subtest: numeric dates read day first
 ok 101 - numeric dates read day first
   ---
-  duration_ms: 0.2839
+  duration_ms: 0.3629
   type: 'test'
   ...
 # Subtest: the order defaults to month first
 ok 102 - the order defaults to month first
   ---
-  duration_ms: 0.2203
+  duration_ms: 0.2465
   type: 'test'
   ...
 # Subtest: dates with month names read the same in either order
 ok 103 - dates with month names read the same in either order
   ---
-  duration_ms: 0.7741
+  duration_ms: 0.833
   type: 'test'
   ...
 # Subtest: month names in any capitals
 ok 104 - month names in any capitals
   ---
-  duration_ms: 0.5145
+  duration_ms: 0.6136
   type: 'test'
   ...
 # Subtest: a date that only makes sense day first
 ok 105 - a date that only makes sense day first
   ---
-  duration_ms: 0.361
+  duration_ms: 0.3338
   type: 'test'
   ...
 # Subtest: onlyOrder: which order a written date can only be read in
 ok 106 - onlyOrder: which order a written date can only be read in
   ---
-  duration_ms: 0.8268
+  duration_ms: 1.9781
   type: 'test'
   ...
 # Subtest: the tool's own style with a weekday, and a spelled-out weekday, are read
 ok 107 - the tool's own style with a weekday, and a spelled-out weekday, are read
   ---
-  duration_ms: 0.7559
+  duration_ms: 0.8379
   type: 'test'
   ...
 # Subtest: an Excel day number that reached a CSV as text is read, only for 2000 to 2099
 ok 108 - an Excel day number that reached a CSV as text is read, only for 2000 to 2099
   ---
-  duration_ms: 2.1645
+  duration_ms: 2.2205
   type: 'test'
   ...
 # Subtest: impossible dates are unreadable
 ok 109 - impossible dates are unreadable
   ---
-  duration_ms: 0.346
+  duration_ms: 0.2874
   type: 'test'
   ...
 # Subtest: leap days
 ok 110 - leap days
   ---
-  duration_ms: 0.2266
+  duration_ms: 0.1789
   type: 'test'
   ...
 # Subtest: blank is missing; placeholders and junk are unreadable
 ok 111 - blank is missing; placeholders and junk are unreadable
   ---
-  duration_ms: 0.2918
+  duration_ms: 0.2452
   type: 'test'
   ...
 # Subtest: years outside 1900 to 2099 are unreadable
 ok 112 - years outside 1900 to 2099 are unreadable
   ---
-  duration_ms: 0.2152
+  duration_ms: 0.1508
   type: 'test'
   ...
 # Subtest: ISO with a time keeps the written date and never converts the time zone
 ok 113 - ISO with a time keeps the written date and never converts the time zone
   ---
-  duration_ms: 0.2177
+  duration_ms: 0.166
   type: 'test'
   ...
 # Subtest: a date followed by a time ignores the time
 ok 114 - a date followed by a time ignores the time
   ---
-  duration_ms: 0.2549
+  duration_ms: 0.1933
   type: 'test'
   ...
 # Subtest: extra spaces and odd space characters are fine
 ok 115 - extra spaces and odd space characters are fine
   ---
-  duration_ms: 0.2104
+  duration_ms: 0.1509
   type: 'test'
   ...
 # Subtest: the three formats in the sample file
 ok 116 - the three formats in the sample file
   ---
-  duration_ms: 0.1716
+  duration_ms: 0.1516
   type: 'test'
   ...
 # Subtest: daysBetween across month ends and year ends
 ok 117 - daysBetween across month ends and year ends
   ---
-  duration_ms: 0.2352
+  duration_ms: 0.2878
   type: 'test'
   ...
 # Subtest: daysBetween across the US daylight-saving changes stays whole
 ok 118 - daysBetween across the US daylight-saving changes stays whole
   ---
-  duration_ms: 0.1666
+  duration_ms: 0.1277
   type: 'test'
   ...
 # Subtest: day maths rejects text that is not YYYY-MM-DD
 ok 119 - day maths rejects text that is not YYYY-MM-DD
   ---
-  duration_ms: 0.7078
+  duration_ms: 0.5976
   type: 'test'
   ...
 # Subtest: countDays in calendar mode is daysBetween
 ok 120 - countDays in calendar mode is daysBetween
   ---
-  duration_ms: 0.2124
+  duration_ms: 0.159
   type: 'test'
   ...
 # Subtest: countDays in working mode skips the weekend
 ok 121 - countDays in working mode skips the weekend
   ---
-  duration_ms: 0.3061
+  duration_ms: 0.2398
   type: 'test'
   ...
 # Subtest: working count matches a slow day-by-day count for many spans
 ok 122 - working count matches a slow day-by-day count for many spans
   ---
-  duration_ms: 64.5188
+  duration_ms: 57.6513
   type: 'test'
   ...
 # Subtest: addDays
 ok 123 - addDays
   ---
-  duration_ms: 0.2607
+  duration_ms: 0.2537
   type: 'test'
   ...
 # Subtest: addCountedDays in calendar mode
 ok 124 - addCountedDays in calendar mode
   ---
-  duration_ms: 0.2548
+  duration_ms: 0.2474
   type: 'test'
   ...
 # Subtest: addCountedDays in working mode lands on a working day
 ok 125 - addCountedDays in working mode lands on a working day
   ---
-  duration_ms: 0.2774
+  duration_ms: 0.5365
   type: 'test'
   ...
 # Subtest: addCountedDays and countDays agree in both modes
 ok 126 - addCountedDays and countDays agree in both modes
   ---
-  duration_ms: 5.8684
+  duration_ms: 5.4857
   type: 'test'
   ...
 # Subtest: excelSerialToIso
 ok 127 - excelSerialToIso
   ---
-  duration_ms: 0.3807
+  duration_ms: 0.3463
   type: 'test'
   ...
 # Subtest: serial 60 is the fake 29 Feb 1900, which then reads as unreadable
 ok 128 - serial 60 is the fake 29 Feb 1900, which then reads as unreadable
   ---
-  duration_ms: 0.229
+  duration_ms: 0.2031
   type: 'test'
   ...
 # Subtest: excelSerialToIso gives null for numbers that are not dates
 ok 129 - excelSerialToIso gives null for numbers that are not dates
   ---
-  duration_ms: 0.2183
+  duration_ms: 0.1962
   type: 'test'
   ...
 # Subtest: excelSerialToIso in the 1904 date system of some Mac workbooks
 ok 130 - excelSerialToIso in the 1904 date system of some Mac workbooks
   ---
-  duration_ms: 0.1838
+  duration_ms: 0.1822
   type: 'test'
   ...
 # Subtest: formatting dates for people
 ok 131 - formatting dates for people
   ---
-  duration_ms: 0.3109
+  duration_ms: 0.2958
   type: 'test'
   ...
 # Subtest: todayIso gives the date where the computer is
 ok 132 - todayIso gives the date where the computer is
   ---
-  duration_ms: 2.6109
+  duration_ms: 2.6666
   type: 'test'
   ...
 # Subtest: stampFrom: the local time as text, from a moment and the zone offset
 ok 133 - stampFrom: the local time as text, from a moment and the zone offset
   ---
-  duration_ms: 0.3119
+  duration_ms: 0.2827
   type: 'test'
   ...
 # Subtest: formatSentAt: the time alone on the day itself, the day and time on another day
 ok 134 - formatSentAt: the time alone on the day itself, the day and time on another day
   ---
-  duration_ms: 0.2274
+  duration_ms: 0.2196
   type: 'test'
   ...
 # Subtest: formatStamp: the full date and time, for the report and spreadsheet
 ok 135 - formatStamp: the full date and time, for the report and spreadsheet
   ---
-  duration_ms: 0.2438
+  duration_ms: 0.1785
   type: 'test'
   ...
 # Subtest: self-check: every file named in expected.json exists
 ok 136 - self-check: every file named in expected.json exists
   ---
-  duration_ms: 9.6673
+  duration_ms: 10.2427
   type: 'test'
   ...
 # Subtest: self-check: every data row is listed exactly once, and the totals add up
 ok 137 - self-check: every data row is listed exactly once, and the totals add up
   ---
-  duration_ms: 2.5521
+  duration_ms: 2.4988
   type: 'test'
   ...
 # Subtest: self-check: the row counts match the files
 ok 138 - self-check: the row counts match the files
   ---
-  duration_ms: 8.8427
+  duration_ms: 8.9442
   type: 'test'
   ...
 # Subtest: self-check: hand-worked days, stuck-from dates and groups follow the limits
 ok 139 - self-check: hand-worked days, stuck-from dates and groups follow the limits
   ---
-  duration_ms: 3.3118
+  duration_ms: 3.2123
   type: 'test'
   ...
 # Subtest: self-check: every note and reason is built from src/messages.js wording
 ok 140 - self-check: every note and reason is built from src/messages.js wording
   ---
-  duration_ms: 40.6339
+  duration_ms: 32.5403
   type: 'test'
   ...
 # Subtest: self-check: special files hold the bytes their names promise
 ok 141 - self-check: special files hold the bytes their names promise
   ---
-  duration_ms: 2.7391
+  duration_ms: 2.9243
   type: 'test'
   ...
 # Subtest: self-check: the Excel copy holds the sample, with real date cells
 ok 142 - self-check: the Excel copy holds the sample, with real date cells
   ---
-  duration_ms: 326.2499
+  duration_ms: 294.262
   type: 'test'
   ...
 # Subtest: e2e: the sample, read by the real CSV reader (samples/discovered-sample.csv)
 ok 143 - e2e: the sample, read by the real CSV reader (samples/discovered-sample.csv)
   ---
-  duration_ms: 97.3153
+  duration_ms: 93.8454
   type: 'test'
   ...
 # Subtest: e2e: an Excel copy of the sample (sample-copy.xlsx)
 ok 144 - e2e: an Excel copy of the sample (sample-copy.xlsx)
   ---
-  duration_ms: 42.501
+  duration_ms: 53.0638
   type: 'test'
   ...
 # Subtest: e2e: no hiring manager (no-hiring-manager.csv)
 ok 145 - e2e: no hiring manager (no-hiring-manager.csv)
   ---
-  duration_ms: 13.9128
+  duration_ms: 14.4577
   type: 'test'
   ...
 # Subtest: e2e: blank status date (no-status-date.csv)
 ok 146 - e2e: blank status date (no-status-date.csv)
   ---
-  duration_ms: 10.1877
+  duration_ms: 9.266
   type: 'test'
   ...
 # Subtest: e2e: closed rows with a bad date (closed-bad-dates.csv)
 ok 147 - e2e: closed rows with a bad date (closed-bad-dates.csv)
   ---
-  duration_ms: 13.1812
+  duration_ms: 10.6258
   type: 'test'
   ...
 # Subtest: e2e: blank status (no-status.csv)
 ok 148 - e2e: blank status (no-status.csv)
   ---
-  duration_ms: 8.2753
+  duration_ms: 18.9711
   type: 'test'
   ...
 # Subtest: e2e: dates in many formats (mixed-date-formats.csv)
 ok 149 - e2e: dates in many formats (mixed-date-formats.csv)
   ---
-  duration_ms: 14.684
+  duration_ms: 15.382
   type: 'test'
   ...
 # Subtest: e2e: day-first-only, future and unreadable dates (bad-dates.csv)
 ok 150 - e2e: day-first-only, future and unreadable dates (bad-dates.csv)
   ---
-  duration_ms: 16.8594
+  duration_ms: 8.348
   type: 'test'
   ...
 # Subtest: e2e: dates read day first (day-first-order.csv)
 ok 151 - e2e: dates read day first (day-first-order.csv)
   ---
-  duration_ms: 8.8843
+  duration_ms: 20.1294
   type: 'test'
   ...
 # Subtest: e2e: exact copies, including copies that differ only in spaces and capitals (exact-copies.csv)
 ok 152 - e2e: exact copies, including copies that differ only in spaces and capitals (exact-copies.csv)
   ---
-  duration_ms: 10.6013
+  duration_ms: 8.4931
   type: 'test'
   ...
 # Subtest: e2e: more than 3 exact copies (many-exact-copies.csv)
 ok 153 - e2e: more than 3 exact copies (many-exact-copies.csv)
   ---
-  duration_ms: 17.32
+  duration_ms: 10.1089
   type: 'test'
   ...
 # Subtest: e2e: same person and job twice: the one further along wins, both shown (conflicts.csv)
 ok 154 - e2e: same person and job twice: the one further along wins, both shown (conflicts.csv)
   ---
-  duration_ms: 7.7235
+  duration_ms: 8.4783
   type: 'test'
   ...
 # Subtest: e2e: conflict where one record has no usable date: both kept (conflict-one-undated.csv)
 ok 155 - e2e: conflict where one record has no usable date: both kept (conflict-one-undated.csv)
   ---
-  duration_ms: 16.8488
+  duration_ms: 6.9305
   type: 'test'
   ...
 # Subtest: e2e: the same person on two and three jobs (two-jobs.csv)
 ok 156 - e2e: the same person on two and three jobs (two-jobs.csv)
   ---
-  duration_ms: 8.6218
+  duration_ms: 7.2339
   type: 'test'
   ...
 # Subtest: e2e: the same email with different names (same-email-different-names.csv)
 ok 157 - e2e: the same email with different names (same-email-different-names.csv)
   ---
-  duration_ms: 8.9351
+  duration_ms: 6.5957
   type: 'test'
   ...
 # Subtest: e2e: no email: matched by name and job, never merged with a row that has an email (no-email.csv)
 ok 158 - e2e: no email: matched by name and job, never merged with a row that has an email (no-email.csv)
   ---
-  duration_ms: 6.7687
+  duration_ms: 6.8548
   type: 'test'
   ...
 # Subtest: e2e: a row with neither name nor email (no-name-or-email-row.csv)
 ok 159 - e2e: a row with neither name nor email (no-name-or-email-row.csv)
   ---
-  duration_ms: 15.4562
+  duration_ms: 8.4969
   type: 'test'
   ...
 # Subtest: e2e: columns in a different order, plus an unknown column (columns-reordered-extra.csv)
 ok 160 - e2e: columns in a different order, plus an unknown column (columns-reordered-extra.csv)
   ---
-  duration_ms: 6.3422
+  duration_ms: 6.6386
   type: 'test'
   ...
 # Subtest: e2e: column names in other spellings (column-spellings.csv)
 ok 161 - e2e: column names in other spellings (column-spellings.csv)
   ---
-  duration_ms: 6.2497
+  duration_ms: 6.1276
   type: 'test'
   ...
 # Subtest: e2e: an unknown status (unknown-status.csv)
 ok 162 - e2e: an unknown status (unknown-status.csv)
   ---
-  duration_ms: 7.297
+  duration_ms: 6.1419
   type: 'test'
   ...
 # Subtest: e2e: an unknown status after she picks its stage (On hold) (unknown-status.csv)
 ok 163 - e2e: an unknown status after she picks its stage (On hold) (unknown-status.csv)
   ---
-  duration_ms: 6.3503
+  duration_ms: 6.0178
   type: 'test'
   ...
 # Subtest: e2e: a manager name with extra spaces and capitals, no emails in settings (manager-spelling.csv)
 ok 164 - e2e: a manager name with extra spaces and capitals, no emails in settings (manager-spelling.csv)
   ---
-  duration_ms: 6.0262
+  duration_ms: 7.9585
   type: 'test'
   ...
 # Subtest: e2e: a manager name with extra spaces and capitals, emails in settings (manager-spelling.csv)
 ok 165 - e2e: a manager name with extra spaces and capitals, emails in settings (manager-spelling.csv)
   ---
-  duration_ms: 6.0166
+  duration_ms: 9.2151
   type: 'test'
   ...
 # Subtest: e2e: look-alike text that must match (lookalikes-match.csv)
 ok 166 - e2e: look-alike text that must match (lookalikes-match.csv)
   ---
-  duration_ms: 10.1612
+  duration_ms: 16.4915
   type: 'test'
   ...
 # Subtest: e2e: look-alikes that must not merge (lookalikes-dont-merge.csv)
 ok 167 - e2e: look-alikes that must not merge (lookalikes-dont-merge.csv)
   ---
-  duration_ms: 6.47
+  duration_ms: 6.4479
   type: 'test'
   ...
 # Subtest: e2e: scores written in different ways (scores.csv)
 ok 168 - e2e: scores written in different ways (scores.csv)
   ---
-  duration_ms: 6.6823
+  duration_ms: 7.1373
   type: 'test'
   ...
 # Subtest: e2e: a BOM before the first header (bom.csv)
 ok 169 - e2e: a BOM before the first header (bom.csv)
   ---
-  duration_ms: 7.3353
+  duration_ms: 13.4454
   type: 'test'
   ...
 # Subtest: e2e: CRLF line endings (crlf.csv)
 ok 170 - e2e: CRLF line endings (crlf.csv)
   ---
-  duration_ms: 10.266
+  duration_ms: 6.2096
   type: 'test'
   ...
 # Subtest: e2e: semicolon-delimited (semicolon.csv)
 ok 171 - e2e: semicolon-delimited (semicolon.csv)
   ---
-  duration_ms: 7.6655
+  duration_ms: 6.9879
   type: 'test'
   ...
 # Subtest: e2e: quoted fields with commas, quotes and line breaks (quoted-fields.csv)
 ok 172 - e2e: quoted fields with commas, quotes and line breaks (quoted-fields.csv)
   ---
-  duration_ms: 7.6752
+  duration_ms: 8.1779
   type: 'test'
   ...
 # Subtest: e2e: blank lines in the middle and at the end (blank-lines.csv)
 ok 173 - e2e: blank lines in the middle and at the end (blank-lines.csv)
   ---
-  duration_ms: 6.54
+  duration_ms: 7.972
   type: 'test'
   ...
 # Subtest: e2e: text saved as Windows-1252 (ANSI) (windows-1252.csv)
 ok 174 - e2e: text saved as Windows-1252 (ANSI) (windows-1252.csv)
   ---
-  duration_ms: 7.1396
+  duration_ms: 14.9091
   type: 'test'
   ...
 # Subtest: e2e: an empty file (0 bytes) (empty.csv)
 ok 175 - e2e: an empty file (0 bytes) (empty.csv)
   ---
-  duration_ms: 1.0063
+  duration_ms: 0.856
   type: 'test'
   ...
 # Subtest: e2e: a file of only spaces and line breaks (whitespace-only.csv)
 ok 176 - e2e: a file of only spaces and line breaks (whitespace-only.csv)
   ---
-  duration_ms: 0.8609
+  duration_ms: 0.9008
   type: 'test'
   ...
 # Subtest: e2e: a PDF renamed to .csv (pdf-renamed.csv)
 ok 177 - e2e: a PDF renamed to .csv (pdf-renamed.csv)
   ---
-  duration_ms: 0.5709
+  duration_ms: 0.5791
   type: 'test'
   ...
 # Subtest: e2e: the tool's own downloaded spreadsheet, dropped in place of the export (own-spreadsheet.xlsx)
 ok 178 - e2e: the tool's own downloaded spreadsheet, dropped in place of the export (own-spreadsheet.xlsx)
   ---
-  duration_ms: 19.9835
+  duration_ms: 19.8123
   type: 'test'
   ...
 # Subtest: e2e: column names only (headers-only.csv)
 ok 179 - e2e: column names only (headers-only.csv)
   ---
-  duration_ms: 1.2631
+  duration_ms: 1.0966
   type: 'test'
   ...
 # Subtest: e2e: column names, then only blank lines (header-and-blank-lines.csv)
 ok 180 - e2e: column names, then only blank lines (header-and-blank-lines.csv)
   ---
-  duration_ms: 0.8571
+  duration_ms: 5.811
   type: 'test'
   ...
 # Subtest: e2e: no Status column (no-status-column.csv)
 ok 181 - e2e: no Status column (no-status-column.csv)
   ---
-  duration_ms: 1.3497
+  duration_ms: 3.5854
   type: 'test'
   ...
 # Subtest: e2e: neither a name nor an email column (no-name-or-email-column.csv)
 ok 182 - e2e: neither a name nor an email column (no-name-or-email-column.csv)
   ---
-  duration_ms: 1.1163
+  duration_ms: 1.3909
   type: 'test'
   ...
 # Subtest: Dana's text email matches the mockup line for line
 ok 183 - Dana's text email matches the mockup line for line
   ---
-  duration_ms: 32.8359
+  duration_ms: 43.243
   type: 'test'
   ...
 # Subtest: Dana's subject and address
 ok 184 - Dana's subject and address
   ---
-  duration_ms: 1.6003
+  duration_ms: 1.6831
   type: 'test'
   ...
 # Subtest: Dana's html follows the phone mockup
 ok 185 - Dana's html follows the phone mockup
   ---
-  duration_ms: 1.8935
+  duration_ms: 1.9666
   type: 'test'
   ...
 # Subtest: the No manager list goes to the office manager and names the Electrician job
 ok 186 - the No manager list goes to the office manager and names the Electrician job
   ---
-  duration_ms: 5.0914
+  duration_ms: 3.5208
   type: 'test'
   ...
 # Subtest: Mike's email is in the golden file's order
 ok 187 - Mike's email is in the golden file's order
   ---
-  duration_ms: 1.6938
+  duration_ms: 1.9352
   type: 'test'
   ...
 # Subtest: very old candidates go last, under "consider closing these"
 ok 188 - very old candidates go last, under "consider closing these"
   ---
-  duration_ms: 0.5248
+  duration_ms: 0.7124
   type: 'test'
   ...
 # Subtest: when one action has candidates with different reasons, each line says its own (brief: why each is stuck)
 ok 189 - when one action has candidates with different reasons, each line says its own (brief: why each is stuck)
   ---
-  duration_ms: 0.4451
+  duration_ms: 0.5043
   type: 'test'
   ...
 # Subtest: a group whose stage has no reason set gets no empty "Why:" line
 ok 190 - a group whose stage has no reason set gets no empty "Why:" line
   ---
-  duration_ms: 0.4927
+  duration_ms: 0.6204
   type: 'test'
   ...
 # Subtest: the very-old heading uses the days from settings
 ok 191 - the very-old heading uses the days from settings
   ---
-  duration_ms: 1.0449
+  duration_ms: 1.394
   type: 'test'
   ...
 # Subtest: Coming up can be turned off; Needs a check never can, so nobody is left out (QA-6)
 ok 192 - Coming up can be turned off; Needs a check never can, so nobody is left out (QA-6)
   ---
-  duration_ms: 1.677
+  duration_ms: 1.9057
   type: 'test'
   ...
 # Subtest: with her name not set yet, nothing made up goes in: "Hi," and "Just reply to this email." (QA-15)
 ok 193 - with her name not set yet, nothing made up goes in: "Hi," and "Just reply to this email." (QA-15)
   ---
-  duration_ms: 2.2878
+  duration_ms: 2.4849
   type: 'test'
   ...
 # Subtest: a manager with no email yet gets an empty To
 ok 194 - a manager with no email yet gets an empty To
   ---
-  duration_ms: 0.9918
+  duration_ms: 1.0423
   type: 'test'
   ...
 # Subtest: names with <, & and " are escaped in the html and unchanged in the text
 ok 195 - names with <, & and " are escaped in the html and unchanged in the text
   ---
-  duration_ms: 0.381
+  duration_ms: 0.4776
   type: 'test'
   ...
 # Subtest: templates fill every placeholder from settings
 ok 196 - templates fill every placeholder from settings
   ---
-  duration_ms: 0.3854
+  duration_ms: 0.4157
   type: 'test'
   ...
 # Subtest: a list with nothing to send is marked empty, and shows no empty sections
 ok 197 - a list with nothing to send is marked empty, and shows no empty sections
   ---
-  duration_ms: 0.2454
+  duration_ms: 0.2235
   type: 'test'
   ...
 # Subtest: a candidate with no name shows the email, and one with neither shows the row
 ok 198 - a candidate with no name shows the email, and one with neither shows the row
   ---
-  duration_ms: 0.3397
+  duration_ms: 0.323
   type: 'test'
   ...
 # Subtest: buildEmail does not change the Result it is given
 ok 199 - buildEmail does not change the Result it is given
   ---
-  duration_ms: 2.7294
+  duration_ms: 3.671
   type: 'test'
   ...
 # Subtest: every line ends in CRLF
 ok 200 - every line ends in CRLF
   ---
-  duration_ms: 41.5597
+  duration_ms: 43.0937
   type: 'test'
   ...
 # Subtest: the headers make an unsent draft from the office manager
 ok 201 - the headers make an unsent draft from the office manager
   ---
-  duration_ms: 4.5849
+  duration_ms: 5.129
   type: 'test'
   ...
 # Subtest: the text and html parts are UTF-8, and decode back to the email
 ok 202 - the text and html parts are UTF-8, and decode back to the email
   ---
-  duration_ms: 3.4433
+  duration_ms: 3.6512
   type: 'test'
   ...
 # Subtest: the multipart ends with a closing boundary
 ok 203 - the multipart ends with a closing boundary
   ---
-  duration_ms: 4.1874
+  duration_ms: 5.316
   type: 'test'
   ...
 # Subtest: a subject that is not plain ASCII is RFC 2047 encoded, without splitting characters
 ok 204 - a subject that is not plain ASCII is RFC 2047 encoded, without splitting characters
   ---
-  duration_ms: 3.0874
+  duration_ms: 3.0076
   type: 'test'
   ...
 # Subtest: a sender name that is not plain ASCII is encoded too
 ok 205 - a sender name that is not plain ASCII is encoded too
   ---
-  duration_ms: 2.3213
+  duration_ms: 2.8584
   type: 'test'
   ...
 # Subtest: quotes in a sender name are escaped
 ok 206 - quotes in a sender name are escaped
   ---
-  duration_ms: 2.5694
+  duration_ms: 3.1179
   type: 'test'
   ...
 # Subtest: no From line while her email isn't set: the draft opens from her own account (QA-15)
 ok 207 - no From line while her email isn't set: the draft opens from her own account (QA-15)
   ---
-  duration_ms: 2.2006
+  duration_ms: 2.0379
   type: 'test'
   ...
 # Subtest: no To line when the manager has no email yet
 ok 208 - no To line when the manager has no email yet
   ---
-  duration_ms: 2.4701
+  duration_ms: 7.3723
   type: 'test'
   ...
 # Subtest: a line break in the subject cannot add a header
 ok 209 - a line break in the subject cannot add a header
   ---
-  duration_ms: 3.7821
+  duration_ms: 2.2328
   type: 'test'
   ...
 # Subtest: mailtoLink carries To and subject, with &, ? and spaces escaped
 ok 210 - mailtoLink carries To and subject, with &, ? and spaces escaped
   ---
-  duration_ms: 0.4086
+  duration_ms: 0.4619
   type: 'test'
   ...
 # Subtest: mailtoLink for the sample subject, and with no address yet
 ok 211 - mailtoLink for the sample subject, and with no address yet
   ---
-  duration_ms: 1.2646
+  duration_ms: 1.0884
   type: 'test'
   ...
 # Subtest: mailtoLink escapes an address that could add fields
 ok 212 - mailtoLink escapes an address that could add fields
   ---
-  duration_ms: 0.2005
+  duration_ms: 0.4207
   type: 'test'
   ...
 # Subtest: a clean file gives no notes and balanced totals
 ok 213 - a clean file gives no notes and balanced totals
   ---
-  duration_ms: 13.6661
+  duration_ms: 14.7804
   type: 'test'
   ...
 # Subtest: totals balance with blank rows and set-aside rows
 ok 214 - totals balance with blank rows and set-aside rows
   ---
-  duration_ms: 33.4302
+  duration_ms: 34.322
   type: 'test'
   ...
 # Subtest: checkTotals: a missing row, a row with no group, or a row counted twice is caught
 ok 215 - checkTotals: a missing row, a row with no group, or a row counted twice is caught
   ---
-  duration_ms: 0.3637
+  duration_ms: 0.3755
   type: 'test'
   ...
 # Subtest: if a step ever lost a row, the totals note appears and nothing balances
 ok 216 - if a step ever lost a row, the totals note appears and nothing balances
   ---
-  duration_ms: 1.2402
+  duration_ms: 1.4818
   type: 'test'
   ...
 # Subtest: lists: named managers A to Z, then "No manager" last, addressed to the office manager
 ok 217 - lists: named managers A to Z, then "No manager" last, addressed to the office manager
   ---
-  duration_ms: 2.2186
+  duration_ms: 2.3698
   type: 'test'
   ...
 # Subtest: lists: managers match by name or alias, ignoring capitals and spaces
 ok 218 - lists: managers match by name or alias, ignoring capitals and spaces
   ---
-  duration_ms: 1.1724
+  duration_ms: 1.1293
   type: 'test'
   ...
 # Subtest: lists: per-job mode sends no-manager rows to the chosen person, the rest to the office manager
 ok 219 - lists: per-job mode sends no-manager rows to the chosen person, the rest to the office manager
   ---
-  duration_ms: 1.4162
+  duration_ms: 1.6944
   type: 'test'
   ...
 # Subtest: lists: a manager the settings do not know still gets a list, flagged no email yet
 ok 220 - lists: a manager the settings do not know still gets a list, flagged no email yet
   ---
-  duration_ms: 1.5827
+  duration_ms: 1.7252
   type: 'test'
   ...
 # Subtest: lists: a manager with nothing to act on still gets a list
 ok 221 - lists: a manager with nothing to act on still gets a list
   ---
-  duration_ms: 2.7583
+  duration_ms: 3.4348
   type: 'test'
   ...
 # Subtest: order: act now by action, longest wait first; coming up by date; needs a check by row; very old last
 ok 222 - order: act now by action, longest wait first; coming up by date; needs a check by row; very old last
   ---
-  duration_ms: 2.9681
+  duration_ms: 2.9534
   type: 'test'
   ...
 # Subtest: note "noManager" appears only when its case is present
 ok 223 - note "noManager" appears only when its case is present
   ---
-  duration_ms: 1.7554
+  duration_ms: 1.6277
   type: 'test'
   ...
 # Subtest: note "missingDates" appears only when its case is present
 ok 224 - note "missingDates" appears only when its case is present
   ---
-  duration_ms: 1.1128
+  duration_ms: 0.8204
   type: 'test'
   ...
 # Subtest: note "unreadableDates" appears only when its case is present
 ok 225 - note "unreadableDates" appears only when its case is present
   ---
-  duration_ms: 1.5228
+  duration_ms: 1.0512
   type: 'test'
   ...
 # Subtest: note "dayFirstDates" appears only when its case is present
 ok 226 - note "dayFirstDates" appears only when its case is present
   ---
-  duration_ms: 1.4892
+  duration_ms: 1.1774
   type: 'test'
   ...
 # Subtest: note "futureDates" appears only when its case is present
 ok 227 - note "futureDates" appears only when its case is present
   ---
-  duration_ms: 0.957
+  duration_ms: 0.8258
   type: 'test'
   ...
 # Subtest: note "scoreButNotDone" appears only when its case is present
 ok 228 - note "scoreButNotDone" appears only when its case is present
   ---
-  duration_ms: 0.9011
+  duration_ms: 0.9994
   type: 'test'
   ...
 # Subtest: note "conflicts" appears only when its case is present
 ok 229 - note "conflicts" appears only when its case is present
   ---
-  duration_ms: 1.6913
+  duration_ms: 1.5954
   type: 'test'
   ...
 # Subtest: note "exactCopy" appears only when its case is present
 ok 230 - note "exactCopy" appears only when its case is present
   ---
-  duration_ms: 0.9327
+  duration_ms: 1.3859
   type: 'test'
   ...
 # Subtest: note "exactCopies" appears only when its case is present
 ok 231 - note "exactCopies" appears only when its case is present
   ---
-  duration_ms: 1.0775
+  duration_ms: 2.945
   type: 'test'
   ...
 # Subtest: note "alsoApplied" appears only when its case is present
 ok 232 - note "alsoApplied" appears only when its case is present
   ---
-  duration_ms: 0.9311
+  duration_ms: 1.3889
   type: 'test'
   ...
 # Subtest: note "sameEmailDifferentNames" appears only when its case is present
 ok 233 - note "sameEmailDifferentNames" appears only when its case is present
   ---
-  duration_ms: 0.8201
+  duration_ms: 1.199
   type: 'test'
   ...
 # Subtest: note "noEmail" appears only when its case is present
 ok 234 - note "noEmail" appears only when its case is present
   ---
-  duration_ms: 0.8299
+  duration_ms: 0.8253
   type: 'test'
   ...
 # Subtest: note "bothKept" appears only when its case is present
 ok 235 - note "bothKept" appears only when its case is present
   ---
-  duration_ms: 1.1654
+  duration_ms: 1.2317
   type: 'test'
   ...
 # Subtest: note "managerMeansNobody" appears only when its case is present
 ok 236 - note "managerMeansNobody" appears only when its case is present
   ---
-  duration_ms: 1.0547
+  duration_ms: 1.0377
   type: 'test'
   ...
 # Subtest: note "noNameOrEmailRow" appears only when its case is present
 ok 237 - note "noNameOrEmailRow" appears only when its case is present
   ---
-  duration_ms: 1.2056
+  duration_ms: 0.9324
   type: 'test'
   ...
 # Subtest: note "unknownStatus" appears only when its case is present
 ok 238 - note "unknownStatus" appears only when its case is present
   ---
-  duration_ms: 0.9485
+  duration_ms: 0.711
   type: 'test'
   ...
 # Subtest: note "noStatus" appears only when its case is present
 ok 239 - note "noStatus" appears only when its case is present
   ---
-  duration_ms: 3.4942
+  duration_ms: 2.0823
   type: 'test'
   ...
 # Subtest: note "unknownManager" appears only when its case is present
 ok 240 - note "unknownManager" appears only when its case is present
   ---
-  duration_ms: 0.8814
+  duration_ms: 0.8081
   type: 'test'
   ...
 # Subtest: note "blankLines" appears only when its case is present
 ok 241 - note "blankLines" appears only when its case is present
   ---
-  duration_ms: 0.9488
+  duration_ms: 0.8542
   type: 'test'
   ...
 # Subtest: note "veryOld" appears only when its case is present
 ok 242 - note "veryOld" appears only when its case is present
   ---
-  duration_ms: 0.8207
+  duration_ms: 0.66
   type: 'test'
   ...
 # Subtest: note wording: dates, rows and names come from messages.js as decided
 ok 243 - note wording: dates, rows and names come from messages.js as decided
   ---
-  duration_ms: 1.127
+  duration_ms: 1.8788
   type: 'test'
   ...
 # Subtest: note "ignoredColumns" lists the columns the tool does not use
 ok 244 - note "ignoredColumns" lists the columns the tool does not use
   ---
-  duration_ms: 0.7547
+  duration_ms: 0.9345
   type: 'test'
   ...
 # Subtest: note "oldFile": shown when the newest date is more than 3 days before the "as of" date
 ok 245 - note "oldFile": shown when the newest date is more than 3 days before the "as of" date
   ---
-  duration_ms: 0.8532
+  duration_ms: 1.1307
   type: 'test'
   ...
 # Subtest: closed rows with a bad date stay closed and are left out of the date notes
 ok 246 - closed rows with a bad date stay closed and are left out of the date notes
   ---
-  duration_ms: 0.6093
+  duration_ms: 0.937
   type: 'test'
   ...
 # Subtest: unknown statuses are listed once each, with their rows
 ok 247 - unknown statuses are listed once each, with their rows
   ---
-  duration_ms: 0.7612
+  duration_ms: 1.0642
   type: 'test'
   ...
 # Subtest: fatal: column names but no candidates
 ok 248 - fatal: column names but no candidates
   ---
-  duration_ms: 0.5908
+  duration_ms: 0.9044
   type: 'test'
   ...
 # Subtest: fatal: column problems come from mapColumns, and are checked before "no candidates"
 ok 249 - fatal: column problems come from mapColumns, and are checked before "no candidates"
   ---
-  duration_ms: 0.6578
+  duration_ms: 0.9868
   type: 'test'
   ...
 # Subtest: fatal: an empty table
 ok 250 - fatal: an empty table
   ---
-  duration_ms: 0.221
+  duration_ms: 0.3143
   type: 'test'
   ...
 # Subtest: an unexpected error becomes the plain "something went wrong" problem, details to the console
 ok 251 - an unexpected error becomes the plain "something went wrong" problem, details to the console
   ---
-  duration_ms: 0.7223
+  duration_ms: 3.9339
   type: 'test'
   ...
 # Subtest: a row the tool fails on goes to needs a check and is still counted
 ok 252 - a row the tool fails on goes to needs a check and is still counted
   ---
-  duration_ms: 1.1079
+  duration_ms: 1.2729
   type: 'test'
   ...
 # Subtest: speed: 100,000 rows in under 5 seconds
 ok 253 - speed: 100,000 rows in under 5 seconds
   ---
-  duration_ms: 2912.5879
+  duration_ms: 3099.9025
   type: 'test'
   ...
 # Subtest: a workbook with the export on another sheet names that sheet; with a note on it, the usual message (QA-24)
 ok 254 - a workbook with the export on another sheet names that sheet; with a note on it, the usual message (QA-24)
   ---
-  duration_ms: 0.7323
+  duration_ms: 0.9971
   type: 'test'
   ...
 # Subtest: helpers: rows, lists and counts read naturally
 ok 255 - helpers: rows, lists and counts read naturally
   ---
-  duration_ms: 33.8752
+  duration_ms: 35.8324
   type: 'test'
   ...
 # Subtest: notes match the Check screen mockup for the sample
 ok 256 - notes match the Check screen mockup for the sample
   ---
-  duration_ms: 1.3708
+  duration_ms: 1.5251
   type: 'test'
   ...
 # Subtest: the conflicts note says what decided each pair, so it is always true
 ok 257 - the conflicts note says what decided each pair, so it is always true
   ---
-  duration_ms: 0.7606
+  duration_ms: 0.8978
   type: 'test'
   ...
 # Subtest: the no-manager note still reads well when no job title is given
 ok 258 - the no-manager note still reads well when no job title is given
   ---
-  duration_ms: 0.4824
+  duration_ms: 0.5047
   type: 'test'
   ...
 # Subtest: needs-check reasons are short and lowercase, ready to show mid-line
 ok 259 - needs-check reasons are short and lowercase, ready to show mid-line
   ---
-  duration_ms: 0.7234
+  duration_ms: 0.7527
   type: 'test'
   ...
 # Subtest: every fatal problem says what happened and what to do, in plain words
 ok 260 - every fatal problem says what happened and what to do, in plain words
   ---
-  duration_ms: 0.6186
+  duration_ms: 0.7771
   type: 'test'
   ...
 # Subtest: notes never show internal words or empty values
 ok 261 - notes never show internal words or empty values
   ---
-  duration_ms: 1.2541
+  duration_ms: 1.4519
   type: 'test'
   ...
 # Subtest: the No manager email names the jobs, A to Z, in plain words
 ok 262 - the No manager email names the jobs, A to Z, in plain words
   ---
-  duration_ms: 0.2821
+  duration_ms: 1.0387
   type: 'test'
   ...
 # Subtest: page problems are plain sentences that say what she can do
 ok 263 - page problems are plain sentences that say what she can do
   ---
-  duration_ms: 1.0462
+  duration_ms: 1.2091
   type: 'test'
   ...
 # Subtest: notes about one row use one-row wording
 ok 264 - notes about one row use one-row wording
   ---
-  duration_ms: 1.1538
+  duration_ms: 1.4267
   type: 'test'
   ...
 # Subtest: bothKept: "two records … both" for pairs, "more than one record … all of them" when one job has three (QA-4)
 ok 265 - bothKept: "two records … both" for pairs, "more than one record … all of them" when one job has three (QA-4)
   ---
-  duration_ms: 0.5417
+  duration_ms: 0.6844
   type: 'test'
   ...
 # Subtest: the date order wording, the same on Upload and Check (QA-2)
 ok 266 - the date order wording, the same on Upload and Check (QA-2)
   ---
-  duration_ms: 1.4181
+  duration_ms: 1.4863
   type: 'test'
   ...
 # Subtest: a long row list stops at 25 and counts the rest, so a big file gives a short line (QA-19)
 ok 267 - a long row list stops at 25 and counts the rest, so a big file gives a short line (QA-19)
   ---
-  duration_ms: 4.1908
+  duration_ms: 4.3434
   type: 'test'
   ...
 # Subtest: the spreadsheet messages say what is happening and what still works (QA-19)
 ok 268 - the spreadsheet messages say what is happening and what still works (QA-19)
   ---
-  duration_ms: 0.2681
+  duration_ms: 0.2434
   type: 'test'
   ...
 # Subtest: the date order question counts only dates under "Needs a check", and reads well when there are none
 ok 269 - the date order question counts only dates under "Needs a check", and reads well when there are none
   ---
-  duration_ms: 0.3165
+  duration_ms: 0.329
   type: 'test'
   ...
 # Subtest: counts are written with commas everywhere; row numbers are not
 ok 270 - counts are written with commas everywhere; row numbers are not
   ---
-  duration_ms: 0.1915
+  duration_ms: 3.3802
   type: 'test'
   ...
 # Subtest: cleanDisplay trims, squeezes spaces and drops invisible characters, but keeps capitals
 ok 271 - cleanDisplay trims, squeezes spaces and drops invisible characters, but keeps capitals
   ---
-  duration_ms: 2.0288
+  duration_ms: 3.6503
   type: 'test'
   ...
 # Subtest: normalizeKey makes look-alike text match
 ok 272 - normalizeKey makes look-alike text match
   ---
-  duration_ms: 0.6227
+  duration_ms: 1.1119
   type: 'test'
   ...
 # Subtest: normalizeKey does not guess: different names stay different
 ok 273 - normalizeKey does not guess: different names stay different
   ---
-  duration_ms: 0.3529
+  duration_ms: 0.4377
   type: 'test'
   ...
 # Subtest: normalizeEmail ignores capitals, spaces and wrappers only
 ok 274 - normalizeEmail ignores capitals, spaces and wrappers only
   ---
-  duration_ms: 0.4686
+  duration_ms: 0.5968
   type: 'test'
   ...
 # Subtest: normalizeHeader ignores capitals, spaces and punctuation
 ok 275 - normalizeHeader ignores capitals, spaces and punctuation
   ---
-  duration_ms: 0.3159
+  duration_ms: 0.3996
   type: 'test'
   ...
 # Subtest: parseScore reads numbers and rejects everything else
 ok 276 - parseScore reads numbers and rejects everything else
   ---
-  duration_ms: 0.5136
+  duration_ms: 0.9503
   type: 'test'
   ...
-# 10,000 rows took 633 ms
-# 100,000 rows took 2553 ms
+# 10,000 rows took 712 ms
+# 100,000 rows took 2554 ms
 # Subtest: the big file generator gives the same file every time, with about 1% of each problem
 ok 277 - the big file generator gives the same file every time, with about 1% of each problem
   ---
-  duration_ms: 154.0668
+  duration_ms: 141.3889
   type: 'test'
   ...
 # Subtest: 10,000 rows: read, checked and emailed in under 10 seconds
 ok 278 - 10,000 rows: read, checked and emailed in under 10 seconds
   ---
-  duration_ms: 1021.6631
+  duration_ms: 1172.5178
   type: 'test'
   ...
-# 10,000 rows took 633 ms
+# 10,000 rows took 712 ms
 # Subtest: 100,000 rows: read, checked and emailed in under 10 seconds
 ok 279 - 100,000 rows: read, checked and emailed in under 10 seconds
   ---
-  duration_ms: 3007.376
+  duration_ms: 3083.8374
   type: 'test'
   ...
-# 100,000 rows took 2553 ms
+# 100,000 rows took 2554 ms
 # Subtest: readRows keeps display text cleaned but not lowercased, and lists blank rows
 ok 280 - readRows keeps display text cleaned but not lowercased, and lists blank rows
   ---
-  duration_ms: 6.7013
+  duration_ms: 6.5462
   type: 'test'
   ...
 # Subtest: exact copies: the first row is kept, the copy is set aside and reported
 ok 281 - exact copies: the first row is kept, the copy is set aside and reported
   ---
-  duration_ms: 6.6295
+  duration_ms: 10.1371
   type: 'test'
   ...
 # Subtest: exact copies: copies that differ only in spaces, capitals or email capitals still match
 ok 282 - exact copies: copies that differ only in spaces, capitals or email capitals still match
   ---
-  duration_ms: 3.2839
+  duration_ms: 2.5697
   type: 'test'
   ...
 # Subtest: exact copies: a short row equals the same row with empty cells at the end
 ok 283 - exact copies: a short row equals the same row with empty cells at the end
   ---
-  duration_ms: 0.8296
+  duration_ms: 0.9646
   type: 'test'
   ...
 # Subtest: exact copies: every cell counts, so a different score is not a copy
 ok 284 - exact copies: every cell counts, so a different score is not a copy
   ---
-  duration_ms: 1.1221
+  duration_ms: 1.3415
   type: 'test'
   ...
 # Subtest: conflicts: the record further along wins, even when it is older (DEFINITION decision 11)
 ok 285 - conflicts: the record further along wins, even when it is older (DEFINITION decision 11)
   ---
-  duration_ms: 1.1223
+  duration_ms: 1.7377
   type: 'test'
   ...
 # Subtest: conflicts: with the "newer" setting, the newer status date wins
 ok 286 - conflicts: with the "newer" setting, the newer status date wins
   ---
-  duration_ms: 0.7565
+  duration_ms: 0.9573
   type: 'test'
   ...
 # Subtest: conflicts: on the same date, the record further along wins, with either setting
 ok 287 - conflicts: on the same date, the record further along wins, with either setting
   ---
-  duration_ms: 1.0876
+  duration_ms: 1.2687
   type: 'test'
   ...
 # Subtest: conflicts: at the same stage, the newer status date wins
 ok 288 - conflicts: at the same stage, the newer status date wins
   ---
-  duration_ms: 1.2204
+  duration_ms: 1.2227
   type: 'test'
   ...
 # Subtest: conflicts: on the same date and stage, the later row wins
 ok 289 - conflicts: on the same date and stage, the later row wins
   ---
-  duration_ms: 1.0704
+  duration_ms: 1.2613
   type: 'test'
   ...
 # Subtest: conflicts: the "newer" setting puts the date before the stage
 ok 290 - conflicts: the "newer" setting puts the date before the stage
   ---
-  duration_ms: 1.2359
+  duration_ms: 1.092
   type: 'test'
   ...
 # Subtest: conflicts: when one record has no usable date, both are kept, flagged and reported
 ok 291 - conflicts: when one record has no usable date, both are kept, flagged and reported
   ---
-  duration_ms: 3.1771
+  duration_ms: 2.0908
   type: 'test'
   ...
 # Subtest: conflicts: equal dates with an unknown status are both kept, and reported
 ok 292 - conflicts: equal dates with an unknown status are both kept, and reported
   ---
-  duration_ms: 0.8718
+  duration_ms: 2.1045
   type: 'test'
   ...
 # Subtest: conflicts: three records, two settled and one with no date: the one left over is reported with the kept one
 ok 293 - conflicts: three records, two settled and one with no date: the one left over is reported with the kept one
   ---
-  duration_ms: 1.242
+  duration_ms: 0.8717
   type: 'test'
   ...
 # Subtest: conflicts: a Hired or Rejected record older than an open one loses: the candidate applied again
 ok 294 - conflicts: a Hired or Rejected record older than an open one loses: the candidate applied again
   ---
-  duration_ms: 1.1588
+  duration_ms: 1.5026
   type: 'test'
   ...
 # Subtest: conflicts: a closed record that is newer still wins: the application ended after that status
 ok 295 - conflicts: a closed record that is newer still wins: the application ended after that status
   ---
-  duration_ms: 0.7587
+  duration_ms: 2.8015
   type: 'test'
   ...
 # Subtest: conflicts: with the "newer" setting, a re-application wins by its date
 ok 296 - conflicts: with the "newer" setting, a re-application wins by its date
   ---
-  duration_ms: 0.4486
+  duration_ms: 0.689
   type: 'test'
   ...
 # Subtest: conflicts: with an unknown status the stage can't be compared, so both are kept
 ok 297 - conflicts: with an unknown status the stage can't be compared, so both are kept
   ---
-  duration_ms: 0.7907
+  duration_ms: 1.3767
   type: 'test'
   ...
 # Subtest: conflicts: three records for one job keep only the one furthest along
 ok 298 - conflicts: three records for one job keep only the one furthest along
   ---
-  duration_ms: 0.6162
+  duration_ms: 0.7198
   type: 'test'
   ...
 # Subtest: two jobs: both kept, each listing the other under "also applied for"
 ok 299 - two jobs: both kept, each listing the other under "also applied for"
   ---
-  duration_ms: 0.6062
+  duration_ms: 0.7375
   type: 'test'
   ...
 # Subtest: two jobs: "also applied for" lists only kept applications
 ok 300 - two jobs: "also applied for" lists only kept applications
   ---
-  duration_ms: 0.6424
+  duration_ms: 16.6283
   type: 'test'
   ...
 # Subtest: two jobs: the setting can turn "also applied for" off
 ok 301 - two jobs: the setting can turn "also applied for" off
   ---
-  duration_ms: 0.5314
+  duration_ms: 0.6675
   type: 'test'
   ...
 # Subtest: no email: the same name and job are both kept and reported, as they may be two people
 ok 302 - no email: the same name and job are both kept and reported, as they may be two people
   ---
-  duration_ms: 0.8283
+  duration_ms: 0.9424
   type: 'test'
   ...
 # Subtest: no email: never merged with a row that has an email, even with the same name and job
 ok 303 - no email: never merged with a row that has an email, even with the same name and job
   ---
-  duration_ms: 0.4447
+  duration_ms: 0.4144
   type: 'test'
   ...
 # Subtest: the same email with different names: different people, flagged, names in row order (DEFINITION decision 11)
 ok 304 - the same email with different names: different people, flagged, names in row order (DEFINITION decision 11)
   ---
-  duration_ms: 0.6059
+  duration_ms: 0.617
   type: 'test'
   ...
 # Subtest: the same email with different names on one job: both are kept, never one set aside (QA-4)
 ok 305 - the same email with different names on one job: both are kept, never one set aside (QA-4)
   ---
-  duration_ms: 0.5302
+  duration_ms: 0.4686
   type: 'test'
   ...
 # Subtest: no name and no email: kept, never matched with anything
 ok 306 - no name and no email: kept, never matched with anything
   ---
-  duration_ms: 0.4534
+  duration_ms: 0.3857
   type: 'test'
   ...
 # Subtest: no name and no email: an exact copy is still set aside
 ok 307 - no name and no email: an exact copy is still set aside
   ---
-  duration_ms: 0.3767
+  duration_ms: 0.4022
   type: 'test'
   ...
 # Subtest: every row read ends up kept, set aside or blank
 ok 308 - every row read ends up kept, set aside or blank
   ---
-  duration_ms: 0.4722
+  duration_ms: 0.431
   type: 'test'
   ...
 # Subtest: the report is a whole page with print styles and no outside links
 ok 309 - the report is a whole page with print styles and no outside links
   ---
-  duration_ms: 50.8701
+  duration_ms: 35.3981
   type: 'test'
   ...
 # Subtest: it shows the date used, the file and the rows read
 ok 310 - it shows the date used, the file and the rows read
   ---
-  duration_ms: 2.5116
+  duration_ms: 2.4799
   type: 'test'
   ...
 # Subtest: it shows the totals and that every row is accounted for
 ok 311 - it shows the totals and that every row is accounted for
   ---
-  duration_ms: 1.7
+  duration_ms: 1.4857
   type: 'test'
   ...
 # Subtest: it shows each list with its counts
 ok 312 - it shows each list with its counts
   ---
-  duration_ms: 1.2792
+  duration_ms: 1.2506
   type: 'test'
   ...
 # Subtest: every note is there, with its rows
 ok 313 - every note is there, with its rows
   ---
-  duration_ms: 3.1174
+  duration_ms: 8.2726
   type: 'test'
   ...
 # Subtest: every needs-check row and every set-aside row is listed
 ok 314 - every needs-check row and every set-aside row is listed
   ---
-  duration_ms: 4.2115
+  duration_ms: 6.499
   type: 'test'
   ...
 # Subtest: totals that do not add up are shown as a warning
 ok 315 - totals that do not add up are shown as a warning
   ---
-  duration_ms: 1.5195
+  duration_ms: 5.4419
   type: 'test'
   ...
 # Subtest: names are escaped
 ok 316 - names are escaped
   ---
-  duration_ms: 1.4484
+  duration_ms: 1.6514
   type: 'test'
   ...
 # Subtest: a file that could not be used shows the problem and what to do
 ok 317 - a file that could not be used shows the problem and what to do
   ---
-  duration_ms: 0.725
+  duration_ms: 1.045
   type: 'test'
   ...
 # Subtest: the Lists table says "Email address", not "Sent to", and has no Sent column without the record
 ok 318 - the Lists table says "Email address", not "Sent to", and has no Sent column without the record
   ---
-  duration_ms: 1.8448
+  duration_ms: 2.5404
   type: 'test'
   ...
 # Subtest: from the page, each list says when it was marked as sent, with a summary line
 ok 319 - from the page, each list says when it was marked as sent, with a summary line
   ---
-  duration_ms: 2.1974
+  duration_ms: 5.0982
   type: 'test'
   ...
 # Subtest: a list with no email this week says so, and is not counted as unsent
 ok 320 - a list with no email this week says so, and is not counted as unsent
   ---
-  duration_ms: 1.4266
+  duration_ms: 1.5018
   type: 'test'
   ...
 # Subtest: a list sent from another file for this same date is shown as sent, with that file
 ok 321 - a list sent from another file for this same date is shown as sent, with that file
   ---
-  duration_ms: 7.6427
+  duration_ms: 1.8494
   type: 'test'
   ...
 # Subtest: sends of this same file for another date are named above the table, never shown as this date's
 ok 322 - sends of this same file for another date are named above the table, never shown as this date's
   ---
-  duration_ms: 3.2433
+  duration_ms: 3.1341
   type: 'test'
   ...
 # Subtest: sample written day first, read month first: the tool asks; five of the six are under Needs a check (row 29 is closed)
 ok 323 - sample written day first, read month first: the tool asks; five of the six are under Needs a check (row 29 is closed)
   ---
-  duration_ms: 56.9857
+  duration_ms: 54.4329
   type: 'test'
   ...
 # Subtest: sample written day first, read day first: the same answer as the sample, record by record
 ok 324 - sample written day first, read day first: the same answer as the sample, record by record
   ---
-  duration_ms: 8.5899
+  duration_ms: 6.1394
   type: 'test'
   ...
 # Subtest: sample: the run has no fatal problem
 ok 325 - sample: the run has no fatal problem
   ---
-  duration_ms: 2.654
+  duration_ms: 2.7391
   type: 'test'
   ...
 # Subtest: sample: rows read and totals
 ok 326 - sample: rows read and totals
   ---
-  duration_ms: 1.4294
+  duration_ms: 1.1733
   type: 'test'
   ...
 # Subtest: sample: set-aside rows
 ok 327 - sample: set-aside rows
   ---
-  duration_ms: 0.4338
+  duration_ms: 0.3861
   type: 'test'
   ...
 # Subtest: sample: one record per kept row, in row order
 ok 328 - sample: one record per kept row, in row order
   ---
-  duration_ms: 0.3847
+  duration_ms: 0.3414
   type: 'test'
   ...
 # Subtest: sample: row 2 (Kai Lopez)
 ok 329 - sample: row 2 (Kai Lopez)
   ---
-  duration_ms: 0.6445
+  duration_ms: 0.4828
   type: 'test'
   ...
 # Subtest: sample: row 3 (Lena Lee)
 ok 330 - sample: row 3 (Lena Lee)
   ---
-  duration_ms: 0.2784
+  duration_ms: 0.179
   type: 'test'
   ...
 # Subtest: sample: row 4 (Carla Nguyen)
 ok 331 - sample: row 4 (Carla Nguyen)
   ---
-  duration_ms: 0.2789
+  duration_ms: 0.252
   type: 'test'
   ...
 # Subtest: sample: row 5 (Hana Lee)
 ok 332 - sample: row 5 (Hana Lee)
   ---
-  duration_ms: 0.1901
+  duration_ms: 0.1593
   type: 'test'
   ...
 # Subtest: sample: row 6 (Rosa Lopez)
 ok 333 - sample: row 6 (Rosa Lopez)
   ---
-  duration_ms: 0.4818
+  duration_ms: 0.5136
   type: 'test'
   ...
 # Subtest: sample: row 7 (Rosa Lopez)
 ok 334 - sample: row 7 (Rosa Lopez)
   ---
-  duration_ms: 0.7782
+  duration_ms: 0.7729
   type: 'test'
   ...
 # Subtest: sample: row 8 (Rosa Smith)
 ok 335 - sample: row 8 (Rosa Smith)
   ---
-  duration_ms: 0.3559
+  duration_ms: 0.6775
   type: 'test'
   ...
 # Subtest: sample: row 9 (Nia Brown)
 ok 336 - sample: row 9 (Nia Brown)
   ---
-  duration_ms: 0.205
+  duration_ms: 0.1332
   type: 'test'
   ...
 # Subtest: sample: row 10 (Hana Smith)
 ok 337 - sample: row 10 (Hana Smith)
   ---
-  duration_ms: 0.1777
+  duration_ms: 0.1095
   type: 'test'
   ...
 # Subtest: sample: row 11 (Jade Lee)
 ok 338 - sample: row 11 (Jade Lee)
   ---
-  duration_ms: 0.1886
+  duration_ms: 0.1213
   type: 'test'
   ...
 # Subtest: sample: row 12 (Eli Kim)
 ok 339 - sample: row 12 (Eli Kim)
   ---
-  duration_ms: 0.1726
+  duration_ms: 0.1212
   type: 'test'
   ...
 # Subtest: sample: row 13 (Kai Brown)
 ok 340 - sample: row 13 (Kai Brown)
   ---
-  duration_ms: 0.1871
+  duration_ms: 0.3625
   type: 'test'
   ...
 # Subtest: sample: row 14 (Carla Patel)
 ok 341 - sample: row 14 (Carla Patel)
   ---
-  duration_ms: 0.16
+  duration_ms: 0.1301
   type: 'test'
   ...
 # Subtest: sample: row 15 (Omar Patel)
 ok 342 - sample: row 15 (Omar Patel)
   ---
-  duration_ms: 0.1694
+  duration_ms: 0.1164
   type: 'test'
   ...
 # Subtest: sample: row 16 (Tara Smith)
 ok 343 - sample: row 16 (Tara Smith)
   ---
-  duration_ms: 0.2373
+  duration_ms: 0.1841
   type: 'test'
   ...
 # Subtest: sample: row 17 (Marco Garcia)
 ok 344 - sample: row 17 (Marco Garcia)
   ---
-  duration_ms: 0.2292
+  duration_ms: 0.1839
   type: 'test'
   ...
 # Subtest: sample: row 18 (Eli Garcia)
 ok 345 - sample: row 18 (Eli Garcia)
   ---
-  duration_ms: 0.1795
+  duration_ms: 0.1352
   type: 'test'
   ...
 # Subtest: sample: row 19 (Hana Lopez)
 ok 346 - sample: row 19 (Hana Lopez)
   ---
-  duration_ms: 0.1762
+  duration_ms: 0.1341
   type: 'test'
   ...
 # Subtest: sample: row 20 (Pia Lee)
 ok 347 - sample: row 20 (Pia Lee)
   ---
-  duration_ms: 0.1538
+  duration_ms: 0.1415
   type: 'test'
   ...
 # Subtest: sample: row 21 (Lena Lee)
 ok 348 - sample: row 21 (Lena Lee)
   ---
-  duration_ms: 0.158
+  duration_ms: 0.1387
   type: 'test'
   ...
 # Subtest: sample: row 22 (Ben Kim)
 ok 349 - sample: row 22 (Ben Kim)
   ---
-  duration_ms: 0.24
+  duration_ms: 0.173
   type: 'test'
   ...
 # Subtest: sample: row 23 (Marco Reyes)
 ok 350 - sample: row 23 (Marco Reyes)
   ---
-  duration_ms: 0.173
+  duration_ms: 0.1176
   type: 'test'
   ...
 # Subtest: sample: row 25 (Tara Reyes)
 ok 351 - sample: row 25 (Tara Reyes)
   ---
-  duration_ms: 0.1695
+  duration_ms: 0.1398
   type: 'test'
   ...
 # Subtest: sample: row 26 (Lena Lee)
 ok 352 - sample: row 26 (Lena Lee)
   ---
-  duration_ms: 0.1661
+  duration_ms: 0.253
   type: 'test'
   ...
 # Subtest: sample: row 27 (Pia Kim)
 ok 353 - sample: row 27 (Pia Kim)
   ---
-  duration_ms: 0.1615
+  duration_ms: 0.4679
   type: 'test'
   ...
 # Subtest: sample: row 28 (Pia Lopez)
 ok 354 - sample: row 28 (Pia Lopez)
   ---
-  duration_ms: 0.1394
+  duration_ms: 0.1178
   type: 'test'
   ...
 # Subtest: sample: row 29 (Eli Santos)
 ok 355 - sample: row 29 (Eli Santos)
   ---
-  duration_ms: 0.1822
+  duration_ms: 0.1513
   type: 'test'
   ...
 # Subtest: sample: row 30 (Ivan Santos)
 ok 356 - sample: row 30 (Ivan Santos)
   ---
-  duration_ms: 0.1776
+  duration_ms: 0.1592
   type: 'test'
   ...
 # Subtest: sample: row 31 (Quinn Brown)
 ok 357 - sample: row 31 (Quinn Brown)
   ---
-  duration_ms: 0.1632
+  duration_ms: 0.1336
   type: 'test'
   ...
 # Subtest: sample: row 32 (Hana Nguyen)
 ok 358 - sample: row 32 (Hana Nguyen)
   ---
-  duration_ms: 0.1555
+  duration_ms: 0.1084
   type: 'test'
   ...
 # Subtest: sample: row 33 (Pia Patel)
 ok 359 - sample: row 33 (Pia Patel)
   ---
-  duration_ms: 0.3714
+  duration_ms: 0.4539
   type: 'test'
   ...
 # Subtest: sample: row 34 (Lena Smith)
 ok 360 - sample: row 34 (Lena Smith)
   ---
-  duration_ms: 0.2101
+  duration_ms: 0.1525
   type: 'test'
   ...
 # Subtest: sample: row 35 (Pia Lee)
 ok 361 - sample: row 35 (Pia Lee)
   ---
-  duration_ms: 0.1422
+  duration_ms: 3.303
   type: 'test'
   ...
 # Subtest: sample: row 36 (Dev Garcia)
 ok 362 - sample: row 36 (Dev Garcia)
   ---
-  duration_ms: 0.1836
+  duration_ms: 0.2189
   type: 'test'
   ...
 # Subtest: sample: row 37 (Carla Garcia)
 ok 363 - sample: row 37 (Carla Garcia)
   ---
-  duration_ms: 0.3537
+  duration_ms: 0.3113
   type: 'test'
   ...
 # Subtest: sample: row 38 (Fay Lopez)
 ok 364 - sample: row 38 (Fay Lopez)
   ---
-  duration_ms: 0.1495
+  duration_ms: 0.1722
   type: 'test'
   ...
 # Subtest: sample: row 39 (Tara Lee)
 ok 365 - sample: row 39 (Tara Lee)
   ---
-  duration_ms: 0.1535
+  duration_ms: 0.1395
   type: 'test'
   ...
 # Subtest: sample: row 40 (Ana Smith)
 ok 366 - sample: row 40 (Ana Smith)
   ---
-  duration_ms: 0.1829
+  duration_ms: 0.1553
   type: 'test'
   ...
 # Subtest: sample: row 41 (Ana Patel)
 ok 367 - sample: row 41 (Ana Patel)
   ---
-  duration_ms: 0.4575
+  duration_ms: 0.1602
   type: 'test'
   ...
 # Subtest: sample: row 42 (Ivan Santos)
 ok 368 - sample: row 42 (Ivan Santos)
   ---
-  duration_ms: 0.2
+  duration_ms: 0.1203
   type: 'test'
   ...
 # Subtest: sample: row 43 (Sam Santos)
 ok 369 - sample: row 43 (Sam Santos)
   ---
-  duration_ms: 0.1097
+  duration_ms: 0.1333
   type: 'test'
   ...
 # Subtest: sample: row 44 (Ana Kim)
 ok 370 - sample: row 44 (Ana Kim)
   ---
-  duration_ms: 0.1867
+  duration_ms: 0.2762
   type: 'test'
   ...
 # Subtest: sample: row 45 (Eli Kim)
 ok 371 - sample: row 45 (Eli Kim)
   ---
-  duration_ms: 0.1104
+  duration_ms: 0.1585
   type: 'test'
   ...
 # Subtest: sample: row 46 (Quinn Santos)
 ok 372 - sample: row 46 (Quinn Santos)
   ---
-  duration_ms: 0.0977
+  duration_ms: 0.2488
   type: 'test'
   ...
 # Subtest: sample: "also applied for" on every record
 ok 373 - sample: "also applied for" on every record
   ---
-  duration_ms: 0.3101
+  duration_ms: 0.3824
   type: 'test'
   ...
 # Subtest: sample: the lists, in order, with their counts
 ok 374 - sample: the lists, in order, with their counts
   ---
-  duration_ms: 0.1937
+  duration_ms: 0.2119
   type: 'test'
   ...
 # Subtest: sample: list for Dana Wu
 ok 375 - sample: list for Dana Wu
   ---
-  duration_ms: 0.5576
+  duration_ms: 0.3373
   type: 'test'
   ...
 # Subtest: sample: list for Mike Torres
 ok 376 - sample: list for Mike Torres
   ---
-  duration_ms: 0.4232
+  duration_ms: 0.3176
   type: 'test'
   ...
 # Subtest: sample: list for No manager
 ok 377 - sample: list for No manager
   ---
-  duration_ms: 0.2105
+  duration_ms: 0.1433
   type: 'test'
   ...
 # Subtest: sample: the notes that must appear
 ok 378 - sample: the notes that must appear
   ---
-  duration_ms: 0.2681
+  duration_ms: 0.2281
   type: 'test'
   ...
 # Subtest: sample: the conflicts note lists each pair of rows, lowest first
 ok 379 - sample: the conflicts note lists each pair of rows, lowest first
   ---
-  duration_ms: 0.1921
+  duration_ms: 0.5635
   type: 'test'
   ...
 # Subtest: fingerprint: the same bytes give the same text, one changed byte a different one
 ok 380 - fingerprint: the same bytes give the same text, one changed byte a different one
   ---
-  duration_ms: 2.4186
+  duration_ms: 2.7803
   type: 'test'
   ...
 # Subtest: run and list keys: a run is a file and a date; a list is its manager, not its place
 ok 381 - run and list keys: a run is a file and a date; a list is its manager, not its place
   ---
-  duration_ms: 0.8175
+  duration_ms: 0.8559
   type: 'test'
   ...
 # Subtest: markSent keeps the name, the address and the time; unmarkSent takes it back
 ok 382 - markSent keeps the name, the address and the time; unmarkSent takes it back
   ---
-  duration_ms: 2.1792
+  duration_ms: 2.4653
   type: 'test'
   ...
 # Subtest: a list with no address yet is still recorded, with an empty address
 ok 383 - a list with no address yet is still recorded, with an empty address
   ---
-  duration_ms: 0.2974
+  duration_ms: 0.3611
   type: 'test'
   ...
 # Subtest: the same file again keeps its first readAt; another date or file has no ticks
 ok 384 - the same file again keeps its first readAt; another date or file has no ticks
   ---
-  duration_ms: 0.5372
+  duration_ms: 0.7122
   type: 'test'
   ...
 # Subtest: earlierRelated: other files for the same date, and this file on another date, oldest first
 ok 385 - earlierRelated: other files for the same date, and this file on another date, oldest first
   ---
-  duration_ms: 1.0298
+  duration_ms: 1.2138
   type: 'test'
   ...
 # Subtest: earlierRelated: the same file counted up to another date (she finishes the next day)
 ok 386 - earlierRelated: the same file counted up to another date (she finishes the next day)
   ---
-  duration_ms: 0.7162
+  duration_ms: 0.8984
   type: 'test'
   ...
 # Subtest: earlierByList keeps the latest earlier send of each list
 ok 387 - earlierByList keeps the latest earlier send of each list
   ---
-  duration_ms: 0.2143
+  duration_ms: 0.2825
   type: 'test'
   ...
 # Subtest: listSending and sentSummary: a list sent only from an earlier file is named, not counted as unsent
 ok 388 - listSending and sentSummary: a list sent only from an earlier file is named, not counted as unsent
   ---
-  duration_ms: 48.4414
+  duration_ms: 56.0364
   type: 'test'
   ...
 # Subtest: prune keeps the 20 runs used most recently
 ok 389 - prune keeps the 20 runs used most recently
   ---
-  duration_ms: 7.197
+  duration_ms: 4.3634
   type: 'test'
   ...
 # Subtest: isLog: only a log of the right shape is used
 ok 390 - isLog: only a log of the right shape is used
   ---
-  duration_ms: 0.9276
+  duration_ms: 0.6235
   type: 'test'
   ...
 # Subtest: sendable: every list, or only those with something in the email (skipEmpty, QA-6)
 ok 391 - sendable: every list, or only those with something in the email (skipEmpty, QA-6)
   ---
-  duration_ms: 13.3288
+  duration_ms: 21.1137
   type: 'test'
   ...
 # Subtest: listSending: each list, whether it gets an email, and its entry if marked sent
 ok 392 - listSending: each list, whether it gets an email, and its entry if marked sent
   ---
-  duration_ms: 7.3482
+  duration_ms: 20.6076
   type: 'test'
   ...
 # Subtest: earlierKind: another file for this date, this file for another date, or both
 ok 393 - earlierKind: another file for this date, this file for another date, or both
   ---
-  duration_ms: 0.4223
+  duration_ms: 0.7809
   type: 'test'
   ...
 # Subtest: this same file counted up to another date: its sends are never taken as this date's, only named
 ok 394 - this same file counted up to another date: its sends are never taken as this date's, only named
   ---
-  duration_ms: 23.6428
+  duration_ms: 4.9314
+  type: 'test'
+  ...
+# Subtest: earlierLeft: only the earlier sends of lists not ticked for this file and date
+ok 395 - earlierLeft: only the earlier sends of lists not ticked for this file and date
+  ---
+  duration_ms: 0.5012
+  type: 'test'
+  ...
+# Subtest: sentSummary says "other files" when the earlier sends came from more than one
+ok 396 - sentSummary says "other files" when the earlier sends came from more than one
+  ---
+  duration_ms: 0.3767
   type: 'test'
   ...
 # Subtest: the default settings pass every check
-ok 395 - the default settings pass every check
+ok 397 - the default settings pass every check
   ---
-  duration_ms: 5.3479
+  duration_ms: 6.4614
   type: 'test'
   ...
 # Subtest: mergeSettings: saved changes win, untouched defaults stay
-ok 396 - mergeSettings: saved changes win, untouched defaults stay
+ok 398 - mergeSettings: saved changes win, untouched defaults stay
   ---
-  duration_ms: 0.5597
+  duration_ms: 0.6776
   type: 'test'
   ...
 # Subtest: mergeSettings: lists are replaced whole, and the defaults are never changed
-ok 397 - mergeSettings: lists are replaced whole, and the defaults are never changed
+ok 399 - mergeSettings: lists are replaced whole, and the defaults are never changed
   ---
-  duration_ms: 0.67
+  duration_ms: 0.7746
   type: 'test'
   ...
 # Subtest: mergeSettings ignores saved changes that are not an object
-ok 398 - mergeSettings ignores saved changes that are not an object
+ok 400 - mergeSettings ignores saved changes that are not an object
   ---
-  duration_ms: 0.8709
+  duration_ms: 0.9719
   type: 'test'
   ...
 # Subtest: checkSettings: a name used twice, ignoring capitals and spaces
-ok 399 - checkSettings: a name used twice, ignoring capitals and spaces
+ok 401 - checkSettings: a name used twice, ignoring capitals and spaces
   ---
-  duration_ms: 0.7821
+  duration_ms: 1.7262
   type: 'test'
   ...
 # Subtest: checkSettings: an open stage without a day limit
-ok 400 - checkSettings: an open stage without a day limit
+ok 402 - checkSettings: an open stage without a day limit
   ---
-  duration_ms: 0.7571
+  duration_ms: 1.644
   type: 'test'
   ...
 # Subtest: checkSettings: a status with an unknown stage, and no Hired status
-ok 401 - checkSettings: a status with an unknown stage, and no Hired status
+ok 403 - checkSettings: a status with an unknown stage, and no Hired status
   ---
-  duration_ms: 0.7613
+  duration_ms: 1.251
   type: 'test'
   ...
 # Subtest: checkSettings: the file must be able to find a Status and a name or email column
-ok 402 - checkSettings: the file must be able to find a Status and a name or email column
+ok 404 - checkSettings: the file must be able to find a Status and a name or email column
   ---
-  duration_ms: 0.4197
+  duration_ms: 0.6488
   type: 'test'
   ...
 # Subtest: settings already in version 2 come back as the same object
-ok 403 - settings already in version 2 come back as the same object
+ok 405 - settings already in version 2 come back as the same object
   ---
-  duration_ms: 0.5356
+  duration_ms: 0.6252
   type: 'test'
   ...
 # Subtest: settings saved by version 1 upgrade to the same settings as the defaults
-ok 404 - settings saved by version 1 upgrade to the same settings as the defaults
+ok 406 - settings saved by version 1 upgrade to the same settings as the defaults
   ---
-  duration_ms: 3.3656
+  duration_ms: 2.7879
   type: 'test'
   ...
 # Subtest: upgrading keeps a reason she changed on one status, and moves a reason to a stage that had none
-ok 405 - upgrading keeps a reason she changed on one status, and moves a reason to a stage that had none
+ok 407 - upgrading keeps a reason she changed on one status, and moves a reason to a stage that had none
   ---
-  duration_ms: 7.3912
+  duration_ms: 0.9945
   type: 'test'
   ...
 # Subtest: version 1 settings give the same answer for the sample as version 2
-ok 406 - version 1 settings give the same answer for the sample as version 2
+ok 408 - version 1 settings give the same answer for the sample as version 2
   ---
-  duration_ms: 402.5133
+  duration_ms: 385.0507
   type: 'test'
   ...
 # Subtest: a new stage gets a key nobody uses
-ok 407 - a new stage gets a key nobody uses
+ok 409 - a new stage gets a key nobody uses
   ---
-  duration_ms: 0.4623
+  duration_ms: 0.4586
   type: 'test'
   ...
 # Subtest: a stage she adds is checked: it needs a name used once, a day limit and a next action
-ok 408 - a stage she adds is checked: it needs a name used once, a day limit and a next action
+ok 410 - a stage she adds is checked: it needs a name used once, a day limit and a next action
   ---
-  duration_ms: 2.6424
+  duration_ms: 2.1173
   type: 'test'
   ...
 # Subtest: Hired and Rejected must stay, and stay closed; the score rule keeps its stages
-ok 409 - Hired and Rejected must stay, and stay closed; the score rule keeps its stages
+ok 411 - Hired and Rejected must stay, and stay closed; the score rule keeps its stages
   ---
-  duration_ms: 8.3303
+  duration_ms: 1.765
   type: 'test'
   ...
 # Subtest: a stage she adds works in a run: its limit, reason and next action are used
-ok 410 - a stage she adds works in a run: its limit, reason and next action are used
+ok 412 - a stage she adds works in a run: its limit, reason and next action are used
   ---
-  duration_ms: 1.2738
+  duration_ms: 27.7181
   type: 'test'
   ...
 # Subtest: day limits must be whole numbers of days, 0 or more (QA-11)
-ok 411 - day limits must be whole numbers of days, 0 or more (QA-11)
+ok 413 - day limits must be whole numbers of days, 0 or more (QA-11)
   ---
-  duration_ms: 1.7627
+  duration_ms: 1.8596
   type: 'test'
   ...
 # Subtest: the other day counts must be whole numbers too, each named for its box
-ok 412 - the other day counts must be whole numbers too, each named for its box
+ok 414 - the other day counts must be whole numbers too, each named for its box
   ---
-  duration_ms: 0.4727
+  duration_ms: 1.2277
   type: 'test'
   ...
 # Subtest: email wording: a word in braces the tool can't fill in is named before saving (QA-16)
-ok 413 - email wording: a word in braces the tool can't fill in is named before saving (QA-16)
+ok 415 - email wording: a word in braces the tool can't fill in is named before saving (QA-16)
   ---
-  duration_ms: 0.6306
+  duration_ms: 0.693
   type: 'test'
   ...
 # Subtest: addresses in the settings are checked, as on the page (QA-21)
-ok 414 - addresses in the settings are checked, as on the page (QA-21)
+ok 416 - addresses in the settings are checked, as on the page (QA-21)
   ---
-  duration_ms: 0.9768
+  duration_ms: 2.4232
   type: 'test'
   ...
 # Subtest: each problem is listed once (QA-31)
-ok 415 - each problem is listed once (QA-31)
+ok 417 - each problem is listed once (QA-31)
   ---
-  duration_ms: 0.5915
+  duration_ms: 0.6415
   type: 'test'
   ...
 # Subtest: looksLikeSettings: a backup has at least one known part; a list or other JSON is not one
-ok 416 - looksLikeSettings: a backup has at least one known part; a list or other JSON is not one
+ok 418 - looksLikeSettings: a backup has at least one known part; a list or other JSON is not one
   ---
-  duration_ms: 0.34
+  duration_ms: 0.328
   type: 'test'
   ...
 # Subtest: two managers with one email address are refused, so nobody gets another manager's list (QA-9)
-ok 417 - two managers with one email address are refused, so nobody gets another manager's list (QA-9)
+ok 419 - two managers with one email address are refused, so nobody gets another manager's list (QA-9)
   ---
-  duration_ms: 0.6546
+  duration_ms: 0.6818
   type: 'test'
   ...
 # Subtest: one line per row read, in row order, after the date line and the header
-ok 418 - one line per row read, in row order, after the date line and the header
+ok 420 - one line per row read, in row order, after the date line and the header
   ---
-  duration_ms: 46.6778
+  duration_ms: 66.7201
   type: 'test'
   ...
 # Subtest: each line says what happened and on whose list it is
-ok 419 - each line says what happened and on whose list it is
+ok 421 - each line says what happened and on whose list it is
   ---
-  duration_ms: 31.7244
+  duration_ms: 17.0803
   type: 'test'
   ...
 # Subtest: set-aside rows are listed, and the kept row points back to them
-ok 420 - set-aside rows are listed, and the kept row points back to them
+ok 422 - set-aside rows are listed, and the kept row points back to them
   ---
-  duration_ms: 44.9994
+  duration_ms: 29.1
   type: 'test'
   ...
 # Subtest: a duplicate line keeps the email, manager and score from the file
-ok 421 - a duplicate line keeps the email, manager and score from the file
+ok 423 - a duplicate line keeps the email, manager and score from the file
   ---
-  duration_ms: 64.8757
+  duration_ms: 21.3702
   type: 'test'
   ...
 # Subtest: a needs-a-check line says what the Check screen says
-ok 422 - a needs-a-check line says what the Check screen says
+ok 424 - a needs-a-check line says what the Check screen says
   ---
-  duration_ms: 30.953
+  duration_ms: 29.2913
   type: 'test'
   ...
 # Subtest: every group adds up to the totals
-ok 423 - every group adds up to the totals
+ok 425 - every group adds up to the totals
   ---
-  duration_ms: 26.9112
+  duration_ms: 12.1969
   type: 'test'
   ...
 # Subtest: dates stay exactly as written, as text
-ok 424 - dates stay exactly as written, as text
+ok 426 - dates stay exactly as written, as text
   ---
-  duration_ms: 13.077
+  duration_ms: 11.631
   type: 'test'
   ...
 # Subtest: the .xlsx reads back as the same text
-ok 425 - the .xlsx reads back as the same text
+ok 427 - the .xlsx reads back as the same text
   ---
-  duration_ms: 51.5608
+  duration_ms: 72.298
   type: 'test'
   ...
 # Subtest: in the .xlsx, dates are text cells and only row numbers and days are numbers
-ok 426 - in the .xlsx, dates are text cells and only row numbers and days are numbers
+ok 428 - in the .xlsx, dates are text cells and only row numbers and days are numbers
   ---
-  duration_ms: 29.8835
+  duration_ms: 39.6113
   type: 'test'
   ...
 # Subtest: blank lines keep their place, and a row nobody placed is still listed
-ok 427 - blank lines keep their place, and a row nobody placed is still listed
+ok 429 - blank lines keep their place, and a row nobody placed is still listed
   ---
-  duration_ms: 8.3167
+  duration_ms: 8.8927
   type: 'test'
   ...
 # Subtest: a very old candidate says so
-ok 428 - a very old candidate says so
+ok 430 - a very old candidate says so
   ---
-  duration_ms: 11.9445
+  duration_ms: 26.1337
   type: 'test'
   ...
 # Subtest: without the sending record (the command line), the sheet keeps its 17 columns
-ok 429 - without the sending record (the command line), the sheet keeps its 17 columns
+ok 431 - without the sending record (the command line), the sheet keeps its 17 columns
   ---
-  duration_ms: 15.997
+  duration_ms: 15.5787
   type: 'test'
   ...
 # Subtest: from the page, every line gets "List sent": sent with the time, not sent yet, or blank
-ok 430 - from the page, every line gets "List sent": sent with the time, not sent yet, or blank
+ok 432 - from the page, every line gets "List sent": sent with the time, not sent yet, or blank
   ---
-  duration_ms: 40.4361
+  duration_ms: 40.5584
   type: 'test'
   ...
 # Subtest: "Coming up" rows say "Not in the email" when the emails leave Coming up out (QA-6)
-ok 431 - "Coming up" rows say "Not in the email" when the emails leave Coming up out (QA-6)
+ok 433 - "Coming up" rows say "Not in the email" when the emails leave Coming up out (QA-6)
   ---
-  duration_ms: 21.1284
+  duration_ms: 22.768
   type: 'test'
   ...
 # Subtest: the Lists sheet: one line per list, and from the page when each was sent
-ok 432 - the Lists sheet: one line per list, and from the page when each was sent
+ok 434 - the Lists sheet: one line per list, and from the page when each was sent
   ---
-  duration_ms: 35.1251
+  duration_ms: 32.4146
   type: 'test'
   ...
 # Subtest: all lists sent says so on the date line
-ok 433 - all lists sent says so on the date line
+ok 435 - all lists sent says so on the date line
   ---
-  duration_ms: 9.9323
+  duration_ms: 9.534
   type: 'test'
   ...
 # Subtest: looksLikeOwnSpreadsheet: the downloaded file, with or without its top line, saved as CSV
-ok 434 - looksLikeOwnSpreadsheet: the downloaded file, with or without its top line, saved as CSV
+ok 436 - looksLikeOwnSpreadsheet: the downloaded file, with or without its top line, saved as CSV
   ---
-  duration_ms: 33.1988
+  duration_ms: 36.6544
   type: 'test'
   ...
 # Subtest: looksLikeOwnSpreadsheet leaves real exports alone, even one with a "Counted" title line
-ok 435 - looksLikeOwnSpreadsheet leaves real exports alone, even one with a "Counted" title line
+ok 437 - looksLikeOwnSpreadsheet leaves real exports alone, even one with a "Counted" title line
   ---
-  duration_ms: 0.2683
+  duration_ms: 0.2537
   type: 'test'
   ...
 # Subtest: another file for this same date counts as sent, with that file; this file for another date does not
-ok 436 - another file for this same date counts as sent, with that file; this file for another date does not
+ok 438 - another file for this same date counts as sent, with that file; this file for another date does not
   ---
-  duration_ms: 27.157
+  duration_ms: 32.9333
   type: 'test'
   ...
 # Subtest: the five people with more than one job get one block each, in order of their first row
-ok 437 - the five people with more than one job get one block each, in order of their first row
+ok 439 - the five people with more than one job get one block each, in order of their first row
   ---
-  duration_ms: 69.1403
+  duration_ms: 63.9818
   type: 'test'
   ...
 # Subtest: each application is on its own line with its job, manager, status, date and result
-ok 438 - each application is on its own line with its job, manager, status, date and result
+ok 440 - each application is on its own line with its job, manager, status, date and result
   ---
-  duration_ms: 15.2303
+  duration_ms: 8.1205
   type: 'test'
   ...
 # Subtest: two-jobs.csv: Mia Nolan and Ned Oakes, closed applications included
-ok 439 - two-jobs.csv: Mia Nolan and Ned Oakes, closed applications included
+ok 441 - two-jobs.csv: Mia Nolan and Ned Oakes, closed applications included
   ---
-  duration_ms: 5.0254
+  duration_ms: 5.0947
   type: 'test'
   ...
 # Subtest: people are matched by email, ignoring capitals and spaces; different names on one email are two people
-ok 440 - people are matched by email, ignoring capitals and spaces; different names on one email are two people
+ok 442 - people are matched by email, ignoring capitals and spaces; different names on one email are two people
   ---
-  duration_ms: 2.3864
+  duration_ms: 2.2813
   type: 'test'
   ...
 # Subtest: each pair stays together, the kept record first, with why it was kept
-ok 441 - each pair stays together, the kept record first, with why it was kept
+ok 443 - each pair stays together, the kept record first, with why it was kept
   ---
-  duration_ms: 5.787
+  duration_ms: 8.7775
   type: 'test'
   ...
 # Subtest: conflicts.csv: the reason for each pair is the one that decided it
-ok 442 - conflicts.csv: the reason for each pair is the one that decided it
+ok 444 - conflicts.csv: the reason for each pair is the one that decided it
   ---
-  duration_ms: 2.4658
+  duration_ms: 3.2718
   type: 'test'
   ...
 # Subtest: with more than one older record, the words say "newest"
-ok 443 - with more than one older record, the words say "newest"
+ok 445 - with more than one older record, the words say "newest"
   ---
-  duration_ms: 1.4424
+  duration_ms: 1.8763
   type: 'test'
   ...
 # Subtest: row 47 is shown beside row 5, the row it copies
-ok 444 - row 47 is shown beside row 5, the row it copies
+ok 446 - row 47 is shown beside row 5, the row it copies
   ---
-  duration_ms: 4.764
+  duration_ms: 5.6481
   type: 'test'
   ...
 # Subtest: many-exact-copies.csv: one side-by-side table per kept row, with all its copies
-ok 445 - many-exact-copies.csv: one side-by-side table per kept row, with all its copies
+ok 447 - many-exact-copies.csv: one side-by-side table per kept row, with all its copies
   ---
-  duration_ms: 3.1789
+  duration_ms: 2.9398
   type: 'test'
   ...
 # Subtest: exact-copies.csv: each note gets its own card
-ok 446 - exact-copies.csv: each note gets its own card
+ok 448 - exact-copies.csv: each note gets its own card
   ---
-  duration_ms: 2.6005
+  duration_ms: 3.7824
   type: 'test'
   ...
 # Subtest: the Electrician card lists its 10 rows with every column
-ok 447 - the Electrician card lists its 10 rows with every column
+ok 449 - the Electrician card lists its 10 rows with every column
   ---
-  duration_ms: 5.5314
+  duration_ms: 5.5916
   type: 'test'
   ...
 # Subtest: the score card adds a Score column
-ok 448 - the score card adds a Score column
+ok 450 - the score card adds a Score column
   ---
-  duration_ms: 3.9638
+  duration_ms: 9.2831
   type: 'test'
   ...
 # Subtest: bad-dates.csv: dates that could not be read are shown as written in the file
-ok 449 - bad-dates.csv: dates that could not be read are shown as written in the file
+ok 451 - bad-dates.csv: dates that could not be read are shown as written in the file
   ---
-  duration_ms: 2.5301
+  duration_ms: 3.1138
   type: 'test'
   ...
 # Subtest: the old-file, "no email yet" and totals notes are shown elsewhere on the screen, not as cards
-ok 450 - the old-file, "no email yet" and totals notes are shown elsewhere on the screen, not as cards
+ok 452 - the old-file, "no email yet" and totals notes are shown elsewhere on the screen, not as cards
   ---
-  duration_ms: 17.8848
+  duration_ms: 4.9218
   type: 'test'
   ...
 # Subtest: cards stay short until opened, and stay open after a redraw
-ok 451 - cards stay short until opened, and stay open after a redraw
+ok 453 - cards stay short until opened, and stay open after a redraw
   ---
-  duration_ms: 4.8045
+  duration_ms: 4.6284
   type: 'test'
   ...
 # Subtest: a big note shows 50 rows at a time, with a button for the next ones
-ok 452 - a big note shows 50 rows at a time, with a button for the next ones
+ok 454 - a big note shows 50 rows at a time, with a button for the next ones
   ---
-  duration_ms: 9.5689
+  duration_ms: 9.5367
   type: 'test'
   ...
 # Subtest: Things to know says so when there is nothing to know
-ok 453 - Things to know says so when there is nothing to know
+ok 455 - Things to know says so when there is nothing to know
   ---
-  duration_ms: 2.1904
+  duration_ms: 1.0915
   type: 'test'
   ...
 # Subtest: every row of the sample is in the table, and the counts match the totals
-ok 454 - every row of the sample is in the table, and the counts match the totals
+ok 456 - every row of the sample is in the table, and the counts match the totals
   ---
-  duration_ms: 4.4558
+  duration_ms: 4.7635
   type: 'test'
   ...
 # Subtest: the counts match the totals on every messy file that reads
-ok 455 - the counts match the totals on every messy file that reads
+ok 457 - the counts match the totals on every messy file that reads
   ---
-  duration_ms: 123.1127
+  duration_ms: 127.4133
   type: 'test'
   ...
 # Subtest: each filter keeps only its rows
-ok 456 - each filter keeps only its rows
+ok 458 - each filter keeps only its rows
   ---
-  duration_ms: 4.677
+  duration_ms: 5.0052
   type: 'test'
   ...
 # Subtest: the Candidates table has the eight columns and says what to do next
-ok 457 - the Candidates table has the eight columns and says what to do next
+ok 459 - the Candidates table has the eight columns and says what to do next
   ---
-  duration_ms: 5.1548
+  duration_ms: 6.0354
   type: 'test'
   ...
 # Subtest: blank lines are rows too: under All, as "Blank line, skipped"
-ok 458 - blank lines are rows too: under All, as "Blank line, skipped"
+ok 460 - blank lines are rows too: under All, as "Blank line, skipped"
   ---
-  duration_ms: 1.9295
+  duration_ms: 6.822
   type: 'test'
   ...
 # Subtest: the search matches name, email, job and manager, ignoring capitals and spaces
-ok 459 - the search matches name, email, job and manager, ignoring capitals and spaces
+ok 461 - the search matches name, email, job and manager, ignoring capitals and spaces
   ---
-  duration_ms: 3.694
+  duration_ms: 5.6416
   type: 'test'
   ...
 # Subtest: the search matches curly and straight quotes alike
-ok 460 - the search matches curly and straight quotes alike
+ok 462 - the search matches curly and straight quotes alike
   ---
-  duration_ms: 0.6693
+  duration_ms: 0.9477
   type: 'test'
   ...
 # Subtest: the table shows 50 rows a page, with a pager
-ok 461 - the table shows 50 rows a page, with a pager
+ok 463 - the table shows 50 rows a page, with a pager
   ---
-  duration_ms: 12.437
+  duration_ms: 17.6293
   type: 'test'
   ...
 # Subtest: a 100,000-row file stays fast: only one page is drawn, and searching is quick
-ok 462 - a 100,000-row file stays fast: only one page is drawn, and searching is quick
+ok 464 - a 100,000-row file stays fast: only one page is drawn, and searching is quick
   ---
-  duration_ms: 2899.4467
+  duration_ms: 3054.1598
   type: 'test'
   ...
 # Subtest: when nobody matches, the table says so and offers a way back
-ok 463 - when nobody matches, the table says so and offers a way back
+ok 465 - when nobody matches, the table says so and offers a way back
   ---
-  duration_ms: 2.3967
+  duration_ms: 2.2879
   type: 'test'
   ...
 # Subtest: text from the file and from the search box is escaped everywhere
-ok 464 - text from the file and from the search box is escaped everywhere
+ok 466 - text from the file and from the search box is escaped everywhere
   ---
-  duration_ms: 0.838
+  duration_ms: 0.8111
   type: 'test'
   ...
 # Subtest: a newer open record kept over a closed one says why (QA-1)
-ok 465 - a newer open record kept over a closed one says why (QA-1)
+ok 467 - a newer open record kept over a closed one says why (QA-1)
   ---
-  duration_ms: 0.8974
+  duration_ms: 0.7981
   type: 'test'
   ...
 # Subtest: records the tool could not choose between get one block per candidate, counted in records (QA-4)
-ok 466 - records the tool could not choose between get one block per candidate, counted in records (QA-4)
+ok 468 - records the tool could not choose between get one block per candidate, counted in records (QA-4)
   ---
-  duration_ms: 2.0726
+  duration_ms: 1.9324
   type: 'test'
   ...
 # Subtest: the date order note is shown at the top of Check, not again under Things to know (QA-2)
-ok 467 - the date order note is shown at the top of Check, not again under Things to know (QA-2)
+ok 469 - the date order note is shown at the top of Check, not again under Things to know (QA-2)
   ---
-  duration_ms: 0.3651
+  duration_ms: 0.2935
   type: 'test'
   ...
 # Subtest: the head says what was read, the date counted to, and that every row is accounted for
-ok 468 - the head says what was read, the date counted to, and that every row is accounted for
+ok 470 - the head says what was read, the date counted to, and that every row is accounted for
   ---
-  duration_ms: 100.3127
+  duration_ms: 77.0534
   type: 'test'
   ...
 # Subtest: the head has a Change date link; an old file gets a warning at the top with a Change date button
-ok 469 - the head has a Change date link; an old file gets a warning at the top with a Change date button
+ok 471 - the head has a Change date link; an old file gets a warning at the top with a Change date button
   ---
-  duration_ms: 70.496
+  duration_ms: 34.2847
   type: 'test'
   ...
 # Subtest: while she changes the date, the box starts at the file's latest change if the file looks old, else at the date counted to
-ok 470 - while she changes the date, the box starts at the file's latest change if the file looks old, else at the date counted to
+ok 472 - while she changes the date, the box starts at the file's latest change if the file looks old, else at the date counted to
   ---
-  duration_ms: 19.3396
+  duration_ms: 15.5854
   type: 'test'
   ...
 # Subtest: when the totals do not add up, a problem box says so and the bar says sending is locked
-ok 471 - when the totals do not add up, a problem box says so and the bar says sending is locked
+ok 473 - when the totals do not add up, a problem box says so and the bar says sending is locked
   ---
-  duration_ms: 13.0455
+  duration_ms: 11.3621
   type: 'test'
   ...
 # Subtest: the six totals and their sub-lines
-ok 472 - the six totals and their sub-lines
+ok 474 - the six totals and their sub-lines
   ---
-  duration_ms: 3.0928
+  duration_ms: 3.4013
   type: 'test'
   ...
 # Subtest: the sub-lines change with the file
-ok 473 - the sub-lines change with the file
+ok 475 - the sub-lines change with the file
   ---
-  duration_ms: 9.7211
+  duration_ms: 10.0126
   type: 'test'
   ...
 # Subtest: the totals are buttons that filter the table, in step with its chips
-ok 474 - the totals are buttons that filter the table, in step with its chips
+ok 476 - the totals are buttons that filter the table, in step with its chips
   ---
-  duration_ms: 13.7296
+  duration_ms: 32.1743
   type: 'test'
   ...
 # Subtest: every list is shown, with what is on it and its email
-ok 475 - every list is shown, with what is on it and its email
+ok 477 - every list is shown, with what is on it and its email
   ---
-  duration_ms: 3.8195
+  duration_ms: 3.0195
   type: 'test'
   ...
 # Subtest: missing emails are highlighted, and the No manager list says it comes to you
-ok 476 - missing emails are highlighted, and the No manager list says it comes to you
+ok 478 - missing emails are highlighted, and the No manager list says it comes to you
   ---
-  duration_ms: 11.1689
+  duration_ms: 7.9171
   type: 'test'
   ...
 # Subtest: a known email is filled in with a tick; the sub-line counts what is still missing
-ok 477 - a known email is filled in with a tick; the sub-line counts what is still missing
+ok 479 - a known email is filled in with a tick; the sub-line counts what is still missing
   ---
-  duration_ms: 14.8955
+  duration_ms: 18.0153
   type: 'test'
   ...
 # Subtest: what she typed stays after a redraw, and a changed email loses its tick
-ok 478 - what she typed stays after a redraw, and a changed email loses its tick
+ok 480 - what she typed stays after a redraw, and a changed email loses its tick
   ---
-  duration_ms: 6.6802
+  duration_ms: 7.8502
   type: 'test'
   ...
 # Subtest: a wrong email shows its sentence under its box
-ok 479 - a wrong email shows its sentence under its box
+ok 481 - a wrong email shows its sentence under its box
   ---
-  duration_ms: 4.3686
+  duration_ms: 5.0848
   type: 'test'
   ...
 # Subtest: after saving: the saved line, then the backup tip; or the problem if saving failed
-ok 480 - after saving: the saved line, then the backup tip; or the problem if saving failed
+ok 482 - after saving: the saved line, then the backup tip; or the problem if saving failed
   ---
-  duration_ms: 18.1388
+  duration_ms: 33.0337
   type: 'test'
   ...
 # Subtest: a list with nothing to act on says so; per-job lists say which jobs they also get
-ok 481 - a list with nothing to act on says so; per-job lists say which jobs they also get
+ok 483 - a list with nothing to act on says so; per-job lists say which jobs they also get
   ---
-  duration_ms: 3.6373
+  duration_ms: 4.1261
   type: 'test'
   ...
 # Subtest: new statuses get a stage picker each, and the card is hidden when there are none
-ok 482 - new statuses get a stage picker each, and the card is hidden when there are none
+ok 484 - new statuses get a stage picker each, and the card is hidden when there are none
   ---
-  duration_ms: 8.1848
+  duration_ms: 6.5004
   type: 'test'
   ...
 # Subtest: two new statuses: the words are for more than one
-ok 483 - two new statuses: the words are for more than one
+ok 485 - two new statuses: the words are for more than one
   ---
-  duration_ms: 2.0011
+  duration_ms: 1.9972
   type: 'test'
   ...
 # Subtest: after the stages are saved, the card says every status has a stage
-ok 484 - after the stages are saved, the card says every status has a stage
+ok 486 - after the stages are saved, the card says every status has a stage
   ---
-  duration_ms: 5.0255
+  duration_ms: 4.568
   type: 'test'
   ...
 # Subtest: the screen comes in order: head, totals, lists, things to know, candidates, then the action bar
-ok 485 - the screen comes in order: head, totals, lists, things to know, candidates, then the action bar
+ok 487 - the screen comes in order: head, totals, lists, things to know, candidates, then the action bar
   ---
-  duration_ms: 5.077
+  duration_ms: 5.3828
   type: 'test'
   ...
 # Subtest: the old words are gone from the screen: no "Set aside", no "Fix first", no "Show the emails"
-ok 486 - the old words are gone from the screen: no "Set aside", no "Fix first", no "Show the emails"
+ok 488 - the old words are gone from the screen: no "Set aside", no "Fix first", no "Show the emails"
   ---
-  duration_ms: 7.5914
+  duration_ms: 5.9934
   type: 'test'
   ...
 # Subtest: Things to know shows a card for each note, except the missing emails asked for above
-ok 487 - Things to know shows a card for each note, except the missing emails asked for above
+ok 489 - Things to know shows a card for each note, except the missing emails asked for above
   ---
-  duration_ms: 5.5097
+  duration_ms: 4.9303
   type: 'test'
   ...
 # Subtest: text from the file is escaped on the whole screen
-ok 488 - text from the file is escaped on the whole screen
+ok 490 - text from the file is escaped on the whole screen
   ---
-  duration_ms: 1.1613
+  duration_ms: 1.1406
   type: 'test'
   ...
 # Subtest: a new status card says what to do when no stage fits, and links to Settings
-ok 489 - a new status card says what to do when no stage fits, and links to Settings
+ok 491 - a new status card says what to do when no stage fits, and links to Settings
   ---
-  duration_ms: 14.224
+  duration_ms: 15.7452
   type: 'test'
   ...
 # Subtest: a typed address that is not saved yet says so under its box
-ok 490 - a typed address that is not saved yet says so under its box
+ok 492 - a typed address that is not saved yet says so under its box
   ---
-  duration_ms: 4.6687
+  duration_ms: 7.3275
   type: 'test'
   ...
 # Subtest: when her own email is not set, the sub-line says so too
-ok 491 - when her own email is not set, the sub-line says so too
+ok 493 - when her own email is not set, the sub-line says so too
   ---
-  duration_ms: 0.2999
+  duration_ms: 0.3499
   type: 'test'
   ...
 # Subtest: a file that plainly writes dates day first gets a card at the top with one button; nothing switches by itself (QA-2)
-ok 492 - a file that plainly writes dates day first gets a card at the top with one button; nothing switches by itself (QA-2)
+ok 494 - a file that plainly writes dates day first gets a card at the top with one button; nothing switches by itself (QA-2)
   ---
-  duration_ms: 4.8825
+  duration_ms: 4.8482
   type: 'test'
   ...
 # Subtest: after "Read dates day first" the card is gone and a line says what changed (QA-2)
-ok 493 - after "Read dates day first" the card is gone and a line says what changed (QA-2)
+ok 495 - after "Read dates day first" the card is gone and a line says what changed (QA-2)
   ---
-  duration_ms: 6.6275
+  duration_ms: 9.3991
   type: 'test'
   ...
 # Subtest: the date label: today, a date she picked, or the day she dropped the file when the page stayed open (QA-3)
-ok 494 - the date label: today, a date she picked, or the day she dropped the file when the page stayed open (QA-3)
+ok 496 - the date label: today, a date she picked, or the day she dropped the file when the page stayed open (QA-3)
   ---
-  duration_ms: 16.5104
+  duration_ms: 22.6027
   type: 'test'
   ...
 # Subtest: a picked date over a year after the file asks if it is the date she meant (QA-20)
-ok 495 - a picked date over a year after the file asks if it is the date she meant (QA-20)
+ok 497 - a picked date over a year after the file asks if it is the date she meant (QA-20)
   ---
-  duration_ms: 12.6259
+  duration_ms: 16.793
   type: 'test'
   ...
 # Subtest: the date box on Check shows its problem too, and two dropped files get a line (QA-20, QA-26)
-ok 496 - the date box on Check shows its problem too, and two dropped files get a line (QA-20, QA-26)
+ok 498 - the date box on Check shows its problem too, and two dropped files get a line (QA-20, QA-26)
   ---
-  duration_ms: 10.5775
+  duration_ms: 13.1739
   type: 'test'
   ...
 # Subtest: the date order card comes before the old-file warning, which is wrong until the order is right
-ok 497 - the date order card comes before the old-file warning, which is wrong until the order is right
+ok 499 - the date order card comes before the old-file warning, which is wrong until the order is right
   ---
-  duration_ms: 3.7171
+  duration_ms: 4.274
   type: 'test'
   ...
 # Subtest: "Who gets which list" leaves out Coming up when the emails do (QA-6)
-ok 498 - "Who gets which list" leaves out Coming up when the emails do (QA-6)
+ok 500 - "Who gets which list" leaves out Coming up when the emails do (QA-6)
   ---
-  duration_ms: 6.4992
+  duration_ms: 6.1594
   type: 'test'
   ...
 # Subtest: while a typed address is refused, the line above says so instead of "Every email address is filled in" (QA-29)
-ok 499 - while a typed address is refused, the line above says so instead of "Every email address is filled in" (QA-29)
+ok 501 - while a typed address is refused, the line above says so instead of "Every email address is filled in" (QA-29)
   ---
-  duration_ms: 0.2844
+  duration_ms: 0.3105
   type: 'test'
   ...
 # Subtest: when the browser blocks saving, a known address is "in use for now, not saved" (QA-31b)
-ok 500 - when the browser blocks saving, a known address is "in use for now, not saved" (QA-31b)
+ok 502 - when the browser blocks saving, a known address is "in use for now, not saved" (QA-31b)
   ---
-  duration_ms: 12.2201
+  duration_ms: 14.0595
   type: 'test'
   ...
 # Subtest: a file with lists already marked as sent says so at the top of Check (revision 2)
-ok 501 - a file with lists already marked as sent says so at the top of Check (revision 2)
+ok 503 - a file with lists already marked as sent says so at the top of Check (revision 2)
   ---
-  duration_ms: 18.022
+  duration_ms: 24.2814
   type: 'test'
   ...
 # Subtest: copy puts HTML and text on the clipboard when the browser allows it
-ok 502 - copy puts HTML and text on the clipboard when the browser allows it
+ok 504 - copy puts HTML and text on the clipboard when the browser allows it
   ---
-  duration_ms: 2.9684
+  duration_ms: 4.4007
   type: 'test'
   ...
 # Subtest: copy falls back to text only
-ok 503 - copy falls back to text only
+ok 505 - copy falls back to text only
   ---
-  duration_ms: 1.0466
+  duration_ms: 0.894
   type: 'test'
   ...
 # Subtest: copy falls back to text only when the browser has no rich copy at all
-ok 504 - copy falls back to text only when the browser has no rich copy at all
+ok 506 - copy falls back to text only when the browser has no rich copy at all
   ---
-  duration_ms: 0.6745
+  duration_ms: 0.8894
   type: 'test'
   ...
 # Subtest: copy falls back to selecting the email when there is no clipboard at all
-ok 505 - copy falls back to selecting the email when there is no clipboard at all
+ok 507 - copy falls back to selecting the email when there is no clipboard at all
   ---
-  duration_ms: 0.7759
+  duration_ms: 0.8733
   type: 'test'
   ...
 # Subtest: copy selects the email when both clipboard ways are refused
-ok 506 - copy selects the email when both clipboard ways are refused
+ok 508 - copy selects the email when both clipboard ways are refused
   ---
-  duration_ms: 2.0623
+  duration_ms: 3.6378
   type: 'test'
   ...
 # Subtest: each clipboard step that fails is logged for whoever sets the tool up
-ok 507 - each clipboard step that fails is logged for whoever sets the tool up
+ok 509 - each clipboard step that fails is logged for whoever sets the tool up
   ---
-  duration_ms: 0.7451
+  duration_ms: 1.0808
   type: 'test'
   ...
 # Subtest: header: the current step is marked, earlier steps can be clicked, later ones cannot
-ok 508 - header: the current step is marked, earlier steps can be clicked, later ones cannot
+ok 510 - header: the current step is marked, earlier steps can be clicked, later ones cannot
   ---
-  duration_ms: 1.898
+  duration_ms: 2.19
   type: 'test'
   ...
 # Subtest: header on the Settings screens has a way back instead of the steps
-ok 509 - header on the Settings screens has a way back instead of the steps
+ok 511 - header on the Settings screens has a way back instead of the steps
   ---
-  duration_ms: 0.4564
+  duration_ms: 0.5268
   type: 'test'
   ...
 # Subtest: header escapes the company name
-ok 510 - header escapes the company name
+ok 512 - header escapes the company name
   ---
-  duration_ms: 0.2527
+  duration_ms: 0.2623
   type: 'test'
   ...
 # Subtest: the saved line says where it is saved and explains saving in three sentences
-ok 511 - the saved line says where it is saved and explains saving in three sentences
+ok 513 - the saved line says where it is saved and explains saving in three sentences
   ---
-  duration_ms: 0.4356
+  duration_ms: 0.4487
   type: 'test'
   ...
 # Subtest: result words: every kept record and set-aside row of the sample gets a badge
-ok 512 - result words: every kept record and set-aside row of the sample gets a badge
+ok 514 - result words: every kept record and set-aside row of the sample gets a badge
   ---
-  duration_ms: 46.9214
+  duration_ms: 68.0287
   type: 'test'
   ...
 # Subtest: dataTable: headings, cells as given, a caption for screen readers
-ok 513 - dataTable: headings, cells as given, a caption for screen readers
+ok 515 - dataTable: headings, cells as given, a caption for screen readers
   ---
-  duration_ms: 0.5324
+  duration_ms: 0.6127
   type: 'test'
   ...
 # Subtest: notice and empty state
-ok 514 - notice and empty state
+ok 516 - notice and empty state
+  ---
+  duration_ms: 0.5927
+  type: 'test'
+  ...
+# Subtest: with a file read, later steps can be opened again from Upload (QA-10)
+ok 517 - with a file read, later steps can be opened again from Upload (QA-10)
+  ---
+  duration_ms: 0.4755
+  type: 'test'
+  ...
+# Subtest: index.html loads no modules and nothing from the internet
+ok 518 - index.html loads no modules and nothing from the internet
+  ---
+  duration_ms: 1.97
+  type: 'test'
+  ...
+# Subtest: every ui script in index.html exists, and every ui script is loaded
+ok 519 - every ui script in index.html exists, and every ui script is loaded
+  ---
+  duration_ms: 4.5522
+  type: 'test'
+  ...
+# Subtest: ui files pass the PLAN section 6 search
+ok 520 - ui files pass the PLAN section 6 search
+  ---
+  duration_ms: 10.7214
+  type: 'test'
+  ...
+# Subtest: ui scripts use nothing that Chrome blocks on a page opened from disk
+ok 521 - ui scripts use nothing that Chrome blocks on a page opened from disk
+  ---
+  duration_ms: 6.7077
+  type: 'test'
+  ...
+# Subtest: the font comes from the assets folder
+ok 522 - the font comes from the assets folder
+  ---
+  duration_ms: 0.6837
+  type: 'test'
+  ...
+# Subtest: ui files stay under about 400 lines
+ok 523 - ui files stay under about 400 lines
+  ---
+  duration_ms: 4.3589
+  type: 'test'
+  ...
+# Subtest: one card per manager with the counts and addresses
+ok 524 - one card per manager with the counts and addresses
+  ---
+  duration_ms: 61.1682
+  type: 'test'
+  ...
+# Subtest: a manager with no email yet says so on the card, highlighted
+ok 525 - a manager with no email yet says so on the card, highlighted
+  ---
+  duration_ms: 23.1332
+  type: 'test'
+  ...
+# Subtest: the No manager card goes to her own address, or says her email is not set
+ok 526 - the No manager card goes to her own address, or says her email is not set
+  ---
+  duration_ms: 4.5565
+  type: 'test'
+  ...
+# Subtest: the Sent tick reads "Mark as sent", then "Sent at 10:42" once ticked
+ok 527 - the Sent tick reads "Mark as sent", then "Sent at 10:42" once ticked
+  ---
+  duration_ms: 12.5077
+  type: 'test'
+  ...
+# Subtest: the progress line: "0 of 3 lists sent", then "1 of 3", then "All 3 lists sent"
+ok 528 - the progress line: "0 of 3 lists sent", then "1 of 3", then "All 3 lists sent"
+  ---
+  duration_ms: 23.0003
+  type: 'test'
+  ...
+# Subtest: the progress line with one list says "list", not "lists"
+ok 529 - the progress line with one list says "list", not "lists"
+  ---
+  duration_ms: 0.5378
+  type: 'test'
+  ...
+# Subtest: the progress bar shows the share sent and tells screen readers the numbers
+ok 530 - the progress bar shows the share sent and tells screen readers the numbers
+  ---
+  duration_ms: 13.9823
+  type: 'test'
+  ...
+# Subtest: zero counts get no chip, and managers with nothing to report are left out when skipEmpty is on
+ok 531 - zero counts get no chip, and managers with nothing to report are left out when skipEmpty is on
+  ---
+  duration_ms: 4.4441
+  type: 'test'
+  ...
+# Subtest: To line, address missing: an email box "Type Dana's email" with Save
+ok 532 - To line, address missing: an email box "Type Dana's email" with Save
+  ---
+  duration_ms: 7.4575
+  type: 'test'
+  ...
+# Subtest: To line, address known: the address with a small Change link
+ok 533 - To line, address known: the address with a small Change link
+  ---
+  duration_ms: 6.8885
+  type: 'test'
+  ...
+# Subtest: To line, Change: the same box, filled in, with Save and Cancel
+ok 534 - To line, Change: the same box, filled in, with Save and Cancel
+  ---
+  duration_ms: 6.5102
+  type: 'test'
+  ...
+# Subtest: To line, a bad address: its sentence under the box, and what she typed is kept
+ok 535 - To line, a bad address: its sentence under the box, and what she typed is kept
+  ---
+  duration_ms: 4.8136
+  type: 'test'
+  ...
+# Subtest: after saving, the saved line shows; a saving problem shows instead
+ok 536 - after saving, the saved line shows; a saving problem shows instead
+  ---
+  duration_ms: 13.0369
+  type: 'test'
+  ...
+# Subtest: after the first saved email, the backup tip with its two buttons
+ok 537 - after the first saved email, the backup tip with its two buttons
+  ---
+  duration_ms: 9.8487
+  type: 'test'
+  ...
+# Subtest: saving an address keeps the same list showing after the re-run
+ok 538 - saving an address keeps the same list showing after the re-run
+  ---
+  duration_ms: 23.3453
+  type: 'test'
+  ...
+# Subtest: the No manager list goes to her own address, with a link to change it in Settings
+ok 539 - the No manager list goes to her own address, with a link to change it in Settings
+  ---
+  duration_ms: 6.9497
+  type: 'test'
+  ...
+# Subtest: the No manager list with her email blank points to Settings
+ok 540 - the No manager list with her email blank points to Settings
+  ---
+  duration_ms: 4.8479
+  type: 'test'
+  ...
+# Subtest: the three buttons, each with one line of help
+ok 541 - the three buttons, each with one line of help
+  ---
+  duration_ms: 3.6929
+  type: 'test'
+  ...
+# Subtest: with no address, the screen says the email will open without one
+ok 542 - with no address, the screen says the email will open without one
+  ---
+  duration_ms: 14.2621
+  type: 'test'
+  ...
+# Subtest: what each button says when it is done
+ok 543 - what each button says when it is done
+  ---
+  duration_ms: 5.6905
+  type: 'test'
+  ...
+# Subtest: a message shows where it belongs: under the email buttons, or in Keep a record
+ok 544 - a message shows where it belongs: under the email buttons, or in Keep a record
+  ---
+  duration_ms: 7.6829
+  type: 'test'
+  ...
+# Subtest: when copying is blocked, the message offers to open the email anyway
+ok 545 - when copying is blocked, the message offers to open the email anyway
+  ---
+  duration_ms: 0.372
+  type: 'test'
+  ...
+# Subtest: the email panel: heading, date, Subject and the unchanged email under Preview
+ok 546 - the email panel: heading, date, Subject and the unchanged email under Preview
+  ---
+  duration_ms: 2.9807
+  type: 'test'
+  ...
+# Subtest: Keep a record: the two links, each explained in a few words
+ok 547 - Keep a record: the two links, each explained in a few words
+  ---
+  duration_ms: 3.3688
+  type: 'test'
+  ...
+# Subtest: Send is locked with a plain message when the totals do not add up
+ok 548 - Send is locked with a plain message when the totals do not add up
+  ---
+  duration_ms: 3.1328
+  type: 'test'
+  ...
+# Subtest: with nobody to email, an empty state says so
+ok 549 - with nobody to email, an empty state says so
+  ---
+  duration_ms: 3.1936
+  type: 'test'
+  ...
+# Subtest: file names are safe and say what they are
+ok 550 - file names are safe and say what they are
+  ---
+  duration_ms: 0.4346
+  type: 'test'
+  ...
+# Subtest: names, typed text and messages are escaped everywhere
+ok 551 - names, typed text and messages are escaped everywhere
+  ---
+  duration_ms: 3.4699
+  type: 'test'
+  ...
+# Subtest: an old file is said again on Send, with a way back to change the date; a recent one is not
+ok 552 - an old file is said again on Send, with a way back to change the date; a recent one is not
+  ---
+  duration_ms: 9.5148
+  type: 'test'
+  ...
+# Subtest: unsentCount: the lists in an email that aren't ticked "Mark as sent" yet (QA-10)
+ok 553 - unsentCount: the lists in an email that aren't ticked "Mark as sent" yet (QA-10)
+  ---
+  duration_ms: 9.7733
+  type: 'test'
+  ...
+# Subtest: with "Coming up" left out of the emails, the cards count only what is in them (QA-6)
+ok 554 - with "Coming up" left out of the emails, the cards count only what is in them (QA-6)
+  ---
+  duration_ms: 4.5419
+  type: 'test'
+  ...
+# Subtest: the card says when: "Sent at 10:42" on the day, "Sent Mon 30 Nov, 10:42" on a later day
+ok 555 - the card says when: "Sent at 10:42" on the day, "Sent Mon 30 Nov, 10:42" on a later day
+  ---
+  duration_ms: 20.5901
+  type: 'test'
+  ...
+# Subtest: a second "Mark as sent" sits under the send buttons, with its help line
+ok 556 - a second "Mark as sent" sits under the send buttons, with its help line
+  ---
+  duration_ms: 3.5533
+  type: 'test'
+  ...
+# Subtest: ticked, the panel says when and to whom, in step with the card
+ok 557 - ticked, the panel says when and to whom, in step with the card
+  ---
+  duration_ms: 6.8063
+  type: 'test'
+  ...
+# Subtest: the ticks follow the manager, not the place, so a re-run that reorders the lists keeps them
+ok 558 - the ticks follow the manager, not the place, so a re-run that reorders the lists keeps them
+  ---
+  duration_ms: 6.6171
+  type: 'test'
+  ...
+# Subtest: when every list is sent, she is told to download the record now
+ok 559 - when every list is sent, she is told to download the record now
+  ---
+  duration_ms: 19.3108
+  type: 'test'
+  ...
+# Subtest: another file for the same date: a yellow note names who was already sent, and when
+ok 560 - another file for the same date: a yellow note names who was already sent, and when
+  ---
+  duration_ms: 12.1404
+  type: 'test'
+  ...
+# Subtest: this same file counted up to another date: the note says so, and how to get the ticks back
+ok 561 - this same file counted up to another date: the note says so, and how to get the ticks back
+  ---
+  duration_ms: 8.0947
+  type: 'test'
+  ...
+# Subtest: a list sent from an earlier file says so on its card and by the buttons, and is not ticked
+ok 562 - a list sent from an earlier file says so on its card and by the buttons, and is not ticked
+  ---
+  duration_ms: 12.9367
+  type: 'test'
+  ...
+# Subtest: Send opens on the first list not sent yet, from this file or an earlier one
+ok 563 - Send opens on the first list not sent yet, from this file or an earlier one
+  ---
+  duration_ms: 13.6121
+  type: 'test'
+  ...
+# Subtest: when the browser can't keep the ticks, Send says so at the top
+ok 564 - when the browser can't keep the ticks, Send says so at the top
+  ---
+  duration_ms: 6.3849
+  type: 'test'
+  ...
+# Subtest: closing the page asks first only while lists are unsent and the ticks can't be kept
+ok 565 - closing the page asks first only while lists are unsent and the ticks can't be kept
+  ---
+  duration_ms: 0.2419
+  type: 'test'
+  ...
+# Subtest: Check says how many lists of this file are already marked as sent
+ok 566 - Check says how many lists of this file are already marked as sent
+  ---
+  duration_ms: 6.0512
+  type: 'test'
+  ...
+# Subtest: Check says when lists were sent from another file for this date, or from this file for another date
+ok 567 - Check says when lists were sent from another file for this date, or from this file for another date
+  ---
+  duration_ms: 10.4805
+  type: 'test'
+  ...
+# Subtest: the same file sent with two other dates, then checked with a third: Check names both dates (the owner's case)
+ok 568 - the same file sent with two other dates, then checked with a third: Check names both dates (the owner's case)
+  ---
+  duration_ms: 7.9317
+  type: 'test'
+  ...
+# Subtest: two other files for this date: "other files"
+ok 569 - two other files for this date: "other files"
+  ---
+  duration_ms: 9.1058
+  type: 'test'
+  ...
+# Subtest: the yellow note drops a list once it is ticked again for this date, and stops pointing back to the old date
+ok 570 - the yellow note drops a list once it is ticked again for this date, and stops pointing back to the old date
+  ---
+  duration_ms: 9.6446
+  type: 'test'
+  ...
+# Subtest: list boxes split on commas and tidy each name
+ok 571 - list boxes split on commas and tidy each name
+  ---
+  duration_ms: 4.5918
+  type: 'test'
+  ...
+# Subtest: setPath and getPath reach into the settings
+ok 572 - setPath and getPath reach into the settings
+  ---
+  duration_ms: 0.5594
+  type: 'test'
+  ...
+# Subtest: readValue: anything but a whole number is null, so the check before saving names the box (QA-11)
+ok 573 - readValue: anything but a whole number is null, so the check before saving names the box (QA-11)
+  ---
+  duration_ms: 0.5065
+  type: 'test'
+  ...
+# Subtest: "Count Saturdays and Sundays": ticked is calendar days, not ticked is working days
+ok 574 - "Count Saturdays and Sundays": ticked is calendar days, not ticked is working days
+  ---
+  duration_ms: 0.1907
+  type: 'test'
+  ...
+# Subtest: a blank day limit typed in a tile is caught by the check before saving
+ok 575 - a blank day limit typed in a tile is caught by the check before saving
+  ---
+  duration_ms: 1.7866
+  type: 'test'
+  ...
+# Subtest: blank new manager rows are not saved, and the new-row mark never is
+ok 576 - blank new manager rows are not saved, and the new-row mark never is
+  ---
+  duration_ms: 0.4648
+  type: 'test'
+  ...
+# Subtest: saving with nothing changed saves nothing, so the page still says "standard settings"
+ok 577 - saving with nothing changed saves nothing, so the page still says "standard settings"
+  ---
+  duration_ms: 1.2133
+  type: 'test'
+  ...
+# Subtest: saving tidies what was typed: stage names and wording, status names, lists, jobs
+ok 578 - saving tidies what was typed: stage names and wording, status names, lists, jobs
+  ---
+  duration_ms: 0.7642
+  type: 'test'
+  ...
+# Subtest: every email box is checked before saving, and a good one is tidied
+ok 579 - every email box is checked before saving, and a good one is tidied
+  ---
+  duration_ms: 1.3635
+  type: 'test'
+  ...
+# Subtest: the saved-settings line says where the settings come from, in plain words
+ok 580 - the saved-settings line says where the settings come from, in plain words
+  ---
+  duration_ms: 0.8208
+  type: 'test'
+  ...
+# Subtest: Settings has its sections in order: your details, managers, hiring stages, emails, advanced
+ok 581 - Settings has its sections in order: your details, managers, hiring stages, emails, advanced
+  ---
+  duration_ms: 4.091
+  type: 'test'
+  ...
+# Subtest: Your details: company, your name and your email, each saying what it is used for
+ok 582 - Your details: company, your name and your email, each saying what it is used for
+  ---
+  duration_ms: 3.7012
+  type: 'test'
+  ...
+# Subtest: Managers: a row each with other spellings and email, then where "No manager" goes
+ok 583 - Managers: a row each with other spellings and email, then where "No manager" goes
+  ---
+  duration_ms: 2.331
+  type: 'test'
+  ...
+# Subtest: Managers with none yet says how to add them
+ok 584 - Managers with none yet says how to add them
+  ---
+  duration_ms: 2.0634
+  type: 'test'
+  ...
+# Subtest: Emails: the template words explained, and each option in plain words
+ok 585 - Emails: the template words explained, and each option in plain words
+  ---
+  duration_ms: 12.8589
+  type: 'test'
+  ...
+# Subtest: the Hiring stages tiles sit between Managers and Emails
+ok 586 - the Hiring stages tiles sit between Managers and Emails
+  ---
+  duration_ms: 0.8338
+  type: 'test'
+  ...
+# Subtest: the save bar: "not saved yet" while typing, the saved line after saving
+ok 587 - the save bar: "not saved yet" while typing, the saved line after saving
+  ---
+  duration_ms: 1.6385
+  type: 'test'
+  ...
+# Subtest: Settings shows save problems in plain words above the bar
+ok 588 - Settings shows save problems in plain words above the bar
+  ---
+  duration_ms: 0.8571
+  type: 'test'
+  ...
+# Subtest: Settings tells her when settings cannot be saved on this computer
+ok 589 - Settings tells her when settings cannot be saved on this computer
+  ---
+  duration_ms: 0.8717
+  type: 'test'
+  ...
+# Subtest: the top bar always explains saving, and says when a backup is downloading
+ok 590 - the top bar always explains saving, and says when a backup is downloading
+  ---
+  duration_ms: 2.0304
+  type: 'test'
+  ...
+# Subtest: a backup that could not be read is shown beside the backup links
+ok 591 - a backup that could not be read is shown beside the backup links
   ---
   duration_ms: 0.5202
   type: 'test'
   ...
-# Subtest: with a file read, later steps can be opened again from Upload (QA-10)
-ok 515 - with a file read, later steps can be opened again from Upload (QA-10)
-  ---
-  duration_ms: 0.4479
-  type: 'test'
-  ...
-# Subtest: index.html loads no modules and nothing from the internet
-ok 516 - index.html loads no modules and nothing from the internet
-  ---
-  duration_ms: 2.0911
-  type: 'test'
-  ...
-# Subtest: every ui script in index.html exists, and every ui script is loaded
-ok 517 - every ui script in index.html exists, and every ui script is loaded
-  ---
-  duration_ms: 4.5349
-  type: 'test'
-  ...
-# Subtest: ui files pass the PLAN section 6 search
-ok 518 - ui files pass the PLAN section 6 search
-  ---
-  duration_ms: 9.9636
-  type: 'test'
-  ...
-# Subtest: ui scripts use nothing that Chrome blocks on a page opened from disk
-ok 519 - ui scripts use nothing that Chrome blocks on a page opened from disk
-  ---
-  duration_ms: 5.8961
-  type: 'test'
-  ...
-# Subtest: the font comes from the assets folder
-ok 520 - the font comes from the assets folder
-  ---
-  duration_ms: 0.9093
-  type: 'test'
-  ...
-# Subtest: ui files stay under about 400 lines
-ok 521 - ui files stay under about 400 lines
-  ---
-  duration_ms: 5.0888
-  type: 'test'
-  ...
-# Subtest: one card per manager with the counts and addresses
-ok 522 - one card per manager with the counts and addresses
-  ---
-  duration_ms: 55.7086
-  type: 'test'
-  ...
-# Subtest: a manager with no email yet says so on the card, highlighted
-ok 523 - a manager with no email yet says so on the card, highlighted
-  ---
-  duration_ms: 35.4469
-  type: 'test'
-  ...
-# Subtest: the No manager card goes to her own address, or says her email is not set
-ok 524 - the No manager card goes to her own address, or says her email is not set
-  ---
-  duration_ms: 4.5494
-  type: 'test'
-  ...
-# Subtest: the Sent tick reads "Mark as sent", then "Sent at 10:42" once ticked
-ok 525 - the Sent tick reads "Mark as sent", then "Sent at 10:42" once ticked
-  ---
-  duration_ms: 6.7159
-  type: 'test'
-  ...
-# Subtest: the progress line: "0 of 3 lists sent", then "1 of 3", then "All 3 lists sent"
-ok 526 - the progress line: "0 of 3 lists sent", then "1 of 3", then "All 3 lists sent"
-  ---
-  duration_ms: 25.1879
-  type: 'test'
-  ...
-# Subtest: the progress line with one list says "list", not "lists"
-ok 527 - the progress line with one list says "list", not "lists"
-  ---
-  duration_ms: 0.4087
-  type: 'test'
-  ...
-# Subtest: the progress bar shows the share sent and tells screen readers the numbers
-ok 528 - the progress bar shows the share sent and tells screen readers the numbers
-  ---
-  duration_ms: 12.1557
-  type: 'test'
-  ...
-# Subtest: zero counts get no chip, and managers with nothing to report are left out when skipEmpty is on
-ok 529 - zero counts get no chip, and managers with nothing to report are left out when skipEmpty is on
-  ---
-  duration_ms: 3.0855
-  type: 'test'
-  ...
-# Subtest: To line, address missing: an email box "Type Dana's email" with Save
-ok 530 - To line, address missing: an email box "Type Dana's email" with Save
-  ---
-  duration_ms: 7.9612
-  type: 'test'
-  ...
-# Subtest: To line, address known: the address with a small Change link
-ok 531 - To line, address known: the address with a small Change link
-  ---
-  duration_ms: 15.5015
-  type: 'test'
-  ...
-# Subtest: To line, Change: the same box, filled in, with Save and Cancel
-ok 532 - To line, Change: the same box, filled in, with Save and Cancel
-  ---
-  duration_ms: 7.6299
-  type: 'test'
-  ...
-# Subtest: To line, a bad address: its sentence under the box, and what she typed is kept
-ok 533 - To line, a bad address: its sentence under the box, and what she typed is kept
-  ---
-  duration_ms: 4.1099
-  type: 'test'
-  ...
-# Subtest: after saving, the saved line shows; a saving problem shows instead
-ok 534 - after saving, the saved line shows; a saving problem shows instead
-  ---
-  duration_ms: 15.8013
-  type: 'test'
-  ...
-# Subtest: after the first saved email, the backup tip with its two buttons
-ok 535 - after the first saved email, the backup tip with its two buttons
-  ---
-  duration_ms: 8.0202
-  type: 'test'
-  ...
-# Subtest: saving an address keeps the same list showing after the re-run
-ok 536 - saving an address keeps the same list showing after the re-run
-  ---
-  duration_ms: 5.3635
-  type: 'test'
-  ...
-# Subtest: the No manager list goes to her own address, with a link to change it in Settings
-ok 537 - the No manager list goes to her own address, with a link to change it in Settings
-  ---
-  duration_ms: 5.3118
-  type: 'test'
-  ...
-# Subtest: the No manager list with her email blank points to Settings
-ok 538 - the No manager list with her email blank points to Settings
-  ---
-  duration_ms: 3.7674
-  type: 'test'
-  ...
-# Subtest: the three buttons, each with one line of help
-ok 539 - the three buttons, each with one line of help
-  ---
-  duration_ms: 3.4632
-  type: 'test'
-  ...
-# Subtest: with no address, the screen says the email will open without one
-ok 540 - with no address, the screen says the email will open without one
-  ---
-  duration_ms: 12.0323
-  type: 'test'
-  ...
-# Subtest: what each button says when it is done
-ok 541 - what each button says when it is done
-  ---
-  duration_ms: 5.8935
-  type: 'test'
-  ...
-# Subtest: a message shows where it belongs: under the email buttons, or in Keep a record
-ok 542 - a message shows where it belongs: under the email buttons, or in Keep a record
-  ---
-  duration_ms: 6.1682
-  type: 'test'
-  ...
-# Subtest: when copying is blocked, the message offers to open the email anyway
-ok 543 - when copying is blocked, the message offers to open the email anyway
-  ---
-  duration_ms: 0.3365
-  type: 'test'
-  ...
-# Subtest: the email panel: heading, date, Subject and the unchanged email under Preview
-ok 544 - the email panel: heading, date, Subject and the unchanged email under Preview
-  ---
-  duration_ms: 3.047
-  type: 'test'
-  ...
-# Subtest: Keep a record: the two links, each explained in a few words
-ok 545 - Keep a record: the two links, each explained in a few words
-  ---
-  duration_ms: 3.3308
-  type: 'test'
-  ...
-# Subtest: Send is locked with a plain message when the totals do not add up
-ok 546 - Send is locked with a plain message when the totals do not add up
-  ---
-  duration_ms: 2.9029
-  type: 'test'
-  ...
-# Subtest: with nobody to email, an empty state says so
-ok 547 - with nobody to email, an empty state says so
-  ---
-  duration_ms: 2.9952
-  type: 'test'
-  ...
-# Subtest: file names are safe and say what they are
-ok 548 - file names are safe and say what they are
-  ---
-  duration_ms: 0.4234
-  type: 'test'
-  ...
-# Subtest: names, typed text and messages are escaped everywhere
-ok 549 - names, typed text and messages are escaped everywhere
-  ---
-  duration_ms: 3.8101
-  type: 'test'
-  ...
-# Subtest: an old file is said again on Send, with a way back to change the date; a recent one is not
-ok 550 - an old file is said again on Send, with a way back to change the date; a recent one is not
-  ---
-  duration_ms: 14.2021
-  type: 'test'
-  ...
-# Subtest: unsentCount: the lists in an email that aren't ticked "Mark as sent" yet (QA-10)
-ok 551 - unsentCount: the lists in an email that aren't ticked "Mark as sent" yet (QA-10)
-  ---
-  duration_ms: 11.0668
-  type: 'test'
-  ...
-# Subtest: with "Coming up" left out of the emails, the cards count only what is in them (QA-6)
-ok 552 - with "Coming up" left out of the emails, the cards count only what is in them (QA-6)
-  ---
-  duration_ms: 3.659
-  type: 'test'
-  ...
-# Subtest: the card says when: "Sent at 10:42" on the day, "Sent Mon 30 Nov, 10:42" on a later day
-ok 553 - the card says when: "Sent at 10:42" on the day, "Sent Mon 30 Nov, 10:42" on a later day
-  ---
-  duration_ms: 15.13
-  type: 'test'
-  ...
-# Subtest: a second "Mark as sent" sits under the send buttons, with its help line
-ok 554 - a second "Mark as sent" sits under the send buttons, with its help line
-  ---
-  duration_ms: 3.749
-  type: 'test'
-  ...
-# Subtest: ticked, the panel says when and to whom, in step with the card
-ok 555 - ticked, the panel says when and to whom, in step with the card
-  ---
-  duration_ms: 6.1126
-  type: 'test'
-  ...
-# Subtest: the ticks follow the manager, not the place, so a re-run that reorders the lists keeps them
-ok 556 - the ticks follow the manager, not the place, so a re-run that reorders the lists keeps them
-  ---
-  duration_ms: 6.1813
-  type: 'test'
-  ...
-# Subtest: when every list is sent, she is told to download the record now
-ok 557 - when every list is sent, she is told to download the record now
-  ---
-  duration_ms: 16.3715
-  type: 'test'
-  ...
-# Subtest: another file for the same date: a yellow note names who was already sent, and when
-ok 558 - another file for the same date: a yellow note names who was already sent, and when
-  ---
-  duration_ms: 10.0508
-  type: 'test'
-  ...
-# Subtest: this same file counted up to another date: the note says so, and how to get the ticks back
-ok 559 - this same file counted up to another date: the note says so, and how to get the ticks back
-  ---
-  duration_ms: 6.9598
-  type: 'test'
-  ...
-# Subtest: a list sent from an earlier file says so on its card and by the buttons, and is not ticked
-ok 560 - a list sent from an earlier file says so on its card and by the buttons, and is not ticked
-  ---
-  duration_ms: 13.2036
-  type: 'test'
-  ...
-# Subtest: Send opens on the first list not sent yet, from this file or an earlier one
-ok 561 - Send opens on the first list not sent yet, from this file or an earlier one
-  ---
-  duration_ms: 11.9665
-  type: 'test'
-  ...
-# Subtest: when the browser can't keep the ticks, Send says so at the top
-ok 562 - when the browser can't keep the ticks, Send says so at the top
-  ---
-  duration_ms: 5.5283
-  type: 'test'
-  ...
-# Subtest: closing the page asks first only while lists are unsent and the ticks can't be kept
-ok 563 - closing the page asks first only while lists are unsent and the ticks can't be kept
-  ---
-  duration_ms: 0.2807
-  type: 'test'
-  ...
-# Subtest: Check says how many lists of this file are already marked as sent
-ok 564 - Check says how many lists of this file are already marked as sent
-  ---
-  duration_ms: 4.6606
-  type: 'test'
-  ...
-# Subtest: Check says when lists were sent from another file for this date, or from this file for another date
-ok 565 - Check says when lists were sent from another file for this date, or from this file for another date
-  ---
-  duration_ms: 5.3321
-  type: 'test'
-  ...
-# Subtest: list boxes split on commas and tidy each name
-ok 566 - list boxes split on commas and tidy each name
-  ---
-  duration_ms: 4.5274
-  type: 'test'
-  ...
-# Subtest: setPath and getPath reach into the settings
-ok 567 - setPath and getPath reach into the settings
-  ---
-  duration_ms: 0.5812
-  type: 'test'
-  ...
-# Subtest: readValue: anything but a whole number is null, so the check before saving names the box (QA-11)
-ok 568 - readValue: anything but a whole number is null, so the check before saving names the box (QA-11)
-  ---
-  duration_ms: 0.5823
-  type: 'test'
-  ...
-# Subtest: "Count Saturdays and Sundays": ticked is calendar days, not ticked is working days
-ok 569 - "Count Saturdays and Sundays": ticked is calendar days, not ticked is working days
-  ---
-  duration_ms: 0.2276
-  type: 'test'
-  ...
-# Subtest: a blank day limit typed in a tile is caught by the check before saving
-ok 570 - a blank day limit typed in a tile is caught by the check before saving
-  ---
-  duration_ms: 2.3382
-  type: 'test'
-  ...
-# Subtest: blank new manager rows are not saved, and the new-row mark never is
-ok 571 - blank new manager rows are not saved, and the new-row mark never is
-  ---
-  duration_ms: 0.6123
-  type: 'test'
-  ...
-# Subtest: saving with nothing changed saves nothing, so the page still says "standard settings"
-ok 572 - saving with nothing changed saves nothing, so the page still says "standard settings"
-  ---
-  duration_ms: 1.2904
-  type: 'test'
-  ...
-# Subtest: saving tidies what was typed: stage names and wording, status names, lists, jobs
-ok 573 - saving tidies what was typed: stage names and wording, status names, lists, jobs
-  ---
-  duration_ms: 1.1089
-  type: 'test'
-  ...
-# Subtest: every email box is checked before saving, and a good one is tidied
-ok 574 - every email box is checked before saving, and a good one is tidied
-  ---
-  duration_ms: 1.4917
-  type: 'test'
-  ...
-# Subtest: the saved-settings line says where the settings come from, in plain words
-ok 575 - the saved-settings line says where the settings come from, in plain words
-  ---
-  duration_ms: 0.7622
-  type: 'test'
-  ...
-# Subtest: Settings has its sections in order: your details, managers, hiring stages, emails, advanced
-ok 576 - Settings has its sections in order: your details, managers, hiring stages, emails, advanced
-  ---
-  duration_ms: 4.0251
-  type: 'test'
-  ...
-# Subtest: Your details: company, your name and your email, each saying what it is used for
-ok 577 - Your details: company, your name and your email, each saying what it is used for
-  ---
-  duration_ms: 3.8568
-  type: 'test'
-  ...
-# Subtest: Managers: a row each with other spellings and email, then where "No manager" goes
-ok 578 - Managers: a row each with other spellings and email, then where "No manager" goes
-  ---
-  duration_ms: 2.2808
-  type: 'test'
-  ...
-# Subtest: Managers with none yet says how to add them
-ok 579 - Managers with none yet says how to add them
-  ---
-  duration_ms: 1.8366
-  type: 'test'
-  ...
-# Subtest: Emails: the template words explained, and each option in plain words
-ok 580 - Emails: the template words explained, and each option in plain words
-  ---
-  duration_ms: 1.8347
-  type: 'test'
-  ...
-# Subtest: the Hiring stages tiles sit between Managers and Emails
-ok 581 - the Hiring stages tiles sit between Managers and Emails
-  ---
-  duration_ms: 0.8293
-  type: 'test'
-  ...
-# Subtest: the save bar: "not saved yet" while typing, the saved line after saving
-ok 582 - the save bar: "not saved yet" while typing, the saved line after saving
-  ---
-  duration_ms: 1.6285
-  type: 'test'
-  ...
-# Subtest: Settings shows save problems in plain words above the bar
-ok 583 - Settings shows save problems in plain words above the bar
-  ---
-  duration_ms: 0.831
-  type: 'test'
-  ...
-# Subtest: Settings tells her when settings cannot be saved on this computer
-ok 584 - Settings tells her when settings cannot be saved on this computer
-  ---
-  duration_ms: 1.0462
-  type: 'test'
-  ...
-# Subtest: the top bar always explains saving, and says when a backup is downloading
-ok 585 - the top bar always explains saving, and says when a backup is downloading
-  ---
-  duration_ms: 1.9329
-  type: 'test'
-  ...
-# Subtest: a backup that could not be read is shown beside the backup links
-ok 586 - a backup that could not be read is shown beside the backup links
-  ---
-  duration_ms: 0.5861
-  type: 'test'
-  ...
 # Subtest: Advanced has only what is left, in five numbered sections
-ok 587 - Advanced has only what is left, in five numbered sections
+ok 592 - Advanced has only what is left, in five numbered sections
   ---
-  duration_ms: 1.2214
+  duration_ms: 1.0531
   type: 'test'
   ...
 # Subtest: Advanced: the old-file warning is one plain sentence with its number
-ok 588 - Advanced: the old-file warning is one plain sentence with its number
+ok 593 - Advanced: the old-file warning is one plain sentence with its number
   ---
-  duration_ms: 0.4859
+  duration_ms: 0.46
   type: 'test'
   ...
 # Subtest: Advanced: reading the file, column names and date order
-ok 589 - Advanced: reading the file, column names and date order
+ok 594 - Advanced: reading the file, column names and date order
   ---
-  duration_ms: 0.3341
+  duration_ms: 0.4373
   type: 'test'
   ...
 # Subtest: Advanced: matching is a plain sentence, and "further along" points to the stage order
-ok 590 - Advanced: matching is a plain sentence, and "further along" points to the stage order
+ok 595 - Advanced: matching is a plain sentence, and "further along" points to the stage order
   ---
-  duration_ms: 0.4125
+  duration_ms: 0.3088
   type: 'test'
   ...
 # Subtest: Advanced: the score rule names the stages it uses, by their names on the tiles
-ok 591 - Advanced: the score rule names the stages it uses, by their names on the tiles
+ok 596 - Advanced: the score rule names the stages it uses, by their names on the tiles
   ---
-  duration_ms: 0.3467
+  duration_ms: 0.3428
   type: 'test'
   ...
 # Subtest: Advanced: jobs for "a chosen person" show only with that choice
-ok 592 - Advanced: jobs for "a chosen person" show only with that choice
+ok 597 - Advanced: jobs for "a chosen person" show only with that choice
   ---
-  duration_ms: 0.5081
+  duration_ms: 0.5477
   type: 'test'
   ...
 # Subtest: jobRowsFor: jobs with no manager in the file, plus any already given a person, A to Z
-ok 593 - jobRowsFor: jobs with no manager in the file, plus any already given a person, A to Z
+ok 598 - jobRowsFor: jobs with no manager in the file, plus any already given a person, A to Z
   ---
-  duration_ms: 0.3151
+  duration_ms: 0.3656
   type: 'test'
   ...
 # Subtest: when saving fails, the saved line says the changes last until the page is closed (QA-27)
-ok 594 - when saving fails, the saved line says the changes last until the page is closed (QA-27)
+ok 599 - when saving fails, the saved line says the changes last until the page is closed (QA-27)
   ---
-  duration_ms: 0.1398
+  duration_ms: 0.2343
   type: 'test'
   ...
 # Subtest: the default settings pass the check, so every test below starts clean
-ok 595 - the default settings pass the check, so every test below starts clean
+ok 600 - the default settings pass the check, so every test below starts clean
   ---
-  duration_ms: 4.684
+  duration_ms: 5.2846
   type: 'test'
   ...
 # Subtest: add a stage: a new key, the name typed, a day limit, empty wording, just above Hired
-ok 596 - add a stage: a new key, the name typed, a day limit, empty wording, just above Hired
+ok 601 - add a stage: a new key, the name typed, a day limit, empty wording, just above Hired
   ---
-  duration_ms: 1.8573
+  duration_ms: 1.9762
   type: 'test'
   ...
 # Subtest: add a stage is refused without a name or a day limit
-ok 597 - add a stage is refused without a name or a day limit
+ok 602 - add a stage is refused without a name or a day limit
   ---
-  duration_ms: 0.3378
+  duration_ms: 0.2849
   type: 'test'
   ...
 # Subtest: two stages with the same name are caught by the check
-ok 598 - two stages with the same name are caught by the check
+ok 603 - two stages with the same name are caught by the check
   ---
-  duration_ms: 0.8643
+  duration_ms: 0.6502
   type: 'test'
   ...
 # Subtest: add a stage after a chosen stage
-ok 599 - add a stage after a chosen stage
+ok 604 - add a stage after a chosen stage
   ---
-  duration_ms: 1.0438
+  duration_ms: 0.4217
   type: 'test'
   ...
 # Subtest: rename a stage, including Hired and Rejected
-ok 600 - rename a stage, including Hired and Rejected
+ok 605 - rename a stage, including Hired and Rejected
   ---
-  duration_ms: 0.8599
+  duration_ms: 0.8592
   type: 'test'
   ...
 # Subtest: day limit and wording: set on an open stage, ignored on a closed one
-ok 601 - day limit and wording: set on an open stage, ignored on a closed one
+ok 606 - day limit and wording: set on an open stage, ignored on a closed one
   ---
-  duration_ms: 0.6773
+  duration_ms: 0.8798
   type: 'test'
   ...
 # Subtest: move a stage up and down, and not past either end
-ok 602 - move a stage up and down, and not past either end
+ok 607 - move a stage up and down, and not past either end
   ---
-  duration_ms: 0.9768
+  duration_ms: 1.1044
   type: 'test'
   ...
 # Subtest: move by drag: dropped above or below a tile ends in the right place
-ok 603 - move by drag: dropped above or below a tile ends in the right place
+ok 608 - move by drag: dropped above or below a tile ends in the right place
   ---
-  duration_ms: 1.292
+  duration_ms: 1.5827
   type: 'test'
   ...
 # Subtest: delete is allowed for a stage with no status names
-ok 604 - delete is allowed for a stage with no status names
+ok 609 - delete is allowed for a stage with no status names
   ---
-  duration_ms: 1.2087
+  duration_ms: 1.8495
   type: 'test'
   ...
 # Subtest: delete is refused, with its reason: status names, needed stages, the score rule
-ok 605 - delete is refused, with its reason: status names, needed stages, the score rule
+ok 610 - delete is refused, with its reason: status names, needed stages, the score rule
   ---
-  duration_ms: 0.3847
+  duration_ms: 0.5108
   type: 'test'
   ...
 # Subtest: with the score rule off, its stages follow the usual rule
-ok 606 - with the score rule off, its stages follow the usual rule
+ok 611 - with the score rule off, its stages follow the usual rule
   ---
-  duration_ms: 3.4809
+  duration_ms: 1.1096
   type: 'test'
   ...
 # Subtest: adding a name makes a new status in that stage
-ok 607 - adding a name makes a new status in that stage
+ok 612 - adding a name makes a new status in that stage
   ---
-  duration_ms: 7.7882
+  duration_ms: 4.487
   type: 'test'
   ...
 # Subtest: adding a blank name, or one already on this tile, changes nothing
-ok 608 - adding a blank name, or one already on this tile, changes nothing
+ok 613 - adding a blank name, or one already on this tile, changes nothing
   ---
-  duration_ms: 0.7121
+  duration_ms: 0.3135
   type: 'test'
   ...
 # Subtest: a name already under another stage moves here, so it is never in two places
-ok 609 - a name already under another stage moves here, so it is never in two places
+ok 614 - a name already under another stage moves here, so it is never in two places
   ---
-  duration_ms: 2.2191
+  duration_ms: 1.3387
   type: 'test'
   ...
 # Subtest: the check still catches the same name in two places when it arrives another way
-ok 610 - the check still catches the same name in two places when it arrives another way
+ok 615 - the check still catches the same name in two places when it arrives another way
   ---
-  duration_ms: 5.1019
+  duration_ms: 0.513
   type: 'test'
   ...
 # Subtest: removing a chip: another spelling, the main name, then the last spelling
-ok 611 - removing a chip: another spelling, the main name, then the last spelling
+ok 616 - removing a chip: another spelling, the main name, then the last spelling
   ---
-  duration_ms: 0.7107
+  duration_ms: 0.8185
   type: 'test'
   ...
 # Subtest: a removed status name is not lost: its rows go to "Needs a check"
-ok 612 - a removed status name is not lost: its rows go to "Needs a check"
+ok 617 - a removed status name is not lost: its rows go to "Needs a check"
   ---
-  duration_ms: 38.6459
+  duration_ms: 44.1845
   type: 'test'
   ...
 # Subtest: removing the only Hired name is caught by the check before saving
-ok 613 - removing the only Hired name is caught by the check before saving
+ok 618 - removing the only Hired name is caught by the check before saving
   ---
-  duration_ms: 1.0601
+  duration_ms: 7.7932
   type: 'test'
   ...
 # Subtest: clearing a status's own wording makes it use its stage's
-ok 614 - clearing a status's own wording makes it use its stage's
+ok 619 - clearing a status's own wording makes it use its stage's
   ---
-  duration_ms: 0.6631
+  duration_ms: 0.84
   type: 'test'
   ...
 # Subtest: statuses whose stage is gone are found, so they can be shown and fixed
-ok 615 - statuses whose stage is gone are found, so they can be shown and fixed
+ok 620 - statuses whose stage is gone are found, so they can be shown and fixed
   ---
-  duration_ms: 0.506
+  duration_ms: 0.3973
   type: 'test'
   ...
 # Subtest: a new stage works in a real run: stuck after its 3 days, with the tile's wording
-ok 616 - a new stage works in a real run: stuck after its 3 days, with the tile's wording
+ok 621 - a new stage works in a real run: stuck after its 3 days, with the tile's wording
   ---
-  duration_ms: 3.6893
+  duration_ms: 4.5837
   type: 'test'
   ...
 # Subtest: reordering the tiles changes which record is "further along"
-ok 617 - reordering the tiles changes which record is "further along"
+ok 622 - reordering the tiles changes which record is "further along"
   ---
-  duration_ms: 2.4673
+  duration_ms: 2.8974
   type: 'test'
   ...
 # Subtest: dropAt: over a tile its upper half drops above it, the lower half below; a gap uses the next tile
-ok 618 - dropAt: over a tile its upper half drops above it, the lower half below; a gap uses the next tile
+ok 623 - dropAt: over a tile its upper half drops above it, the lower half below; a gap uses the next tile
   ---
-  duration_ms: 0.338
+  duration_ms: 0.3717
   type: 'test'
   ...
 # Subtest: one numbered tile per stage, top to bottom, with why the order matters
-ok 619 - one numbered tile per stage, top to bottom, with why the order matters
+ok 624 - one numbered tile per stage, top to bottom, with why the order matters
   ---
-  duration_ms: 2.5022
+  duration_ms: 2.9547
   type: 'test'
   ...
 # Subtest: an open tile: name, "Stuck after [7] days", its status names as chips, and what managers are told
-ok 620 - an open tile: name, "Stuck after [7] days", its status names as chips, and what managers are told
+ok 625 - an open tile: name, "Stuck after [7] days", its status names as chips, and what managers are told
   ---
-  duration_ms: 1.1111
+  duration_ms: 1.4628
   type: 'test'
   ...
 # Subtest: Hired and Rejected: closed, never stuck, always needed, and their status names can still change
-ok 621 - Hired and Rejected: closed, never stuck, always needed, and their status names can still change
+ok 626 - Hired and Rejected: closed, never stuck, always needed, and their status names can still change
   ---
-  duration_ms: 0.7341
+  duration_ms: 0.8728
   type: 'test'
   ...
 # Subtest: Delete: allowed on an empty stage, and explained when it is not
-ok 622 - Delete: allowed on an empty stage, and explained when it is not
+ok 627 - Delete: allowed on an empty stage, and explained when it is not
   ---
-  duration_ms: 1.6151
+  duration_ms: 2.191
   type: 'test'
   ...
 # Subtest: the score rule's stages say on their tiles why they stay, until the rule is off
-ok 623 - the score rule's stages say on their tiles why they stay, until the rule is off
+ok 628 - the score rule's stages say on their tiles why they stay, until the rule is off
   ---
-  duration_ms: 1.0156
+  duration_ms: 1.5579
   type: 'test'
   ...
 # Subtest: a status with its own wording shows it, with "Use the stage's wording"
-ok 624 - a status with its own wording shows it, with "Use the stage's wording"
+ok 629 - a status with its own wording shows it, with "Use the stage's wording"
   ---
-  duration_ms: 1.3954
+  duration_ms: 1.6735
   type: 'test'
   ...
 # Subtest: a new stage asks for its wording, and its tile shows what a change did with Undo
-ok 625 - a new stage asks for its wording, and its tile shows what a change did with Undo
+ok 630 - a new stage asks for its wording, and its tile shows what a change did with Undo
   ---
-  duration_ms: 0.8765
+  duration_ms: 0.9124
   type: 'test'
   ...
 # Subtest: what each change says, in plain words
-ok 626 - what each change says, in plain words
+ok 631 - what each change says, in plain words
   ---
-  duration_ms: 0.2051
+  duration_ms: 0.3158
   type: 'test'
   ...
 # Subtest: status names with no stage are listed, so they can be removed
-ok 627 - status names with no stage are listed, so they can be removed
+ok 632 - status names with no stage are listed, so they can be removed
   ---
-  duration_ms: 0.6414
+  duration_ms: 1.0608
   type: 'test'
   ...
 # Subtest: the "Add a stage" form, and what it says when something is missing
-ok 628 - the "Add a stage" form, and what it says when something is missing
+ok 633 - the "Add a stage" form, and what it says when something is missing
   ---
-  duration_ms: 1.1745
+  duration_ms: 1.9085
   type: 'test'
   ...
 # Subtest: under the tiles: count weekends and consider closing, in plain words, and both can be changed
-ok 629 - under the tiles: count weekends and consider closing, in plain words, and both can be changed
+ok 634 - under the tiles: count weekends and consider closing, in plain words, and both can be changed
   ---
-  duration_ms: 1.1881
+  duration_ms: 2.1716
   type: 'test'
   ...
 # Subtest: everything from the settings is escaped on the tiles
-ok 630 - everything from the settings is escaped on the tiles
+ok 635 - everything from the settings is escaped on the tiles
   ---
-  duration_ms: 0.9202
+  duration_ms: 1.2463
   type: 'test'
   ...
 # Subtest: the overrides hold only what differs from settings.js
-ok 631 - the overrides hold only what differs from settings.js
+ok 636 - the overrides hold only what differs from settings.js
   ---
-  duration_ms: 3.2585
+  duration_ms: 4.2254
   type: 'test'
   ...
 # Subtest: overrides combined with settings.js give back the edited settings
-ok 632 - overrides combined with settings.js give back the edited settings
+ok 637 - overrides combined with settings.js give back the edited settings
   ---
-  duration_ms: 1.1758
+  duration_ms: 1.5287
   type: 'test'
   ...
 # Subtest: saving and loading uses the stuckTool.settings.v1 key
-ok 633 - saving and loading uses the stuckTool.settings.v1 key
+ok 638 - saving and loading uses the stuckTool.settings.v1 key
   ---
-  duration_ms: 0.6378
+  duration_ms: 0.7271
   type: 'test'
   ...
 # Subtest: saving nothing removes the saved overrides
-ok 634 - saving nothing removes the saved overrides
+ok 639 - saving nothing removes the saved overrides
   ---
-  duration_ms: 0.2614
+  duration_ms: 0.283
   type: 'test'
   ...
 # Subtest: no storage, or storage that throws, is told in plain words
-ok 635 - no storage, or storage that throws, is told in plain words
+ok 640 - no storage, or storage that throws, is told in plain words
   ---
-  duration_ms: 0.649
+  duration_ms: 0.7498
   type: 'test'
   ...
 # Subtest: damaged saved settings are not used, and she is told
-ok 636 - damaged saved settings are not used, and she is told
+ok 641 - damaged saved settings are not used, and she is told
   ---
-  duration_ms: 0.3528
+  duration_ms: 0.3615
   type: 'test'
   ...
 # Subtest: email check: blank is fine, a wrong address says so, a good one is cleaned
-ok 637 - email check: blank is fine, a wrong address says so, a good one is cleaned
+ok 642 - email check: blank is fine, a wrong address says so, a good one is cleaned
   ---
-  duration_ms: 0.9641
+  duration_ms: 1.1772
   type: 'test'
   ...
 # Subtest: Fix first emails save into managers, matching names with normalizeKey
-ok 638 - Fix first emails save into managers, matching names with normalizeKey
+ok 643 - Fix first emails save into managers, matching names with normalizeKey
   ---
-  duration_ms: 0.8543
+  duration_ms: 0.6929
   type: 'test'
   ...
 # Subtest: a stage picked for an unknown status saves a new status that uses its stage's wording
-ok 639 - a stage picked for an unknown status saves a new status that uses its stage's wording
+ok 644 - a stage picked for an unknown status saves a new status that uses its stage's wording
   ---
-  duration_ms: 2.5428
+  duration_ms: 2.2749
   type: 'test'
   ...
 # Subtest: picking a stage for a status spelled like a known one does not add a copy
-ok 640 - picking a stage for a status spelled like a known one does not add a copy
+ok 645 - picking a stage for a status spelled like a known one does not add a copy
   ---
-  duration_ms: 1.0467
+  duration_ms: 1.1461
   type: 'test'
   ...
 # Subtest: a backup reads back into the same settings
-ok 641 - a backup reads back into the same settings
+ok 646 - a backup reads back into the same settings
   ---
-  duration_ms: 1.2384
+  duration_ms: 1.3517
   type: 'test'
   ...
 # Subtest: a file that is not a backup changes nothing and says why
-ok 642 - a file that is not a backup changes nothing and says why
+ok 647 - a file that is not a backup changes nothing and says why
   ---
-  duration_ms: 0.4161
+  duration_ms: 0.3796
   type: 'test'
   ...
 # Subtest: page preferences are remembered apart from the settings, and a blocked storage is told
-ok 643 - page preferences are remembered apart from the settings, and a blocked storage is told
+ok 648 - page preferences are remembered apart from the settings, and a blocked storage is told
   ---
-  duration_ms: 0.5997
+  duration_ms: 0.4703
   type: 'test'
   ...
 # Subtest: the first-visit card shows until she saves her details, while her email is missing or the old sample one
-ok 644 - the first-visit card shows until she saves her details, while her email is missing or the old sample one
+ok 649 - the first-visit card shows until she saves her details, while her email is missing or the old sample one
   ---
-  duration_ms: 0.8105
+  duration_ms: 0.7313
   type: 'test'
   ...
 # Subtest: only the old sample address counts as not set; any address she types is used, example.com included
-ok 645 - only the old sample address counts as not set; any address she types is used, example.com included
+ok 650 - only the old sample address counts as not set; any address she types is used, example.com included
   ---
-  duration_ms: 61.4666
+  duration_ms: 72.3347
   type: 'test'
   ...
 # Subtest: Your details: a wrong email is refused, blanks keep what was there
-ok 646 - Your details: a wrong email is refused, blanks keep what was there
+ok 651 - Your details: a wrong email is refused, blanks keep what was there
   ---
-  duration_ms: 0.3947
+  duration_ms: 0.4181
   type: 'test'
   ...
 # Subtest: settings saved by the first version load and upgrade
-ok 647 - settings saved by the first version load and upgrade
+ok 652 - settings saved by the first version load and upgrade
   ---
-  duration_ms: 0.8035
+  duration_ms: 0.9069
   type: 'test'
   ...
 # Subtest: rebase: tab A changes the company name while tab B saved two emails; both are kept
-ok 648 - rebase: tab A changes the company name while tab B saved two emails; both are kept
+ok 653 - rebase: tab A changes the company name while tab B saved two emails; both are kept
   ---
-  duration_ms: 1.3009
+  duration_ms: 1.3523
   type: 'test'
   ...
 # Subtest: rebase: managers go one by one: this tab's change, addition and removal land on the saved list
-ok 649 - rebase: managers go one by one: this tab's change, addition and removal land on the saved list
+ok 654 - rebase: managers go one by one: this tab's change, addition and removal land on the saved list
   ---
-  duration_ms: 0.7946
+  duration_ms: 0.7908
   type: 'test'
   ...
 # Subtest: rebase: nothing saved elsewhere means this tab's settings, unchanged; a value changed in both, this tab wins
-ok 650 - rebase: nothing saved elsewhere means this tab's settings, unchanged; a value changed in both, this tab wins
+ok 655 - rebase: nothing saved elsewhere means this tab's settings, unchanged; a value changed in both, this tab wins
   ---
-  duration_ms: 0.5729
+  duration_ms: 0.7769
   type: 'test'
   ...
 # Subtest: the sending record is saved under its own key and read back
-ok 651 - the sending record is saved under its own key and read back
+ok 656 - the sending record is saved under its own key and read back
   ---
-  duration_ms: 0.7709
+  duration_ms: 0.8413
   type: 'test'
   ...
 # Subtest: a sending record that can't be read starts empty, and she is told
-ok 652 - a sending record that can't be read starts empty, and she is told
+ok 657 - a sending record that can't be read starts empty, and she is told
   ---
-  duration_ms: 0.3807
+  duration_ms: 0.4332
   type: 'test'
   ...
 # Subtest: blocked or full storage: the ticks still work for now, and she is told they won't be kept
-ok 653 - blocked or full storage: the ticks still work for now, and she is told they won't be kept
+ok 658 - blocked or full storage: the ticks still work for now, and she is told they won't be kept
   ---
-  duration_ms: 0.4925
+  duration_ms: 0.5074
   type: 'test'
   ...
 # Subtest: esc makes file text safe to put in the page
-ok 654 - esc makes file text safe to put in the page
+ok 659 - esc makes file text safe to put in the page
   ---
-  duration_ms: 2.1987
+  duration_ms: 2.255
   type: 'test'
   ...
 # Subtest: upload screen: the heading, the drop zone and the privacy line
-ok 655 - upload screen: the heading, the drop zone and the privacy line
+ok 660 - upload screen: the heading, the drop zone and the privacy line
   ---
-  duration_ms: 1.4067
+  duration_ms: 2.4293
   type: 'test'
   ...
 # Subtest: the whole drop zone opens the file picker, and the file input sits outside it
-ok 656 - the whole drop zone opens the file picker, and the file input sits outside it
+ok 661 - the whole drop zone opens the file picker, and the file input sits outside it
   ---
-  duration_ms: 0.4402
+  duration_ms: 0.4976
   type: 'test'
   ...
 # Subtest: date line: today in plain words, or the date she picked
-ok 657 - date line: today in plain words, or the date she picked
+ok 662 - date line: today in plain words, or the date she picked
   ---
-  duration_ms: 0.3101
+  duration_ms: 0.3427
   type: 'test'
   ...
 # Subtest: date line: while changing it, a date box with Cancel and Use this date
-ok 658 - date line: while changing it, a date box with Cancel and Use this date
+ok 663 - date line: while changing it, a date box with Cancel and Use this date
   ---
-  duration_ms: 0.3454
+  duration_ms: 0.4519
   type: 'test'
   ...
 # Subtest: while reading, the drop zone shows the row count message instead of the button
-ok 659 - while reading, the drop zone shows the row count message instead of the button
+ok 664 - while reading, the drop zone shows the row count message instead of the button
   ---
-  duration_ms: 0.3537
+  duration_ms: 0.4063
   type: 'test'
   ...
 # Subtest: how it works: three steps with the same numbers and names as the step bar
-ok 660 - how it works: three steps with the same numbers and names as the step bar
+ok 665 - how it works: three steps with the same numbers and names as the step bar
   ---
-  duration_ms: 1.6442
+  duration_ms: 1.9104
   type: 'test'
   ...
 # Subtest: the setup card is left out when setup is null
-ok 661 - the setup card is left out when setup is null
+ok 666 - the setup card is left out when setup is null
   ---
-  duration_ms: 0.3785
+  duration_ms: 0.4983
   type: 'test'
   ...
 # Subtest: the setup card: three boxes, why it matters, Save and Skip for now
-ok 662 - the setup card: three boxes, why it matters, Save and Skip for now
+ok 667 - the setup card: three boxes, why it matters, Save and Skip for now
   ---
-  duration_ms: 1.1657
+  duration_ms: 1.0081
   type: 'test'
   ...
 # Subtest: the setup card keeps what she typed, safely, and shows a bad email under its box
-ok 663 - the setup card keeps what she typed, safely, and shows a bad email under its box
+ok 668 - the setup card keeps what she typed, safely, and shows a bad email under its box
   ---
-  duration_ms: 1.0817
+  duration_ms: 0.947
   type: 'test'
   ...
 # Subtest: the setup card shows a saving problem as an alert
-ok 664 - the setup card shows a saving problem as an alert
+ok 669 - the setup card shows a saving problem as an alert
   ---
-  duration_ms: 0.5712
+  duration_ms: 0.4139
   type: 'test'
   ...
 # Subtest: after the setup is saved, the card is replaced by the saved line
-ok 665 - after the setup is saved, the card is replaced by the saved line
+ok 670 - after the setup is saved, the card is replaced by the saved line
   ---
-  duration_ms: 0.5295
+  duration_ms: 0.5586
   type: 'test'
   ...
 # Subtest: if the setup could not be saved, the problem shows once, never twice
-ok 666 - if the setup could not be saved, the problem shows once, never twice
+ok 671 - if the setup could not be saved, the problem shows once, never twice
   ---
-  duration_ms: 0.4378
+  duration_ms: 0.5211
   type: 'test'
   ...
 # Subtest: a saved-settings problem is shown on the Upload screen, and nothing extra shows without one
-ok 667 - a saved-settings problem is shown on the Upload screen, and nothing extra shows without one
+ok 672 - a saved-settings problem is shown on the Upload screen, and nothing extra shows without one
   ---
-  duration_ms: 0.2633
+  duration_ms: 0.3627
   type: 'test'
   ...
 # Subtest: error screen for a file with no Status column: the problem, the columns, what to do
-ok 668 - error screen for a file with no Status column: the problem, the columns, what to do
+ok 673 - error screen for a file with no Status column: the problem, the columns, what to do
   ---
-  duration_ms: 3.9992
+  duration_ms: 4.526
   type: 'test'
   ...
 # Subtest: error screen buttons: Try another file always, Open Settings when a column is missing
-ok 669 - error screen buttons: Try another file always, Open Settings when a column is missing
+ok 674 - error screen buttons: Try another file always, Open Settings when a column is missing
   ---
-  duration_ms: 1.5859
+  duration_ms: 1.9211
   type: 'test'
   ...
 # Subtest: error screen without column lists (an empty file) leaves the two boxes out
-ok 670 - error screen without column lists (an empty file) leaves the two boxes out
+ok 675 - error screen without column lists (an empty file) leaves the two boxes out
   ---
-  duration_ms: 0.2248
+  duration_ms: 0.2319
   type: 'test'
   ...
 # Subtest: error screen escapes the file name and the column names
-ok 671 - error screen escapes the file name and the column names
+ok 676 - error screen escapes the file name and the column names
   ---
-  duration_ms: 0.2378
+  duration_ms: 0.2772
   type: 'test'
   ...
 # Subtest: an unexpected problem shows plain words, never error details
-ok 672 - an unexpected problem shows plain words, never error details
+ok 677 - an unexpected problem shows plain words, never error details
   ---
-  duration_ms: 2.3387
+  duration_ms: 3.6207
   type: 'test'
   ...
 # Subtest: the page path: the real sample reads and checks as the Check screen expects
-ok 673 - the page path: the real sample reads and checks as the Check screen expects
+ok 678 - the page path: the real sample reads and checks as the Check screen expects
   ---
-  duration_ms: 52.7045
+  duration_ms: 73.5137
   type: 'test'
   ...
 # Subtest: the page path: a file with no Status column gives the plain problem
-ok 674 - the page path: a file with no Status column gives the plain problem
+ok 679 - the page path: a file with no Status column gives the plain problem
   ---
-  duration_ms: 1.4153
+  duration_ms: 1.549
   type: 'test'
   ...
 # Subtest: the page path: saved manager emails reach the lists on a re-run
-ok 675 - the page path: saved manager emails reach the lists on a re-run
+ok 680 - the page path: saved manager emails reach the lists on a re-run
   ---
-  duration_ms: 4.7382
+  duration_ms: 5.4153
   type: 'test'
   ...
 # Subtest: Upload: "Dates in my file are written", month first unless she chose day first (QA-2)
-ok 676 - Upload: "Dates in my file are written", month first unless she chose day first (QA-2)
+ok 681 - Upload: "Dates in my file are written", month first unless she chose day first (QA-2)
   ---
-  duration_ms: 0.6885
+  duration_ms: 0.6352
   type: 'test'
   ...
 # Subtest: Upload: an empty date box stays open and says what to do (QA-20)
-ok 677 - Upload: an empty date box stays open and says what to do (QA-20)
+ok 682 - Upload: an empty date box stays open and says what to do (QA-20)
   ---
-  duration_ms: 0.4106
+  duration_ms: 0.3819
   type: 'test'
   ...
 # Subtest: a workbook like the sample reads like the CSV, with dates as YYYY-MM-DD
-ok 678 - a workbook like the sample reads like the CSV, with dates as YYYY-MM-DD
+ok 683 - a workbook like the sample reads like the CSV, with dates as YYYY-MM-DD
   ---
-  duration_ms: 68.1268
+  duration_ms: 70.4276
   type: 'test'
   ...
 # Subtest: date cells in any date format become YYYY-MM-DD
-ok 679 - date cells in any date format become YYYY-MM-DD
+ok 684 - date cells in any date format become YYYY-MM-DD
   ---
-  duration_ms: 10.1939
+  duration_ms: 10.7919
   type: 'test'
   ...
 # Subtest: a date with a time keeps the day; a time on its own is not a date
-ok 680 - a date with a time keeps the day; a time on its own is not a date
+ok 685 - a date with a time keeps the day; a time on its own is not a date
   ---
-  duration_ms: 7.8635
+  duration_ms: 7.4578
   type: 'test'
   ...
 # Subtest: dates across the daylight-saving change and the year end stay exact
-ok 681 - dates across the daylight-saving change and the year end stay exact
+ok 686 - dates across the daylight-saving change and the year end stay exact
   ---
-  duration_ms: 4.9628
+  duration_ms: 6.7583
   type: 'test'
   ...
 # Subtest: text dates are kept exactly as typed
-ok 682 - text dates are kept exactly as typed
+ok 687 - text dates are kept exactly as typed
   ---
-  duration_ms: 8.7333
+  duration_ms: 11.013
   type: 'test'
   ...
 # Subtest: numbers stay as their plain value: a score of 85 is "85"
-ok 683 - numbers stay as their plain value: a score of 85 is "85"
+ok 688 - numbers stay as their plain value: a score of 85 is "85"
   ---
-  duration_ms: 8.5363
+  duration_ms: 8.4057
   type: 'test'
   ...
 # Subtest: TRUE/FALSE and error cells keep the text Excel shows
-ok 684 - TRUE/FALSE and error cells keep the text Excel shows
+ok 689 - TRUE/FALSE and error cells keep the text Excel shows
   ---
-  duration_ms: 6.0633
+  duration_ms: 6.3435
   type: 'test'
   ...
 # Subtest: empty cells are empty text, and every row is as wide as the sheet
-ok 685 - empty cells are empty text, and every row is as wide as the sheet
+ok 690 - empty cells are empty text, and every row is as wide as the sheet
   ---
-  duration_ms: 4.7721
+  duration_ms: 5.9384
   type: 'test'
   ...
 # Subtest: blank rows in the middle are kept, so row numbers stay true
-ok 686 - blank rows in the middle are kept, so row numbers stay true
+ok 691 - blank rows in the middle are kept, so row numbers stay true
   ---
-  duration_ms: 4.1574
+  duration_ms: 7.47
   type: 'test'
   ...
 # Subtest: a sheet that starts lower down still counts rows from the top
-ok 687 - a sheet that starts lower down still counts rows from the top
+ok 692 - a sheet that starts lower down still counts rows from the top
   ---
-  duration_ms: 6.6692
+  duration_ms: 6.8492
   type: 'test'
   ...
 # Subtest: only the first sheet is read
-ok 688 - only the first sheet is read
+ok 693 - only the first sheet is read
   ---
-  duration_ms: 5.7278
+  duration_ms: 7.408
   type: 'test'
   ...
 # Subtest: Mac workbooks with 1904 dates read the same day
-ok 689 - Mac workbooks with 1904 dates read the same day
+ok 694 - Mac workbooks with 1904 dates read the same day
   ---
-  duration_ms: 3.3106
+  duration_ms: 4.0795
   type: 'test'
   ...
 # Subtest: an old .xls file reads the same as .xlsx
-ok 690 - an old .xls file reads the same as .xlsx
+ok 695 - an old .xls file reads the same as .xlsx
   ---
-  duration_ms: 46.5315
+  duration_ms: 38.6461
   type: 'test'
   ...
 # Subtest: the content decides, not the name
-ok 691 - the content decides, not the name
+ok 696 - the content decides, not the name
   ---
-  duration_ms: 3.6432
+  duration_ms: 3.6054
   type: 'test'
   ...
 # Subtest: an empty sheet stops as empty
-ok 692 - an empty sheet stops as empty
+ok 697 - an empty sheet stops as empty
   ---
-  duration_ms: 6.7574
+  duration_ms: 5.5715
   type: 'test'
   ...
 # Subtest: a password-protected file cannot be opened
-ok 693 - a password-protected file cannot be opened
+ok 698 - a password-protected file cannot be opened
   ---
-  duration_ms: 1.671
+  duration_ms: 1.6877
   type: 'test'
   ...
 # Subtest: a damaged file cannot be opened
-ok 694 - a damaged file cannot be opened
+ok 699 - a damaged file cannot be opened
   ---
-  duration_ms: 5.4784
+  duration_ms: 6.8839
   type: 'test'
   ...
 # Subtest: Word files in either format are not spreadsheets
-ok 695 - Word files in either format are not spreadsheets
+ok 700 - Word files in either format are not spreadsheets
   ---
-  duration_ms: 0.92
+  duration_ms: 1.8262
   type: 'test'
   ...
 # Subtest: a PDF is not a spreadsheet
-ok 696 - a PDF is not a spreadsheet
+ok 701 - a PDF is not a spreadsheet
   ---
-  duration_ms: 0.2532
+  duration_ms: 0.3273
   type: 'test'
   ...
 # Subtest: a web page is not a spreadsheet, unless it is a table saved with an Excel name
-ok 697 - a web page is not a spreadsheet, unless it is a table saved with an Excel name
+ok 702 - a web page is not a spreadsheet, unless it is a table saved with an Excel name
   ---
-  duration_ms: 3.6588
+  duration_ms: 4.4956
   type: 'test'
   ...
 # Subtest: an empty or whitespace-only file stops as empty
-ok 698 - an empty or whitespace-only file stops as empty
+ok 703 - an empty or whitespace-only file stops as empty
   ---
-  duration_ms: 0.266
+  duration_ms: 0.5292
   type: 'test'
   ...
 # Subtest: CSV arrives as text, bytes, a Buffer or an ArrayBuffer, with the same table
-ok 699 - CSV arrives as text, bytes, a Buffer or an ArrayBuffer, with the same table
+ok 704 - CSV arrives as text, bytes, a Buffer or an ArrayBuffer, with the same table
   ---
-  duration_ms: 1.7687
+  duration_ms: 2.537
   type: 'test'
   ...
 # Subtest: a CSV saved as ANSI by Excel keeps its accents
-ok 700 - a CSV saved as ANSI by Excel keeps its accents
+ok 705 - a CSV saved as ANSI by Excel keeps its accents
   ---
-  duration_ms: 0.4316
+  duration_ms: 0.4861
   type: 'test'
   ...
 # Subtest: something that is not a file is a mistake in the calling code
-ok 701 - something that is not a file is a mistake in the calling code
+ok 706 - something that is not a file is a mistake in the calling code
   ---
-  duration_ms: 0.6323
+  duration_ms: 0.7394
   type: 'test'
   ...
 # Subtest: the reading files work as plain browser scripts, in index.html order
-ok 702 - the reading files work as plain browser scripts, in index.html order
+ok 707 - the reading files work as plain browser scripts, in index.html order
   ---
-  duration_ms: 125.0724
+  duration_ms: 170.162
   type: 'test'
   ...
 # Subtest: the first rows of every other sheet come back, so the engine can say where the candidates are
-ok 703 - the first rows of every other sheet come back, so the engine can say where the candidates are
+ok 708 - the first rows of every other sheet come back, so the engine can say where the candidates are
   ---
-  duration_ms: 6.5419
+  duration_ms: 9.6903
   type: 'test'
   ...
 # Subtest: an empty first sheet with candidates on another names that sheet
-ok 704 - an empty first sheet with candidates on another names that sheet
+ok 709 - an empty first sheet with candidates on another names that sheet
   ---
-  duration_ms: 5.3734
+  duration_ms: 5.1764
   type: 'test'
   ...
 # Subtest: the tool's own spreadsheet is stopped with a plain message, not "no Status column"
-ok 705 - the tool's own spreadsheet is stopped with a plain message, not "no Status column"
+ok 710 - the tool's own spreadsheet is stopped with a plain message, not "no Status column"
   ---
-  duration_ms: 16.912
+  duration_ms: 15.0694
   type: 'test'
   ...
 # Subtest: saved as CSV, or with its top line deleted, it gets the same message
-ok 706 - saved as CSV, or with its top line deleted, it gets the same message
+ok 711 - saved as CSV, or with its top line deleted, it gets the same message
   ---
-  duration_ms: 11.8316
+  duration_ms: 16.86
   type: 'test'
   ...
-1..706
-# tests 706
+1..711
+# tests 711
 # suites 0
-# pass 706
+# pass 711
 # fail 0
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 7121.4743
+# duration_ms 7631.9588

@@ -69,4 +69,4 @@ The screenshots from before the fixes are in [`browser/sending-record/before-fix
 
 **After the fixes:** the record from either file gives the same answer, with the times and the file they were sent from. Scenario e re-checked this in Chrome. Its downloaded report and spreadsheet are in `browser/sending-record/downloads/new-export/`.
 
-The fixes were checked with the scenarios in `browser/sending-record/scenarios/` and with 706 unit tests, not by a second fresh agent.
+The fixes were checked with the scenarios in `browser/sending-record/scenarios/` and with 711 unit tests, not by a second fresh agent. Later, every message about lists already sent was printed for every combination and read: see `qa/sending-matrix.js` and [`sending-record-messages.txt`](sending-record-messages.txt).

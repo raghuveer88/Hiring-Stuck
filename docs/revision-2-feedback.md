@@ -57,7 +57,7 @@ On a Monday the export and this spreadsheet sit side by side in Downloads. The t
 
 ## Proof
 
-- **Tests:** `node --test` gives 706 pass, 0 fail, up from 653. The sample's answer is unchanged (23 / 11 / 5 / 1 / 4 / 3, Dana 12 / 5 / 2). New tests cover:
+- **Tests:** `node --test` gives 711 pass, 0 fail, up from 653. The sample's answer is unchanged (23 / 11 / 5 / 1 / 4 / 3, Dana 12 / 5 / 2). New tests cover:
   - the record, in `test/send-log.test.js`
   - the times
   - saving and broken storage
@@ -80,6 +80,20 @@ On a Monday the export and this spreadsheet sit side by side in Downloads. The t
       - The record for 1 Dec shows only that list as sent.
       - Dana and Mike say "Not marked as sent", with a line naming their 30 Nov sends.
       - In the spreadsheet, 10 lines say "Sent", 30 say "Not sent yet", and 7 are blank (47 in all).
+
+## Checking every combination
+
+The owner then tried a case nobody had: lists marked as sent with days counted up to 18 Dec and to 19 Dec, then the same file counted up to 1 Dec. Check said "2 of 3 lists were already marked as sent for this date, from another file", which was wrong on both counts. Its wording had no case for two other dates, so it fell through to the sentence for another file.
+
+So instead of fixing that one sentence, I wrote `qa/sending-matrix.js`. It prints every message about lists already sent: Check's notice and bar, Send's note, cards and second tick, which list Send opens on, the report and the spreadsheet. It covers 7 kinds of earlier sends, each with 0, 1 or 3 lists ticked for this date. I read all 21 cases. Besides the owner's, it found:
+
+- **Ticking one list hid the rest on Check.** With 1 list ticked and 2 sent from another file, Check said "1 of 3 … The Send screen shows who's left", as if two were still to send. It now says the other two were already sent, and from where.
+- **Send's note went stale.** It kept warning about lists she had since ticked again. With everything ticked for the new date, it still said "change the date to Mon 30 Nov". Now it covers only lists not ticked for this date. Once anything is ticked, it stops pointing back to the old date.
+- **Two other files were called "another file".**
+- **The report's note for another date could be untrue.** It said a list "is not shown as sent here" even when that list was ticked again for this date. It now says "this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026".
+- **Check's bar said "which ones are already marked as sent"** when nothing was marked for this date. It now says "which lists were already marked as sent".
+
+The output is in [`evidence/sending-record-messages.txt`](evidence/sending-record-messages.txt). The owner's case is scenario g, in Chrome and Edge.
 
 ## A fresh first-time user
 

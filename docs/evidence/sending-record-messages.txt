@@ -1,0 +1,210 @@
+
+#### EARLIER: none  |  THIS RUN: no ticks
+CHECK notice : (none)
+CHECK bar    : Nothing is sent yet. Next you'll see each manager's email and send it yourself.
+SEND note    : (none)
+SEND opens on: Dana Wu
+SEND side    : 0 of 3 lists sent Dana Wu Showing dana@x.com 13 stuck 4 coming up 2 need a check Mark as sent Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Mark as sent No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Mark as sent
+SEND panel   : Mark as sent Tick it once you've pressed Send in your email app. It's the same tick as on the card.
+REPORT       : Lists 0 of 3 lists marked as sent. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Not marked as sent Mike Torres mike@x.com 6 3 2 Not marked as sent No manager (your own list) No email address yet 6 3 1 Not marked as sent
+SHEET top    : 0 of 3 lists marked as sent.
+
+#### EARLIER: none  |  THIS RUN: Dana ticked now
+CHECK notice : You've already marked 1 of 3 lists as sent for this file and date. The Send screen shows who's left.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : (none)
+SEND opens on: Mike Torres
+SEND side    : 1 of 3 lists sent Dana Wu dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres Showing mike@x.com 6 stuck 3 coming up 2 need a check Mark as sent No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Mark as sent
+SEND panel   : Mark as sent Tick it once you've pressed Send in your email app. It's the same tick as on the card.
+REPORT       : Lists 1 of 3 lists marked as sent. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Not marked as sent No manager (your own list) No email address yet 6 3 1 Not marked as sent
+SHEET top    : 1 of 3 lists marked as sent.
+
+#### EARLIER: none  |  THIS RUN: all ticked now
+CHECK notice : You've already marked all 3 lists as sent for this file and date.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : (none)
+SEND opens on: Dana Wu
+SEND side    : All 3 lists sent Download the spreadsheet or the report now to keep a record of what went out. Dana Wu Showing dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Sent at 12:00 No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Sent at 12:00
+SEND panel   : Sent at 12:00 to dana@x.com Kept in this browser, so it's still here if you close the page and drop the same file again.
+REPORT       : Lists All 3 lists marked as sent. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Sat 19 Dec 2026, 12:00 No manager (your own list) No email address yet 6 3 1 Sat 19 Dec 2026, 12:00
+SHEET top    : All 3 lists marked as sent.
+
+#### EARLIER: other file, same date: Dana  |  THIS RUN: no ticks
+CHECK notice : 1 of 3 lists was already marked as sent for this date, from another file. The Send screen shows which, and when, so nobody gets theirs twice.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : A list was already sent for this date, from another file. From "export (1).csv" you marked Dana Wu (Tue 1 Dec, 10:00) as sent. Check your sent emails before sending it again. Tick it here only if you send it again.
+SEND opens on: Mike Torres
+SEND side    : 0 of 3 lists sent Dana Wu dana@x.com 13 stuck 4 coming up 2 need a check Already sent Tue 1 Dec, 10:00, from another file. Mark as sent Mike Torres Showing mike@x.com 6 stuck 3 coming up 2 need a check Mark as sent No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Mark as sent
+SEND panel   : Mark as sent Tick it once you've pressed Send in your email app. It's the same tick as on the card.
+REPORT       : Lists 0 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Tue 1 Dec 2026, 10:00, from "export (1).csv" Mike Torres mike@x.com 6 3 2 Not marked as sent No manager (your own list) No email address yet 6 3 1 Not marked as sent
+SHEET top    : 0 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file.
+
+#### EARLIER: other file, same date: Dana  |  THIS RUN: Dana ticked now
+CHECK notice : You've already marked 1 of 3 lists as sent for this file and date. The Send screen shows who's left.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : (none)
+SEND opens on: Mike Torres
+SEND side    : 1 of 3 lists sent Dana Wu dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres Showing mike@x.com 6 stuck 3 coming up 2 need a check Mark as sent No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Mark as sent
+SEND panel   : Mark as sent Tick it once you've pressed Send in your email app. It's the same tick as on the card.
+REPORT       : Lists 1 of 3 lists marked as sent. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Not marked as sent No manager (your own list) No email address yet 6 3 1 Not marked as sent
+SHEET top    : 1 of 3 lists marked as sent.
+
+#### EARLIER: other file, same date: Dana  |  THIS RUN: all ticked now
+CHECK notice : You've already marked all 3 lists as sent for this file and date.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : (none)
+SEND opens on: Dana Wu
+SEND side    : All 3 lists sent Download the spreadsheet or the report now to keep a record of what went out. Dana Wu Showing dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Sent at 12:00 No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Sent at 12:00
+SEND panel   : Sent at 12:00 to dana@x.com Kept in this browser, so it's still here if you close the page and drop the same file again.
+REPORT       : Lists All 3 lists marked as sent. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Sat 19 Dec 2026, 12:00 No manager (your own list) No email address yet 6 3 1 Sat 19 Dec 2026, 12:00
+SHEET top    : All 3 lists marked as sent.
+
+#### EARLIER: other file, same date: all 3  |  THIS RUN: no ticks
+CHECK notice : All 3 lists were already marked as sent for this date, from another file. The Send screen shows which, and when, so nobody gets theirs twice.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : Some lists were already sent for this date, from another file. From "export (1).csv" you marked Dana Wu (Tue 1 Dec, 10:03), Mike Torres (Tue 1 Dec, 10:04) and No manager (Tue 1 Dec, 10:05) as sent. Check your sent emails before sending them again. Tick a list here only if you send it again.
+SEND opens on: Dana Wu
+SEND side    : 0 of 3 lists sent Dana Wu Showing dana@x.com 13 stuck 4 coming up 2 need a check Already sent Tue 1 Dec, 10:03, from another file. Mark as sent Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Already sent Tue 1 Dec, 10:04, from another file. Mark as sent No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Already sent Tue 1 Dec, 10:05, from another file. Mark as sent
+SEND panel   : Mark as sent Already sent Tue 1 Dec, 10:03, from "export (1).csv". Tick it only if you send it again.
+REPORT       : Lists 0 of 3 lists marked as sent for this file. 3 more were marked as sent from another file for this same date: see when and from which file. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Tue 1 Dec 2026, 10:03, from "export (1).csv" Mike Torres mike@x.com 6 3 2 Tue 1 Dec 2026, 10:04, from "export (1).csv" No manager (your own list) No email address yet 6 3 1 Tue 1 Dec 2026, 10:05, from "export (1).csv"
+SHEET top    : 0 of 3 lists marked as sent for this file. 3 more were marked as sent from another file for this same date: see when and from which file.
+
+#### EARLIER: other file, same date: all 3  |  THIS RUN: Dana ticked now
+CHECK notice : You've already marked 1 of 3 lists as sent for this file and date. 2 more were already marked as sent for this date, from another file.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : Some lists were already sent for this date, from another file. From "export (1).csv" you marked Mike Torres (Tue 1 Dec, 10:07) and No manager (Tue 1 Dec, 10:08) as sent. Check your sent emails before sending them again. Tick a list here only if you send it again.
+SEND opens on: Dana Wu
+SEND side    : 1 of 3 lists sent Dana Wu Showing dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Already sent Tue 1 Dec, 10:07, from another file. Mark as sent No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Already sent Tue 1 Dec, 10:08, from another file. Mark as sent
+SEND panel   : Sent at 12:00 to dana@x.com Kept in this browser, so it's still here if you close the page and drop the same file again.
+REPORT       : Lists 1 of 3 lists marked as sent for this file. 2 more were marked as sent from another file for this same date: see when and from which file. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Tue 1 Dec 2026, 10:07, from "export (1).csv" No manager (your own list) No email address yet 6 3 1 Tue 1 Dec 2026, 10:08, from "export (1).csv"
+SHEET top    : 1 of 3 lists marked as sent for this file. 2 more were marked as sent from another file for this same date: see when and from which file.
+
+#### EARLIER: other file, same date: all 3  |  THIS RUN: all ticked now
+CHECK notice : You've already marked all 3 lists as sent for this file and date.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : (none)
+SEND opens on: Dana Wu
+SEND side    : All 3 lists sent Download the spreadsheet or the report now to keep a record of what went out. Dana Wu Showing dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Sent at 12:00 No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Sent at 12:00
+SEND panel   : Sent at 12:00 to dana@x.com Kept in this browser, so it's still here if you close the page and drop the same file again.
+REPORT       : Lists All 3 lists marked as sent. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Sat 19 Dec 2026, 12:00 No manager (your own list) No email address yet 6 3 1 Sat 19 Dec 2026, 12:00
+SHEET top    : All 3 lists marked as sent.
+
+#### EARLIER: two other files, same date  |  THIS RUN: no ticks
+CHECK notice : 2 of 3 lists were already marked as sent for this date, from other files. The Send screen shows which, and when, so nobody gets theirs twice.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : Some lists were already sent for this date, from other files. From "export (1).csv" you marked Dana Wu (Tue 1 Dec, 10:02) as sent. From "export (2).csv" you marked Mike Torres (Tue 1 Dec, 11:03) as sent. Check your sent emails before sending them again. Tick a list here only if you send it again.
+SEND opens on: No manager
+SEND side    : 0 of 3 lists sent Dana Wu dana@x.com 13 stuck 4 coming up 2 need a check Already sent Tue 1 Dec, 10:02, from another file. Mark as sent Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Already sent Tue 1 Dec, 11:03, from another file. Mark as sent No manager Showing Your email isn't set yet 6 stuck 3 coming up 1 needs a check Mark as sent
+SEND panel   : Mark as sent Tick it once you've pressed Send in your email app. It's the same tick as on the card.
+REPORT       : Lists 0 of 3 lists marked as sent for this file. 2 more were marked as sent from other files for this same date: see when and from which file. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Tue 1 Dec 2026, 10:02, from "export (1).csv" Mike Torres mike@x.com 6 3 2 Tue 1 Dec 2026, 11:03, from "export (2).csv" No manager (your own list) No email address yet 6 3 1 Not marked as sent
+SHEET top    : 0 of 3 lists marked as sent for this file. 2 more were marked as sent from other files for this same date: see when and from which file.
+
+#### EARLIER: two other files, same date  |  THIS RUN: Dana ticked now
+CHECK notice : You've already marked 1 of 3 lists as sent for this file and date. 1 more was already marked as sent for this date, from another file. The Send screen shows who's left.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : A list was already sent for this date, from another file. From "export (2).csv" you marked Mike Torres (Tue 1 Dec, 11:05) as sent. Check your sent emails before sending it again. Tick it here only if you send it again.
+SEND opens on: No manager
+SEND side    : 1 of 3 lists sent Dana Wu dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Already sent Tue 1 Dec, 11:05, from another file. Mark as sent No manager Showing Your email isn't set yet 6 stuck 3 coming up 1 needs a check Mark as sent
+SEND panel   : Mark as sent Tick it once you've pressed Send in your email app. It's the same tick as on the card.
+REPORT       : Lists 1 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Tue 1 Dec 2026, 11:05, from "export (2).csv" No manager (your own list) No email address yet 6 3 1 Not marked as sent
+SHEET top    : 1 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file.
+
+#### EARLIER: two other files, same date  |  THIS RUN: all ticked now
+CHECK notice : You've already marked all 3 lists as sent for this file and date.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : (none)
+SEND opens on: Dana Wu
+SEND side    : All 3 lists sent Download the spreadsheet or the report now to keep a record of what went out. Dana Wu Showing dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Sent at 12:00 No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Sent at 12:00
+SEND panel   : Sent at 12:00 to dana@x.com Kept in this browser, so it's still here if you close the page and drop the same file again.
+REPORT       : Lists All 3 lists marked as sent. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Sat 19 Dec 2026, 12:00 No manager (your own list) No email address yet 6 3 1 Sat 19 Dec 2026, 12:00
+SHEET top    : All 3 lists marked as sent.
+
+#### EARLIER: same file, one other date: Dana+Mike  |  THIS RUN: no ticks
+CHECK notice : 2 of 3 lists were already marked as sent from this same file, with days counted up to Mon 30 Nov 2026. To carry on with those ticks, press Change date above and pick Mon 30 Nov 2026.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : Some lists were already sent from this file, with another date. With days counted up to Mon 30 Nov 2026, you marked Dana Wu (Mon 30 Nov, 10:08) and Mike Torres (Mon 30 Nov, 10:09) as sent. Check your sent emails before sending them again. To carry on with those ticks, change the date to Mon 30 Nov 2026. Change the date on the Check screen
+SEND opens on: No manager
+SEND side    : 0 of 3 lists sent Dana Wu dana@x.com 13 stuck 4 coming up 2 need a check Already sent Mon 30 Nov, 10:08, with another date. Mark as sent Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Already sent Mon 30 Nov, 10:09, with another date. Mark as sent No manager Showing Your email isn't set yet 6 stuck 3 coming up 1 needs a check Mark as sent
+SEND panel   : Mark as sent Tick it once you've pressed Send in your email app. It's the same tick as on the card.
+REPORT       : Lists 0 of 3 lists marked as sent. Lists from this same file, with days counted up to Mon 30 Nov 2026, were marked as sent: Dana Wu (Mon 30 Nov 2026, 10:08) and Mike Torres (Mon 30 Nov 2026, 10:09). Those lists had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Not marked as sent Mike Torres mike@x.com 6 3 2 Not marked as sent No manager (your own list) No email address yet 6 3 1 Not marked as sent
+SHEET top    : 0 of 3 lists marked as sent. // Lists from this same file, with days counted up to Mon 30 Nov 2026, were marked as sent: Dana Wu (Mon 30 Nov 2026, 10:08) and Mike Torres (Mon 30 Nov 2026, 10:09). Those lists had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026.
+
+#### EARLIER: same file, one other date: Dana+Mike  |  THIS RUN: Dana ticked now
+CHECK notice : You've already marked 1 of 3 lists as sent for this file and date. 1 more was already marked as sent from this same file, with days counted up to Mon 30 Nov 2026. The Send screen shows who's left.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : A list was already sent from this file, with another date. With days counted up to Mon 30 Nov 2026, you marked Mike Torres (Mon 30 Nov, 10:01) as sent. Check your sent emails before sending it again. Tick it here only if you send it again.
+SEND opens on: No manager
+SEND side    : 1 of 3 lists sent Dana Wu dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Already sent Mon 30 Nov, 10:01, with another date. Mark as sent No manager Showing Your email isn't set yet 6 stuck 3 coming up 1 needs a check Mark as sent
+SEND panel   : Mark as sent Tick it once you've pressed Send in your email app. It's the same tick as on the card.
+REPORT       : Lists 1 of 3 lists marked as sent. Lists from this same file, with days counted up to Mon 30 Nov 2026, were marked as sent: Dana Wu (Mon 30 Nov 2026, 10:00) and Mike Torres (Mon 30 Nov 2026, 10:01). Those lists had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Not marked as sent No manager (your own list) No email address yet 6 3 1 Not marked as sent
+SHEET top    : 1 of 3 lists marked as sent. // Lists from this same file, with days counted up to Mon 30 Nov 2026, were marked as sent: Dana Wu (Mon 30 Nov 2026, 10:00) and Mike Torres (Mon 30 Nov 2026, 10:01). Those lists had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026.
+
+#### EARLIER: same file, one other date: Dana+Mike  |  THIS RUN: all ticked now
+CHECK notice : You've already marked all 3 lists as sent for this file and date.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : (none)
+SEND opens on: Dana Wu
+SEND side    : All 3 lists sent Download the spreadsheet or the report now to keep a record of what went out. Dana Wu Showing dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Sent at 12:00 No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Sent at 12:00
+SEND panel   : Sent at 12:00 to dana@x.com Kept in this browser, so it's still here if you close the page and drop the same file again.
+REPORT       : Lists All 3 lists marked as sent. Lists from this same file, with days counted up to Mon 30 Nov 2026, were marked as sent: Dana Wu (Mon 30 Nov 2026, 10:02) and Mike Torres (Mon 30 Nov 2026, 10:03). Those lists had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Sat 19 Dec 2026, 12:00 No manager (your own list) No email address yet 6 3 1 Sat 19 Dec 2026, 12:00
+SHEET top    : All 3 lists marked as sent. // Lists from this same file, with days counted up to Mon 30 Nov 2026, were marked as sent: Dana Wu (Mon 30 Nov 2026, 10:02) and Mike Torres (Mon 30 Nov 2026, 10:03). Those lists had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026.
+
+#### EARLIER: same file, two other dates (user case)  |  THIS RUN: no ticks
+CHECK notice : 2 of 3 lists were already marked as sent from this same file, with days counted up to Fri 18 Dec 2026 and Sat 19 Dec 2026. The Send screen shows which, and when, so nobody gets theirs twice.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : Some lists were already sent from this file, with other dates. With days counted up to Fri 18 Dec 2026, you marked Dana Wu (Fri 18 Dec, 10:04) as sent. With days counted up to Sat 19 Dec 2026, you marked Mike Torres (11:05) as sent. Check your sent emails before sending them again. Tick a list here only if you send it again.
+SEND opens on: No manager
+SEND side    : 0 of 3 lists sent Dana Wu dana@x.com 13 stuck 4 coming up 2 need a check Already sent Fri 18 Dec, 10:04, with another date. Mark as sent Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Already sent at 11:05, with another date. Mark as sent No manager Showing Your email isn't set yet 6 stuck 3 coming up 1 needs a check Mark as sent
+SEND panel   : Mark as sent Tick it once you've pressed Send in your email app. It's the same tick as on the card.
+REPORT       : Lists 0 of 3 lists marked as sent. A list from this same file, with days counted up to Fri 18 Dec 2026, was marked as sent: Dana Wu (Fri 18 Dec 2026, 10:04). A list from this same file, with days counted up to Sat 19 Dec 2026, was marked as sent: Mike Torres (Sat 19 Dec 2026, 11:05). Those lists had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Not marked as sent Mike Torres mike@x.com 6 3 2 Not marked as sent No manager (your own list) No email address yet 6 3 1 Not marked as sent
+SHEET top    : 0 of 3 lists marked as sent. // A list from this same file, with days counted up to Fri 18 Dec 2026, was marked as sent: Dana Wu (Fri 18 Dec 2026, 10:04). A list from this same file, with days counted up to Sat 19 Dec 2026, was marked as sent: Mike Torres (Sat 19 Dec 2026, 11:05). Those lists had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026.
+
+#### EARLIER: same file, two other dates (user case)  |  THIS RUN: Dana ticked now
+CHECK notice : You've already marked 1 of 3 lists as sent for this file and date. 1 more was already marked as sent from this same file, with days counted up to Sat 19 Dec 2026. The Send screen shows who's left.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : A list was already sent from this file, with another date. With days counted up to Sat 19 Dec 2026, you marked Mike Torres (11:07) as sent. Check your sent emails before sending it again. Tick it here only if you send it again.
+SEND opens on: No manager
+SEND side    : 1 of 3 lists sent Dana Wu dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Already sent at 11:07, with another date. Mark as sent No manager Showing Your email isn't set yet 6 stuck 3 coming up 1 needs a check Mark as sent
+SEND panel   : Mark as sent Tick it once you've pressed Send in your email app. It's the same tick as on the card.
+REPORT       : Lists 1 of 3 lists marked as sent. A list from this same file, with days counted up to Fri 18 Dec 2026, was marked as sent: Dana Wu (Fri 18 Dec 2026, 10:06). A list from this same file, with days counted up to Sat 19 Dec 2026, was marked as sent: Mike Torres (Sat 19 Dec 2026, 11:07). Those lists had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Not marked as sent No manager (your own list) No email address yet 6 3 1 Not marked as sent
+SHEET top    : 1 of 3 lists marked as sent. // A list from this same file, with days counted up to Fri 18 Dec 2026, was marked as sent: Dana Wu (Fri 18 Dec 2026, 10:06). A list from this same file, with days counted up to Sat 19 Dec 2026, was marked as sent: Mike Torres (Sat 19 Dec 2026, 11:07). Those lists had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026.
+
+#### EARLIER: same file, two other dates (user case)  |  THIS RUN: all ticked now
+CHECK notice : You've already marked all 3 lists as sent for this file and date.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : (none)
+SEND opens on: Dana Wu
+SEND side    : All 3 lists sent Download the spreadsheet or the report now to keep a record of what went out. Dana Wu Showing dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Sent at 12:00 No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Sent at 12:00
+SEND panel   : Sent at 12:00 to dana@x.com Kept in this browser, so it's still here if you close the page and drop the same file again.
+REPORT       : Lists All 3 lists marked as sent. A list from this same file, with days counted up to Fri 18 Dec 2026, was marked as sent: Dana Wu (Fri 18 Dec 2026, 10:08). A list from this same file, with days counted up to Sat 19 Dec 2026, was marked as sent: Mike Torres (Sat 19 Dec 2026, 11:09). Those lists had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Sat 19 Dec 2026, 12:00 No manager (your own list) No email address yet 6 3 1 Sat 19 Dec 2026, 12:00
+SHEET top    : All 3 lists marked as sent. // A list from this same file, with days counted up to Fri 18 Dec 2026, was marked as sent: Dana Wu (Fri 18 Dec 2026, 10:08). A list from this same file, with days counted up to Sat 19 Dec 2026, was marked as sent: Mike Torres (Sat 19 Dec 2026, 11:09). Those lists had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026.
+
+#### EARLIER: same file other date + other file same date  |  THIS RUN: no ticks
+CHECK notice : 2 of 3 lists were already marked as sent from another file or date. The Send screen shows which, and when, so nobody gets theirs twice.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : Some lists were already marked as sent. From this same file, with days counted up to Mon 30 Nov 2026, you marked Dana Wu (Mon 30 Nov, 10:00) as sent. From "export (1).csv" you marked Mike Torres (Tue 1 Dec, 11:01) as sent. Check your sent emails before sending them again. Tick a list here only if you send it again.
+SEND opens on: No manager
+SEND side    : 0 of 3 lists sent Dana Wu dana@x.com 13 stuck 4 coming up 2 need a check Already sent Mon 30 Nov, 10:00, with another date. Mark as sent Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Already sent Tue 1 Dec, 11:01, from another file. Mark as sent No manager Showing Your email isn't set yet 6 stuck 3 coming up 1 needs a check Mark as sent
+SEND panel   : Mark as sent Tick it once you've pressed Send in your email app. It's the same tick as on the card.
+REPORT       : Lists 0 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file. A list from this same file, with days counted up to Mon 30 Nov 2026, was marked as sent: Dana Wu (Mon 30 Nov 2026, 10:00). That list had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Not marked as sent Mike Torres mike@x.com 6 3 2 Tue 1 Dec 2026, 11:01, from "export (1).csv" No manager (your own list) No email address yet 6 3 1 Not marked as sent
+SHEET top    : 0 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file. // A list from this same file, with days counted up to Mon 30 Nov 2026, was marked as sent: Dana Wu (Mon 30 Nov 2026, 10:00). That list had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026.
+
+#### EARLIER: same file other date + other file same date  |  THIS RUN: Dana ticked now
+CHECK notice : You've already marked 1 of 3 lists as sent for this file and date. 1 more was already marked as sent for this date, from another file. The Send screen shows who's left.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : A list was already sent for this date, from another file. From "export (1).csv" you marked Mike Torres (Tue 1 Dec, 11:03) as sent. Check your sent emails before sending it again. Tick it here only if you send it again.
+SEND opens on: No manager
+SEND side    : 1 of 3 lists sent Dana Wu dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Already sent Tue 1 Dec, 11:03, from another file. Mark as sent No manager Showing Your email isn't set yet 6 stuck 3 coming up 1 needs a check Mark as sent
+SEND panel   : Mark as sent Tick it once you've pressed Send in your email app. It's the same tick as on the card.
+REPORT       : Lists 1 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file. A list from this same file, with days counted up to Mon 30 Nov 2026, was marked as sent: Dana Wu (Mon 30 Nov 2026, 10:02). That list had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Tue 1 Dec 2026, 11:03, from "export (1).csv" No manager (your own list) No email address yet 6 3 1 Not marked as sent
+SHEET top    : 1 of 3 lists marked as sent for this file. 1 more was marked as sent from another file for this same date: see when and from which file. // A list from this same file, with days counted up to Mon 30 Nov 2026, was marked as sent: Dana Wu (Mon 30 Nov 2026, 10:02). That list had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026.
+
+#### EARLIER: same file other date + other file same date  |  THIS RUN: all ticked now
+CHECK notice : You've already marked all 3 lists as sent for this file and date.
+CHECK bar    : Next you'll see each manager's email, and which lists were already marked as sent.
+SEND note    : (none)
+SEND opens on: Dana Wu
+SEND side    : All 3 lists sent Download the spreadsheet or the report now to keep a record of what went out. Dana Wu Showing dana@x.com 13 stuck 4 coming up 2 need a check Sent at 12:00 Mike Torres mike@x.com 6 stuck 3 coming up 2 need a check Sent at 12:00 No manager Your email isn't set yet 6 stuck 3 coming up 1 needs a check Sent at 12:00
+SEND panel   : Sent at 12:00 to dana@x.com Kept in this browser, so it's still here if you close the page and drop the same file again.
+REPORT       : Lists All 3 lists marked as sent. A list from this same file, with days counted up to Mon 30 Nov 2026, was marked as sent: Dana Wu (Mon 30 Nov 2026, 10:04). That list had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026. List Email address Stuck Coming up Needs a check Sent Dana Wu dana@x.com 13 4 2 Sat 19 Dec 2026, 12:00 Mike Torres mike@x.com 6 3 2 Sat 19 Dec 2026, 12:00 No manager (your own list) No email address yet 6 3 1 Sat 19 Dec 2026, 12:00
+SHEET top    : All 3 lists marked as sent. // A list from this same file, with days counted up to Mon 30 Nov 2026, was marked as sent: Dana Wu (Mon 30 Nov 2026, 10:04). That list had different days and groups, so this record shows only what was marked as sent with days counted up to Tue 1 Dec 2026.

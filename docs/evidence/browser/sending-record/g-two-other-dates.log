@@ -1,0 +1,55 @@
+> {"do":"open"}
+> {"do":"click","text":"Skip for now"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-12-18"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"click","text":"Next: the emails"}
+> {"do":"waitFor","text":"Send each manager"}
+> {"do":"realClick","selector":"#sent-panel"}
+> {"do":"eval","js":"document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"}
+"1 of 3 lists sent | Dana Wu | Showing | No email yet | 17 stuck | 2 need a check | Sent at 02:22 | Mike Torres | No email yet | 9 stuck | 2 need a check | Mark as sent | No manager | Your email isn't set yet | 9 stuck | 1 needs a check | Mark as sent | "
+> {"do":"open"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-12-19"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"click","text":"Next: the emails"}
+> {"do":"waitFor","text":"Send each manager"}
+> {"do":"eval","js":"'opens on: ' + document.querySelector('.list-card.is-showing .list-card-name').innerText"}
+"opens on: Mike Torres"
+> {"do":"realClick","selector":"#sent-panel"}
+> {"do":"eval","js":"document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"}
+"1 of 3 lists sent | Dana Wu | No email yet | 17 stuck | 2 need a check | Already sent at 02:22, with another date. | Mark as sent | Mike Torres | Showing | No email yet | 9 stuck | 2 need a check | Sent at 02:22 | No manager | Your email isn't set yet | 9 stuck | 1 needs a check | Mark as sent | "
+> {"do":"open"}
+> {"do":"click","text":"Change date"}
+> {"do":"type","selector":"#as-of-input","value":"2026-12-01"}
+> {"do":"click","text":"Use this date"}
+> {"do":"file","path":"samples/discovered-sample.csv"}
+> {"do":"waitFor","text":"Here's what"}
+> {"do":"shot","name":"15-check-two-other-dates"}
+saved <repo>\docs\evidence\browser\sending-record\15-check-two-other-dates.png
+> {"do":"eval","js":"document.querySelector('.check-head').innerText.replace(/\\n+/g, ' | ')"}
+"Here's what the file shows | 47 rows read from discovered-sample.csv | Days counted up to Tue 1 Dec 2026 (a date you picked) | Change date | All 47 rows accounted for | 2 of 3 lists were already marked as sent from this same file, with days counted up to Fri 18 Dec 2026 and Sat 19 Dec 2026. The Send screen shows which, and when, so nobody gets theirs twice."
+> {"do":"eval","js":"document.querySelector('.action-bar-note').innerText"}
+"Next you'll see each manager's email, and which lists were already marked as sent."
+> {"do":"click","text":"Next: the emails"}
+> {"do":"waitFor","text":"Send each manager"}
+> {"do":"shot","name":"16-send-two-other-dates"}
+saved <repo>\docs\evidence\browser\sending-record\16-send-two-other-dates.png
+> {"do":"eval","js":"document.querySelector('.send-intro').innerText.replace(/\\n+/g, ' | ')"}
+"Send each manager their list | Nothing is sent for you. Open each email, look it over, and press send in your own email app. | Days counted up to | Tue 1 Dec 2026 | Some lists were already sent from this file, with other dates. With days counted up to Fri 18 Dec 2026, you marked Dana Wu (02:22) as sent. With days counted up to Sat 19 Dec 2026, you marked Mike Torres (02:22) as sent. Check your sent emails before sending them again. Tick a list here only if you send it again."
+> {"do":"eval","js":"document.querySelector(\".send-side\").innerText.split(\"Keep a record\")[0].replace(/\\n+/g, \" | \")"}
+"0 of 3 lists sent | Dana Wu | No email yet | 13 stuck | 4 coming up | 2 need a check | Already sent at 02:22, with another date. | Mark as sent | Mike Torres | No email yet | 6 stuck | 3 coming up | 2 need a check | Already sent at 02:22, with another date. | Mark as sent | No manager | Showing | Your email isn't set yet | 6 stuck | 3 coming up | 1 needs a check | Mark as sent | "
+> {"do":"realClick","selector":"button.list-card-name[data-index='0']"}
+> {"do":"realClick","selector":"#sent-0"}
+> {"do":"shot","name":"17-send-dana-ticked-again"}
+saved <repo>\docs\evidence\browser\sending-record\17-send-dana-ticked-again.png
+> {"do":"eval","js":"'after ticking Dana again: ' + document.querySelector('.send-intro').innerText.replace(/\\n+/g, ' | ')"}
+"after ticking Dana again: Send each manager their list | Nothing is sent for you. Open each email, look it over, and press send in your own email app. | Days counted up to | Tue 1 Dec 2026 | A list was already sent from this file, with another date. With days counted up to Sat 19 Dec 2026, you marked Mike Torres (02:22) as sent. Check your sent emails before sending it again. Tick it here only if you send it again."
+
+No network requests.
+
+No errors from the page.
